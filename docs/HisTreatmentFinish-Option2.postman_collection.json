@@ -1,0 +1,195 @@
+{
+  "info": {
+    "name": "MOS - HisTreatment/Finish (Option 2 - Reuse STORE_CODE & IN_CODE)",
+    "description": "Test Task 2.3 (api/HisTreatment/Finish) sau khi them:\n- Config MOS.TREATMENT.USE_OUTPATIENT_STORE_CODE_BY_PROGRAM\n- Config MOS.TREATMENT.USE_OUTPATIENT_IN_CODE_BY_YEAR (option 2)\n- IsCloseMediRecord auto-close BA khi finish\n\nChuan bi:\n1. Login qua ACS de lay TokenCode -> paste vao variable {{token}}.\n2. Chuan bi du lieu mau trong DB (xem each request description).\n3. Dam bao build moi da deploy len MOS.API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:18080",
+      "description": "URL cua MOS.API (vd http://192.168.1.201:8XXX)"
+    },
+    {
+      "key": "acsUrl",
+      "value": "http://192.168.1.201:81",
+      "description": "URL cua ACS de login"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "description": "Paste TokenCode sau khi Login"
+    },
+    {
+      "key": "treatmentId",
+      "value": "0",
+      "description": "ID cua HIS_TREATMENT can finish (ngoai tru, chua finish, co PROGRAM_ID)"
+    },
+    {
+      "key": "programId",
+      "value": "0",
+      "description": "ID cua HIS_PROGRAM ma treatment thuoc ve"
+    },
+    {
+      "key": "treatmentEndTypeId",
+      "value": "0",
+      "description": "ID cua HIS_TREATMENT_END_TYPE (vd ra vien thong thuong)"
+    },
+    {
+      "key": "mediRecordTypeId",
+      "value": "0",
+      "description": "ID cua HIS_MEDI_RECORD_TYPE (BA ngoai tru)"
+    },
+    {
+      "key": "endRoomId",
+      "value": "0",
+      "description": "ID cua HIS_ROOM ket thuc"
+    },
+    {
+      "key": "finishTime",
+      "value": "20260423160000",
+      "description": "Thoi diem finish dang timenumber yyyyMMddHHmmss"
+    }
+  ],
+  "item": [
+    {
+      "name": "00. Unfinish - Mo lai treatment da finish de test lai",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "TokenCode", "value": "{{token}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/HisTreatment/Unfinish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "HisTreatment", "Unfinish"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"CommonParam\": {\n    \"Messages\": [],\n    \"BugCodes\": [],\n    \"MessageCodes\": [],\n    \"HasException\": false\n  },\n  \"ApiData\": {\n    \"treatmentId\": {{treatmentId}},\n    \"Reason\": \"Test reset de chay lai Finish API\"\n  }\n}"
+        },
+        "description": "Unfinish treatment da finish de co the chay lai Finish voi config moi.\n\nBody: HisTreatmentUnfinishSDO { treatmentId, Reason }\n\nExpected: Success=true, FINISH_TIME trong DB = NULL."
+      }
+    },
+    {
+      "name": "0. Login (ACS) - Lay TokenCode",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{acsUrl}}/api/Token/Login",
+          "host": ["{{acsUrl}}"],
+          "path": ["api", "Token", "Login"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"LoginName\": \"admin\",\n  \"Password\": \"YOUR_PASSWORD\",\n  \"ApplicationCode\": \"MOS\"\n}"
+        },
+        "description": "Thay LoginName/Password cho dung voi moi truong. Response.Token -> paste vao variable {{token}}."
+      }
+    },
+    {
+      "name": "1. Finish - IsCloseMediRecord = false (BA van open)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "TokenCode", "value": "{{token}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/HisTreatment/Finish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "HisTreatment", "Finish"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"CommonParam\": {\n    \"Messages\": [],\n    \"BugCodes\": [],\n    \"MessageCodes\": [],\n    \"HasException\": false\n  },\n  \"ApiData\": {\n    \"TreatmentId\": {{treatmentId}},\n    \"TreatmentEndTypeId\": {{treatmentEndTypeId}},\n    \"TreatmentDayCount\": 1,\n    \"MediRecordTypeId\": {{mediRecordTypeId}},\n    \"EndRoomId\": {{endRoomId}},\n    \"TreatmentFinishTime\": {{finishTime}},\n    \"ProgramId\": {{programId}},\n    \"CreateOutPatientMediRecord\": true,\n    \"IsTemporary\": false,\n    \"IsCloseMediRecord\": false,\n    \"DoctorLoginname\": \"admin\",\n    \"DoctorUsernname\": \"admin\",\n    \"IcdCode\": \"Z00\",\n    \"IcdName\": \"Kham tong quat\"\n  }\n}"
+        },
+        "description": "Case baseline: Finish thanh cong, KHONG auto-close BA.\n\nExpected:\n- HTTP 200, response.Success = true\n- HIS_TREATMENT.IN_CODE duoc sinh/reuse theo config USE_OUTPATIENT_IN_CODE_BY_YEAR\n- HIS_MEDI_RECORD co STORE_CODE, IS_NOT_STORED = 1 (van chua dong)\n\nVerify SQL:\nSELECT t.ID, t.IN_CODE, t.MEDI_RECORD_ID, m.STORE_CODE, m.IS_NOT_STORED\nFROM HIS_TREATMENT t LEFT JOIN HIS_MEDI_RECORD m ON t.MEDI_RECORD_ID = m.ID\nWHERE t.ID = :treatmentId;"
+      }
+    },
+    {
+      "name": "2. Finish - IsCloseMediRecord = true (auto-close BA)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "TokenCode", "value": "{{token}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/HisTreatment/Finish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "HisTreatment", "Finish"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"CommonParam\": {\n    \"Messages\": [],\n    \"BugCodes\": [],\n    \"MessageCodes\": [],\n    \"HasException\": false\n  },\n  \"ApiData\": {\n    \"TreatmentId\": {{treatmentId}},\n    \"TreatmentEndTypeId\": {{treatmentEndTypeId}},\n    \"TreatmentDayCount\": 1,\n    \"MediRecordTypeId\": {{mediRecordTypeId}},\n    \"EndRoomId\": {{endRoomId}},\n    \"TreatmentFinishTime\": {{finishTime}},\n    \"ProgramId\": {{programId}},\n    \"CreateOutPatientMediRecord\": true,\n    \"IsTemporary\": false,\n    \"IsCloseMediRecord\": true,\n    \"DoctorLoginname\": \"admin\",\n    \"DoctorUsernname\": \"admin\",\n    \"IcdCode\": \"Z00\",\n    \"IcdName\": \"Kham tong quat\"\n  }\n}"
+        },
+        "description": "Task 2.3.2: auto-close BA sau khi finish thanh cong.\n\nExpected:\n- HTTP 200, response.Success = true\n- HIS_MEDI_RECORD.IS_NOT_STORED chuyen tu 1 -> NULL (da dong)\n- HIS_MEDI_RECORD.LOCATION_STORE_ID = NULL (chua hoi PM truyen gi)\n\nNeu Store that bai:\n- Finish VAN thanh cong (return 200)\n- Log canh bao 'Finish treatment OK nhung dong BA ... that bai' trong MOS.API/Logs\n- IS_NOT_STORED van = 1\n\nVerify SQL: giong query o request 1. Xem IS_NOT_STORED."
+      }
+    },
+    {
+      "name": "3. Finish - Config USE_OUTPATIENT_STORE_CODE_BY_PROGRAM=1, co BA chua dong (reuse)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "TokenCode", "value": "{{token}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/HisTreatment/Finish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "HisTreatment", "Finish"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"CommonParam\": {\n    \"Messages\": [],\n    \"BugCodes\": [],\n    \"MessageCodes\": [],\n    \"HasException\": false\n  },\n  \"ApiData\": {\n    \"TreatmentId\": {{treatmentId}},\n    \"TreatmentEndTypeId\": {{treatmentEndTypeId}},\n    \"TreatmentDayCount\": 1,\n    \"MediRecordTypeId\": {{mediRecordTypeId}},\n    \"EndRoomId\": {{endRoomId}},\n    \"TreatmentFinishTime\": {{finishTime}},\n    \"ProgramId\": {{programId}},\n    \"CreateOutPatientMediRecord\": true,\n    \"IsTemporary\": false,\n    \"IsCloseMediRecord\": false,\n    \"DoctorLoginname\": \"admin\",\n    \"DoctorUsernname\": \"admin\",\n    \"IcdCode\": \"Z00\",\n    \"IcdName\": \"Kham tong quat\"\n  }\n}"
+        },
+        "description": "Task 2.3.1: reuse STORE_CODE cua BA chua dong cung PATIENT + PROGRAM (bat ke nam).\n\nPrecondition SQL:\n-- 1. Bat config\nUPDATE HIS_CONFIG SET VALUE = '1' WHERE KEY = 'MOS.TREATMENT.USE_OUTPATIENT_STORE_CODE_BY_PROGRAM';\nCOMMIT;\n\n-- 2. Xac nhan BN co BA chua dong\nSELECT m.ID, m.STORE_CODE, m.IS_NOT_STORED, m.CREATE_TIME\nFROM HIS_MEDI_RECORD m JOIN HIS_TREATMENT t ON m.ID = t.MEDI_RECORD_ID\nWHERE t.ID = :treatmentId AND m.IS_NOT_STORED = 1 AND m.PROGRAM_ID = :programId;\n\n-- 3. Restart MOS.API de reset cache HisTreatmentCFG.\n\nExpected:\n- Treatment moi finish se co MEDI_RECORD_ID tro den BA chua dong co san\n- STORE_CODE cua treatment = STORE_CODE cu (reuse), khong sinh moi\n- IN_CODE reuse theo config USE_OUTPATIENT_IN_CODE_BY_YEAR (neu = 2)"
+      }
+    },
+    {
+      "name": "4. Finish - Config USE_OUTPATIENT_STORE_CODE_BY_PROGRAM=0 (logic cu theo nam)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "TokenCode", "value": "{{token}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/HisTreatment/Finish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "HisTreatment", "Finish"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"CommonParam\": {\n    \"Messages\": [],\n    \"BugCodes\": [],\n    \"MessageCodes\": [],\n    \"HasException\": false\n  },\n  \"ApiData\": {\n    \"TreatmentId\": {{treatmentId}},\n    \"TreatmentEndTypeId\": {{treatmentEndTypeId}},\n    \"TreatmentDayCount\": 1,\n    \"MediRecordTypeId\": {{mediRecordTypeId}},\n    \"EndRoomId\": {{endRoomId}},\n    \"TreatmentFinishTime\": {{finishTime}},\n    \"ProgramId\": {{programId}},\n    \"CreateOutPatientMediRecord\": true,\n    \"IsTemporary\": false,\n    \"IsCloseMediRecord\": false,\n    \"DoctorLoginname\": \"admin\",\n    \"DoctorUsernname\": \"admin\",\n    \"IcdCode\": \"Z00\",\n    \"IcdName\": \"Kham tong quat\"\n  }\n}"
+        },
+        "description": "Regression: khi config = 0 thi dung filter cu (VIR_STORE_YEAR__EQUAL).\n\nPrecondition SQL:\nUPDATE HIS_CONFIG SET VALUE = '0' WHERE KEY = 'MOS.TREATMENT.USE_OUTPATIENT_STORE_CODE_BY_PROGRAM';\nCOMMIT;\n-- Restart MOS.API.\n\nExpected:\n- BA chua dong khac nam KHONG duoc reuse\n- Neu khong co BA cung nam -> tao BA moi + STORE_CODE moi\n- Neu co BA cung nam -> reuse (hanh vi cu)"
+      }
+    },
+    {
+      "name": "5. Finish - IsCloseMediRecord=true nhung khong co mediRecord (treatment noi tru)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "TokenCode", "value": "{{token}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/HisTreatment/Finish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "HisTreatment", "Finish"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"CommonParam\": {\n    \"Messages\": [],\n    \"BugCodes\": [],\n    \"MessageCodes\": [],\n    \"HasException\": false\n  },\n  \"ApiData\": {\n    \"TreatmentId\": {{treatmentId}},\n    \"TreatmentEndTypeId\": {{treatmentEndTypeId}},\n    \"TreatmentDayCount\": 3,\n    \"MediRecordTypeId\": {{mediRecordTypeId}},\n    \"EndRoomId\": {{endRoomId}},\n    \"TreatmentFinishTime\": {{finishTime}},\n    \"CreateOutPatientMediRecord\": false,\n    \"IsTemporary\": false,\n    \"IsCloseMediRecord\": true,\n    \"DoctorLoginname\": \"admin\",\n    \"DoctorUsernname\": \"admin\",\n    \"IcdCode\": \"A00\",\n    \"IcdName\": \"Benh noi tru\"\n  }\n}"
+        },
+        "description": "Edge case: Finish treatment noi tru, khong co PROGRAM -> ProcessMediRecord khong tao BA -> mediRecord = null.\n\nExpected:\n- Guard 'mediRecord != null && mediRecord.ID > 0' skip Store()\n- Finish thanh cong binh thuong\n- Khong co log warning ve Store (vi khong goi)"
+      }
+    }
+  ]
+}
