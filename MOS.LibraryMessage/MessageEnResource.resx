@@ -1,0 +1,219 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="HisMediStockPeriod_TonTaiDuLieuKiSau" xml:space="preserve">
+    <value>The previous period is exists</value>
+  </data>
+  <data name="HisTransaction_DangBatTuDongHuyGiaoDichKhongChoChuyenSangHinhThucQR" xml:space="preserve">
+    <value>The system is set to automatically cancel the transaction when a QR payment request is cancelled. Changing this transaction to QR payment form is not allowed.</value>
+  </data>
+  <data name="HisTransaction_KhongSuaHinhThucGiaoDichQRTaiChucNangNay" xml:space="preserve">
+    <value>The payment form of a QR transaction cannot be edited in this function. Please use the Change payment form function in the Transaction list.</value>
+  </data>
+  <data name="HisKskContract_ImportGanVaoBenhNhanDaCo" xml:space="preserve">
+    <value>The examination was attached to the existing patient code {0} (matched by {1}).</value>
+  </data>
+  <data name="HisKskContract_ImportTrungDongTrongFile" xml:space="preserve">
+    <value>Duplicated with row {0} in the import file (matched by {1}). Only one row is accepted, please review the data.</value>
+  </data>
+  <data name="HisKskContract_ImportThieuCccd" xml:space="preserve">
+    <value>The import row has neither a citizen ID nor an old ID card number, so it cannot be matched against existing patients. A new patient code is created.</value>
+  </data>
+  <data name="HisServiceReq_DichVuChuaCoMoTaKhongDuocKetThucPttt" xml:space="preserve">
+    <value>Service {0} has no Description. Please enter the Description before finishing the surgery / procedure.</value>
+  </data>
+  <data name="HisActiveIngredient_MucDoKhangSinhPheDuyetKhongHopLe" xml:space="preserve">
+    <value>Invalid "Block" flag for approval-required antibiotic. Only Block (1) or empty is accepted.</value>
+  </data>
+  <data name="HisExpMest_ThuocChuaCoPhieuYeuCauSuDungKhangSinhDuocDuyet" xml:space="preserve">
+    <value>Medicines {0} do not have an approved antibiotic using request (service request: {1}).</value>
+  </data>
+  <data name="HisTreatment_ChuaCauHinhDichVuKhamThayTienGiuong" xml:space="preserve">
+    <value>The examination service used in place of bed fee for treatments under 4 hours has not been configured.</value>
+  </data>
+  <data name="HisTreatment_TinhTienGiuongThatBai" xml:space="preserve">
+    <value>Bed fee calculation failed, data has been restored. Please try again or contact the administrator.</value>
+  </data>
+  <data name="HisTreatment_HoSoKhongHopLeDeTinhLaiTienGiuong" xml:space="preserve">
+    <value>The treatment is not valid for bed fee recalculation.</value>
+  </data>
+  <data name="HisTreatment_ChuaBatChinhSachTinhNgayGiuong" xml:space="preserve">
+    <value>The bed-day policy under BB 2885 has not been enabled.</value>
+  </data>
+  <data name="HisTreatment_ThoiGianRaVienDuKienKhongHopLe" xml:space="preserve">
+    <value>Expected discharge time must be after inpatient admission time.</value>
+  </data>
+  <data name="HisTreatment_KhongBoDuocSuaTayDongDaThanhToan" xml:space="preserve">
+    <value>Cannot clear the manual flag of a paid bed line: {0}.</value>
+  </data>
+  <data name="HisTreatment_DaTiepDonTrongNgayXacNhanTiepTuc" xml:space="preserve">
+    <value>The patient was already received today at {0} in {1}, treatment code {2}. Do you want to continue the reception?</value>
+  </data>
+  <data name="HisRegisterReq_DaLayDuSoLuotTrongNgay" xml:space="preserve">
+    <value>The patient has already taken {0} queue number(s) today. Please go to counter {1} with the issued number.</value>
+  </data>
+  <data name="HisRegisterReq_DaySinhSoKhongTonTaiHoacNgungHoatDong" xml:space="preserve">
+    <value>The queue-number series does not exist or has been deactivated</value>
+  </data>
+  <data name="HisRegisterReq_LoaiDinhDanhKhongHopLe" xml:space="preserve">
+    <value>Invalid identity type</value>
+  </data>
+  <data name="HisRegisterReq_ChuaCoSoDinhDanhDeCapSo" xml:space="preserve">
+    <value>The identity number is required to issue a queue number</value>
+  </data>
+  <data name="HisRegisterReq_SoCccdKhongHopLe" xml:space="preserve">
+    <value>Invalid citizen ID number. Please check again</value>
+  </data>
+  <data name="HisRegisterReq_MaTheBhytKhongHopLe" xml:space="preserve">
+    <value>Invalid health insurance card number. Please check again</value>
+  </data>
+  <data name="HisRegisterReq_DuLieuDinhDanhKhongHopLe" xml:space="preserve">
+    <value>The identity data is invalid or exceeds the allowed length</value>
+  </data>
+  <data name="HisSereServ_DichVuKhongThuocNhomCanLamSang" xml:space="preserve">
+    <value>Service {0} is not a subclinical service; nurse execution cannot be marked</value>
+  </data>
+  <data name="HisSereServ_ChuaNhapThoiGianThucHienYLenh" xml:space="preserve">
+    <value>Execution time of service {0} has not been entered</value>
+  </data>
+  <data name="HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh" xml:space="preserve">
+    <value>Execution time of service {0} must not be earlier than the order time ({1})</value>
+  </data>
+  <data name="HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai" xml:space="preserve">
+    <value>Execution time of service {0} must not be later than the current time</value>
+  </data>
+  <data name="CongMuaSam_KhongChoPhepThucHien" xml:space="preserve">
+    <value>The procurement portal does not allow this action on receipt {0}: {1}</value>
+  </data>
+  <data name="CongMuaSam_KhongKetNoiDuoc" xml:space="preserve">
+    <value>Cannot connect to the procurement portal to check receipt {0}, please try again later</value>
+  </data>
+  <data name="CongMuaSam_HuyChungTuThatBai" xml:space="preserve">
+    <value>The procurement portal could not cancel the document of receipt {0}: {1}</value>
+  </data>
+  <data name="HisImpMest_PhieuNhapNccNhieuQuyetDinhHopDong" xml:space="preserve">
+    <value>A supplier import receipt may only contain goods of one bid decision and one contract. The receipt has: {0}</value>
+  </data>
+  <data name="HisServiceReq_YLenhDaKySoKhongChoPhepXoa" xml:space="preserve">
+    <value>Service request {0} has been digitally signed in the electronic medical record; only the requester or creator can delete it</value>
+  </data>
+  <data name="HisServiceReq_KhongKiemTraDuocVanBanKySo" xml:space="preserve">
+    <value>Could not check the digitally signed documents of service request {0} in the electronic medical record, please try again</value>
+  </data>
+</root>

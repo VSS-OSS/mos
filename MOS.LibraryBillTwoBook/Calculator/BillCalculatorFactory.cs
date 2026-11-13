@@ -1,0 +1,31 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace MOS.LibraryBillTwoBook.Calculator
+{
+    public static class BillCalculatorFactory
+    {
+        public static IBillTwoBookCalculator Create(
+            int billOption)
+        {
+            switch (billOption)
+            {
+                case 1: //CTO_TW
+                    return new CtoTWCalculator();
+                case 2: //HCM_115
+                    return new Hcm115Calculator();
+                case 3: //QBH_CUBA
+                    return new QbhCubaCalculator();
+                case 4: //NTP
+                    return new NtpCalculator();
+                case 5: //HCM_115_NQ399 - BVND 115: tach tien theo BILL_OPTION cua dich vu (viec 54227)
+                    return new Hcm115Nq399Calculator();
+                default:
+                    throw new Exception("Khong lay duoc cau hinh thanh toan hai so");
+            }
+        }
+    }
+}

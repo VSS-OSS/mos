@@ -1,0 +1,92 @@
+﻿using Inventec.Common.Logging;
+using Inventec.Core;
+using MOS.EFMODEL.DataModels;
+using MOS.MANAGER.Base;
+using MOS.MANAGER.HisRestRetrType;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MOS.MANAGER.HisDebateTemp
+{
+    partial class HisDebateTempTruncate : BusinessBase
+    {
+        internal HisDebateTempTruncate()
+            : base()
+        {
+
+        }
+
+        internal HisDebateTempTruncate(CommonParam paramTruncate)
+            : base(paramTruncate)
+        {
+
+        }
+
+        internal bool Truncate(long id)
+        {
+            bool result = false;
+            try
+            {
+                bool valid = true;
+                HisDebateTempCheck checker = new HisDebateTempCheck(param);
+                HIS_DEBATE_TEMP raw = null;
+                valid = valid && checker.VerifyId(id, ref raw);
+                valid = valid && checker.IsUnLock(raw);
+                valid = valid && checker.CheckConstraint(id);
+                if (valid)
+                {
+                    List<string> sqls = new List<string>();
+                    string sqlDebateInvite = DAOWorker.SqlDAO.AddInClause(new List<long> { id },"DELETE HIS_DEBATE_INVITE_USER WHERE %IN_CLAUSE%","DEBATE_TEMP_ID");
+                    string sqlDebateUser = DAOWorker.SqlDAO.AddInClause(new List<long> { id },"DELETE HIS_DEBATE_USER WHERE %IN_CLAUSE%","DEBATE_TEMP_ID");
+                    string sqlDebateTemp = DAOWorker.SqlDAO.AddInClause(new List<long> { id },"DELETE HIS_DEBATE_TEMP WHERE %IN_CLAUSE%","ID");
+                    sqls.Add(sqlDebateInvite);
+                    sqls.Add(sqlDebateUser);
+                    sqls.Add(sqlDebateTemp);
+
+                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    {
+                        throw new Exception("Xoa HIS_DEBATE_TEMP that bai");
+                    }
+                    result = true;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+                result = false;
+            }
+            return result;
+        }
+
+        internal bool TruncateList(List<HIS_DEBATE_TEMP> listData)
+        {
+            bool result = false;
+            try
+            {
+                bool valid = true;
+                valid = IsNotNullOrEmpty(listData);
+                HisDebateTempCheck checker = new HisDebateTempCheck(param);
+                foreach (var data in listData)
+                {
+                    valid = valid && IsNotNull(data) && IsGreaterThanZero(data.ID);
+                    valid = valid && checker.IsUnLock(data.ID);
+					valid = valid && checker.CheckConstraint(data.ID);
+                }
+                if (valid)
+                {
+                    result = DAOWorker.HisDebateTempDAO.TruncateList(listData);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+                result = false;
+            }
+            return result;
+        }
+    }
+}

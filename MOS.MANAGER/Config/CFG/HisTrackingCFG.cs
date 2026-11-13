@@ -1,0 +1,94 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace MOS.MANAGER.Config
+{
+    class HisTrackingCFG
+    {
+        private const string UpdateTreatmentIcdCFG = "HIS.Desktop.Plugins.TrackingCreate.UpdateTreatmentIcd";
+        private const string SERVICE_REQ_ICD_OPTION_CFG = "HIS.HIS_TRACKING.SERVICE_REQ_ICD_OPTION";
+        private const string READ_ONLY_SHEET_ORDER_CFG = "MOS.HIS_TRACKING.IS_READ_ONLY_SHEET_ORDER";
+        private const string CREATE_FOR_EXAM_DEPARTMENT_CFG = "MOS.HIS_TRACKING.CREATE_FOR_EXAM_DEPARTMENT";
+
+        private static bool? isCreateForExamDepartment;
+        public static bool IS_CREATE_FOR_EXAM_DEPARTMENT
+        {
+            get
+            {
+                if (!isCreateForExamDepartment.HasValue)
+                {
+                    isCreateForExamDepartment = ConfigUtil.GetIntConfig(CREATE_FOR_EXAM_DEPARTMENT_CFG) == 1;
+                }
+                return isCreateForExamDepartment.Value;
+            }
+            set
+            {
+                updateTreatmentIcd = value;
+            }
+        }
+
+        private static bool? isReadOnlySheetOrder;
+        public static bool IS_READ_ONLY_SHEET_ORDER
+        {
+            get
+            {
+                if (!isReadOnlySheetOrder.HasValue)
+                {
+                    isReadOnlySheetOrder = ConfigUtil.GetIntConfig(READ_ONLY_SHEET_ORDER_CFG) == 1;
+                }
+                return isReadOnlySheetOrder.Value;
+            }
+            set
+            {
+                updateTreatmentIcd = value;
+            }
+        }
+
+        private static bool? updateTreatmentIcd;
+        public static bool UpdateTreatmentIcd
+        {
+            get
+            {
+                if (!updateTreatmentIcd.HasValue)
+                {
+                    updateTreatmentIcd = ConfigUtil.GetIntConfig(UpdateTreatmentIcdCFG) == 1;
+                }
+                return updateTreatmentIcd.Value;
+            }
+            set
+            {
+                updateTreatmentIcd = value;
+            }
+        }
+
+        private static bool? ServiceReqIcdOption;
+        public static bool SERVICE_REQ_ICD_OPTION
+        {
+            get
+            {
+                if (!ServiceReqIcdOption.HasValue)
+                {
+                    ServiceReqIcdOption = ConfigUtil.GetIntConfig(SERVICE_REQ_ICD_OPTION_CFG) == 1;
+                }
+                return ServiceReqIcdOption.Value;
+            }
+            set
+            {
+                ServiceReqIcdOption = value;
+            }
+        }
+
+
+        public static void Reload()
+        {
+            updateTreatmentIcd = ConfigUtil.GetIntConfig(UpdateTreatmentIcdCFG) == 1;
+            ServiceReqIcdOption = ConfigUtil.GetIntConfig(SERVICE_REQ_ICD_OPTION_CFG) == 1;
+            isReadOnlySheetOrder = ConfigUtil.GetIntConfig(READ_ONLY_SHEET_ORDER_CFG) == 1;
+            isCreateForExamDepartment = ConfigUtil.GetIntConfig(CREATE_FOR_EXAM_DEPARTMENT_CFG) == 1;
+
+        }
+    }
+}

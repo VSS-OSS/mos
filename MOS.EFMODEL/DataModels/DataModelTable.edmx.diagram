@@ -1,0 +1,1718 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="533e589b42d4433998e6e5d456919d32" Name="Diagram1">
+        <EntityTypeShape EntityType="DataModels.BK_DISE_DETA_RESU_20261012" Width="1.5" PointX="2.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCIDENT_BODY_PART" Width="1.5" PointX="14" PointY="918.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCIDENT_CARE" Width="1.5" PointX="14" PointY="932.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCIDENT_HELMET" Width="1.5" PointX="14" PointY="1012" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCIDENT_HURT" Width="1.5" PointX="16.25" PointY="971.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCIDENT_HURT_TYPE" Width="1.5" PointX="14" PointY="1016.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCIDENT_LOCATION" Width="1.5" PointX="14" PointY="1020.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCIDENT_POISON" Width="1.5" PointX="14" PointY="1025" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCIDENT_RESULT" Width="1.5" PointX="14" PointY="1029.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCIDENT_VEHICLE" Width="1.5" PointX="14" PointY="1033.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACCOUNT_BOOK" Width="1.5" PointX="40.25" PointY="881.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACIN_INTERACTIVE" Width="1.5" PointX="27.25" PointY="892.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ACTIVE_INGREDIENT" Width="1.5" PointX="22.75" PointY="865" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ADR" Width="1.5" PointX="10.5" PointY="959" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ADR_MEDICINE_TYPE" Width="1.5" PointX="15.75" PointY="960.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_AGE_TYPE" Width="1.5" PointX="65.75" PointY="911.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ALERT" Width="1.5" PointX="16.25" PointY="938.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ALERT_DEPARTMENT" Width="1.5" PointX="13.25" PointY="907" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ALERT_RECEIVE" Width="1.5" PointX="24.5" PointY="939.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ALLERGENIC" Width="1.5" PointX="18.75" PointY="966.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ALLERGY_CARD" Width="1.5" PointX="10.5" PointY="967.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANCILLARY_SERV_PATY" Width="1.5" PointX="30.5" PointY="945.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTIBIOTIC_MICROBI" Width="1.5" PointX="21.5" PointY="997.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTIBIOTIC_NEW_REG" Width="1.5" PointX="32.5" PointY="978.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTIBIOTIC_OLD_REG" Width="1.5" PointX="21.5" PointY="1002.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTIBIOTIC_REQUEST" Width="1.5" PointX="19.25" PointY="973.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTICIPATE" Width="1.5" PointX="19.25" PointY="938.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTICIPATE_BLTY" Width="1.5" PointX="27.5" PointY="932.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTICIPATE_MATY" Width="1.5" PointX="30.5" PointY="938.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTICIPATE_METY" Width="1.5" PointX="30.5" PointY="932.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTIGEN" Width="1.5" PointX="4.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ANTIGEN_METY" Width="1.5" PointX="12.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_APPOINTMENT" Width="1.5" PointX="5.25" PointY="925.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_APPOINTMENT_PERIOD" Width="1.5" PointX="3" PointY="928.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_APPOINTMENT_SERV" Width="1.5" PointX="10.5" PointY="977" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_AREA" Width="1.5" PointX="13.25" PointY="942.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ASSESSMENT_MEMBER" Width="1.5" PointX="28.75" PointY="1000.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ASSESSMENT_OBJECT" Width="1.5" PointX="24.25" PointY="1003.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ASSIGN_REASON" Width="1.5" PointX="49.75" PointY="1020.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ATC" Width="1.5" PointX="6.75" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ATC_GROUP" Width="1.5" PointX="8.75" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_AWARENESS" Width="1.5" PointX="22.25" PointY="912.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BABY" Width="1.5" PointX="21.5" PointY="970.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BANK" Width="1.5" PointX="40.25" PointY="891.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BANK_OAUTH" Width="1.5" PointX="12.75" PointY="10.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BCS_MATY_REQ_DT" Width="1.5" PointX="62.5" PointY="992.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BCS_MATY_REQ_REQ" Width="1.5" PointX="41" PointY="995.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BCS_METY_REQ_DT" Width="1.5" PointX="84.5" PointY="982.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BCS_METY_REQ_REQ" Width="1.5" PointX="55" PointY="913.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BED" Width="1.5" PointX="49.25" PointY="906.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BED_BSTY" Width="1.5" PointX="52.5" PointY="914.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BED_LOG" Width="1.5" PointX="60.25" PointY="989.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BED_ROOM" Width="1.5" PointX="44.75" PointY="901.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BED_TYPE" Width="1.5" PointX="47" PointY="907.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BHYT_BLACKLIST" Width="1.5" PointX="14.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BHYT_PARAM" Width="1.5" PointX="14.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BHYT_WHITELIST" Width="1.5" PointX="62.75" PointY="903.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BID" Width="1.5" PointX="54.5" PointY="898.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BID_BLOOD_TYPE" Width="1.5" PointX="44.75" PointY="946.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BID_FORM" Width="1.5" PointX="14.75" PointY="15.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BID_MATERIAL_TYPE" Width="1.5" PointX="50.75" PointY="936.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BID_MATY_ADJUST" Width="1.5" PointX="68" PointY="939.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BID_MEDICINE_TYPE" Width="1.5" PointX="53.75" PointY="924" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BID_METY_ADJUST" Width="1.5" PointX="68" PointY="919.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BID_TYPE" Width="1.5" PointX="52.25" PointY="900.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BILL_FUND" Width="1.5" PointX="18" PointY="1068.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BILL_GOODS" Width="1.5" PointX="59.5" PointY="1057.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BIRTH_CERT_BOOK" Width="1.5" PointX="19.25" PointY="998.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLOOD" Width="1.5" PointX="75.75" PointY="960" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLOOD_ABO" Width="1.5" PointX="61.25" PointY="1023.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLOOD_GIVER" Width="1.5" PointX="63.5" PointY="974.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLOOD_GROUP" Width="1.5" PointX="31.25" PointY="911.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLOOD_RH" Width="1.5" PointX="61.25" PointY="1052" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLOOD_TYPE" Width="1.5" PointX="33.5" PointY="936.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLOOD_VOLUME" Width="1.5" PointX="61.25" PointY="1066.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLTY_PREPARATIONS" Width="1.5" PointX="33.5" PointY="905.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLTY_SERVICE" Width="1.5" PointX="47.75" PointY="944.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BLTY_VOLUME" Width="1.5" PointX="47.75" PointY="933.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BODY_PART" Width="1.5" PointX="77" PointY="1023.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BORN_POSITION" Width="1.5" PointX="19.25" PointY="917.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BORN_RESULT" Width="1.5" PointX="19.25" PointY="1052" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BORN_TYPE" Width="1.5" PointX="19.25" PointY="1056.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BRANCH" Width="1.5" PointX="0.75" PointY="934.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_BRANCH_TIME" Width="1.5" PointX="3" PointY="933.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CACHE_MONITOR" Width="1.5" PointX="16.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CANCEL_REASON" Width="1.5" PointX="13.5" PointY="1052.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARD" Width="1.5" PointX="65" PointY="922.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARE" Width="1.5" PointX="24.5" PointY="963" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARE_DETAIL" Width="1.5" PointX="32.75" PointY="973.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARE_LEVEL" Width="1.5" PointX="6" PointY="920.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARE_SUM" Width="1.5" PointX="13.25" PointY="980.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARE_TEMP" Width="1.5" PointX="24.5" PointY="908.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARE_TEMP_DETAIL" Width="1.5" PointX="33.75" PointY="913.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARE_TYPE" Width="1.5" PointX="30.5" PointY="916.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CAREER" Width="1.5" PointX="60.5" PointY="908.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CAREER_TITLE" Width="1.5" PointX="16.75" PointY="10.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARER_CARD" Width="1.5" PointX="24.5" PointY="931.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARER_CARD_BORROW" Width="1.5" PointX="10.5" PointY="982.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARO_ACCOUNT_BOOK" Width="1.5" PointX="50" PointY="913.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CARO_DEPARTMENT" Width="1.5" PointX="53" PointY="919.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CASHIER_ADD_CONFIG" Width="1.5" PointX="56" PointY="919.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CASHIER_ROOM" Width="1.5" PointX="44.75" PointY="912.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CASHOUT" Width="1.5" PointX="13.5" PointY="1070.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CO_TREATMENT" Width="1.5" PointX="27.5" PointY="956" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CONFIG" Width="1.5" PointX="10.75" PointY="16.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CONFIG_BK" Width="1.5" PointX="16.75" PointY="15.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CONFIG_GROUP" Width="1.5" PointX="17.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CONSULT_PACKAGE" Width="1.5" PointX="23.75" PointY="998.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CONSULT_RESULT_TYPE" Width="1.5" PointX="16.25" PointY="1002.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CONSULTATION_REG" Width="1.5" PointX="6" PointY="938.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CONTACT" Width="1.5" PointX="76.25" PointY="941.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CONTACT_POINT" Width="1.5" PointX="74" PointY="932.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CONTRAINDICATION" Width="1.5" PointX="18.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CURRENCY" Width="1.5" PointX="15.75" PointY="1093.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CUSTOMER_SOURCE" Width="1.5" PointX="12.75" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_CUSTOMER_SOURCE_DT" Width="1.5" PointX="15" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DATA_STORE" Width="1.5" PointX="59.75" PointY="942.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DB_LOG" Width="1.5" PointX="5.75" PointY="18.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEATH_CAUSE" Width="1.5" PointX="7.75" PointY="18.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEATH_CERT_BOOK" Width="1.5" PointX="3" PointY="944.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEATH_WITHIN" Width="1.5" PointX="57" PointY="902.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEBATE" Width="1.5" PointX="16.25" PointY="982.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEBATE_EKIP_USER" Width="1.5" PointX="18.5" PointY="954.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEBATE_INVITE_USER" Width="1.5" PointX="24.5" PointY="949.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEBATE_REASON" Width="1.5" PointX="14" PointY="1038.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEBATE_TEMP" Width="1.5" PointX="13.25" PointY="923.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEBATE_TYPE" Width="1.5" PointX="14" PointY="1042.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEBATE_USER" Width="1.5" PointX="27.5" PointY="949.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEBT_GOODS" Width="1.5" PointX="21" PointY="1067" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEPA_PATIENT_TYPE" Width="1.5" PointX="16.25" PointY="933.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEPARTMENT" Width="1.5" PointX="11" PointY="929.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEPARTMENT_EXPE_MATY" Width="1.5" PointX="55" PointY="964" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEPARTMENT_TRAN" Width="1.5" PointX="24.25" PointY="978.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEPOSIT_REASON" Width="1.5" PointX="18.75" PointY="10.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DEPOSIT_REQ" Width="1.5" PointX="19.25" PointY="986.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DESK" Width="1.5" PointX="15.5" PointY="927.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DHST" Width="1.5" PointX="35.5" PointY="970.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DIET" Width="1.5" PointX="18.75" PointY="15.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DIIM_TYPE" Width="1.5" PointX="20" PointY="904.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DISEASE_DETAIL" Width="1.5" PointX="58.75" PointY="1021.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DISEASE_DETAIL_RESULT" Width="1.5" PointX="61" PointY="984.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DISEASE_RELATION" Width="1.5" PointX="55" PointY="1107.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DISEASE_TYPE" Width="1.5" PointX="56.5" PointY="1021" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DISPENSE" Width="1.5" PointX="47" PointY="978.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DISPENSE_TYPE" Width="1.5" PointX="44.75" PointY="995.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DOC_HOLD_TYPE" Width="1.5" PointX="19.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DOCUMENT_BOOK" Width="1.5" PointX="3" PointY="1031.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DOSAGE_FORM" Width="1.5" PointX="20.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DRUG_INTERVENTION" Width="1.5" PointX="54.25" PointY="1021.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_DRUG_USE_ANALYSIS" Width="1.5" PointX="20.75" PointY="10.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ECDS_DISEASE_CASE" Width="1.5" PointX="12.75" PointY="20.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EINVOICE_TYPE" Width="1.5" PointX="38" PointY="881.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EKIP" Width="1.5" PointX="71.75" PointY="982.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EKIP_PLAN" Width="1.5" PointX="49.75" PointY="1025" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EKIP_PLAN_USER" Width="1.5" PointX="67.5" PointY="1014.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EKIP_TEMP" Width="1.5" PointX="13.25" PointY="937.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EKIP_TEMP_USER" Width="1.5" PointX="15.5" PointY="945.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EKIP_USER" Width="1.5" PointX="18.25" PointY="945" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMERGENCY_WTIME" Width="1.5" PointX="14.75" PointY="20.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMOTIONLESS_METHOD" Width="1.5" PointX="79" PointY="946.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMOTIONLESS_RESULT" Width="1.5" PointX="79" PointY="952.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMPLOYEE" Width="1.5" PointX="13.25" PointY="947.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMPLOYEE_SCHEDULE" Width="1.5" PointX="20.75" PointY="16.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMR_COVER_CONFIG" Width="1.5" PointX="44.75" PointY="1010.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMR_COVER_TYPE" Width="1.5" PointX="6" PointY="945.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMR_DOCUMENT_STT" Width="1.5" PointX="28" PointY="1020.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMR_FORM" Width="1.5" PointX="16.75" PointY="20.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMTE_MATERIAL_TYPE" Width="1.5" PointX="47.75" PointY="949.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EMTE_MEDICINE_TYPE" Width="1.5" PointX="53.75" PointY="948" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EQUIPMENT_SET" Width="1.5" PointX="52" PointY="1087.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EQUIPMENT_SET_MATY" Width="1.5" PointX="47.75" PointY="928.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EVENTS_CAUSES_DEATH" Width="1.5" PointX="32.5" PointY="960" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXAM_SCHEDULE" Width="1.5" PointX="44.75" PointY="931.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXAM_SERE_DIRE" Width="1.5" PointX="57.25" PointY="1039.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXAM_SERVICE_TEMP" Width="1.5" PointX="13.25" PointY="961.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXE_SERVICE_MODULE" Width="1.5" PointX="20" PointY="908.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXECUTE_GROUP" Width="1.5" PointX="49.75" PointY="1029.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXECUTE_ROLE" Width="1.5" PointX="64.25" PointY="1003" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXECUTE_ROLE_USER" Width="1.5" PointX="66.5" PointY="1010.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXECUTE_ROOM" Width="1.5" PointX="44.75" PointY="936.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXME_REASON_CFG" Width="1.5" PointX="26.75" PointY="1089.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_BLTY_SERVICE" Width="1.5" PointX="37.75" PointY="981.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEDIMATE_USED" Width="1.5" PointX="21.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST" Width="1.5" PointX="31.5" PointY="998.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_BLOOD" Width="1.5" PointX="49.25" PointY="1002" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_BLTY_REQ" Width="1.5" PointX="37.75" PointY="987.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_DELETED" Width="1.5" PointX="0.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_MATERIAL" Width="1.5" PointX="54.25" PointY="997.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_MATY_REQ" Width="1.5" PointX="38.75" PointY="969.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_MEDICINE" Width="1.5" PointX="76.25" PointY="974.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_METY_REQ" Width="1.5" PointX="52.75" PointY="978.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_REASON" Width="1.5" PointX="29.25" PointY="1007.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_STT" Width="1.5" PointX="29.25" PointY="1025.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_TEMPLATE" Width="1.5" PointX="49.75" PointY="1033.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_TYPE" Width="1.5" PointX="29.25" PointY="1029.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXP_MEST_USER" Width="1.5" PointX="33.75" PointY="1015.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXPIRED_DATE_CFG" Width="1.5" PointX="2.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EXRO_ROOM" Width="1.5" PointX="47" PointY="922.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_EYE_SURGRY_DESC" Width="1.5" PointX="79" PointY="891.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_FILE_TYPE" Width="1.5" PointX="22.25" PointY="1023.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_FILM_SIZE" Width="1.5" PointX="20" PointY="922.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_FINANCE_PERIOD" Width="1.5" PointX="3" PointY="1037.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_FORM_TYPE_CFG" Width="1.5" PointX="7.75" PointY="8.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_FORM_TYPE_CFG_DATA" Width="1.5" PointX="10" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_FUEX_TYPE" Width="1.5" PointX="20" PointY="927" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_FUND" Width="1.5" PointX="6" PointY="951" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_FUND_ALLOCATION" Width="1.5" PointX="10.5" PointY="989.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_FUND_ALLOCATION_DT" Width="1.5" PointX="12.75" PointY="1005.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_GENDER" Width="1.5" PointX="60.5" PointY="902.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_GFR_ALERT_LOG" Width="1.5" PointX="57.25" PointY="1001.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_GOODS_TYPE" Width="1.5" PointX="52.75" PointY="1101.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HEALTH_EXAM_RANK" Width="1.5" PointX="49.75" PointY="1039.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HEALTH_VACCINATION" Width="1.5" PointX="65" PointY="996.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HEIN_APPROVAL" Width="1.5" PointX="21.5" PointY="961.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HEIN_PATIENT_TYPE" Width="1.5" PointX="22.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HEIN_SERVICE_TYPE" Width="1.5" PointX="20" PointY="898.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HEMODIALYSIS_SCHEDULE" Width="1.5" PointX="9.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HIV_GROUP_PATIENT" Width="1.5" PointX="22.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HIV_TREATMENT" Width="1.5" PointX="10.5" PointY="1090.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HOLD_RETURN" Width="1.5" PointX="21.5" PointY="989" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HOLIDAY_POLICIES" Width="1.5" PointX="11" PointY="899.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HORE_DHTY" Width="1.5" PointX="22.75" PointY="16.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HORE_HANDOVER" Width="1.5" PointX="59.75" PointY="949.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HORE_HANDOVER_STT" Width="1.5" PointX="57.5" PointY="897.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HORE_HOHA" Width="1.5" PointX="18.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HOSPITALIZE_REASON" Width="1.5" PointX="20.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_HTU" Width="1.5" PointX="37.25" PointY="919.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ICD" Width="1.5" PointX="68" PointY="903" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ICD_CM" Width="1.5" PointX="20" PointY="891.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ICD_GROUP" Width="1.5" PointX="65.75" PointY="907" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ICD_SERVICE" Width="1.5" PointX="33.5" PointY="929.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ICD_SKIN_PATHOLOGY" Width="1.5" PointX="22.75" PointY="21.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST" Width="1.5" PointX="55.25" PointY="971.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_BLOOD" Width="1.5" PointX="79" PointY="973.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_MATE_REQ" Width="1.5" PointX="66" PointY="974.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_MATERIAL" Width="1.5" PointX="65.5" PointY="966" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_MEDI_REQ" Width="1.5" PointX="83.5" PointY="972.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_MEDICINE" Width="1.5" PointX="83.5" PointY="957.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_PAY" Width="1.5" PointX="71" PointY="948.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_PROPOSE" Width="1.5" PointX="52.75" PointY="955.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_STT" Width="1.5" PointX="23.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_TYPE" Width="1.5" PointX="53" PointY="877" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_TYPE_USER" Width="1.5" PointX="55.25" PointY="874.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_MEST_USER" Width="1.5" PointX="66.5" PointY="980.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_SOURCE" Width="1.5" PointX="54.5" PointY="892.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_USER_TEMP" Width="1.5" PointX="67.25" PointY="1020.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_IMP_USER_TEMP_DT" Width="1.5" PointX="69.5" PointY="1006.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_INFUSION" Width="1.5" PointX="32.5" PointY="985.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_INFUSION_SUM" Width="1.5" PointX="24.25" PointY="986.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_INTERACTION_REASON" Width="1.5" PointX="4.75" PointY="23.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_INTERACTIVE_GRADE" Width="1.5" PointX="25" PointY="921.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_INVOICE" Width="1.5" PointX="15.75" PointY="538.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_INVOICE_BOOK" Width="1.5" PointX="0.75" PointY="6" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_INVOICE_DETAIL" Width="1.5" PointX="18" PointY="538" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_INVOICE_PRINT" Width="1.5" PointX="18" PointY="543.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK" Width="1.5" PointX="21.5" PointY="917.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_ACCESS" Width="1.5" PointX="15.5" PointY="952.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_CONTRACT" Width="1.5" PointX="19.25" PointY="931.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_DRIVER" Width="1.5" PointX="54.25" PointY="1026.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_DRIVER_CAR" Width="1.5" PointX="54.25" PointY="1044.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_GENERAL" Width="1.5" PointX="49.75" PointY="959.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_MENTAL" Width="1.5" PointX="54.25" PointY="1034.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_PRO_DRIVER" Width="1.5" PointX="56.25" PointY="1034.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_NUMBER" Width="1.5" PointX="6.75" PointY="23.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_OCCUPATIONAL" Width="1.5" PointX="41.75" PointY="964.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_OTHER" Width="1.5" PointX="54.25" PointY="1065" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_OVER_EIGHTEEN" Width="1.5" PointX="54.25" PointY="1074.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_PERIOD_DRIVER" Width="1.5" PointX="60.25" PointY="1031.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_PROFILE" Width="1.5" PointX="68" PointY="989" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_RELATION" Width="1.5" PointX="70.25" PointY="1000.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_SERVICE" Width="1.5" PointX="44.75" PointY="920.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_SYNC" Width="1.5" PointX="24.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_SYT_HCM" Width="1.5" PointX="56.5" PointY="1071" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_UNDER_EIGHTEEN" Width="1.5" PointX="54.25" PointY="1120.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_UNDER_SIX" Width="1.5" PointX="54.25" PointY="1137.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_KSK_UNEI_VATY" Width="1.5" PointX="56.5" PointY="1126.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_LICENSE_CLASS" Width="1.5" PointX="58" PointY="1044.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_LOCATION_NODE" Width="1.5" PointX="74.75" PointY="947.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_LOCATION_STORE" Width="1.5" PointX="57.5" PointY="907.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MACHINE" Width="1.5" PointX="44.75" PointY="963.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MACHINE_INSPECTION" Width="1.5" PointX="47" PointY="966" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MACHINE_SERV_MATY" Width="1.5" PointX="59" PointY="956.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MANUFACTURER" Width="1.5" PointX="37.25" PointY="913.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MATERIAL" Width="1.5" PointX="50.75" PointY="920.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MATERIAL_BEAN" Width="1.5" PointX="67.5" PointY="955.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MATERIAL_MATERIAL" Width="1.5" PointX="53" PointY="907.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MATERIAL_PATY" Width="1.5" PointX="65" PointY="916.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MATERIAL_TYPE" Width="1.5" PointX="36.5" PointY="930.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MATERIAL_TYPE_MAP" Width="1.5" PointX="34.25" PointY="919.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MATY_MATY" Width="1.5" PointX="38.75" PointY="976.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_CONTRACT_MATY" Width="1.5" PointX="68" PointY="945.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_CONTRACT_METY" Width="1.5" PointX="71" PointY="932.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_ORG" Width="1.5" PointX="24.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_REACT" Width="1.5" PointX="32.5" PointY="966.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_REACT_SUM" Width="1.5" PointX="27.25" PointY="962.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_REACT_TYPE" Width="1.5" PointX="30.25" PointY="921" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_RECORD" Width="1.5" PointX="77" PointY="930.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_RECORD_BORROW" Width="1.5" PointX="79.25" PointY="938" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_RECORD_TYPE" Width="1.5" PointX="74.75" PointY="910.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_STOCK" Width="1.5" PointX="44.75" PointY="973.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_STOCK_BLTY" Width="1.5" PointX="47" PointY="971.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_STOCK_EXTY" Width="1.5" PointX="47" PointY="984.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_STOCK_IMTY" Width="1.5" PointX="52" PointY="985.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_STOCK_MATY" Width="1.5" PointX="58" PointY="962.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_STOCK_METY" Width="1.5" PointX="58" PointY="968.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDI_STOCK_PERIOD" Width="1.5" PointX="47" PointY="1013.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICAL_ASSESSMENT" Width="1.5" PointX="26.5" PointY="979" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICAL_CONTRACT" Width="1.5" PointX="54.5" PointY="883.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE" Width="1.5" PointX="56.75" PointY="933" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_BEAN" Width="1.5" PointX="86.5" PointY="961.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_GROUP" Width="1.5" PointX="37.25" PointY="907.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_INTERACTIVE" Width="1.5" PointX="27.25" PointY="969.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_LINE" Width="1.5" PointX="37.25" PointY="958.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_MATERIAL" Width="1.5" PointX="68" PointY="933.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_MEDICINE" Width="1.5" PointX="59" PointY="914.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_PATY" Width="1.5" PointX="71" PointY="943.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_SERVICE" Width="1.5" PointX="24.75" PointY="17.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_TYPE" Width="1.5" PointX="39.5" PointY="925.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_TYPE_ACIN" Width="1.5" PointX="44.75" PointY="926.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_TYPE_ROOM" Width="1.5" PointX="44.75" PointY="953.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_TYPE_TUT" Width="1.5" PointX="56.75" PointY="925.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEDICINE_USE_FORM" Width="1.5" PointX="37.25" PointY="963.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEMA_GROUP" Width="1.5" PointX="37.25" PointY="902.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MESSAGE" Width="1.5" PointX="24.75" PointY="23.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_INVE_USER" Width="1.5" PointX="54.5" PointY="1015.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_INVENTORY" Width="1.5" PointX="49.25" PointY="1016.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_MATY_DEPA" Width="1.5" PointX="62" PointY="955.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_METY_DEPA" Width="1.5" PointX="62" PointY="943.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_METY_UNIT" Width="1.5" PointX="63" PointY="961.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_PATIENT_TYPE" Width="1.5" PointX="47" PointY="990.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_PATY_SUB" Width="1.5" PointX="58" PointY="989.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_PATY_TRTY" Width="1.5" PointX="47" PointY="1032.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_PERIOD_BLOOD" Width="1.5" PointX="82" PointY="993.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_PERIOD_BLTY" Width="1.5" PointX="58.25" PointY="977" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_PERIOD_MATE" Width="1.5" PointX="61" PointY="971.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_PERIOD_MATY" Width="1.5" PointX="58.25" PointY="983" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_PERIOD_MEDI" Width="1.5" PointX="61" PointY="977.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_PERIOD_METY" Width="1.5" PointX="60.25" PointY="965.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MEST_ROOM" Width="1.5" PointX="63" PointY="965.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_METY_MATY" Width="1.5" PointX="44" PointY="958.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_METY_METY" Width="1.5" PointX="50" PointY="953.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_METY_PRODUCT" Width="1.5" PointX="41.75" PointY="990.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MILITARY_RANK" Width="1.5" PointX="60.5" PointY="897.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MIMS_ALLERGY_MAPPING" Width="1.5" PointX="25" PointY="955.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MIMS_INTERACTION_LOG" Width="1.5" PointX="71" PointY="986.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MIMS_MAPPING" Width="1.5" PointX="56.75" PointY="951.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MIMS_PATIENT_PROFILE" Width="1.5" PointX="18.5" PointY="961" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MIXED_MEDICINE" Width="1.5" PointX="41.75" PointY="957" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MR_CHECK_ITEM" Width="1.5" PointX="33.25" PointY="1049.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MR_CHECK_ITEM_TYPE" Width="1.5" PointX="31" PointY="1049.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MR_CHECK_SUMMARY" Width="1.5" PointX="27.25" PointY="988.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_MR_CHECKLIST" Width="1.5" PointX="35.5" PointY="989.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_NEXT_TREA_INTR" Width="1.5" PointX="25.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_NONE_MEDI_SERVICE" Width="1.5" PointX="55" PointY="1100.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_NUM_ORDER_BLOCK" Width="1.5" PointX="47" PointY="1051.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_NUM_ORDER_ISSUE" Width="1.5" PointX="49.25" PointY="1051" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_OBEY_CONTRAINDI" Width="1.5" PointX="29.25" PointY="976.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ORDINAL" Width="1.5" PointX="14.75" PointY="25.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ORDINAL_REUSE" Width="1.5" PointX="26.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_OTHER_PAY_SOURCE" Width="1.5" PointX="6.5" PointY="901.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_OVERDOSE_REASON" Width="1.5" PointX="26.75" PointY="10.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_OWE_TYPE" Width="1.5" PointX="6" PointY="955.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PAAN_LIQUID" Width="1.5" PointX="49.75" PointY="1043.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PAAN_POSITION" Width="1.5" PointX="49.75" PointY="1057" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PACKAGE" Width="1.5" PointX="20" PointY="885.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PACKAGE_DETAIL" Width="1.5" PointX="24.5" PointY="944.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PACKING_TYPE" Width="1.5" PointX="37.25" PointY="997" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT" Width="1.5" PointX="62.75" PointY="912.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_BANK_ACCOUNT" Width="1.5" PointX="71" PointY="925.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_CASE" Width="1.5" PointX="49.75" PointY="1061.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_CLASSIFY" Width="1.5" PointX="60.5" PointY="891.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_OBSERVATION" Width="1.5" PointX="49.25" PointY="994.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_PACKAGE" Width="1.5" PointX="71" PointY="917.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_PACKAGE_DT" Width="1.5" PointX="79.25" PointY="931.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_PROGRAM" Width="1.5" PointX="73" PointY="965.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_TYPE" Width="1.5" PointX="8.75" PointY="895.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_TYPE_ALLOW" Width="1.5" PointX="11" PointY="905.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_TYPE_ALTER" Width="1.5" PointX="26.75" PointY="1007.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_TYPE_ROOM" Width="1.5" PointX="64.75" PointY="943.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PATIENT_TYPE_SUB" Width="1.5" PointX="55.75" PointY="879" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PAY_FORM" Width="1.5" PointX="13.5" PointY="1075.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PAY_FORM_BANK_FEE" Width="1.5" PointX="15.75" PointY="1098.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PERIOD_DRIVER_DITY" Width="1.5" PointX="59.5" PointY="1083" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PERMISSION" Width="1.5" PointX="26.75" PointY="15.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PETROLEUM" Width="1.5" PointX="26.75" PointY="20.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PHARMACOLOGY" Width="1.5" PointX="20.5" PointY="866.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_POSITION" Width="1.5" PointX="60.5" PointY="886.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PREPARATIONS_BLOOD" Width="1.5" PointX="31.25" PointY="905.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PREPARE" Width="1.5" PointX="10.5" PointY="1148.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PREPARE_MATY" Width="1.5" PointX="26.75" PointY="25.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PREPARE_METY" Width="1.5" PointX="12.75" PointY="1149.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PRIORITY_TYPE" Width="1.5" PointX="49.75" PointY="1065.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PROCESSING_LOCK" Width="1.5" PointX="27.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PROCESSING_METHOD" Width="1.5" PointX="16.75" PointY="27.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PRODUCT_INFO" Width="1.5" PointX="41.75" PointY="1001.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PROGRAM" Width="1.5" PointX="62" PointY="1016.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_APPROVAL_STT" Width="1.5" PointX="18.75" PointY="27.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_CALENDAR" Width="1.5" PointX="13.25" PointY="986.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_CATASTROPHE" Width="1.5" PointX="79" PointY="999.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_CONDITION" Width="1.5" PointX="79" PointY="1004" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_GROUP" Width="1.5" PointX="20" PointY="879.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_GROUP_BEST" Width="1.5" PointX="27.5" PointY="944.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_HIGH_TECH" Width="1.5" PointX="79" PointY="1008.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_METHOD" Width="1.5" PointX="20" PointY="873.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_PRIORITY" Width="1.5" PointX="79" PointY="1012.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_PTTT_TABLE" Width="1.5" PointX="47" PointY="938.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_QC_NORMATION" Width="1.5" PointX="55" PointY="958.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_QC_TYPE" Width="1.5" PointX="29.25" PointY="1034.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_RATION_GROUP" Width="1.5" PointX="20" PointY="1023.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_RATION_SCHEDULE" Width="1.5" PointX="58" PointY="993.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_RATION_SUM" Width="1.5" PointX="65.75" PointY="936.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_RATION_SUM_STT" Width="1.5" PointX="63.5" PointY="907.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_RATION_TIME" Width="1.5" PointX="49.75" PointY="1070.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_RECEIVING_DETAIL" Width="1.5" PointX="10" PointY="1.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_RECEIVING_REPORT" Width="1.5" PointX="7.75" PointY="1.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_RECEPTION_ROOM" Width="1.5" PointX="44.75" PointY="1036.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_RECORD_INSPECTION_IMP" Width="1.5" PointX="10.5" PointY="1154.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REFECTORY" Width="1.5" PointX="44.75" PointY="1041.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REGIMEN_HIV" Width="1.5" PointX="20.75" PointY="27.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REGIMEN_TEMP" Width="1.5" PointX="13.25" PointY="992.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REGIMEN_TUBERCULOSIS" Width="1.5" PointX="2.75" PointY="28.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REGISTER_GATE" Width="1.5" PointX="13.25" PointY="997.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REGISTER_REQ" Width="1.5" PointX="73" PointY="957.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REHA_SUM" Width="1.5" PointX="10.5" PointY="1159.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REHA_TRAIN" Width="1.5" PointX="84.5" PointY="988.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REHA_TRAIN_TYPE" Width="1.5" PointX="80" PointY="1039.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REHA_TRAIN_UNIT" Width="1.5" PointX="77.75" PointY="1039.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REJECT_ALERT" Width="1.5" PointX="27.5" PointY="939.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REMUNERATION" Width="1.5" PointX="33.5" PointY="947.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REPAY_REASON" Width="1.5" PointX="13.5" PointY="1080.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REPORT_TYPE_CAT" Width="1.5" PointX="31.25" PointY="900.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_REST_RETR_TYPE" Width="1.5" PointX="30.5" PointY="950.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ROOM" Width="1.5" PointX="42.5" PointY="928.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ROOM_GROUP" Width="1.5" PointX="40.25" PointY="897" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ROOM_SARO" Width="1.5" PointX="52" PointY="991.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ROOM_TIME" Width="1.5" PointX="44.75" PointY="1051" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ROOM_TYPE" Width="1.5" PointX="40.25" PointY="901.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_ROOM_TYPE_MODULE" Width="1.5" PointX="42.5" PointY="901.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SALE" Width="1.5" PointX="18" PointY="1081.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SALE_PROFIT_CFG" Width="1.5" PointX="4.75" PointY="28.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SAMPLE_ROOM" Width="1.5" PointX="44.75" PointY="1056" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SARO_EXRO" Width="1.5" PointX="47" PointY="996.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_CHANGE_DEBT" Width="1.5" PointX="28.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_IS_WAIT_CHILD" Width="1.5" PointX="6.75" PointY="28.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_NMSE" Width="1.5" PointX="57.25" PointY="1030.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV" Width="1.5" PointX="74" PointY="971.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_BILL" Width="1.5" PointX="79.25" PointY="1025.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_DEBT" Width="1.5" PointX="76.25" PointY="1028" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_DEPOSIT" Width="1.5" PointX="82.25" PointY="1027.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_DISCOUNT" Width="1.5" PointX="79.25" PointY="979.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_EXT" Width="1.5" PointX="64.5" PointY="1016.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_FILE" Width="1.5" PointX="79.25" PointY="987.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_MATY" Width="1.5" PointX="78.25" PointY="966" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_PTTT" Width="1.5" PointX="81.25" PointY="958.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_PTTT_TEMP" Width="1.5" PointX="59.25" PointY="924.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_RATION" Width="1.5" PointX="60.25" PointY="998.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_REHA" Width="1.5" PointX="82.25" PointY="988.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_SUIN" Width="1.5" PointX="79.25" PointY="994" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_TEIN" Width="1.5" PointX="82.25" PointY="978.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_TEMP" Width="1.5" PointX="65.75" PointY="928" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERE_SERV_VIEX" Width="1.5" PointX="76.25" PointY="1090.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERV_SEGR" Width="1.5" PointX="44.75" PointY="989.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE" Width="1.5" PointX="22.25" PointY="922.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_CHANGE_REQ" Width="1.5" PointX="78.25" PointY="958.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_CONDITION" Width="1.5" PointX="24.5" PointY="1015.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_CONSULT" Width="1.5" PointX="18.5" PointY="992.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_DEFAULT_PATY" Width="1.5" PointX="27.5" PointY="927.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_EXCLUSIVE" Width="1.5" PointX="24.5" PointY="1028.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_FOLLOW" Width="1.5" PointX="24.5" PointY="1033.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_GROUP" Width="1.5" PointX="24.5" PointY="1039.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_HEIN" Width="1.5" PointX="30.5" PointY="925.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_MACHINE" Width="1.5" PointX="62" PointY="949.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_MATY" Width="1.5" PointX="50.75" PointY="948" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_METY" Width="1.5" PointX="41.75" PointY="921.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_NUM_ORDER" Width="1.5" PointX="58.75" PointY="919.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_PACKAGE" Width="1.5" PointX="24.5" PointY="1051.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_PATY" Width="1.5" PointX="34.75" PointY="959.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_RATI" Width="1.5" PointX="24.5" PointY="926.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_REQ" Width="1.5" PointX="52" PointY="996.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_REQ_MATY" Width="1.5" PointX="57.25" PointY="1009.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_REQ_METY" Width="1.5" PointX="60.25" PointY="1005.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_REQ_STT" Width="1.5" PointX="8.75" PointY="28.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_REQ_TYPE" Width="1.5" PointX="49.75" PointY="1075.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_RERE_TIME" Width="1.5" PointX="24.5" PointY="1060.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_RETY_CAT" Width="1.5" PointX="33.5" PointY="952.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_ROOM" Width="1.5" PointX="64.75" PointY="955.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_SAME" Width="1.5" PointX="24.5" PointY="1069.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_SPECIALITY" Width="1.5" PointX="36.5" PointY="925.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_TESA" Width="1.5" PointX="36.5" PointY="953.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_TYPE" Width="1.5" PointX="20" PointY="1027.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SERVICE_UNIT" Width="1.5" PointX="20" PointY="1033.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SESE_BILL_REPAY" Width="1.5" PointX="81.5" PointY="1056.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SESE_DEPO_REPAY" Width="1.5" PointX="84.5" PointY="1027.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SESE_PTTT_METHOD" Width="1.5" PointX="83.5" PointY="965.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SESE_TRANS_REQ" Width="1.5" PointX="76.25" PointY="1085.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SEVERE_ILLNESS_INFO" Width="1.5" PointX="30.25" PointY="957.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SKIN_SURGERY_DESC" Width="1.5" PointX="79" PointY="1017.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SOURCE_MEDICINE" Width="1.5" PointX="28.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SPECIALIST_EXAM" Width="1.5" PointX="70.25" PointY="955.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SPECIALITY" Width="1.5" PointX="40.25" PointY="905.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SPEED_UNIT" Width="1.5" PointX="28.75" PointY="14.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_STATION" Width="1.5" PointX="44.75" PointY="1083.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_STENT_CONCLUDE" Width="1.5" PointX="28.75" PointY="19.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_STOCK_DATA_ERROR" Width="1.5" PointX="65" PointY="948.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_STORAGE_CONDITION" Width="1.5" PointX="37.25" PointY="1001.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SUBCLINICAL_RS_ADD" Width="1.5" PointX="59.75" PointY="936" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SUIM_INDEX" Width="1.5" PointX="20" PointY="1041.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SUIM_INDEX_UNIT" Width="1.5" PointX="17.75" PointY="1042.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SUIM_SETY_SUIN" Width="1.5" PointX="33.5" PointY="924.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SUPPLIER" Width="1.5" PointX="52.25" PointY="882.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SUPPORT_REQUEST" Width="1.5" PointX="2.75" PointY="2" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SUPPORT_REQUEST_CMT" Width="1.5" PointX="5" PointY="1.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SUPPORT_REQUEST_FILE" Width="1.5" PointX="5" PointY="6.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SURG_QUOTA" Width="1.5" PointX="35.25" PointY="983.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SURG_QUOTA_DETAIL" Width="1.5" PointX="66.5" PointY="1004" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SURG_REMU_DETAIL" Width="1.5" PointX="86.5" PointY="977.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_SURG_REMUNERATION" Width="1.5" PointX="81.25" PointY="951.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TEST_INDEX" Width="1.5" PointX="53.75" PointY="936.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TEST_INDEX_GROUP" Width="1.5" PointX="51.5" PointY="895.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TEST_INDEX_RANGE" Width="1.5" PointX="68" PointY="925.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TEST_INDEX_UNIT" Width="1.5" PointX="51.5" PointY="871.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TEST_SAMPLE_TYPE" Width="1.5" PointX="49.75" PointY="1080.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TEST_TYPE" Width="1.5" PointX="20" PointY="1046.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TEXT_LIB" Width="1.5" PointX="13.25" PointY="1056.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRACKING" Width="1.5" PointX="30.25" PointY="983.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRACKING_TEMP" Width="1.5" PointX="13.25" PointY="1062.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRAN_PATI_FORM" Width="1.5" PointX="32" PointY="1038" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRAN_PATI_REASON" Width="1.5" PointX="32" PointY="1054.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRAN_PATI_TECH" Width="1.5" PointX="6" PointY="960.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRAN_PATI_TEMP" Width="1.5" PointX="34.25" PointY="994.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRANS_REQ" Width="1.5" PointX="10.5" PointY="1196.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRANSACTION" Width="1.5" PointX="15.75" PointY="1048.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRANSACTION_DISCOUNT" Width="1.5" PointX="18" PointY="1008.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRANSACTION_EXP" Width="1.5" PointX="33.75" PointY="1043.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRANSACTION_PAYFORM" Width="1.5" PointX="18" PointY="1061.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRANSACTION_REASON" Width="1.5" PointX="13.5" PointY="1085" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRANSACTION_TYPE" Width="1.5" PointX="13.5" PointY="1089.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRANSFUSION" Width="1.5" PointX="70.75" PointY="968.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TRANSFUSION_SUM" Width="1.5" PointX="68.5" PointY="967.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT" Width="1.5" PointX="8.25" PointY="928.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_BED_ROOM" Width="1.5" PointX="47" PointY="958.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_BORROW" Width="1.5" PointX="30.25" PointY="968.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_END_TYPE" Width="1.5" PointX="6" PointY="964.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_END_TYPE_EXT" Width="1.5" PointX="6" PointY="969.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_EXT" Width="1.5" PointX="10.5" PointY="1214" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_FILE" Width="1.5" PointX="24.5" PointY="993.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_LOG_TYPE" Width="1.5" PointX="25.25" PointY="1023.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_LOGGING" Width="1.5" PointX="27.5" PointY="995.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_RESULT" Width="1.5" PointX="6" PointY="973.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_ROOM" Width="1.5" PointX="47" PointY="913.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_STT" Width="1.5" PointX="22.75" PointY="28.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_TYPE" Width="1.5" PointX="24.5" PointY="1087.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_UNLIMIT" Width="1.5" PointX="15.5" PointY="997.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TREATMENT_XML" Width="1.5" PointX="28.75" PointY="24.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_TUBERCULOSIS_TREAT" Width="1.5" PointX="10.5" PointY="1233.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_UNLIMIT_REASON" Width="1.5" PointX="29.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_UNLIMIT_TYPE" Width="1.5" PointX="13.25" PointY="1047.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_USER_ACCOUNT_BOOK" Width="1.5" PointX="42.5" PointY="884.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_USER_GROUP_TEMP" Width="1.5" PointX="68.25" PointY="1025.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_USER_GROUP_TEMP_DT" Width="1.5" PointX="70.5" PointY="1012.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_USER_INVOICE_BOOK" Width="1.5" PointX="3" PointY="17.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_USER_ROOM" Width="1.5" PointX="44.75" PointY="1088.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACC_APPOINTMENT" Width="1.5" PointX="76.25" PointY="921.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACC_EXAM_RESULT" Width="1.5" PointX="77" PointY="886.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACC_HEALTH_STT" Width="1.5" PointX="30.75" PointY="4.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACC_REACT_PLACE" Width="1.5" PointX="21" PointY="1061.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACC_REACT_TYPE" Width="1.5" PointX="27" PointY="1028.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACCINATION" Width="1.5" PointX="21" PointY="1007.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACCINATION_EXAM" Width="1.5" PointX="74" PointY="915.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACCINATION_REACT" Width="1.5" PointX="18.75" PointY="1014" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACCINATION_RESULT" Width="1.5" PointX="74" PointY="1010.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACCINATION_STT" Width="1.5" PointX="18.75" PointY="1018.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACCINATION_VRPL" Width="1.5" PointX="23.25" PointY="1011.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACCINATION_VRTY" Width="1.5" PointX="29.25" PointY="1013.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VACCINE_TYPE" Width="1.5" PointX="37.25" PointY="1006.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VAEX_VAER" Width="1.5" PointX="79.25" PointY="921.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VARE_VART" Width="1.5" PointX="34.25" PointY="1021" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_VITAMIN_A" Width="1.5" PointX="52.75" PointY="965.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_WARNING_FEE_CFG" Width="1.5" PointX="30.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_WELFARE_TYPE" Width="1.5" PointX="30.75" PointY="14.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_WORK_PLACE" Width="1.5" PointX="60.5" PointY="880.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.HIS_WORKING_SHIFT" Width="1.5" PointX="38" PointY="886" IsExpanded="true" />
+        <EntityTypeShape EntityType="DataModels.TMP_CS_CAP1_HO_SO" Width="1.5" PointX="30.75" PointY="19.75" IsExpanded="true" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCIDENT_HURT_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCOUNT_BOOK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCOUNT_BOOK_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACCOUNT_BOOK_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARO_ACCOUNT_BOOK_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_USER_ACCOUNT_BOOK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACIN_INTERACTIVE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACIN_INTERACTIVE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACIN_INTERACTIVE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.FK_MIMS_ALLERGY_ACIN" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.FK_MIMS_MAP_ACIN" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ACTIVE_INGREDIENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTIBIOTIC_NEW_REG_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ICD_SERVICE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_ACIN_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ADR_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ADR_MEDICINE_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ADR_MEDICINE_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ICD_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TEST_INDEX_RANGE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ALERT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ALERT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ALERT_RECEIVE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REJECT_ALERT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ALERT_DEPARTMENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ALERT_DEPARTMENT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ALERT_RECEIVE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.FK_MIMS_ALLERGY_ALGC" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ALLERGENIC_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ALLERGENIC_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ALLERGY_CARD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANCILLARY_SERV_PATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANCILLARY_SERV_PATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANCILLARY_SERV_PATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTIBIOTIC_MICROBI_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTIBIOTIC_NEW_REG_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTIBIOTIC_OLD_REG_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTIBIOTIC_REQUEST_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTIBIOTIC_REQUEST_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTIBIOTIC_REQUEST_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK27" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_BLTY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_METY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_BLTY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_BLTY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_BLTY_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_MATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_MATY_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_METY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_METY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ANTICIPATE_METY_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_APPOINTMENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_APPOINTMENT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_APPOINTMENT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_APPOINTMENT_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_APPOINTMENT_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_APPOINTMENT_PERIOD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK27" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_APPOINTMENT_SERV_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_APPOINTMENT_SERV_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_APPOINTMENT_SERV_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_AREA_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_AREA_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DESK_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ASSESSMENT_MEMBER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICAL_ASSESSMENT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_TEMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BABY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BABY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BABY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BABY_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BABY_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BABY_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_BANK_ACCOUNT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK17" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_PAYFORM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BCS_MATY_REQ_DT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BCS_MATY_REQ_DT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BCS_MATY_REQ_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BCS_MATY_REQ_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BCS_METY_REQ_DT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BCS_METY_REQ_DT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BCS_METY_REQ_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BCS_METY_REQ_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_BSTY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_LOG_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_BED_ROOM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_BSTY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_LOG_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_LOG_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_LOG_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_LOG_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_LOG_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_LOG_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_EXT_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK39" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BED_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXRO_ROOM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_BED_ROOM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BHYT_WHITELIST_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_BLOOD_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MATERIAL_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MEDICINE_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICAL_CONTRACT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_BLOOD_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_BLOOD_TYPE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MATERIAL_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MATERIAL_TYPE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MATERIAL_TYPE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MATY_ADJUST_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_CONTRACT_MATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MATY_ADJUST_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MEDICINE_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MEDICINE_TYPE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_MEDICINE_TYPE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_METY_ADJUST_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_CONTRACT_METY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BID_METY_ADJUST_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BILL_FUND_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BILL_FUND_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BILL_GOODS_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BILL_GOODS_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BILL_GOODS_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BILL_GOODS_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BILL_GOODS_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLOOD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_BLOOD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_BLOOD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_GIVER_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLTY_REQ_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_GIVER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_GIVER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_GIVER_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_GIVER_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_GIVER_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_GIVER_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_TYPE_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLTY_REQ_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_TYPE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_TYPE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLOOD_TYPE_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLTY_SERVICE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLTY_VOLUME_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_BLTY_SERVICE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLTY_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_BLTY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_BLTY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLTY_VOLUME_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLTY_PREPARATIONS_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BLTY_SERVICE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FILE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_BRANCH_TIME_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CONSULTATION_REG_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEATH_CERT_BOOK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPARTMENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DOCUMENT_BOOK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_FINANCE_PERIOD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK21" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_HEIN_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_PATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_EXAM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VITAMIN_A_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK18" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK22" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_DETAIL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DHST_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_DETAIL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_SUM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_SUM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_TEMP_DETAIL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARE_TEMP_DETAIL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARER_CARD_BORROW_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARER_CARD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARER_CARD_BORROW_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK40" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARO_ACCOUNT_BOOK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARO_DEPARTMENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CARO_DEPARTMENT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CASHIER_ADD_CONFIG_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CASHIER_ADD_CONFIG_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CASHIER_ADD_CONFIG_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CASHIER_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK22" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HEIN_APPROVAL_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CO_TREATMENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CO_TREATMENT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_BED_ROOM_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CONSULT_PACKAGE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CONSULT_PACKAGE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_CONSULT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CONSULTATION_REG_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CONTACT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CONTACT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CONTACT_POINT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CONTACT_POINT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CONTACT_POINT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_PAYFORM_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_CUSTOMER_SOURCE_DT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DATA_STORE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DATA_STORE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DATA_STORE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DATA_STORE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DATA_STORE_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PROGRAM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK14" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK32" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_EKIP_USER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_INVITE_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_EKIP_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_EKIP_USER_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_INVITE_USER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_INVITE_USER_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_TEMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_USER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBATE_USER_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBT_GOODS_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBT_GOODS_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBT_GOODS_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBT_GOODS_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEBT_GOODS_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPA_PATIENT_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPA_PATIENT_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPA_PATIENT_TYPE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPARTMENT_EXPE_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPARTMENT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPARTMENT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPARTMENT_TRAN_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPOSIT_REQ_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DHST_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EKIP_TEMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EKIP_TEMP_USER_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EKIP_USER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMPLOYEE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMR_COVER_CONFIG_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXAM_SERVICE_TEMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_PROPOSE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INFUSION_SUM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_CONTRACT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_REACT_SUM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_BORROW_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_INTERACTIVE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_MATY_DEPA_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_METY_DEPA_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MR_CHECK_SUMMARY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_OBEY_CONTRAINDI_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PTTT_CALENDAR_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RATION_SUM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REGIMEN_TEMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REGISTER_GATE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REJECT_ALERT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK19" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK20" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SEVERE_ILLNESS_INFO_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SPECIALIST_EXAM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SPECIALIST_EXAM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TEXT_LIB_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRACKING_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRACKING_TEMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSFUSION_SUM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_BORROW_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK31" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK35" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_EXAM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_EXAM_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_EXAM_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VITAMIN_A_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VITAMIN_A_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPARTMENT_EXPE_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPARTMENT_EXPE_MATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPARTMENT_TRAN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPARTMENT_TRAN_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ALTER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPOSIT_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DEPOSIT_REQ_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DESK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK37" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SUBCLINICAL_RS_ADD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DHST_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DHST_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DHST_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DHST_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_GENERAL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_OCCUPATIONAL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK14" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK14" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DISEASE_DETAIL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DISEASE_DETAIL_RESULT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DISEASE_DETAIL_RESULT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXAM_SERE_DIRE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PERIOD_DRIVER_DITY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DISPENSE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DISPENSE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK28" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_DRUG_INTERVENTION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EKIP_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK15" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_PTTT_METHOD_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EKIP_PLAN_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK22" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EKIP_PLAN_USER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EKIP_TEMP_USER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EKIP_TEMP_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SURG_REMUNERATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_ACCESS_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMR_COVER_CONFIG_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMR_COVER_CONFIG_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMR_COVER_CONFIG_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK30" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRACKING_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMTE_MATERIAL_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMTE_MATERIAL_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMTE_MATERIAL_TYPE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMTE_MEDICINE_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMTE_MEDICINE_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMTE_MEDICINE_TYPE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EMTE_MEDICINE_TYPE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EQUIPMENT_SET_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK24" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EQUIPMENT_SET_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EVENTS_CAUSES_DEATH_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXAM_SCHEDULE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXAM_SERE_DIRE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK26" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK22" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXECUTE_ROLE_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_USER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_USER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_USER_TEMP_DT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_INVE_USER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REMUNERATION_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SURG_QUOTA_DETAIL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SURG_REMU_DETAIL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_USER_GROUP_TEMP_DT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXECUTE_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXRO_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PTTT_TABLE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SARO_EXRO_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXME_REASON_CFG_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXME_REASON_CFG_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXME_REASON_CFG_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXME_REASON_CFG_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXME_REASON_CFG_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_BLTY_SERVICE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_BLTY_SERVICE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLOOD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLTY_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK15" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK16" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK17" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK19" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK21" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK23" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK24" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK25" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK26" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK28" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATY_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_METY_REQ_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_TEIN_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_EXP_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VITAMIN_A_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLOOD_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLOOD_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLOOD_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLOOD_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSFUSION_SUM_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_BLTY_REQ_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK14" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK15" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATERIAL_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MATE_REQ_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MATERIAL_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_BEAN_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK26" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATY_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MATY_REQ_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK15" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK16" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK17" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_MEDICINE_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MEDI_REQ_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MEDICINE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_BEAN_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK25" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_METY_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXP_MEST_METY_REQ_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK30" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_EXTY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_EXRO_ROOM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK16" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FILE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_TYPE_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_EXT_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK19" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_FINANCE_PERIOD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_FORM_TYPE_CFG_DATA_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK15" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_FUND_ALLOCATION_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK22" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_FUND_ALLOCATION_DT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_FUND_ALLOCATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ICD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_TEMP_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_GFR_ALERT_LOG_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_GFR_ALERT_LOG_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_GFR_ALERT_LOG_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_NONE_MEDI_SERVICE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK28" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HEALTH_VACCINATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HEALTH_VACCINATION_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HEALTH_VACCINATION_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HEIN_APPROVAL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HEIN_APPROVAL_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK14" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HIV_TREATMENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HOLD_RETURN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HOLD_RETURN_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HOLD_RETURN_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HOLD_RETURN_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HOLD_RETURN_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HOLIDAY_POLICIES_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HORE_HANDOVER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HORE_HANDOVER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_HORE_HANDOVER_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK14" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_TUT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ICD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ICD_SERVICE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_BLOOD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK16" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK17" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK18" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK19" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK20" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MATE_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MATERIAL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MEDI_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MEDICINE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MATE_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MATE_REQ_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MATERIAL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MEDI_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MEDI_REQ_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_MEDICINE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_PAY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_PAY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_PROPOSE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_PROPOSE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_PROPOSE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_MEST_TYPE_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_IMTY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_IMP_USER_TEMP_DT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INFUSION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INFUSION_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INFUSION_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MIXED_MEDICINE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INFUSION_SUM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INFUSION_SUM_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_INTERACTIVE_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INVOICE_DETAIL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INVOICE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INVOICE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INVOICE_PRINT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_INVOICE_BOOK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_USER_INVOICE_BOOK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_SERVICE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_ACCESS_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_CONTRACT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ALTER_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_DRIVER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_DRIVER_CAR_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_GENERAL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_MENTAL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_OCCUPATIONAL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_OTHER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_OVER_EIGHTEEN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_SYT_HCM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PERIOD_DRIVER_DITY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_PRO_DRIVER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PERIOD_DRIVER_DITY_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_PERIOD_DRIVER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_PERIOD_DRIVER_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PERIOD_DRIVER_DITY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_PROFILE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_PROFILE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_PROFILE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_RELATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_SERVICE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_SERVICE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_UNDER_EIGHTEEN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_UNEI_VATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_UNDER_SIX_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_KSK_UNEI_VATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_LOCATION_NODE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_LOCATION_NODE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_LOCATION_STORE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MACHINE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MACHINE_INSPECTION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MACHINE_SERV_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_QC_NORMATION_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_EXT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_TEIN_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_MACHINE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK29" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MACHINE_SERV_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MACHINE_SERV_MATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_TYPE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_CONTRACT_MATY_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_CONTRACT_METY_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_BEAN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_MATERIAL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_MATERIAL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_PATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_MATERIAL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_MATE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_STOCK_DATA_ERROR_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_BEAN_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_BEAN_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_PATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_TYPE_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_TYPE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_TYPE_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATERIAL_TYPE_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATY_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MATY_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_CONTRACT_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_MATY_DEPA_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_METY_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_QC_NORMATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TEST_INDEX_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_CONTRACT_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_CONTRACT_METY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_CONTRACT_METY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_CONTRACT_METY_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_REACT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_REACT_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_REACT_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_REACT_SUM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_REACT_SUM_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_BORROW_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_RECORD_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK25" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK23" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_BLTY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_EXTY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_IMTY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_MATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_MATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_METY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_METY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_PERIOD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_BEAN_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_MATY_DEPA_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_METY_DEPA_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_METY_UNIT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PATIENT_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PATY_SUB_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PATY_TRTY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_MATE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_MEDI_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_STOCK_DATA_ERROR_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_METY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDI_STOCK_PERIOD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_INVENTORY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_BLOOD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_BLTY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_MATE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_MEDI_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_METY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICAL_ASSESSMENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICAL_CONTRACT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICAL_CONTRACT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_BEAN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_MATERIAL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_MEDICINE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_MEDICINE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_PATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_MEDI_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MIXED_MEDICINE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_STOCK_DATA_ERROR_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_BEAN_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_INTERACTIVE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_INTERACTIVE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_INTERACTIVE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_PATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.FK_MIMS_MAP_METY" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_ACIN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_TUT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_METY_DEPA_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_METY_UNIT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PERIOD_METY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_METY_METY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_METY_PRODUCT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MIXED_MEDICINE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PREPARE_METY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PRODUCT_INFO_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_METY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_METY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK34" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VITAMIN_A_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_ROOM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEDICINE_TYPE_TUT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_METY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_INVE_USER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PATIENT_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PATY_SUB_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PATY_TRTY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_PATY_TRTY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MEST_ROOM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_METY_MATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_METY_METY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.FK_MIMS_LOG_PATIENT" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.FK_MIMS_LOG_SERVREQ" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.FK_MIMS_LOG_TREAT" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MIMS_PATIENT_PROFILE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MIMS_PATIENT_PROFILE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MR_CHECK_ITEM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MR_CHECKLIST_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MR_CHECK_SUMMARY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_MR_CHECKLIST_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_NONE_MEDI_SERVICE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_PACKAGE_DT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_NMSE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_NUM_ORDER_BLOCK_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_NUM_ORDER_ISSUE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_OBEY_CONTRAINDI_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_CLASSIFY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK28" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_RATION_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK17" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK26" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK17" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK16" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PACKAGE_DETAIL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_PACKAGE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK18" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_PATY_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PACKAGE_DETAIL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_BANK_ACCOUNT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_PACKAGE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_PROGRAM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REGISTER_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_EXAM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VITAMIN_A_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK24" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK35" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_PATY_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK20" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_OBSERVATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_PACKAGE_DT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_PACKAGE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_PACKAGE_DT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_PROGRAM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ALLOW_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ALLOW_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ALTER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ALTER_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_SUB_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RATION_SCHEDULE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK27" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_RATION_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_RATION_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_CHANGE_REQ_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_CHANGE_REQ_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_DEFAULT_PATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_DEFAULT_PATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_DEFAULT_PATY_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK20" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_PATY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_EXAM_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ALTER_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ALTER_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PATIENT_TYPE_ROOM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PAY_FORM_BANK_FEE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_PAYFORM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PREPARE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PREPARE_METY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK31" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PROGRAM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK23" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PTTT_GROUP_BEST_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PTTT_METHOD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_PTTT_METHOD_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SURG_QUOTA_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SURG_REMUNERATION_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_PTTT_GROUP_BEST_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK15" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK16" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_PTTT_METHOD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK14" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK14" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_TEMP_FK15" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_QC_NORMATION_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RATION_SCHEDULE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RATION_SCHEDULE_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RATION_SCHEDULE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RATION_SUM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RATION_SUM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK24" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_PATY_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_RATI_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK25" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RECEIVING_DETAIL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RECEPTION_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_RECORD_INSPECTION_IMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REFECTORY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REGISTER_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REHA_SUM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK18" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REHA_TRAIN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REHA_TRAIN_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REST_RETR_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_REHA_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REMUNERATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_RETY_CAT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_REST_RETR_TYPE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_SARO_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_TIME_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SAMPLE_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK17" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_TEMP_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERV_SEGR_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_NUM_ORDER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_ROOM_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SPECIALIST_EXAM_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_STATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SUBCLINICAL_RS_ADD_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SUBCLINICAL_RS_ADD_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SUBCLINICAL_RS_ADD_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRACKING_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK23" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSFUSION_SUM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_USER_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_EXAM_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_EXAM_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VITAMIN_A_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VITAMIN_A_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_SARO_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_ROOM_TYPE_MODULE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SALE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SARO_EXRO_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK15" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_NMSE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_BILL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_DEBT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_DEPOSIT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_DEPOSIT_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_DISCOUNT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FILE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK23" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK29" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_REHA_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_SUIN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_TEIN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_VIEX_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_CHANGE_REQ_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_CHANGE_REQ_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_DEPO_REPAY_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_TRANS_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_BILL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_BILL_REPAY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_DEBT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_DEPOSIT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_DEPO_REPAY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_DISCOUNT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_EXT_FK6" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_PTTT_FK17" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_PTTT_METHOD_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_RATION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_RATION_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_SUIN_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_TEIN_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_TEMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERE_SERV_TEMP_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERV_SEGR_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERV_SEGR_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_CHANGE_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_CONDITION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_DEFAULT_PATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_EXCLUSIVE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_EXCLUSIVE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK16" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK18" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FOLLOW_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_FOLLOW_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_GROUP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_HEIN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_MACHINE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_METY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_NUM_ORDER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_PACKAGE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_PACKAGE_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_PATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_RATI_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_RERE_TIME_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_RETY_CAT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_SAME_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_SAME_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_SPECIALITY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_TESA_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SUIM_SETY_SUIN_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TEST_INDEX_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_TYPE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_PATY_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_CONSULT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_MATY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_METY_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK20" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK32" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK33" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK34" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK36" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK41" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_MATY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_REQ_METY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_SPECIALITY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_TESA_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SURG_QUOTA_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SURG_REMUNERATION_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SERVICE_UNIT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_BILL_REPAY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_DEPO_REPAY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SESE_TRANS_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SEVERE_ILLNESS_INFO_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SPECIALIST_EXAM_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SPECIALIST_EXAM_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SPECIALIST_EXAM_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SPECIALIST_EXAM_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SUIM_INDEX_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SUIM_SETY_SUIN_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SUPPORT_REQUEST_CMT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SUPPORT_REQUEST_FILE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SURG_QUOTA_DETAIL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_SURG_REMU_DETAIL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TEST_INDEX_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TEST_INDEX_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TEST_INDEX_RANGE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRACKING_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRAN_PATI_TEMP_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRAN_PATI_TEMP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRAN_PATI_TEMP_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK20" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANS_REQ_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK16" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_DISCOUNT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_EXP_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK12" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK13" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK14" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK15" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK19" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK21" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK25" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK3" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK5" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_PAYFORM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK11" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSACTION_DISCOUNT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSFUSION_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TRANSFUSION_SUM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_BED_ROOM_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_BORROW_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_EXT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FILE_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK21" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK4" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_FK7" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_LOGGING_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_UNLIMIT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TUBERCULOSIS_TREAT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_LOGGING_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_TREATMENT_UNLIMIT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_USER_GROUP_TEMP_DT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACC_APPOINTMENT_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACC_APPOINTMENT_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VAEX_VAER_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_VRPL_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_VRTY_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VARE_VART_FK2" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK10" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK8" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_FK9" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_VRPL_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VACCINATION_VRTY_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VAEX_VAER_FK1" ManuallyRouted="false" />
+        <AssociationConnector Association="DataModels.HIS_VARE_VART_FK1" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>
