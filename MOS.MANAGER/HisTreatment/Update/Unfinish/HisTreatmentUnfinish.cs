@@ -1,0 +1,263 @@
+﻿using AutoMapper;
+using Inventec.Common.Logging;
+using Inventec.Core;
+using MOS.EFMODEL.DataModels;
+using MOS.LibraryEventLog;
+using MOS.MANAGER.Base;
+using MOS.MANAGER.Config;
+using MOS.MANAGER.EventLogUtil;
+using MOS.MANAGER.HisPatientTypeAlter;
+using MOS.MANAGER.HisSereServ;
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using MOS.LibraryHein.Bhyt.HeinHasBirthCertificate;
+using MOS.SDO;
+using MOS.UTILITY;
+
+namespace MOS.MANAGER.HisTreatment.Update.Unfinish
+{
+    class HisTreatmentUnfinish : BusinessBase
+    {
+        private HisTreatmentUpdate hisTreatmentUpdate;
+        private HisSereServUpdateHein hisSereServUpdateHein;
+
+        internal HisTreatmentUnfinish()
+            : base()
+        {
+            this.Init();
+        }
+
+        internal HisTreatmentUnfinish(CommonParam paramUpdate)
+            : base(paramUpdate)
+        {
+            this.Init();
+        }
+
+        private void Init()
+        {
+            this.hisTreatmentUpdate = new HisTreatmentUpdate(param);
+        }
+
+        internal bool Unfinish(HisTreatmentUnfinishSDO data)
+        {
+            bool result = false;
+            try
+            {
+                HIS_TREATMENT hisTreatment = null;
+                HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
+                HisTreatmentUnfinishCheck unfinishChecker = new HisTreatmentUnfinishCheck(param);
+                bool valid = treatmentChecker.IsUnLock(data.treatmentId, ref hisTreatment);
+                valid = valid && treatmentChecker.IsUnTemporaryLock(hisTreatment);
+                valid = valid && treatmentChecker.IsUnLockHein(hisTreatment);
+                valid = valid && treatmentChecker.IsValidDepartment(data.treatmentId);
+                valid = valid && unfinishChecker.IsNotStored(hisTreatment);
+                valid = valid && unfinishChecker.HasNoTreatmentDebt(data.treatmentId);
+                valid = valid && unfinishChecker.IsAllow(hisTreatment.TDL_TREATMENT_TYPE_ID);
+                valid = valid && unfinishChecker.IsMustConfirmWhenUnlock(hisTreatment);
+
+                if (valid)
+                {
+                    Mapper.CreateMap<HIS_TREATMENT, HIS_TREATMENT>();
+                    HIS_TREATMENT beforeUpdate = Mapper.Map<HIS_TREATMENT>(hisTreatment);//clone phuc vu rollback
+
+                    long? mediRecordId = null;
+
+                    hisTreatment.IS_PAUSE = null;
+                    hisTreatment.IS_YDT_UPLOAD = null;
+                    //IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL
+                    if (!HisTreatmentCFG.DONOT_CLEAR_OUT_TIME_WHEN_REOPENING)
+                    {
+                        hisTreatment.OUT_TIME = null;
+                    }
+                    if (!HisTreatmentCFG.IS_KEEPING_STORE_CODE)
+                    {
+                        mediRecordId = hisTreatment.MEDI_RECORD_ID;
+
+                        if (hisTreatment.MEDI_RECORD_ID.HasValue)
+                        {
+                            //chi update voi truong hop su dung nghiep vu moi (co tao ra his_medi_record)
+                            //do xoa thong tin luu tru his_medi_record nen can xoa thong tin kho luu tru va thoi gian luu tru
+                            hisTreatment.STORE_CODE = null;
+                            hisTreatment.STORE_TIME = null;
+                            hisTreatment.DATA_STORE_ID = null;
+                        }
+
+                        hisTreatment.MEDI_RECORD_ID = null;
+                    }
+                    //Sau khi mo hsdt thi xu ly cap nhat lai IS_CONFIRM_UNFINISH = null voi IS_CONFIRM_UNFINISH = 1. Muc dich la neu sau khi ket thuc dieu tri, phong kham lai muon mo khoa tiep thi van phai bao lai Duoc
+                    hisTreatment.IS_CONFIRM_UNFINISH = hisTreatment.IS_CONFIRM_UNFINISH == Constant.IS_TRUE ? null : hisTreatment.IS_CONFIRM_UNFINISH;
+
+                    if (this.hisTreatmentUpdate.Update(hisTreatment, beforeUpdate))
+                    {
+                        List<HIS_PATIENT_TYPE_ALTER> ptas = null;
+                        List<HIS_SERE_SERV> existsSereServs = null;
+
+                        this.ProcessRecalcExamSereServ(hisTreatment, ref ptas, ref existsSereServs);
+
+                        List<string> sqls = new List<string>();
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+
+                        this.ProcessMediRecord(mediRecordId, ref sqls, ref sqlParams);
+
+                        this.ProcessPatientTypeAlter(beforeUpdate, ptas, existsSereServs, ref sqls, ref sqlParams);
+
+                        this.ProcessTransReq(beforeUpdate, ref sqls, ref sqlParams);
+
+                        if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                        {
+                            throw new Exception("Xu ly that bai ");
+                        }
+
+                        result = true;
+
+                        //Chinh sach BB 2885: khoi phuc trang thai tam tinh cua cac dong giuong
+                        //va xu ly cong kham do he thong tu ke (muc B.3.1.5).
+                        //Thieu du lieu chi sinh canh bao, khong chan nghiep vu mo lai ho so
+                        List<string> bedWarnings = new MOS.MANAGER.HisSereServ.BedTemp.BedTempUnfinishProcessor(param)
+                            .Run(hisTreatment);
+                        if (IsNotNullOrEmpty(bedWarnings))
+                        {
+                            bedWarnings.ForEach(o => LogSystem.Warn("Mo lai ho so - tien giuong: " + o));
+                        }
+
+                        new EventLogGenerator(EventLog.Enum.HisTreatment_HuyKetThucDieuTri, data.Reason)
+                                .TreatmentCode(hisTreatment.TREATMENT_CODE).Run();
+
+                        new Util.HisTreatmentUploadEmr().Run(hisTreatment.ID);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                this.RollBack();
+                LogSystem.Error(ex);
+                param.HasException = true;
+                result = false;
+            }
+            return result;
+        }
+
+        private void ProcessTransReq(HIS_TREATMENT treatment, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
+        {
+            if (sqls == null)
+            {
+                sqls = new List<string>();
+            }
+            if (sqlParams == null)
+            {
+                sqlParams = new Dictionary<string, object>();
+            }
+            string sqlUpdate = string.Format("UPDATE HIS_TRANS_REQ TRAN SET TRANS_REQ_STT_ID = :{0} WHERE TRAN.TREATMENT_ID = :{1} AND TRAN.TRANS_REQ_TYPE = :{2} AND TRAN.TRANS_REQ_STT_ID = :{3} ", SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__CANCEL), SqlBind.AddP(sqlParams, treatment.ID), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_TREATMENT), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST));
+            sqls.Add(sqlUpdate);
+        }
+
+        /// <summary>
+        /// Xu ly de cap nhat lai han cua the BHYT tam cap cho tre em
+        /// (Do khi ket thuc dieu tri thi xu ly cap nhat han the = ngay ra vien)
+        /// </summary>
+        /// <param name="data"></param>
+        /// <param name="patientTypeAlters"></param>
+        /// <param name="existsSereServs"></param>
+        /// <param name="sqls"></param>
+        private void ProcessPatientTypeAlter(HIS_TREATMENT treatment, List<HIS_PATIENT_TYPE_ALTER> patientTypeAlters, List<HIS_SERE_SERV> existsSereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
+        {
+            if (sqls == null)
+            {
+                sqls = new List<string>();
+            }
+            if (sqlParams == null)
+            {
+                sqlParams = new Dictionary<string, object>();
+            }
+
+            List<HIS_PATIENT_TYPE_ALTER> ptas = patientTypeAlters != null ? patientTypeAlters.Where(t => t.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT && t.HAS_BIRTH_CERTIFICATE == HeinHasBirthCertificateCode.TRUE).ToList() : null;
+
+            if (IsNotNullOrEmpty(ptas))
+            {
+                string sqlUpdatePta = string.Format("UPDATE HIS_PATIENT_TYPE_ALTER P SET HEIN_CARD_TO_TIME = HEIN_CARD_TO_TIME_TMP, HEIN_CARD_TO_TIME_TMP = NULL WHERE P.TREATMENT_ID = :{0} AND P.HAS_BIRTH_CERTIFICATE = :{1} AND P.PATIENT_TYPE_ID = :{2} AND HEIN_CARD_TO_TIME_TMP IS NOT NULL ", SqlBind.AddP(sqlParams, treatment.ID), SqlBind.AddP(sqlParams, HeinHasBirthCertificateCode.TRUE), SqlBind.AddP(sqlParams, HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT));
+                sqls.Add(sqlUpdatePta);
+
+                if (IsNotNullOrEmpty(existsSereServs)
+                && existsSereServs.Exists(t => t.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT))
+                {
+                    foreach (HIS_PATIENT_TYPE_ALTER p in ptas)
+                    {
+                        if (p.HEIN_CARD_TO_TIME.HasValue && p.HEIN_CARD_TO_TIME_TMP.HasValue)
+                        {
+                            string newStr = string.Format("\"HEIN_CARD_TO_TIME\":{0}", p.HEIN_CARD_TO_TIME_TMP);
+                            string oldStr = string.Format("\"HEIN_CARD_TO_TIME\":{0}", p.HEIN_CARD_TO_TIME.Value);
+                            string sqlUpdateSs = string.Format("UPDATE HIS_SERE_SERV SET JSON_PATIENT_TYPE_ALTER = REPLACE (JSON_PATIENT_TYPE_ALTER, :{0}, :{1}) WHERE TDL_TREATMENT_ID = :{2} AND HEIN_CARD_NUMBER IS NOT NULL AND JSON_PATIENT_TYPE_ALTER LIKE :{3}", SqlBind.AddP(sqlParams, oldStr), SqlBind.AddP(sqlParams, newStr), SqlBind.AddP(sqlParams, treatment.ID), SqlBind.AddP(sqlParams, string.Format("%\"ID\":{0}%", p.ID)));
+                            sqls.Add(sqlUpdateSs);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void ProcessMediRecord(long? mediRecordId, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
+        {
+            if (mediRecordId.HasValue)
+            {
+                List<HIS_TREATMENT> treatments = new HisTreatmentGet().GetByMediRecordId(mediRecordId.Value);
+
+                if (!IsNotNullOrEmpty(treatments))
+                {
+                    if (sqlParams == null)
+                    {
+                        sqlParams = new Dictionary<string, object>();
+                    }
+                    string deleteMediRecord = string.Format("DELETE FROM HIS_MEDI_RECORD WHERE ID = :{0}", SqlBind.AddP(sqlParams, mediRecordId.Value));
+                    sqls.Add(deleteMediRecord);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Tinh tai cac thong tin lien quan den gia cua ho so
+        /// (do co nghiep vu cap nhat lai gia tien dich vu kham khi huy ket thuc dieu tri)
+        /// </summary>
+        /// <param name="treatment"></param>
+        /// <param name="ptas"></param>
+        /// <param name="existsSereServs"></param>
+        private void ProcessRecalcExamSereServ(HIS_TREATMENT treatment, ref List<HIS_PATIENT_TYPE_ALTER> ptas, ref List<HIS_SERE_SERV> existsSereServs)
+        {
+            if (treatment != null)
+            {
+                ptas = new HisPatientTypeAlterGet().GetByTreatmentId(treatment.ID);
+                existsSereServs = new HisSereServGet().GetByTreatmentId(treatment.ID);
+
+                Mapper.CreateMap<HIS_SERE_SERV, HIS_SERE_SERV>();
+                List<HIS_SERE_SERV> olds = Mapper.Map<List<HIS_SERE_SERV>>(existsSereServs);
+
+                if (IsNotNullOrEmpty(ptas) && IsNotNullOrEmpty(existsSereServs))
+                {
+                    List<HIS_SERE_SERV> exams = existsSereServs.Where(o => o.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH).ToList();
+
+                    //Chi check cac dich vu kham
+                    if (IsNotNullOrEmpty(exams))
+                    {
+                        HisSereServSetPrice priceAdder = new HisSereServSetPrice(param, treatment, null, null);
+
+                        foreach (HIS_SERE_SERV s in exams)
+                        {
+                            priceAdder.AddPrice(s, existsSereServs, s.TDL_INTRUCTION_TIME, s.TDL_EXECUTE_BRANCH_ID, s.TDL_REQUEST_ROOM_ID, s.TDL_REQUEST_DEPARTMENT_ID, s.TDL_EXECUTE_ROOM_ID);
+                        }
+
+                        this.hisSereServUpdateHein = new HisSereServUpdateHein(param, treatment, ptas, false);
+                        if (!this.hisSereServUpdateHein.UpdateDb(olds, existsSereServs))
+                        {
+                            throw new Exception("Cap nhat du lieu sere_serv that bai. Rollback du lieu");
+                        }
+                    }
+
+                }
+            }
+        }
+
+        private void RollBack()
+        {
+            this.hisTreatmentUpdate.RollbackData();
+        }
+    }
+}

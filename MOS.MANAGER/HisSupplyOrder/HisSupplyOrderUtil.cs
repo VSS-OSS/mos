@@ -1,0 +1,199 @@
+using Inventec.Common.Logging;
+using Inventec.Core;
+using MOS.EFMODEL.DataModels;
+using MOS.MANAGER.Base;
+using MOS.MANAGER.HisAnticipate;
+using MOS.MANAGER.HisMaterialType;
+using MOS.MANAGER.HisMedicineType;
+using MOS.MANAGER.HisSupplyOrderDetail;
+using MOS.SDO;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MOS.MANAGER.HisSupplyOrder
+{
+    /// <summary>
+    /// Ham dung chung cua don dat hang (quy trinh cung ung)
+    /// </summary>
+    static class HisSupplyOrderUtil
+    {
+        internal const short STT__NHAP = 1;
+        internal const short STT__DA_DAT = 2;
+        internal const short STT__DA_HUY = 3;
+
+        internal const short MAIL_STT__CHUA_GUI = 1;
+        internal const short MAIL_STT__DANG_GUI = 2;
+        internal const short MAIL_STT__THANH_CONG = 3;
+        internal const short MAIL_STT__LOI = 4;
+
+        //Do dai theo cot HIS_SUPPLY_ORDER
+        internal const int MAX_BYTE__CANCEL_REASON = 1000;
+        internal const int MAX_BYTE__MAIL_TO = 500;
+        internal const int MAX_BYTE__MAIL_ERROR = 2000;
+
+        internal const string SQL__RAISE_IF_NO_ROW_UPDATED = "IF SQL%ROWCOUNT = 0 THEN RAISE_APPLICATION_ERROR(-20001, 'HIS_SUPPLY_ORDER_DATA_CHANGED'); END IF";
+
+        internal static string Key(bool isMaterial, long typeId)
+        {
+            return (isMaterial ? "A" : "E") + typeId;
+        }
+
+        internal static V_HIS_SUPPLY_ORDER GetViewById(long id)
+        {
+            HisSupplyOrderViewFilterQuery filter = new HisSupplyOrderViewFilterQuery();
+            filter.ID = id;
+            List<V_HIS_SUPPLY_ORDER> list = new HisSupplyOrderGet().GetView(filter);
+            return list != null ? list.FirstOrDefault() : null;
+        }
+
+        internal static List<HisSupplyOrderResultSDO> GetResults(List<long> orderIds)
+        {
+            List<HisSupplyOrderResultSDO> result = new List<HisSupplyOrderResultSDO>();
+            if (orderIds == null || orderIds.Count == 0)
+            {
+                return result;
+            }
+            HisSupplyOrderViewFilterQuery filter = new HisSupplyOrderViewFilterQuery();
+            filter.IDs = orderIds;
+            List<V_HIS_SUPPLY_ORDER> orders = new HisSupplyOrderGet().GetView(filter) ?? new List<V_HIS_SUPPLY_ORDER>();
+            List<HisSupplyOrderDetailSDO> details = HisSupplyOrderDetailUtil.GetDetailSDOs(orderIds);
+            foreach (long id in orderIds)
+            {
+                V_HIS_SUPPLY_ORDER order = orders.FirstOrDefault(o => o.ID == id);
+                if (order != null)
+                {
+                    HisSupplyOrderResultSDO r = new HisSupplyOrderResultSDO();
+                    r.SupplyOrder = order;
+                    r.Details = details.Where(o => o.SUPPLY_ORDER_ID == id).ToList();
+                    result.Add(r);
+                }
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Danh muc loai thuoc / vat tu theo id, doc thang DB (gia, thue co the vua duoc ke toan sua)
+        /// </summary>
+        internal static void LoadTypes(List<long> medicineTypeIds, List<long> materialTypeIds, ref Dictionary<long, HIS_MEDICINE_TYPE> medicineTypes, ref Dictionary<long, HIS_MATERIAL_TYPE> materialTypes)
+        {
+            List<long> metyIds = medicineTypeIds != null ? medicineTypeIds.Distinct().ToList() : new List<long>();
+            List<long> matyIds = materialTypeIds != null ? materialTypeIds.Distinct().ToList() : new List<long>();
+            medicineTypes = ((metyIds.Count > 0 ? new HisMedicineTypeGet().GetByIds(metyIds) : null) ?? new List<HIS_MEDICINE_TYPE>()).ToDictionary(o => o.ID);
+            materialTypes = ((matyIds.Count > 0 ? new HisMaterialTypeGet().GetByIds(matyIds) : null) ?? new List<HIS_MATERIAL_TYPE>()).ToDictionary(o => o.ID);
+        }
+
+        /// <summary>
+        /// He so quy doi lay tu danh muc; khong khai bao hoac khong hop le (&lt;= 0) thi coi la 1 (quy cach = don vi tinh)
+        /// </summary>
+        internal static decimal GetConvertRatio(decimal? ratio)
+        {
+            return ratio.HasValue && ratio.Value > 0 ? ratio.Value : 1;
+        }
+
+        /// <summary>
+        /// So du cung ung theo mat hang + kho, cong don khong loc theo ky (C29). Truoc khi chot so du dau (Q11) chi tinh tu chung tu phat sinh trong he thong.
+        /// F: SL duyet cac phieu du tru cung ung Da duyet cua kho. O: so luong dong cac don Da xac nhan dat cua kho. R = F - O.
+        /// N: luong dong cac phieu nhap NCC co don doi chieu cua kho, phieu o Yeu cau hoac Da duyet.
+        /// </summary>
+        internal static Dictionary<string, HisSupplyOrderBalanceSDO> GetBalance(long mediStockId, List<long> medicineTypeIds, List<long> materialTypeIds)
+        {
+            List<long> metyIds = medicineTypeIds != null ? medicineTypeIds.Distinct().ToList() : new List<long>();
+            List<long> matyIds = materialTypeIds != null ? materialTypeIds.Distinct().ToList() : new List<long>();
+            Dictionary<string, HisSupplyOrderBalanceSDO> result = new Dictionary<string, HisSupplyOrderBalanceSDO>();
+            foreach (long id in metyIds)
+            {
+                result[Key(false, id)] = new HisSupplyOrderBalanceSDO { TypeId = id, IsMaterial = false };
+            }
+            foreach (long id in matyIds)
+            {
+                result[Key(true, id)] = new HisSupplyOrderBalanceSDO { TypeId = id, IsMaterial = true };
+            }
+            if (result.Count == 0)
+            {
+                return result;
+            }
+
+            string inMety = HisAnticipateSupplyUtil.InClause("{0}", metyIds);
+            string inMaty = HisAnticipateSupplyUtil.InClause("{0}", matyIds);
+            string impStt = IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__REQUEST + ", " + IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__APPROVAL;
+
+            //YM dung lam ma loai so: 1 = F, 2 = O, 3 = N
+            string sql = "SELECT ANME.MEDICINE_TYPE_ID AS TYPE_ID, 0 AS IS_MATERIAL, 1 AS YM, NVL(SUM(NVL(ANME.APPROVAL_AMOUNT, 0)), 0) AS AMOUNT, 0 AS AMOUNT_2"
+                + " FROM HIS_ANTICIPATE_METY ANME JOIN HIS_ANTICIPATE ANTI ON ANTI.ID = ANME.ANTICIPATE_ID"
+                + " WHERE ANTI.SUPPLY_STT = " + HisAnticipateSupplyUtil.SUPPLY_STT__DA_DUYET + " AND NVL(ANTI.IS_DELETE, 0) = 0 AND ANTI.RECEIVE_MEDI_STOCK_ID = :param1"
+                + " AND " + String.Format(inMety, "ANME.MEDICINE_TYPE_ID") + " GROUP BY ANME.MEDICINE_TYPE_ID"
+                + " UNION ALL"
+                + " SELECT ANMA.MATERIAL_TYPE_ID AS TYPE_ID, 1 AS IS_MATERIAL, 1 AS YM, NVL(SUM(NVL(ANMA.APPROVAL_AMOUNT, 0)), 0) AS AMOUNT, 0 AS AMOUNT_2"
+                + " FROM HIS_ANTICIPATE_MATY ANMA JOIN HIS_ANTICIPATE ANTI ON ANTI.ID = ANMA.ANTICIPATE_ID"
+                + " WHERE ANTI.SUPPLY_STT = " + HisAnticipateSupplyUtil.SUPPLY_STT__DA_DUYET + " AND NVL(ANTI.IS_DELETE, 0) = 0 AND ANTI.RECEIVE_MEDI_STOCK_ID = :param2"
+                + " AND " + String.Format(inMaty, "ANMA.MATERIAL_TYPE_ID") + " GROUP BY ANMA.MATERIAL_TYPE_ID"
+                + " UNION ALL"
+                + " SELECT SODE.MEDICINE_TYPE_ID AS TYPE_ID, 0 AS IS_MATERIAL, 2 AS YM, NVL(SUM(SODE.AMOUNT), 0) AS AMOUNT, 0 AS AMOUNT_2"
+                + " FROM HIS_SUPPLY_ORDER_DETAIL SODE JOIN HIS_SUPPLY_ORDER SPOR ON SPOR.ID = SODE.SUPPLY_ORDER_ID"
+                + " WHERE SPOR.SUPPLY_ORDER_STT = " + STT__DA_DAT + " AND SPOR.MEDI_STOCK_ID = :param3"
+                + " AND " + String.Format(inMety, "SODE.MEDICINE_TYPE_ID") + " GROUP BY SODE.MEDICINE_TYPE_ID"
+                + " UNION ALL"
+                + " SELECT SODE.MATERIAL_TYPE_ID AS TYPE_ID, 1 AS IS_MATERIAL, 2 AS YM, NVL(SUM(SODE.AMOUNT), 0) AS AMOUNT, 0 AS AMOUNT_2"
+                + " FROM HIS_SUPPLY_ORDER_DETAIL SODE JOIN HIS_SUPPLY_ORDER SPOR ON SPOR.ID = SODE.SUPPLY_ORDER_ID"
+                + " WHERE SPOR.SUPPLY_ORDER_STT = " + STT__DA_DAT + " AND SPOR.MEDI_STOCK_ID = :param4"
+                + " AND " + String.Format(inMaty, "SODE.MATERIAL_TYPE_ID") + " GROUP BY SODE.MATERIAL_TYPE_ID"
+                + " UNION ALL"
+                + " SELECT MEDI.MEDICINE_TYPE_ID AS TYPE_ID, 0 AS IS_MATERIAL, 3 AS YM, NVL(SUM(IMMM.AMOUNT), 0) AS AMOUNT, 0 AS AMOUNT_2"
+                + " FROM HIS_IMP_MEST IMME JOIN HIS_IMP_MEST_MEDICINE IMMM ON IMMM.IMP_MEST_ID = IMME.ID JOIN HIS_MEDICINE MEDI ON MEDI.ID = IMMM.MEDICINE_ID"
+                + " WHERE IMME.SUPPLY_ORDER_ID IS NOT NULL AND IMME.MEDI_STOCK_ID = :param5"
+                + " AND IMME.IMP_MEST_TYPE_ID = " + IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_TYPE.ID__NCC + " AND IMME.IMP_MEST_STT_ID IN (" + impStt + ")"
+                + " AND NVL(IMME.IS_DELETE, 0) = 0 AND NVL(IMMM.IS_DELETE, 0) = 0"
+                + " AND " + String.Format(inMety, "MEDI.MEDICINE_TYPE_ID") + " GROUP BY MEDI.MEDICINE_TYPE_ID"
+                + " UNION ALL"
+                + " SELECT MATE.MATERIAL_TYPE_ID AS TYPE_ID, 1 AS IS_MATERIAL, 3 AS YM, NVL(SUM(IMMA.AMOUNT), 0) AS AMOUNT, 0 AS AMOUNT_2"
+                + " FROM HIS_IMP_MEST IMME JOIN HIS_IMP_MEST_MATERIAL IMMA ON IMMA.IMP_MEST_ID = IMME.ID JOIN HIS_MATERIAL MATE ON MATE.ID = IMMA.MATERIAL_ID"
+                + " WHERE IMME.SUPPLY_ORDER_ID IS NOT NULL AND IMME.MEDI_STOCK_ID = :param6"
+                + " AND IMME.IMP_MEST_TYPE_ID = " + IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_TYPE.ID__NCC + " AND IMME.IMP_MEST_STT_ID IN (" + impStt + ")"
+                + " AND NVL(IMME.IS_DELETE, 0) = 0 AND NVL(IMMA.IS_DELETE, 0) = 0"
+                + " AND " + String.Format(inMaty, "MATE.MATERIAL_TYPE_ID") + " GROUP BY MATE.MATERIAL_TYPE_ID";
+
+            List<HisAnticipateSupplyAmountRow> rows = DAOWorker.SqlDAO.GetSql<HisAnticipateSupplyAmountRow>(sql, mediStockId, mediStockId, mediStockId, mediStockId, mediStockId, mediStockId);
+            if (rows == null)
+            {
+                throw new Exception("Truy van so du cung ung that bai. sql: " + sql);
+            }
+            foreach (HisAnticipateSupplyAmountRow r in rows)
+            {
+                HisSupplyOrderBalanceSDO b = null;
+                if (!result.TryGetValue(Key(r.IS_MATERIAL == 1, r.TYPE_ID), out b))
+                {
+                    continue;
+                }
+                if (r.YM == 1) b.ApprovedAmount += r.AMOUNT;
+                else if (r.YM == 2) b.OrderedAmount += r.AMOUNT;
+                else if (r.YM == 3) b.NewAmount += r.AMOUNT;
+            }
+            foreach (HisSupplyOrderBalanceSDO b in result.Values)
+            {
+                b.RemainAmount = b.ApprovedAmount - b.OrderedAmount;
+            }
+            return result;
+        }
+
+        internal static void SetMessageWhenFail(CommonParam param, List<HIS_SUPPLY_ORDER> olds, string action)
+        {
+            bool changed = false;
+            foreach (HIS_SUPPLY_ORDER old in olds)
+            {
+                HIS_SUPPLY_ORDER now = new HisSupplyOrderGet().GetById(old.ID);
+                if (now == null || now.SUPPLY_ORDER_STT != old.SUPPLY_ORDER_STT || (now.MODIFY_TIME ?? 0) != (old.MODIFY_TIME ?? 0))
+                {
+                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_DonDaDuocXuLy, old.SUPPLY_ORDER_CODE);
+                    changed = true;
+                    break;
+                }
+            }
+            if (!changed)
+            {
+                BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.HisSupplyOrder_CapNhatThatBai);
+            }
+            LogSystem.Warn(String.Format("{0} don dat hang that bai. ID: {1}", action, String.Join(",", olds.Select(o => o.ID))));
+        }
+    }
+}

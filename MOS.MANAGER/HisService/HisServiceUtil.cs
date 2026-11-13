@@ -1,0 +1,135 @@
+﻿using MOS.EFMODEL.DataModels;
+using MOS.MANAGER.Base;
+using MOS.MANAGER.Config;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+namespace MOS.MANAGER.HisService
+{
+    class HisServiceUtil
+    {
+        private const string PREFIX__SERVICE_CODE = "DV";
+        private const string FORMAT_BASE = "00000";
+        private static string SQL = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,3,length(SERVICE_CODE)-2))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like 'DV%' and REGEXP_LIKE(SUBSTR(SERVICE_CODE,3,length(SERVICE_CODE)-2), '^[[:digit:]]+$')";
+
+        internal static bool GenerateServiceCode(HIS_SERVICE data)
+        {
+            if (data != null && String.IsNullOrWhiteSpace(data.SERVICE_CODE))
+            {
+                if (HisServiceCodeCFG.SERVICE_CODE_OPTION == 1)
+                {
+                    return GenerateServiceCodeByName(data);
+                }
+                else
+                {
+                    int max = DAOWorker.SqlDAO.GetSqlSingle<int>(SQL);
+                    max++;
+                    if (max.ToString().Length >= FORMAT_BASE.Length)
+                    {
+                        data.SERVICE_CODE = String.Format("{0}{1}", PREFIX__SERVICE_CODE, max);
+                    }
+                    else
+                    {
+                        data.SERVICE_CODE = String.Format("{0}{1}", PREFIX__SERVICE_CODE, max.ToString(FORMAT_BASE));
+                    }
+                }
+            }
+            return true;
+        }
+
+        internal static bool GenerateServiceCodeByName(HIS_SERVICE data)
+        {
+            if (data == null || String.IsNullOrWhiteSpace(data.SERVICE_NAME))
+            {
+                return false;
+            }
+
+            string serviceName = data.SERVICE_NAME.Trim();
+            string prefix = GetFirst3LettersPrefix(serviceName);
+
+            string sql = String.Format(
+                "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like '{2}%' and REGEXP_LIKE(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}), '^[[:digit:]]+$')",
+                prefix.Length + 1, prefix.Length, prefix);
+
+            int max = DAOWorker.SqlDAO.GetSqlSingle<int>(sql);
+            max++;
+
+            string numberPart = max.ToString("0000");
+            data.SERVICE_CODE = String.Format("{0}{1}", prefix, numberPart);
+
+            return true;
+        }
+
+        private static string GetFirst3LettersPrefix(string text)
+        {
+            if (String.IsNullOrWhiteSpace(text))
+            {
+                return "XXX";
+            }
+
+            string normalized = RemoveVietnameseTone(text.ToUpper().Trim());
+
+            normalized = Regex.Replace(normalized, @"[^A-Z]", "");
+
+            if (normalized.Length == 0)
+            {
+                return "XXX";
+            }
+
+            if (normalized.Length >= 3)
+            {
+                return normalized.Substring(0, 3);
+            }
+            else
+            {
+                return normalized.PadRight(3, 'X');
+            }
+        }
+
+        private static string RemoveVietnameseTone(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return text;
+
+            string[] vietnameseSigns = new string[]
+            {
+                "aAeEoOuUiIdDyY",
+
+                "áàảãạâấầẩẫậăắằẳẵặ",
+                "ÁÀẢÃẠÂẤẦẨẪẬĂẮẰẲẴẶ",
+
+                "éèẻẽẹêếềểễệ",
+                "ÉÈẺẼẸÊẾỀỂỄỆ",
+
+                "óòỏõọôốồổỗộơớờởỡợ",
+                "ÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢ",
+
+                "úùủũụưứừửữự",
+                "ÚÙỦŨỤƯỨỪỬỮỰ",
+
+                "íìỉĩị",
+                "ÍÌỈĨỊ",
+
+                "đ",
+                "Đ",
+
+                "ýỳỷỹỵ",
+                "ÝỲỶỸỴ"
+            };
+
+            for (int i = 1; i < vietnameseSigns.Length; i++)
+            {
+                for (int j = 0; j < vietnameseSigns[i].Length; j++)
+                {
+                    text = text.Replace(vietnameseSigns[i][j], vietnameseSigns[0][i - 1]);
+                }
+            }
+
+            return text;
+        }            
+    }
+}
