@@ -1,0 +1,10 @@
+
+# Khoa bi mat: tuyet doi khong commit
+private.txt
+khoa-rieng.txt
+*.pem
+*.pfx
+
+# San pham build
+bin/
+obj/

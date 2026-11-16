@@ -11,7 +11,7 @@ namespace MOS.MANAGER.License
 {
     class RsaHashProcessor
     {
-        private const string PublicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBdRGp9rFsCmx18cCo8N+XSu/4vyFZ9FkobcB9WS7PiHhnBCotuN3rUMoj1iXJuZ1Tqkw7AGjPJ1hBAa6cCMfSQlQX8FVDb+4136eJZp6M7AaNprd/KtnzLB3uIcDAPsjhYKxMcWWY/ov7JqhRSePU7X7NZFCiMA6M+DGsQB3BPQIDAQAB";
+        private const string PublicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCSi6MdrVadrZe5AP0CU9uKZ4ohyYH2e+OAtrRkdsKv7ga+gzQf+MIPgiwMI0O6K0CFYGTwVslMe0PcWh81EQe7cbnpafon651ZtAazwLL/jgYD8xoLmD6XNy90PqCC5gw+1ITf+qZbSQZ4f1XfQrRgR1uOt7pCzjE7CpPhOqDo7wIDAQAB";
 
         private static string Algorithm = "RSA";//"RSA/ECB/OAEPWithSHA1AndMGF1Padding"
         private const int DefaultRsaBlockSize = 190;
