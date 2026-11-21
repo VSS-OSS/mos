@@ -362,7 +362,7 @@ namespace MOS.MANAGER.HisEmployeeSchedule
                     {
                         be = be.Where(o => ((o.VIR_SCHEDULE_TIME_FROM <= A) && (A <= o.VIR_SCHEDULE_TIME_TO))
                             || ((o.VIR_SCHEDULE_TIME_FROM <= B) && (B <= o.VIR_SCHEDULE_TIME_TO))
-                            || ((A <= o.VIR_SCHEDULE_TIME_FROM) && (o.VIR_SCHEDULE_TIME_FROM <= B))
+                            || ((A <= o.VIR_SCHEDULE_TIME_FROM) && (o.VIR_SCHEDULE_TIME_FROMÂ <= B))
                             || ((A <= o.VIR_SCHEDULE_TIME_TO) && (o.VIR_SCHEDULE_TIME_TO <= B))).ToList();
                         if (IsNotNullOrEmpty(be))
                         {
