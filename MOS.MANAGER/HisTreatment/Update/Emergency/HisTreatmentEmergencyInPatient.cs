@@ -358,6 +358,13 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
             foreach (HIS_SERE_SERV exam in exams)
             {
                 exam.PATIENT_TYPE_ID = patientType.ID;
+                //Doi tuong phu thu trung doi tuong moi (vd kham chuyen khoa BHYT + phu thu Dich vu) thi bo phu thu:
+                //benh nhan tra tron gia theo doi tuong moi; giu phu thu se bi HisSereServSetPrice chan
+                //(HisSereServ_DoiTuongPhuThuKhongDuocTrungVoiDoiTuongThanhToan)
+                if (exam.PRIMARY_PATIENT_TYPE_ID.HasValue && exam.PRIMARY_PATIENT_TYPE_ID.Value == patientType.ID)
+                {
+                    exam.PRIMARY_PATIENT_TYPE_ID = null;
+                }
             }
 
             HisSereServPayslipSDO sdo = new HisSereServPayslipSDO();
