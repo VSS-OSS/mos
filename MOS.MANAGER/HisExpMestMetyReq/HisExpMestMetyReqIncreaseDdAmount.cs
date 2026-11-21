@@ -38,25 +38,25 @@ namespace MOS.MANAGER.HisExpMestMetyReq
             {
                 if (increaseDic != null && increaseDic.Count > 0)
                 {
-                    List<string> sqls = new List<string>();
-                    foreach (long k in increaseDic.Keys)
+                    List<string> list = new List<string>();
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    foreach (long key in increaseDic.Keys)
                     {
-                        string sql = string.Format("UPDATE HIS_EXP_MEST_METY_REQ SET DD_AMOUNT = NVL(DD_AMOUNT, 0) + {0} WHERE ID = {1}", CommonUtil.ToString(increaseDic[k]), k);
-                        sqls.Add(sql);
+                        string item = "UPDATE HIS_EXP_MEST_METY_REQ SET DD_AMOUNT = NVL(DD_AMOUNT, 0) + :" + SqlBind.AddP(dictionary, increaseDic[key]) + " WHERE ID = :" + SqlBind.AddP(dictionary, key);
+                        list.Add(item);
                     }
-
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
                     {
                         LogSystem.Warn("Tang so luong DD_AMOUNT that bai.");
                         return false;
                     }
-                    this.recentIncreaseDic = increaseDic;
+                    recentIncreaseDic = increaseDic;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 result = false;
             }
             return result;
@@ -66,20 +66,21 @@ namespace MOS.MANAGER.HisExpMestMetyReq
         {
             try
             {
-                if (this.recentIncreaseDic != null && this.recentIncreaseDic.Count > 0)
+                if (recentIncreaseDic == null || recentIncreaseDic.Count <= 0)
                 {
-                    StringBuilder sqlBuilder = new StringBuilder();
-                    foreach (long k in this.recentIncreaseDic.Keys)
-                    {
-                        sqlBuilder.Append(string.Format("UPDATE HIS_EXP_MEST_METY_REQ SET DD_AMOUNT = NVL(DD_AMOUNT, 0) - {0} WHERE ID = {1};", CommonUtil.ToString(this.recentIncreaseDic[k]), k));
-                    }
-                    string sql = string.Format("BEGIN {0} END;", sqlBuilder.ToString());
-                    if (!DAOWorker.SqlDAO.Execute(sql))
-                    {
-                        LogSystem.Warn("Tang rollback so luong DD_AMOUNT that bai. Sql:" + sql.ToString());
-                    }
-                    this.recentIncreaseDic = null;//tranh truong hop rollback hai lan
+                    return;
                 }
+                List<string> list = new List<string>();
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                foreach (long key in recentIncreaseDic.Keys)
+                {
+                    list.Add("UPDATE HIS_EXP_MEST_METY_REQ SET DD_AMOUNT = NVL(DD_AMOUNT, 0) - :" + SqlBind.AddP(dictionary, recentIncreaseDic[key]) + " WHERE ID = :" + SqlBind.AddP(dictionary, key));
+                }
+                if (!DAOWorker.SqlDAO.Execute(list, dictionary))
+                {
+                    LogSystem.Warn("Tang rollback so luong DD_AMOUNT that bai. Sql:" + string.Join("; ", list));
+                }
+                recentIncreaseDic = null;
             }
             catch (Exception ex)
             {

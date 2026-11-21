@@ -6,6 +6,9 @@ using MOS.MANAGER.HisAppointment;
 using MOS.SDO;
 using System;
 using System.Web.Http;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Linq;
 
 namespace MOS.API.Controllers
 {

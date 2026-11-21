@@ -10,6 +10,10 @@ using MOS.SDO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Inventec.Common.DateTime;
+using MOS.MANAGER.Config;
+using MOS.MANAGER.HisMaterialPaty;
+using MOS.MANAGER.HisMediStockMaty;
 
 
 namespace MOS.MANAGER.HisMaterial

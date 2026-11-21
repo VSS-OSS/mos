@@ -19,43 +19,38 @@ namespace MOS.MANAGER.HisServiceReq.Common.Update.Status
     {
         public void Run(HIS_SERVICE_REQ serviceReq)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                if (PacsCFG.SEND_WHEN_CHANGE_STATUS
-                        && (serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL || serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL)
-                        && (HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(serviceReq.SERVICE_REQ_TYPE_ID) || serviceReq.ALLOW_SEND_PACS == Constant.IS_TRUE))
+                if (PacsCFG.SEND_WHEN_CHANGE_STATUS && (serviceReq.SERVICE_REQ_STT_ID == 2 || serviceReq.SERVICE_REQ_STT_ID == 1) && (HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(serviceReq.SERVICE_REQ_TYPE_ID) || serviceReq.ALLOW_SEND_PACS == 1))
                 {
-                    List<HIS_SERE_SERV> ss = new HisSereServGet().GetByServiceReqId(serviceReq.ID);
+                    List<HIS_SERE_SERV> byServiceReqId = new HisSereServGet().GetByServiceReqId(serviceReq.ID);
                     List<string> sqls = new List<string>();
-
-                    PacsOrderData data = new PacsOrderData();
-                    data.ServiceReq = serviceReq;
-                    data.Availables = ss;
-                    data.Treatment = serviceReq != null ? new HisTreatmentGet().GetById(serviceReq.TREATMENT_ID) : null;
-
-                    if (serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    PacsOrderData pacsOrderData = new PacsOrderData();
+                    pacsOrderData.ServiceReq = serviceReq;
+                    pacsOrderData.Availables = byServiceReqId;
+                    pacsOrderData.Treatment = ((serviceReq != null) ? new HisTreatmentGet().GetById(serviceReq.TREATMENT_ID) : null);
+                    if (serviceReq.SERVICE_REQ_STT_ID == 2)
                     {
-                        data.Inserts = ss;//coi nhu la gui lan dau
+                        pacsOrderData.Inserts = byServiceReqId;
                     }
-                    else if (serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL)
+                    else if (serviceReq.SERVICE_REQ_STT_ID == 1)
                     {
-                        data.Deletes = ss;
+                        pacsOrderData.Deletes = byServiceReqId;
                     }
-
-                    IPacsProcessor processor = PacsFactory.GetProcessor(param);
-                    result = processor.SendOrder(data, ref sqls);
-                    if (result)
+                    IPacsProcessor processor = PacsFactory.GetProcessor(base.param);
+                    if (processor.SendOrder(pacsOrderData, ref sqls, ref sqlParams))
                     {
-                        processor.UpdateStatus(new List<PacsOrderData>() { data }, sqls);
+                        processor.UpdateStatus(new List<PacsOrderData> { pacsOrderData }, sqls, ref sqlParams);
                     }
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
-                result = false;
+                base.param.HasException = true;
+                flag = false;
             }
         }
     }

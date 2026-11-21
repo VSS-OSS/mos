@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
 {
@@ -23,21 +24,24 @@ namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
 
         }
 
-        internal bool Run(HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                string sqlDelete = String.Format("DELETE HIS_MATERIAL_MATERIAL WHERE MATERIAL_ID = {0}", impMestMaterial.MATERIAL_ID);
-                sqls.Add(sqlDelete);
-                result = true;
+                if (sqlParams == null)
+                {
+                    sqlParams = new Dictionary<string, object>();
+                }
+                string item = "DELETE HIS_MATERIAL_MATERIAL WHERE MATERIAL_ID = :" + SqlBind.AddP(sqlParams, impMestMaterial.MATERIAL_ID);
+                sqls.Add(item);
+                return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = false;
+                LogSystem.Error(ex);
+                return false;
             }
-            return result;
         }
     }
 }

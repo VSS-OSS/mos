@@ -43,24 +43,17 @@ namespace MOS.MANAGER.HisService
 
         internal static bool GenerateServiceCodeByName(HIS_SERVICE data)
         {
-            if (data == null || String.IsNullOrWhiteSpace(data.SERVICE_NAME))
+            if (data == null || string.IsNullOrWhiteSpace(data.SERVICE_NAME))
             {
                 return false;
             }
-
-            string serviceName = data.SERVICE_NAME.Trim();
-            string prefix = GetFirst3LettersPrefix(serviceName);
-
-            string sql = String.Format(
-                "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like '{2}%' and REGEXP_LIKE(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}), '^[[:digit:]]+$')",
-                prefix.Length + 1, prefix.Length, prefix);
-
-            int max = DAOWorker.SqlDAO.GetSqlSingle<int>(sql);
-            max++;
-
-            string numberPart = max.ToString("0000");
-            data.SERVICE_CODE = String.Format("{0}{1}", prefix, numberPart);
-
+            string text = data.SERVICE_NAME.Trim();
+            string first3LettersPrefix = GetFirst3LettersPrefix(text);
+            Dictionary<string, object> dictionary = new Dictionary<string, object>();
+            string sql = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,:" + SqlBind.AddP(dictionary, first3LettersPrefix.Length + 1) + ",length(SERVICE_CODE)-:" + SqlBind.AddP(dictionary, first3LettersPrefix.Length) + "))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like :" + SqlBind.AddP(dictionary, first3LettersPrefix + "%") + " and REGEXP_LIKE(SUBSTR(SERVICE_CODE,:" + SqlBind.AddP(dictionary, first3LettersPrefix.Length + 1) + ",length(SERVICE_CODE)-:" + SqlBind.AddP(dictionary, first3LettersPrefix.Length) + "), '^[[:digit:]]+$')";
+            int sqlSingle = DAOWorker.SqlDAO.GetSqlSingle<int>(sql, dictionary);
+            string arg = (sqlSingle + 1).ToString("0000");
+            data.SERVICE_CODE = $"{first3LettersPrefix}{arg}";
             return true;
         }
 

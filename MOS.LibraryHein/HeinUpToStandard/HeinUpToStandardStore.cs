@@ -20,12 +20,11 @@ namespace MOS.LibraryHein.Bhyt.HeinUpToStandard
         /// <returns></returns>
         public static string GetHeinUpToStandardCode(string heinJoin5Year, string heinPaid6Month, string rightRouteTypeCode, string mediOrgCode, List<string> acceptedMediOrgCodes)
         {
-            //return heinJoin5Year == HeinJoin5YearCode.TRUE
-            //    && heinPaid6Month == HeinPaid6MonthCode.TRUE
-            //    && mediOrgCode != null && acceptedMediOrgCodes != null
-            //    && (acceptedMediOrgCodes.Contains(mediOrgCode) || rightRouteTypeCode != HeinRightRouteTypeCode.EMERGENCY) ?
-            //    HeinUpToStandardCode.TRUE : HeinUpToStandardCode.FALSE;
-            return heinJoin5Year == HeinJoin5YearCode.TRUE && heinPaid6Month == HeinPaid6MonthCode.TRUE ? HeinUpToStandardCode.TRUE : HeinUpToStandardCode.FALSE;
+            if (!(heinJoin5Year == "C") || !(heinPaid6Month == "C"))
+            {
+                return "K";
+            }
+            return "C";
         }
     }
 }

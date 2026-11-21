@@ -24,6 +24,10 @@ using AutoMapper;
 using MOS.MANAGER.HisFilmSize;
 using MOS.MANAGER.EventLogUtil;
 using MOS.LibraryEventLog;
+using Inventec.Common.DateTime;
+using MedilinkHL7.Define;
+using MOS.LibraryMessage;
+using System.Text.RegularExpressions;
 
 namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
 {
@@ -48,96 +52,92 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
 
         }
 
-        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls)
+        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                bool? valid = null;
-                V_HIS_ROOM room = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == data.ServiceReq.REQUEST_ROOM_ID);
-                V_HIS_ROOM exeRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == data.ServiceReq.EXECUTE_ROOM_ID);
-                List<V_HIS_TREATMENT_BED_ROOM> treatBedRooms = new HisTreatmentBedRoomGet().GetViewCurrentInByTreatmentId(data.Treatment.ID);
-                V_HIS_TREATMENT_BED_ROOM bedRoom = treatBedRooms != null ? treatBedRooms.FirstOrDefault() : null;
-                PacsAddress add = PacsCFG.PACS_ADDRESS.FirstOrDefault(o => o.RoomCode == exeRoom.ROOM_CODE && !String.IsNullOrWhiteSpace(o.Address));
-
-                PacsFileAddress fileAdd = PacsCFG.PACS_FILE_ADDRESSES.FirstOrDefault(o => o.RoomCode == exeRoom.ROOM_CODE && !String.IsNullOrWhiteSpace(o.SaveFolder));
-
-                if ((PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE && PacsCFG.CONNECTION_TYPE != PacsConnectionType.API && !IsNotNull(add)) || (PacsCFG.CONNECTION_TYPE == PacsConnectionType.FILE && !IsNotNull(fileAdd)))
+                bool? isSuccess = null;
+                V_HIS_ROOM room = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == data.ServiceReq.REQUEST_ROOM_ID);
+                V_HIS_ROOM exeRoom = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == data.ServiceReq.EXECUTE_ROOM_ID);
+                V_HIS_TREATMENT_BED_ROOM bedRoom = new HisTreatmentBedRoomGet().GetViewCurrentInByTreatmentId(data.Treatment.ID)?.FirstOrDefault();
+                PacsAddress pacsAddress = PacsCFG.PACS_ADDRESS.FirstOrDefault((PacsAddress o) => o.RoomCode == exeRoom.ROOM_CODE && !string.IsNullOrWhiteSpace(o.Address));
+                PacsFileAddress pacsFileAddress = PacsCFG.PACS_FILE_ADDRESSES.FirstOrDefault((PacsFileAddress o) => o.RoomCode == exeRoom.ROOM_CODE && !string.IsNullOrWhiteSpace(o.SaveFolder));
+                if ((PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE && PacsCFG.CONNECTION_TYPE != PacsConnectionType.API && !IsNotNull(pacsAddress)) || (PacsCFG.CONNECTION_TYPE == PacsConnectionType.FILE && !IsNotNull(pacsFileAddress)))
                 {
-                    this.SetRoomConfigError(exeRoom);
-                    LogSystem.Warn(String.Format("Phong xu ly ma {0} khong co cau hinh dia chi server Pacs", exeRoom.ROOM_CODE));
+                    SetRoomConfigError(exeRoom);
+                    LogSystem.Warn($"Phong xu ly ma {exeRoom.ROOM_CODE} khong co cau hinh dia chi server Pacs");
                     return false;
                 }
-
-                List<long> successIds = new List<long>();
+                List<long> list = new List<long>();
                 if (IsNotNullOrEmpty(data.Inserts))
                 {
-                    if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.API && PacsCFG.PACS_API_INFO != null && String.IsNullOrWhiteSpace(PacsCFG.PACS_API_INFO.Order))
+                    if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.API && PacsCFG.PACS_API_INFO != null && string.IsNullOrWhiteSpace(PacsCFG.PACS_API_INFO.Order))
                     {
-                        IntegrationErrorUtil.SetConfigError(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_ChuaDuocCauHinhTichHopPacs, PARTNER,
-                            "thiếu đường dẫn API gửi chỉ định (trường Order trong khóa cấu hình MOS.PACS.API_INFORMATION)");
+                        IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisServiceReq_ChuaDuocCauHinhTichHopPacs, PARTNER, "thiếu đường dẫn API gửi chỉ định (trường Order trong khóa cấu hình MOS.PACS.API_INFORMATION)");
                         LogSystem.Warn("Khong co cau hinh Api Order Pacs");
                         return false;
                     }
-
-                    foreach (HIS_SERE_SERV sereServ in data.Inserts)
+                    foreach (HIS_SERE_SERV insert in data.Inserts)
                     {
-                        if (this.SendNewOrder(data.Treatment, data.ServiceReq, sereServ, room, exeRoom, bedRoom, data.KskContract, add, fileAdd))
+                        if (SendNewOrder(data.Treatment, data.ServiceReq, insert, room, exeRoom, bedRoom, data.KskContract, pacsAddress, pacsFileAddress))
                         {
-                            if (!valid.HasValue) valid = true;
-                            sereServ.IS_SENT_EXT = Constant.IS_TRUE;
-                            successIds.Add(sereServ.ID);
+                            if (!isSuccess.HasValue)
+                            {
+                                isSuccess = true;
+                            }
+                            insert.IS_SENT_EXT = 1;
+                            list.Add(insert.ID);
                         }
                         else
                         {
-                            valid = false;
-                            this.ReportLastError();
+                            isSuccess = false;
+                            ReportLastError();
                         }
                     }
                 }
-
                 if (IsNotNullOrEmpty(data.Deletes))
                 {
-                    if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.API && PacsCFG.PACS_API_INFO != null && String.IsNullOrWhiteSpace(PacsCFG.PACS_API_INFO.Delete))
+                    if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.API && PacsCFG.PACS_API_INFO != null && string.IsNullOrWhiteSpace(PacsCFG.PACS_API_INFO.Delete))
                     {
-                        IntegrationErrorUtil.SetConfigError(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_ChuaDuocCauHinhTichHopPacs, PARTNER,
-                            "thiếu đường dẫn API hủy chỉ định (trường Delete trong khóa cấu hình MOS.PACS.API_INFORMATION)");
+                        IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisServiceReq_ChuaDuocCauHinhTichHopPacs, PARTNER, "thiếu đường dẫn API hủy chỉ định (trường Delete trong khóa cấu hình MOS.PACS.API_INFORMATION)");
                         LogSystem.Warn("Khong co cau hinh Api Delete Pacs");
                         return false;
                     }
-
-                    foreach (HIS_SERE_SERV sereServ in data.Deletes)
+                    foreach (HIS_SERE_SERV delete in data.Deletes)
                     {
-                        if (this.SendDeleteOrder(data.Treatment, data.ServiceReq, sereServ, room, exeRoom, bedRoom, data.KskContract, add, fileAdd))
+                        if (SendDeleteOrder(data.Treatment, data.ServiceReq, delete, room, exeRoom, bedRoom, data.KskContract, pacsAddress, pacsFileAddress))
                         {
-                            if (!valid.HasValue) valid = true;
-                            sereServ.IS_SENT_EXT = Constant.IS_TRUE;
-                            successIds.Add(sereServ.ID);
+                            if (!isSuccess.HasValue)
+                            {
+                                isSuccess = true;
+                            }
+                            delete.IS_SENT_EXT = 1;
+                            list.Add(delete.ID);
                         }
                         else
                         {
-                            valid = false;
-                            this.ReportLastError();
+                            isSuccess = false;
+                            ReportLastError();
                         }
                     }
                 }
-                if (IsNotNullOrEmpty(successIds))
+                if (IsNotNullOrEmpty(list))
                 {
-                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
-                    sql = DAOWorker.SqlDAO.AddInClause(successIds, sql, "ID");
-                    sqls.Add(sql);
+                    string query = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
+                    query = DAOWorker.SqlDAO.AddInClause(list, query, "ID");
+                    sqls.Add(query);
                 }
-                data.IsSuccess = valid;
+                data.IsSuccess = isSuccess;
                 return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                IntegrationErrorUtil.Add(param, IntegrationErrorMessage.FromException(ex, PARTNER, null,
-                    "Gửi chỉ định " + (data != null && data.ServiceReq != null ? data.ServiceReq.SERVICE_REQ_CODE + " " : "") + "sang PACS Sancy thất bại"));
-                result = false;
+                LogSystem.Error(ex);
+                IntegrationErrorUtil.Add(base.param, IntegrationErrorMessage.FromException(ex, PARTNER, null, "Gửi chỉ định " + ((data != null && data.ServiceReq != null) ? (data.ServiceReq.SERVICE_REQ_CODE + " ") : "") + "sang PACS Sancy thất bại"));
+                flag = false;
             }
-            return result;
+            return flag;
         }
 
         /// <summary>
@@ -453,7 +453,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
             hl7PACS.hoTenBenhNhan = EliminateSpecialCharacter(treatment.TDL_PATIENT_NAME) + GetAgeForChild(Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(treatment.TDL_PATIENT_DOB).Value, DateTime.Now);
             hl7PACS.gioiTinh = treatment.TDL_PATIENT_GENDER_ID == IMSys.DbConfig.HIS_RS.HIS_GENDER.ID__FEMALE ? MedilinkHL7.Define.AdministrativeSex.F : MedilinkHL7.Define.AdministrativeSex.M;
             hl7PACS.idBenhNhan = PacsCFG.PATIENT_CODE_PREFIX + treatment.TDL_PATIENT_CODE;
-            hl7PACS.idDotVaoVien = Convert.ToDecimal(treatment.TREATMENT_CODE);
+            hl7PACS.idDotVaoVien = System.Convert.ToDecimal(treatment.TREATMENT_CODE);
             hl7PACS.diaChiBenhNhan = EliminateSpecialCharacter(treatment.TDL_PATIENT_ADDRESS);
             hl7PACS.ngaySinh = treatment.TDL_PATIENT_DOB.ToString().Substring(0, 8);
             hl7PACS.soVaoVien_STTKham = !String.IsNullOrWhiteSpace(treatment.IN_CODE) ? treatment.IN_CODE : (serviceReq.NUM_ORDER.HasValue ? serviceReq.NUM_ORDER.ToString() : "1");
@@ -690,7 +690,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
                 }
                 hl7PACS.ngayBatDauCoGiaTriCuaThe = patient.TDL_HEIN_CARD_FROM_TIME.HasValue ? patient.TDL_HEIN_CARD_FROM_TIME.Value.ToString().Substring(0, 8) : null;
                 hl7PACS.ngayHetHanCuaThe = patient.TDL_HEIN_CARD_TO_TIME.HasValue ? patient.TDL_HEIN_CARD_TO_TIME.Value.ToString().Substring(0, 8) : null;
-                hl7PACS.idDotVaoVien = Convert.ToDecimal(treatment.TREATMENT_CODE);
+                hl7PACS.idDotVaoVien = System.Convert.ToDecimal(treatment.TREATMENT_CODE);
                 hl7PACS.soVaoVien_STTKham = treatment.IN_CODE;
                 hl7PACS.ngayVaoVien = treatment.CLINICAL_IN_TIME.HasValue ? treatment.CLINICAL_IN_TIME.ToString().Substring(0, 8) : treatment.IN_TIME.ToString().Substring(0, 8);
                 hl7PACS.doiTuongBenhNhan = HisPatientTypeCFG.DATA.FirstOrDefault(o => o.ID == treatment.TDL_PATIENT_TYPE_ID).PATIENT_TYPE_CODE;
@@ -702,54 +702,46 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
             return hl7PACS;
         }
 
-        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls)
+        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
-                List<long> newIds = new List<long>();
-                List<long> updateIds = new List<long>();
-
-                foreach (PacsOrderData item in listData)
+                List<long> list = new List<long>();
+                List<long> list2 = new List<long>();
+                foreach (PacsOrderData listDatum in listData)
                 {
-                    if (!item.IsSuccess.HasValue) continue;
-                    if (item.IsSuccess.Value)
+                    if (listDatum.IsSuccess.HasValue && listDatum.IsSuccess.Value)
                     {
-                        if (!item.ServiceReq.IS_SENT_EXT.HasValue)
+                        if (!listDatum.ServiceReq.IS_SENT_EXT.HasValue)
                         {
-                            newIds.Add(item.ServiceReq.ID);
+                            list.Add(listDatum.ServiceReq.ID);
                         }
-                        else if (item.ServiceReq.IS_SENT_EXT == Constant.IS_TRUE
-                            && item.ServiceReq.IS_UPDATED_EXT == Constant.IS_TRUE)
+                        else if (listDatum.ServiceReq.IS_SENT_EXT == 1 && listDatum.ServiceReq.IS_UPDATED_EXT == 1)
                         {
-                            updateIds.Add(item.ServiceReq.ID);
+                            list2.Add(listDatum.ServiceReq.ID);
                         }
                     }
                 }
-
-                if (IsNotNullOrEmpty(newIds))
+                if (IsNotNullOrEmpty(list))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1 WHERE %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(newIds, sql, "ID");
-                    sqls.Add(sql);
+                    string query = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1 WHERE %IN_CLAUSE% ";
+                    query = DAOWorker.SqlDAO.AddInClause(list, query, "ID");
+                    sqls.Add(query);
                 }
-                if (IsNotNullOrEmpty(updateIds))
+                if (IsNotNullOrEmpty(list2))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(updateIds, sql, "ID");
-                    sqls.Add(sql);
+                    string query2 = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND %IN_CLAUSE% ";
+                    query2 = DAOWorker.SqlDAO.AddInClause(list2, query2, "ID");
+                    sqls.Add(query2);
                 }
-
-                if (IsNotNullOrEmpty(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
-                    {
-                        LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
-                    }
+                    LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex);
             }
         }
 

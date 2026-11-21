@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisDispense.Packing.Delete
 {
@@ -27,44 +28,47 @@ namespace MOS.MANAGER.HisDispense.Packing.Delete
 
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                List<HIS_IMP_MEST_MATERIAL> impMestMaterials = new HisImpMestMaterialGet().GetByImpMestId(impMest.ID);
-                if (IsNotNullOrEmpty(impMestMaterials))
+                if (sqlParams == null)
                 {
-                    this.ProcessImpMestMaterial(impMest, impMestMaterials, ref sqls);
-                    this.ProcessMaterialBean(impMestMaterials, ref sqls);
-                    this.ProcessMaterial(impMestMaterials, ref sqls);
+                    sqlParams = new Dictionary<string, object>();
                 }
-                sqls.Add(String.Format("DELETE HIS_IMP_MEST WHERE ID = {0}", impMest.ID));
-                result = true;
+                List<HIS_IMP_MEST_MATERIAL> byImpMestId = new HisImpMestMaterialGet().GetByImpMestId(impMest.ID);
+                if (IsNotNullOrEmpty(byImpMestId))
+                {
+                    ProcessImpMestMaterial(impMest, byImpMestId, ref sqls, sqlParams);
+                    ProcessMaterialBean(byImpMestId, ref sqls);
+                    ProcessMaterial(byImpMestId, ref sqls);
+                }
+                sqls.Add("DELETE HIS_IMP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, impMest.ID));
+                return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = false;
+                LogSystem.Error(ex);
+                return false;
             }
-            return result;
         }
 
 
-        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls)
+        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            bool valid = true;
-            HisImpMestMaterialCheck checker = new HisImpMestMaterialCheck(param);
-            foreach (var item in impMestMaterials)
+            bool flag = true;
+            HisImpMestMaterialCheck hisImpMestMaterialCheck = new HisImpMestMaterialCheck(base.param);
+            foreach (HIS_IMP_MEST_MATERIAL impMestMaterial in impMestMaterials)
             {
-                valid = valid && checker.IsUnLock(item);
+                flag = flag && hisImpMestMaterialCheck.IsUnLock(impMestMaterial);
             }
-            if (!valid)
+            if (!flag)
             {
                 throw new Exception("HisImpMestMaterialCheck. Ket thuc nghiep vu.");
             }
-            string sqlDelete = String.Format("DELETE HIS_IMP_MEST_MATERIAL WHERE IMP_MEST_ID = {0}", impMest.ID);
-            sqls.Add(sqlDelete);
+            string item = "DELETE HIS_IMP_MEST_MATERIAL WHERE IMP_MEST_ID = :" + SqlBind.AddP(sqlParams, impMest.ID);
+            sqls.Add(item);
         }
 
         private void ProcessMaterialBean(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls)

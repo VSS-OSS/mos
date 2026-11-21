@@ -52,6 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CongMuaSam\CmsSDO.cs" />
+    <Compile Include="HisImpMestUpdateTypeSDO.cs" />
     <Compile Include="AggrExamByTreatAndStockSDO.cs" />
     <Compile Include="AllDataOfPresSDO.cs" />
     <Compile Include="AppointmentCancelSDO.cs" />
@@ -168,6 +169,7 @@
     <Compile Include="ServiceReqExamSDO.cs" />
     <Compile Include="SetFeeAndGatherDataSDO.cs" />
     <Compile Include="TakeBedsInUseSDO.cs" />
+    <Compile Include="TakeBedsHeldSDO.cs" />
     <Compile Include="TrangThaiPhatThuocSDO.cs" />
     <Compile Include="TransactionChangePayFormSDO.cs" />
     <Compile Include="TransactionRepayUnlockSDO.cs" />
@@ -383,6 +385,8 @@
     <Compile Include="PharmacyCashierExpInvoiceSDO.cs" />
     <Compile Include="HisMaterialTypeView1SDO.cs" />
     <Compile Include="HisBedLogSDO.cs" />
+    <Compile Include="HisBedHeldSDO.cs" />
+    <Compile Include="EmrDocumentUrlChangeSDO.cs" />
     <Compile Include="HisMedicineTypeView1SDO.cs" />
     <Compile Include="HisMediStockReplaceSDO.cs" />
     <Compile Include="HisTransactionBillVaccinSDO.cs" />

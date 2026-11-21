@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisMaterialType
 {
@@ -27,7 +28,7 @@ namespace MOS.MANAGER.HisMaterialType
             this.hisMaterialTypeMapCreate = new HisMaterialTypeMapCreate(param);
         }
 
-        internal bool Run(HisMaterialTypeUpdateMapSDO data,ref HIS_MATERIAL_TYPE resultData)
+        internal bool Run(HisMaterialTypeUpdateMapSDO data, ref HIS_MATERIAL_TYPE resultData)
         {
             bool result = false;
             try
@@ -35,87 +36,74 @@ namespace MOS.MANAGER.HisMaterialType
                 HIS_MATERIAL_TYPE raw = null;
                 long? currentMaterialTypeMapId = null;
                 List<HIS_MATERIAL_TYPE> news = new List<HIS_MATERIAL_TYPE>();
-                bool valid = true;
-                HisMaterialTypeCheck checker = new HisMaterialTypeCheck(param);
-
-                valid = valid && checker.VerifyRequireField(data);
-                valid = valid && checker.VerifyId(data.MaterialTypeId, ref raw);
-                valid = valid && checker.VerifyIds(data.MapMaterialTypeIds, news);
-                if (valid)
+                bool flag = true;
+                HisMaterialTypeCheck hisMaterialTypeCheck = new HisMaterialTypeCheck(base.param);
+                if (flag && hisMaterialTypeCheck.VerifyRequireField(data) && hisMaterialTypeCheck.VerifyId(data.MaterialTypeId, ref raw) && hisMaterialTypeCheck.VerifyIds(data.MapMaterialTypeIds, news))
                 {
-                    List<string> sqls = new List<string>();
-                    List<HIS_MATERIAL_TYPE> olds = null;
-                    List<long> needUpdateMaterialTypeMapIds = null;
+                    List<string> list = new List<string>();
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    List<HIS_MATERIAL_TYPE> list2 = null;
+                    List<long> list3 = null;
                     if (raw.MATERIAL_TYPE_MAP_ID.HasValue)
                     {
                         currentMaterialTypeMapId = raw.MATERIAL_TYPE_MAP_ID.Value;
-                        olds = new HisMaterialTypeGet().GetByMaterialTypeMapId(raw.MATERIAL_TYPE_MAP_ID.Value);
-                        olds = olds != null ? olds.Where(o => o.ID != raw.ID).ToList() : null;
+                        list2 = new HisMaterialTypeGet().GetByMaterialTypeMapId(raw.MATERIAL_TYPE_MAP_ID.Value)?.Where((HIS_MATERIAL_TYPE o) => o.ID != raw.ID).ToList();
                     }
-
-                    if (IsNotNullOrEmpty(news) && news.Any(a => a.MATERIAL_TYPE_MAP_ID.HasValue))
+                    if (IsNotNullOrEmpty(news) && news.Any((HIS_MATERIAL_TYPE a) => a.MATERIAL_TYPE_MAP_ID.HasValue))
                     {
-                        needUpdateMaterialTypeMapIds = news.Where(a => a.MATERIAL_TYPE_MAP_ID.HasValue).Select(s => s.MATERIAL_TYPE_MAP_ID.Value).Distinct().ToList();
+                        list3 = (from s in news
+                            where s.MATERIAL_TYPE_MAP_ID.HasValue
+                            select s.MATERIAL_TYPE_MAP_ID.Value).Distinct().ToList();
                         if (!currentMaterialTypeMapId.HasValue)
                         {
-                            currentMaterialTypeMapId = needUpdateMaterialTypeMapIds.FirstOrDefault();
+                            currentMaterialTypeMapId = list3.FirstOrDefault();
                         }
                         if (currentMaterialTypeMapId.HasValue)
                         {
-                            needUpdateMaterialTypeMapIds.Remove(currentMaterialTypeMapId.Value);
+                            list3.Remove(currentMaterialTypeMapId.Value);
                         }
                     }
-
                     if (!currentMaterialTypeMapId.HasValue && IsNotNullOrEmpty(news))
                     {
-                        this.ProcessorMaterialTypeMap(raw, ref currentMaterialTypeMapId);
+                        ProcessorMaterialTypeMap(raw, ref currentMaterialTypeMapId);
                     }
-
-                    List<HIS_MATERIAL_TYPE> lstSetNull = olds != null ? olds.Where(o => news == null || !news.Any(a => a.ID == o.ID)).ToList() : null;
-                    List<HIS_MATERIAL_TYPE> listUpdate = new List<HIS_MATERIAL_TYPE>();
+                    List<HIS_MATERIAL_TYPE> list4 = list2?.Where((HIS_MATERIAL_TYPE o) => news == null || !news.Any((HIS_MATERIAL_TYPE a) => a.ID == o.ID)).ToList();
+                    List<HIS_MATERIAL_TYPE> list5 = new List<HIS_MATERIAL_TYPE>();
                     if (raw.MATERIAL_TYPE_MAP_ID != currentMaterialTypeMapId)
                     {
-                        listUpdate.Add(raw);
+                        list5.Add(raw);
                         raw.MATERIAL_TYPE_MAP_ID = currentMaterialTypeMapId;
                     }
-
                     if (IsNotNullOrEmpty(news))
                     {
-                        listUpdate.AddRange(news);
+                        list5.AddRange(news);
                     }
-
-                    if (IsNotNullOrEmpty(lstSetNull))
+                    if (IsNotNullOrEmpty(list4))
                     {
-                        sqls.Add(DAOWorker.SqlDAO.AddInClause(lstSetNull.Select(s => s.ID).ToList(), "UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = NULL WHERE %IN_CLAUSE% ", "ID"));
+                        list.Add(DAOWorker.SqlDAO.AddInClause(list4.Select((HIS_MATERIAL_TYPE s) => s.ID).ToList(), "UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = NULL WHERE %IN_CLAUSE% ", "ID"));
                     }
-
-                    if (IsNotNullOrEmpty(listUpdate))
+                    if (IsNotNullOrEmpty(list5))
                     {
-                        string tempSql = DAOWorker.SqlDAO.AddInClause(listUpdate.Select(s => s.ID).ToList(), "UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = {0} WHERE %IN_CLAUSE% ", "ID");
-                        sqls.Add(String.Format(tempSql, currentMaterialTypeMapId.Value));
+                        list.Add(DAOWorker.SqlDAO.AddInClause(list5.Select((HIS_MATERIAL_TYPE s) => s.ID).ToList(), "UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = :" + SqlBind.AddP(dictionary, currentMaterialTypeMapId.Value) + " WHERE %IN_CLAUSE% ", "ID"));
                     }
-
-                    if (IsNotNullOrEmpty(needUpdateMaterialTypeMapIds))
+                    if (IsNotNullOrEmpty(list3))
                     {
-                        string tempSql = DAOWorker.SqlDAO.AddInClause(needUpdateMaterialTypeMapIds, "UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = {0} WHERE %IN_CLAUSE% ", "MATERIAL_TYPE_MAP_ID");
-                        sqls.Add(String.Format(tempSql, currentMaterialTypeMapId.Value));
+                        list.Add(DAOWorker.SqlDAO.AddInClause(list3, "UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = :" + SqlBind.AddP(dictionary, currentMaterialTypeMapId.Value) + " WHERE %IN_CLAUSE% ", "MATERIAL_TYPE_MAP_ID"));
                     }
-
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
                     {
-                        throw new Exception("Sql: " + sqls.ToString());
+                        throw new Exception("Sql: " + list.ToString());
                     }
                     result = true;
                     resultData = raw;
                 }
-
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                this.Rollback();
+                LogSystem.Error(ex);
+                Rollback();
                 result = false;
-                param.HasException = true;
+                base.param.HasException = true;
             }
             return result;
         }

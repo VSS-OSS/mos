@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
 
 namespace MOS.MANAGER.HisBedLog.Update
 {
@@ -444,18 +445,18 @@ namespace MOS.MANAGER.HisBedLog.Update
 
         private void DeleteData(long treatmentId, List<HIS_SERVICE_REQ> deleteReqs, List<HIS_SERE_SERV> allSS, ref List<string> sqls)
         {
-            if (IsNotNullOrEmpty(deleteReqs))
+            if (!IsNotNullOrEmpty(deleteReqs))
             {
-                List<long> delReqIds = deleteReqs.Select(o => o.ID).ToList();
-                List<HIS_SERE_SERV> delSS = allSS.Where(o => o.SERVICE_REQ_ID.HasValue && delReqIds.Contains(o.SERVICE_REQ_ID.Value)).ToList();
-
-                if (IsNotNullOrEmpty(delSS))
-                {
-                    List<long> delSSIds = delSS.Select(o => o.ID).ToList();
-                    sqls.Add(string.Format("UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE SERE_SERV_ID IN ({0})", string.Join(", ", delSSIds)));
-                    sqls.Add(string.Format("UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE ID IN ({0})", string.Join(", ", delSSIds)));
-                    sqls.Add(string.Format("UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE ID IN ({0})", string.Join(", ", delReqIds)));
-                }
+                return;
+            }
+            List<long> delReqIds = deleteReqs.Select((HIS_SERVICE_REQ o) => o.ID).ToList();
+            List<HIS_SERE_SERV> list = allSS.Where((HIS_SERE_SERV o) => o.SERVICE_REQ_ID.HasValue && delReqIds.Contains(o.SERVICE_REQ_ID.Value)).ToList();
+            if (IsNotNullOrEmpty(list))
+            {
+                List<long> elements = list.Select((HIS_SERE_SERV o) => o.ID).ToList();
+                sqls.Add(DAOWorker.SqlDAO.AddInClause(elements, "UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_ID"));
+                sqls.Add(DAOWorker.SqlDAO.AddInClause(elements, "UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE %IN_CLAUSE% ", "ID"));
+                sqls.Add(DAOWorker.SqlDAO.AddInClause(delReqIds, "UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE %IN_CLAUSE% ", "ID"));
             }
         }
 

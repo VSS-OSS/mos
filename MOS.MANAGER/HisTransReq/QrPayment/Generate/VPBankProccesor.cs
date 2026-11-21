@@ -32,6 +32,8 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
 {
@@ -46,31 +48,29 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         {
         }
 
-        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.VPBankConfigInfo vpBankConfigInfo, string token, ref HIS_TRANS_REQ updateTransReq)
+        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, HisTransReqCFG.VPBankConfigInfo vpBankConfigInfo, string token, HIS_BRANCH branch, ref HIS_TRANS_REQ updateTransReq)
         {
             bool result = true;
-            QrPaymentVPBankDataTDO createOrderTdo = null;
+            QrPaymentVPBankDataTDO qrPaymentVPBankDataTDO = null;
             QrPaymentVPBankResultDataTDO orderResult = null;
             try
             {
                 string billNumber = BankUtil.Base62Encode(hisTransReq.TRANS_REQ_CODE);
-                createOrderTdo = MakeData(hisTransReq, vpBankConfigInfo, billNumber);
-                if (!this.CreateOrder(createOrderTdo, ref orderResult))
+                qrPaymentVPBankDataTDO = MakeData(hisTransReq, vpBankConfigInfo, billNumber, branch);
+                if (!CreateOrder(qrPaymentVPBankDataTDO, ref orderResult))
                 {
                     throw new Exception("Gọi ngân hàng sinh mã qr thất bại.");
                 }
-
-                updateTransReq = this.MakeTransReq(tdo, hisTransReq, orderResult, vpBankConfigInfo, billNumber);
+                updateTransReq = MakeTransReq(tdo, hisTransReq, orderResult, vpBankConfigInfo, billNumber);
             }
             catch (Exception ex)
             {
-                param.HasException = true;
-                this.Rollback();
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                if (!this.errorReported)
+                base.param.HasException = true;
+                Rollback();
+                LogSystem.Error(ex);
+                if (!errorReported)
                 {
-                    //vCong 62522: loi truoc khi goi ngan hang (ma giao dich khong ma hoa duoc sang billNumber...) truoc day khong bao gi
-                    IntegrationErrorUtil.SetException(param, MSG, PARTNER, ex);
+                    IntegrationErrorUtil.SetException(base.param, Message.Enum.HisTransReq_GoiNganHangSinhMaQRThatBai, PARTNER, ex);
                 }
                 result = false;
             }
@@ -95,18 +95,26 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             return req;
         }
 
-        private QrPaymentVPBankDataTDO MakeData(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.VPBankConfigInfo vpBankConfigInfo, string billNumber)
+        private QrPaymentVPBankDataTDO MakeData(HIS_TRANS_REQ hisTransReq, HisTransReqCFG.VPBankConfigInfo vpBankConfigInfo, string billNumber, HIS_BRANCH branch)
         {
-            QrPaymentVPBankDataTDO tdo = new QrPaymentVPBankDataTDO();
-            tdo.type = vpBankConfigInfo.type;
-            tdo.terminalId = vpBankConfigInfo.terminalId;
-            //Phan thap phan ngan cach bang ".", toi da 13 ky tu
-            tdo.amount = hisTransReq.AMOUNT.ToString("0.##", CultureInfo.InvariantCulture);
-            //Cho phep cau hinh nhieu chuan QR, ngan cach boi dau phay. VD: VIETQR,MASTERCARD
-            tdo.standard = vpBankConfigInfo.standard.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(o => o.Trim()).ToList();
-            tdo.additionalData = new QrPaymentVPBankAdditionalData(billNumber, null, null, null, null, null, vpBankConfigInfo.purpose, null, null, vpBankConfigInfo.taxCode);
-            tdo.languageTemplate = new QrPaymentVPBankLanguageTemplate(vpBankConfigInfo.languagePreference, null, vpBankConfigInfo.merchantName);
-            return tdo;
+            string purpose = vpBankConfigInfo.purpose;
+            if (!string.IsNullOrWhiteSpace(vpBankConfigInfo.TransContent))
+            {
+                string text = TransContentUtil.Build(vpBankConfigInfo.TransContent, hisTransReq, branch, 25);
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    purpose = text;
+                }
+            }
+            QrPaymentVPBankDataTDO qrPaymentVPBankDataTDO = new QrPaymentVPBankDataTDO();
+            qrPaymentVPBankDataTDO.type = vpBankConfigInfo.type;
+            qrPaymentVPBankDataTDO.terminalId = vpBankConfigInfo.terminalId;
+            qrPaymentVPBankDataTDO.amount = hisTransReq.AMOUNT.ToString("0.##", CultureInfo.InvariantCulture);
+            qrPaymentVPBankDataTDO.standard = (from o in vpBankConfigInfo.standard.Split(new char[1] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                select o.Trim()).ToList();
+            qrPaymentVPBankDataTDO.additionalData = new QrPaymentVPBankAdditionalData(billNumber, null, null, null, null, null, purpose, null, null, vpBankConfigInfo.taxCode);
+            qrPaymentVPBankDataTDO.languageTemplate = new QrPaymentVPBankLanguageTemplate(vpBankConfigInfo.languagePreference, null, vpBankConfigInfo.merchantName);
+            return qrPaymentVPBankDataTDO;
         }
 
         private bool CreateOrder(QrPaymentVPBankDataTDO tdo, ref QrPaymentVPBankResultDataTDO orderResult)

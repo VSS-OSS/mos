@@ -30,51 +30,48 @@ namespace MOS.MANAGER.HisMedicalContract
             bool result = false;
             try
             {
-                bool valid = true;
-                HisMedicalContractCheck checker = new HisMedicalContractCheck(param);
-                HIS_MEDICAL_CONTRACT raw = null;
-                valid = valid && checker.VerifyId(id, ref raw);
-                valid = valid && checker.IsUnLock(raw);
-                valid = valid && checker.CheckConstraint(id);
-                if (valid)
+                bool flag = true;
+                HisMedicalContractCheck hisMedicalContractCheck = new HisMedicalContractCheck(base.param);
+                HIS_MEDICAL_CONTRACT data = null;
+                flag = flag && hisMedicalContractCheck.VerifyId(id, ref data) && hisMedicalContractCheck.IsUnLock(data) && hisMedicalContractCheck.CheckConstraint(id);
+                if (flag)
                 {
-                    List<HIS_MEDI_CONTRACT_MATY> matys = new HisMediContractMatyGet().GetByMedicalContractId(id);
-                    List<HIS_MEDI_CONTRACT_METY> metys = new HisMediContractMetyGet().GetByMedicalContractId(id);
-                    valid = valid && new HisMediContractMatyCheck(param).IsUnLock(matys);
-                    valid = valid && new HisMediContractMetyCheck(param).IsUnLock(metys);
-                    if (valid)
+                    List<HIS_MEDI_CONTRACT_MATY> byMedicalContractId = new HisMediContractMatyGet().GetByMedicalContractId(id);
+                    List<HIS_MEDI_CONTRACT_METY> byMedicalContractId2 = new HisMediContractMetyGet().GetByMedicalContractId(id);
+                    if (flag && new HisMediContractMatyCheck(base.param).IsUnLock(byMedicalContractId) && new HisMediContractMetyCheck(base.param).IsUnLock(byMedicalContractId2))
                     {
-                        List<string> sqls = new List<string>();
-                        if (raw.BID_ID.HasValue)
+                        List<string> list = new List<string>();
+                        Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                        if (data.BID_ID.HasValue)
                         {
-                            if (IsNotNullOrEmpty(matys))
+                            if (IsNotNullOrEmpty(byMedicalContractId))
                             {
-                                foreach (HIS_MEDI_CONTRACT_MATY item in matys)
+                                foreach (HIS_MEDI_CONTRACT_MATY item in byMedicalContractId)
                                 {
                                     if (item.BID_MATERIAL_TYPE_ID.HasValue)
-                                        sqls.Add(String.Format("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = NVL(TDL_CONTRACT_AMOUNT, 0) - {0} WHERE ID = {1}", item.AMOUNT, item.BID_MATERIAL_TYPE_ID.Value));
+                                    {
+                                        list.Add("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = NVL(TDL_CONTRACT_AMOUNT, 0) - :" + SqlBind.AddP(dictionary, item.AMOUNT) + " WHERE ID = :" + SqlBind.AddP(dictionary, item.BID_MATERIAL_TYPE_ID.Value));
+                                    }
                                 }
                             }
-
-                            if (IsNotNullOrEmpty(metys))
+                            if (IsNotNullOrEmpty(byMedicalContractId2))
                             {
-                                foreach (HIS_MEDI_CONTRACT_METY item in metys)
+                                foreach (HIS_MEDI_CONTRACT_METY item2 in byMedicalContractId2)
                                 {
-                                    if (item.BID_MEDICINE_TYPE_ID.HasValue)
-                                        sqls.Add(String.Format("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = NVL(TDL_CONTRACT_AMOUNT, 0) - {0} WHERE ID = {1}", item.AMOUNT, item.BID_MEDICINE_TYPE_ID.Value));
+                                    if (item2.BID_MEDICINE_TYPE_ID.HasValue)
+                                    {
+                                        list.Add("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = NVL(TDL_CONTRACT_AMOUNT, 0) - :" + SqlBind.AddP(dictionary, item2.AMOUNT) + " WHERE ID = :" + SqlBind.AddP(dictionary, item2.BID_MEDICINE_TYPE_ID.Value));
+                                    }
                                 }
                             }
                         }
-
-                        sqls.Add(String.Format("DELETE HIS_MEDI_CONTRACT_MATY WHERE MEDICAL_CONTRACT_ID = {0}", raw.ID));
-                        sqls.Add(String.Format("DELETE HIS_MEDI_CONTRACT_METY WHERE MEDICAL_CONTRACT_ID = {0}", raw.ID));
-                        sqls.Add(String.Format("DELETE HIS_MEDICAL_CONTRACT WHERE ID = {0}", raw.ID));
-
-                        if (!DAOWorker.SqlDAO.Execute(sqls))
+                        list.Add("DELETE HIS_MEDI_CONTRACT_MATY WHERE MEDICAL_CONTRACT_ID = :" + SqlBind.AddP(dictionary, data.ID));
+                        list.Add("DELETE HIS_MEDI_CONTRACT_METY WHERE MEDICAL_CONTRACT_ID = :" + SqlBind.AddP(dictionary, data.ID));
+                        list.Add("DELETE HIS_MEDICAL_CONTRACT WHERE ID = :" + SqlBind.AddP(dictionary, data.ID));
+                        if (!DAOWorker.SqlDAO.Execute(list, dictionary))
                         {
-                            throw new Exception("Xoa hop dong duoc that bai. Sqls: " + sqls.ToString());
+                            throw new Exception("Xoa hop dong duoc that bai. Sqls: " + list.ToString());
                         }
-
                         result = true;
                     }
                 }
@@ -82,7 +79,7 @@ namespace MOS.MANAGER.HisMedicalContract
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 result = false;
             }
             return result;

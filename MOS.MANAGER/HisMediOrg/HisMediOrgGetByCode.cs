@@ -43,11 +43,11 @@ namespace MOS.MANAGER.HisMediOrg
         {
             try
             {
-                return HisMediOrgCFG.DATA != null && HisMediOrgCFG.DATA.Exists(o => o.MEDI_ORG_CODE == code);
+                return HisMediOrgCFG.GetByCode(code) != null;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex);
                 return false;
             }
         }

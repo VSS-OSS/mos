@@ -25,6 +25,12 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
+using MOS.MANAGER.HisTransReq.QrPayment.VPBank;
+using MOS.MANAGER.HisTransReq.TCB;
+using MOS.MANAGER.HisTransReq.VCB;
 
 namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
 {
@@ -210,310 +216,258 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             return valid;
         }
 
-        internal bool CheckBankConfig(TDO.QrPaymentGenerateTDO data, 
-            ref HisTransReqCFG.MBBConfigInfo mbbBankConfig, 
-            ref HisTransReqCFG.VCBConfigInfo vcbBankConfig, 
-            ref HisTransReqCFG.NAPASConfigInfo napasBankConfig, 
-            ref CTGConfigInfo ctgBankConfig, 
-            ref HisTransReqCFG.SHBConfigInfo shbBankConfig, 
-            ref HisTransReqCFG.VPBankConfigInfo vpBankConfig,
-            ref HisTransReqCFG.ConfigBIDVInfo bidvBankConfig, 
-            ref HisTransReqCFG.ConfigPVcombank pvcBankConfig,
-            ref HisTransReqCFG.ConfigDLTWInfo dlTWConfig,
-            ref HisTransReqCFG.ConfigTCBInfo tcbBankConfig)
+        internal bool CheckBankConfig(QrPaymentGenerateTDO data, ref HisTransReqCFG.MBBConfigInfo mbbBankConfig, ref HisTransReqCFG.VCBConfigInfo vcbBankConfig, ref HisTransReqCFG.NAPASConfigInfo napasBankConfig, ref CTGConfigInfo ctgBankConfig, ref HisTransReqCFG.SHBConfigInfo shbBankConfig, ref HisTransReqCFG.VPBankConfigInfo vpBankConfig, ref HisTransReqCFG.ConfigBIDVInfo bidvBankConfig, ref HisTransReqCFG.ConfigPVcombank pvcBankConfig, ref HisTransReqCFG.ConfigDLTWInfo dlTWConfig, ref HisTransReqCFG.ConfigTCBInfo tcbBankConfig)
         {
-            bool valid = true;
+            bool result = true;
             try
             {
-                if (data.Bank == BankUtil.BANK_MBB_STR)
+                if (data.Bank == "MBB")
                 {
-                    mbbBankConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.MBBConfigInfo>(data.BankConfig);
-                    if (!IsNotNull(mbbBankConfig) ||
-                        (string.IsNullOrWhiteSpace(mbbBankConfig.MerchantCode) ||
-                        string.IsNullOrWhiteSpace(mbbBankConfig.TerminalId) ||
-                        string.IsNullOrWhiteSpace(mbbBankConfig.Channel)))
+                    mbbBankConfig = JsonConvert.DeserializeObject<HisTransReqCFG.MBBConfigInfo>(data.BankConfig);
+                    if (!IsNotNull(mbbBankConfig) || string.IsNullOrWhiteSpace(mbbBankConfig.MerchantCode) || string.IsNullOrWhiteSpace(mbbBankConfig.TerminalId) || string.IsNullOrWhiteSpace(mbbBankConfig.Channel))
                     {
-                        List<string> missing = null;
+                        List<string> list = null;
                         if (IsNotNull(mbbBankConfig))
                         {
-                            missing = new List<string>();
-                            AddIfEmpty(missing, mbbBankConfig.MerchantCode, "MerchantCode");
-                            AddIfEmpty(missing, mbbBankConfig.TerminalId, "TerminalId");
-                            AddIfEmpty(missing, mbbBankConfig.Channel, "Channel");
+                            list = new List<string>();
+                            AddIfEmpty(list, mbbBankConfig.MerchantCode, "MerchantCode");
+                            AddIfEmpty(list, mbbBankConfig.TerminalId, "TerminalId");
+                            AddIfEmpty(list, mbbBankConfig.Channel, "Channel");
                         }
-                        this.SetAccountConfigError(data.Bank, missing);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
+                        SetAccountConfigError(data.Bank, list);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
                         return false;
                     }
                 }
-                else if (data.Bank == BankUtil.BANK_VCB_STR)
+                else if (data.Bank == "VCB")
                 {
-                    vcbBankConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.VCBConfigInfo>(data.BankConfig);
-
-                    if (MOS.MANAGER.HisTransReq.VCB.VCBUtil.IsAcqHub(vcbBankConfig))
+                    vcbBankConfig = JsonConvert.DeserializeObject<HisTransReqCFG.VCBConfigInfo>(data.BankConfig);
+                    if (VCBUtil.IsAcqHub(vcbBankConfig))
                     {
-                        //Chuan VCB Acquirer Hub: bat buoc MID, TID, PartnerCode
-                        if (!MOS.MANAGER.HisTransReq.VCB.VCBUtil.IsMerchantConfigured(vcbBankConfig))
+                        if (!VCBUtil.IsMerchantConfigured(vcbBankConfig))
                         {
-                            List<string> missing = new List<string>();
-                            AddIfEmpty(missing, vcbBankConfig.MID, "MID");
-                            AddIfEmpty(missing, vcbBankConfig.TID, "TID");
-                            this.SetAccountConfigError(data.Bank, missing);
-                            Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng Vietcombank ACQHUB (MID/TID/PartnerCode)");
+                            List<string> list2 = new List<string>();
+                            AddIfEmpty(list2, vcbBankConfig.MID, "MID");
+                            AddIfEmpty(list2, vcbBankConfig.TID, "TID");
+                            SetAccountConfigError(data.Bank, list2);
+                            LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng Vietcombank ACQHUB (MID/TID/PartnerCode)");
                             return false;
                         }
                     }
-                    else if (!IsNotNull(vcbBankConfig) ||
-                        (string.IsNullOrWhiteSpace(vcbBankConfig.AppId) ||
-                        string.IsNullOrWhiteSpace(vcbBankConfig.ServiceCode) ||
-                        string.IsNullOrWhiteSpace(vcbBankConfig.MID) ||
-                        string.IsNullOrWhiteSpace(vcbBankConfig.QrType) ||
-                        string.IsNullOrWhiteSpace(vcbBankConfig.Country) ||
-                        string.IsNullOrWhiteSpace(vcbBankConfig.Currency) ||
-                        string.IsNullOrWhiteSpace(vcbBankConfig.MasterCode)
-                        ))
+                    else if (!IsNotNull(vcbBankConfig) || string.IsNullOrWhiteSpace(vcbBankConfig.AppId) || string.IsNullOrWhiteSpace(vcbBankConfig.ServiceCode) || string.IsNullOrWhiteSpace(vcbBankConfig.MID) || string.IsNullOrWhiteSpace(vcbBankConfig.QrType) || string.IsNullOrWhiteSpace(vcbBankConfig.Country) || string.IsNullOrWhiteSpace(vcbBankConfig.Currency) || string.IsNullOrWhiteSpace(vcbBankConfig.MasterCode))
                     {
-                        List<string> missing = null;
+                        List<string> list3 = null;
                         if (IsNotNull(vcbBankConfig))
                         {
-                            missing = new List<string>();
-                            AddIfEmpty(missing, vcbBankConfig.AppId, "AppId");
-                            AddIfEmpty(missing, vcbBankConfig.ServiceCode, "ServiceCode");
-                            AddIfEmpty(missing, vcbBankConfig.MID, "MID");
-                            AddIfEmpty(missing, vcbBankConfig.QrType, "QrType");
-                            AddIfEmpty(missing, vcbBankConfig.Country, "Country");
-                            AddIfEmpty(missing, vcbBankConfig.Currency, "Currency");
-                            AddIfEmpty(missing, vcbBankConfig.MasterCode, "MasterCode");
+                            list3 = new List<string>();
+                            AddIfEmpty(list3, vcbBankConfig.AppId, "AppId");
+                            AddIfEmpty(list3, vcbBankConfig.ServiceCode, "ServiceCode");
+                            AddIfEmpty(list3, vcbBankConfig.MID, "MID");
+                            AddIfEmpty(list3, vcbBankConfig.QrType, "QrType");
+                            AddIfEmpty(list3, vcbBankConfig.Country, "Country");
+                            AddIfEmpty(list3, vcbBankConfig.Currency, "Currency");
+                            AddIfEmpty(list3, vcbBankConfig.MasterCode, "MasterCode");
                         }
-                        this.SetAccountConfigError(data.Bank, missing);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
+                        SetAccountConfigError(data.Bank, list3);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
                         return false;
                     }
                 }
-                else if (data.Bank == BankUtil.BANK_NAPAS_STR)
+                else if (data.Bank == "NAPAS")
                 {
-                    napasBankConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.NAPASConfigInfo>(data.BankConfig);
-                    if (!IsNotNull(napasBankConfig) ||
-                        (string.IsNullOrWhiteSpace(napasBankConfig.PayLoad) ||
-                        string.IsNullOrWhiteSpace(napasBankConfig.methodCode) ||
-                        string.IsNullOrWhiteSpace(napasBankConfig.guid) ||
-                        string.IsNullOrWhiteSpace(napasBankConfig.acquierOrBnb) || string.IsNullOrWhiteSpace(napasBankConfig.merchantOrConsumer) ||
-                        string.IsNullOrWhiteSpace(napasBankConfig.countryCode) || string.IsNullOrWhiteSpace(napasBankConfig.GenQrMethod) ||
-                        string.IsNullOrWhiteSpace(napasBankConfig.qrType) || string.IsNullOrWhiteSpace(napasBankConfig.Ccy)))
+                    napasBankConfig = JsonConvert.DeserializeObject<HisTransReqCFG.NAPASConfigInfo>(data.BankConfig);
+                    if (!IsNotNull(napasBankConfig) || string.IsNullOrWhiteSpace(napasBankConfig.PayLoad) || string.IsNullOrWhiteSpace(napasBankConfig.methodCode) || string.IsNullOrWhiteSpace(napasBankConfig.guid) || string.IsNullOrWhiteSpace(napasBankConfig.acquierOrBnb) || string.IsNullOrWhiteSpace(napasBankConfig.merchantOrConsumer) || string.IsNullOrWhiteSpace(napasBankConfig.countryCode) || string.IsNullOrWhiteSpace(napasBankConfig.GenQrMethod) || string.IsNullOrWhiteSpace(napasBankConfig.qrType) || string.IsNullOrWhiteSpace(napasBankConfig.Ccy))
                     {
-                        List<string> missing = null;
+                        List<string> list4 = null;
                         if (IsNotNull(napasBankConfig))
                         {
-                            missing = new List<string>();
-                            AddIfEmpty(missing, napasBankConfig.PayLoad, "PayLoad");
-                            AddIfEmpty(missing, napasBankConfig.methodCode, "methodCode");
-                            AddIfEmpty(missing, napasBankConfig.guid, "guid");
-                            AddIfEmpty(missing, napasBankConfig.acquierOrBnb, "acquierOrBnb");
-                            AddIfEmpty(missing, napasBankConfig.merchantOrConsumer, "merchantOrConsumer");
-                            AddIfEmpty(missing, napasBankConfig.countryCode, "countryCode");
-                            AddIfEmpty(missing, napasBankConfig.GenQrMethod, "GenQrMethod");
-                            AddIfEmpty(missing, napasBankConfig.qrType, "qrType");
-                            AddIfEmpty(missing, napasBankConfig.Ccy, "Ccy");
+                            list4 = new List<string>();
+                            AddIfEmpty(list4, napasBankConfig.PayLoad, "PayLoad");
+                            AddIfEmpty(list4, napasBankConfig.methodCode, "methodCode");
+                            AddIfEmpty(list4, napasBankConfig.guid, "guid");
+                            AddIfEmpty(list4, napasBankConfig.acquierOrBnb, "acquierOrBnb");
+                            AddIfEmpty(list4, napasBankConfig.merchantOrConsumer, "merchantOrConsumer");
+                            AddIfEmpty(list4, napasBankConfig.countryCode, "countryCode");
+                            AddIfEmpty(list4, napasBankConfig.GenQrMethod, "GenQrMethod");
+                            AddIfEmpty(list4, napasBankConfig.qrType, "qrType");
+                            AddIfEmpty(list4, napasBankConfig.Ccy, "Ccy");
                         }
-                        this.SetAccountConfigError(data.Bank, missing);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
+                        SetAccountConfigError(data.Bank, list4);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
                         return false;
                     }
-                    if (napasBankConfig.merchantOrConsumer.Length != BankUtil.NAPAS_MerchantCode_Length)
+                    if (napasBankConfig.merchantOrConsumer.Length != 12)
                     {
-                        IntegrationErrorUtil.SetConfigError(param, LibraryMessage.Message.Enum.HisTransReq_NapasThongTinMaDiemThuKhongHopLe, GetPartner(data.Bank),
-                            string.Format("Cấu hình QR của phòng (QR_CONFIG_JSON): mã điểm thu merchantOrConsumer phải đúng {0} ký tự, hiện tại có {1} ký tự", BankUtil.NAPAS_MerchantCode_Length, napasBankConfig.merchantOrConsumer.Length));
-                        Inventec.Common.Logging.LogSystem.Error("Thông tin mã điểm thu không hợp lệ vui lòng kiển tra lại");
+                        IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisTransReq_NapasThongTinMaDiemThuKhongHopLe, GetPartner(data.Bank), $"Cấu hình QR của phòng (QR_CONFIG_JSON): mã điểm thu merchantOrConsumer phải đúng {12} ký tự, hiện tại có {napasBankConfig.merchantOrConsumer.Length} ký tự");
+                        LogSystem.Error("Thông tin mã điểm thu không hợp lệ vui lòng kiển tra lại");
                         return false;
                     }
                 }
-                else if (data.Bank == BankUtil.BANK_CTG_STR)
+                else if (data.Bank == "CTG")
                 {
-                    ctgBankConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<CTGConfigInfo>(data.BankConfig);
-                    if (!IsNotNull(ctgBankConfig) ||
-                            (string.IsNullOrWhiteSpace(ctgBankConfig.MerchantCode) ||
-                            string.IsNullOrWhiteSpace(ctgBankConfig.ProviderId) ||
-                            string.IsNullOrWhiteSpace(ctgBankConfig.Channel) ||
-                            string.IsNullOrWhiteSpace(ctgBankConfig.Version) ||
-                            string.IsNullOrWhiteSpace(ctgBankConfig.VACCode)))
+                    ctgBankConfig = JsonConvert.DeserializeObject<CTGConfigInfo>(data.BankConfig);
+                    if (!IsNotNull(ctgBankConfig) || string.IsNullOrWhiteSpace(ctgBankConfig.MerchantCode) || string.IsNullOrWhiteSpace(ctgBankConfig.ProviderId) || string.IsNullOrWhiteSpace(ctgBankConfig.Channel) || string.IsNullOrWhiteSpace(ctgBankConfig.Version) || string.IsNullOrWhiteSpace(ctgBankConfig.VACCode))
                     {
-                        List<string> missing = null;
+                        List<string> list5 = null;
                         if (IsNotNull(ctgBankConfig))
                         {
-                            missing = new List<string>();
-                            AddIfEmpty(missing, ctgBankConfig.MerchantCode, "MerchantCode");
-                            AddIfEmpty(missing, ctgBankConfig.ProviderId, "ProviderId");
-                            AddIfEmpty(missing, ctgBankConfig.Channel, "Channel");
-                            AddIfEmpty(missing, ctgBankConfig.Version, "Version");
-                            AddIfEmpty(missing, ctgBankConfig.VACCode, "VACCode");
+                            list5 = new List<string>();
+                            AddIfEmpty(list5, ctgBankConfig.MerchantCode, "MerchantCode");
+                            AddIfEmpty(list5, ctgBankConfig.ProviderId, "ProviderId");
+                            AddIfEmpty(list5, ctgBankConfig.Channel, "Channel");
+                            AddIfEmpty(list5, ctgBankConfig.Version, "Version");
+                            AddIfEmpty(list5, ctgBankConfig.VACCode, "VACCode");
                         }
-                        this.SetAccountConfigError(data.Bank, missing);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
+                        SetAccountConfigError(data.Bank, list5);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
                         return false;
                     }
                 }
-                else if (data.Bank == BankUtil.BANK_SHB_STR)
+                else if (data.Bank == "SHB")
                 {
-                    shbBankConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.SHBConfigInfo>(data.BankConfig);
-                    if (!IsNotNull(shbBankConfig) ||
-                            (string.IsNullOrWhiteSpace(shbBankConfig.taxNo) ||
-                            string.IsNullOrWhiteSpace(shbBankConfig.accountNo) ||
-                            string.IsNullOrWhiteSpace(shbBankConfig.prefixAlias) ||
-                            string.IsNullOrWhiteSpace(shbBankConfig.saleTypeCd) ||
-                            string.IsNullOrWhiteSpace(shbBankConfig.provinceCd)))
+                    shbBankConfig = JsonConvert.DeserializeObject<HisTransReqCFG.SHBConfigInfo>(data.BankConfig);
+                    if (!IsNotNull(shbBankConfig) || string.IsNullOrWhiteSpace(shbBankConfig.taxNo) || string.IsNullOrWhiteSpace(shbBankConfig.accountNo) || string.IsNullOrWhiteSpace(shbBankConfig.prefixAlias) || string.IsNullOrWhiteSpace(shbBankConfig.saleTypeCd) || string.IsNullOrWhiteSpace(shbBankConfig.provinceCd))
                     {
-                        List<string> missing = null;
+                        List<string> list6 = null;
                         if (IsNotNull(shbBankConfig))
                         {
-                            missing = new List<string>();
-                            AddIfEmpty(missing, shbBankConfig.taxNo, "taxNo");
-                            AddIfEmpty(missing, shbBankConfig.accountNo, "accountNo");
-                            AddIfEmpty(missing, shbBankConfig.prefixAlias, "prefixAlias");
-                            AddIfEmpty(missing, shbBankConfig.saleTypeCd, "saleTypeCd");
-                            AddIfEmpty(missing, shbBankConfig.provinceCd, "provinceCd");
+                            list6 = new List<string>();
+                            AddIfEmpty(list6, shbBankConfig.taxNo, "taxNo");
+                            AddIfEmpty(list6, shbBankConfig.accountNo, "accountNo");
+                            AddIfEmpty(list6, shbBankConfig.prefixAlias, "prefixAlias");
+                            AddIfEmpty(list6, shbBankConfig.saleTypeCd, "saleTypeCd");
+                            AddIfEmpty(list6, shbBankConfig.provinceCd, "provinceCd");
                         }
-                        this.SetAccountConfigError(data.Bank, missing);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng SHB");
+                        SetAccountConfigError(data.Bank, list6);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng SHB");
                         return false;
                     }
                 }
-                else if (data.Bank == BankUtil.BANK_VPBank_STR)
+                else if (data.Bank == "VPB")
                 {
-                    vpBankConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.VPBankConfigInfo>(data.BankConfig);
-                    //languagePreference, merchantName la CM: thieu thi VPBank tra loi 32
-                    if (!IsNotNull(vpBankConfig) ||
-                            (string.IsNullOrWhiteSpace(vpBankConfig.type) ||
-                            string.IsNullOrWhiteSpace(vpBankConfig.terminalId) ||
-                            string.IsNullOrWhiteSpace(vpBankConfig.standard) ||
-                            string.IsNullOrWhiteSpace(vpBankConfig.languagePreference) ||
-                            string.IsNullOrWhiteSpace(vpBankConfig.merchantName)))
+                    vpBankConfig = JsonConvert.DeserializeObject<HisTransReqCFG.VPBankConfigInfo>(data.BankConfig);
+                    if (!IsNotNull(vpBankConfig) || string.IsNullOrWhiteSpace(vpBankConfig.type) || string.IsNullOrWhiteSpace(vpBankConfig.terminalId) || string.IsNullOrWhiteSpace(vpBankConfig.standard) || string.IsNullOrWhiteSpace(vpBankConfig.languagePreference) || string.IsNullOrWhiteSpace(vpBankConfig.merchantName))
                     {
-                        List<string> missing = null;
+                        List<string> list7 = null;
                         if (IsNotNull(vpBankConfig))
                         {
-                            missing = new List<string>();
-                            AddIfEmpty(missing, vpBankConfig.type, "type");
-                            AddIfEmpty(missing, vpBankConfig.terminalId, "terminalId");
-                            AddIfEmpty(missing, vpBankConfig.standard, "standard");
-                            AddIfEmpty(missing, vpBankConfig.languagePreference, "languagePreference");
-                            AddIfEmpty(missing, vpBankConfig.merchantName, "merchantName");
+                            list7 = new List<string>();
+                            AddIfEmpty(list7, vpBankConfig.type, "type");
+                            AddIfEmpty(list7, vpBankConfig.terminalId, "terminalId");
+                            AddIfEmpty(list7, vpBankConfig.standard, "standard");
+                            AddIfEmpty(list7, vpBankConfig.languagePreference, "languagePreference");
+                            AddIfEmpty(list7, vpBankConfig.merchantName, "merchantName");
                         }
-                        this.SetAccountConfigError(data.Bank, missing);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng VPBank (type, terminalId, standard, languagePreference, merchantName)");
+                        SetAccountConfigError(data.Bank, list7);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng VPBank (type, terminalId, standard, languagePreference, merchantName)");
                         return false;
                     }
-                    //amount, billNumber chi duoc gui voi QR dong; api nhan ket qua thanh toan tim yeu cau theo billNumber
-                    if (vpBankConfig.type.Trim() != BankUtil.VPBANK_QR_TYPE_DYNAMIC)
+                    if (vpBankConfig.type.Trim() != "12")
                     {
-                        IntegrationErrorUtil.SetConfigError(param, LibraryMessage.Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank),
-                            string.Format("Cấu hình QR của phòng (QR_CONFIG_JSON): loại QR VPBank (type) phải là {0} (QR động), giá trị hiện tại: {1}", BankUtil.VPBANK_QR_TYPE_DYNAMIC, vpBankConfig.type));
-                        Inventec.Common.Logging.LogSystem.Error("Cấu hình VPBank type phải là QR động (12). Giá trị hiện tại: " + vpBankConfig.type);
+                        IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank), string.Format("Cấu hình QR của phòng (QR_CONFIG_JSON): loại QR VPBank (type) phải là {0} (QR động), giá trị hiện tại: {1}", "12", vpBankConfig.type));
+                        LogSystem.Error("Cấu hình VPBank type phải là QR động (12). Giá trị hiện tại: " + vpBankConfig.type);
+                        return false;
+                    }
+                    string error = null;
+                    if (!TransContentUtil.IsValidTemplate(vpBankConfig.TransContent, out error))
+                    {
+                        IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank), "Cấu hình QR của phòng (QR_CONFIG_JSON): " + error);
+                        LogSystem.Error("Cấu hình VPBank TransContent không hợp lệ: " + vpBankConfig.TransContent);
                         return false;
                     }
                 }
-                else if (data.Bank == BankUtil.BANK_BIDV_STR)
+                else if (data.Bank == "BIDV")
                 {
-                     bidvBankConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.ConfigBIDVInfo>(data.BankConfig);
-                     if (!IsNotNull(bidvBankConfig) ||
-                            string.IsNullOrWhiteSpace(bidvBankConfig.MerchantCode) ||
-                        string.IsNullOrWhiteSpace(bidvBankConfig.TerminalLabel))
+                    bidvBankConfig = JsonConvert.DeserializeObject<HisTransReqCFG.ConfigBIDVInfo>(data.BankConfig);
+                    if (!IsNotNull(bidvBankConfig) || string.IsNullOrWhiteSpace(bidvBankConfig.MerchantCode) || string.IsNullOrWhiteSpace(bidvBankConfig.TerminalLabel))
                     {
-                        List<string> missing = null;
+                        List<string> list8 = null;
                         if (IsNotNull(bidvBankConfig))
                         {
-                            missing = new List<string>();
-                            AddIfEmpty(missing, bidvBankConfig.MerchantCode, "MerchantCode");
-                            AddIfEmpty(missing, bidvBankConfig.TerminalLabel, "TerminalLabel");
+                            list8 = new List<string>();
+                            AddIfEmpty(list8, bidvBankConfig.MerchantCode, "MerchantCode");
+                            AddIfEmpty(list8, bidvBankConfig.TerminalLabel, "TerminalLabel");
                         }
-                        this.SetAccountConfigError(data.Bank, missing);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng BIDV");
+                        SetAccountConfigError(data.Bank, list8);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng BIDV");
                         return false;
                     }
                 }
-                else if (data.Bank == BankUtil.BANK_PVCB_STR)
+                else if (data.Bank == "PVCB")
                 {
-                    pvcBankConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.ConfigPVcombank>(data.BankConfig);
+                    pvcBankConfig = JsonConvert.DeserializeObject<HisTransReqCFG.ConfigPVcombank>(data.BankConfig);
                     if (!IsNotNull(pvcBankConfig))
                     {
-                        this.SetAccountConfigError(data.Bank, null);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng PVCB");
+                        SetAccountConfigError(data.Bank, null);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng PVCB");
                         return false;
                     }
-                    if (!string.IsNullOrWhiteSpace(pvcBankConfig.GenQrMethod) && pvcBankConfig.GenQrMethod == BankUtil.BANK_OPENT_API_STR && (string.IsNullOrWhiteSpace(pvcBankConfig.accountNo)||string.IsNullOrWhiteSpace(pvcBankConfig.merchantName)))
+                    if (!string.IsNullOrWhiteSpace(pvcBankConfig.GenQrMethod) && pvcBankConfig.GenQrMethod == "OPEN_API" && (string.IsNullOrWhiteSpace(pvcBankConfig.accountNo) || string.IsNullOrWhiteSpace(pvcBankConfig.merchantName)))
                     {
-                        List<string> missing = new List<string>();
-                        AddIfEmpty(missing, pvcBankConfig.accountNo, "accountNo");
-                        AddIfEmpty(missing, pvcBankConfig.merchantName, "merchantName");
-                        this.SetAccountConfigError(data.Bank, missing);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng PVCB");
+                        List<string> list9 = new List<string>();
+                        AddIfEmpty(list9, pvcBankConfig.accountNo, "accountNo");
+                        AddIfEmpty(list9, pvcBankConfig.merchantName, "merchantName");
+                        SetAccountConfigError(data.Bank, list9);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng PVCB");
                         return false;
                     }
                 }
-                else if (data.Bank == BankUtil.BANK_DLTW_STR)
+                else if (data.Bank == "DLTW")
                 {
-                    dlTWConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.ConfigDLTWInfo>(data.BankConfig);
+                    dlTWConfig = JsonConvert.DeserializeObject<HisTransReqCFG.ConfigDLTWInfo>(data.BankConfig);
                     if (!IsNotNull(dlTWConfig))
                     {
-                        this.SetAccountConfigError(data.Bank, null);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng DLTW VCB");
+                        SetAccountConfigError(data.Bank, null);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng DLTW VCB");
                         return false;
                     }
-                    if (string.IsNullOrWhiteSpace(dlTWConfig.orderType) && string.IsNullOrWhiteSpace(dlTWConfig.paymentGateway)
-                        && string.IsNullOrWhiteSpace(dlTWConfig.orderInfo) && string.IsNullOrWhiteSpace(dlTWConfig.ipAddress)
-                        && string.IsNullOrWhiteSpace(dlTWConfig.returnUrl) && string.IsNullOrWhiteSpace(dlTWConfig.locale)
-                        && string.IsNullOrWhiteSpace(dlTWConfig.userNameOrEmailAddress) && string.IsNullOrWhiteSpace(dlTWConfig.password))
+                    if (string.IsNullOrWhiteSpace(dlTWConfig.orderType) && string.IsNullOrWhiteSpace(dlTWConfig.paymentGateway) && string.IsNullOrWhiteSpace(dlTWConfig.orderInfo) && string.IsNullOrWhiteSpace(dlTWConfig.ipAddress) && string.IsNullOrWhiteSpace(dlTWConfig.returnUrl) && string.IsNullOrWhiteSpace(dlTWConfig.locale) && string.IsNullOrWhiteSpace(dlTWConfig.userNameOrEmailAddress) && string.IsNullOrWhiteSpace(dlTWConfig.password))
                     {
-                        //Chi liet ke ten truong, khong dua gia tri (co mat khau)
-                        this.SetAccountConfigError(data.Bank, new List<string> { "userNameOrEmailAddress", "password", "orderType", "paymentGateway", "orderInfo", "ipAddress", "returnUrl", "locale" });
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng DLTW VCB");
+                        SetAccountConfigError(data.Bank, new List<string> { "userNameOrEmailAddress", "password", "orderType", "paymentGateway", "orderInfo", "ipAddress", "returnUrl", "locale" });
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng DLTW VCB");
                         return false;
                     }
                 }
-                else if (data.Bank == BankUtil.BANK_TCB_STR)
+                else if (data.Bank == "TCB")
                 {
-                    tcbBankConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.ConfigTCBInfo>(data.BankConfig);
-                    if (!IsNotNull(tcbBankConfig)
-                        || string.IsNullOrWhiteSpace(tcbBankConfig.MerchantCode)
-                        || string.IsNullOrWhiteSpace(tcbBankConfig.MerchantId)
-                        || string.IsNullOrWhiteSpace(tcbBankConfig.TerminalId))
+                    tcbBankConfig = JsonConvert.DeserializeObject<HisTransReqCFG.ConfigTCBInfo>(data.BankConfig);
+                    if (!IsNotNull(tcbBankConfig) || string.IsNullOrWhiteSpace(tcbBankConfig.MerchantCode) || string.IsNullOrWhiteSpace(tcbBankConfig.MerchantId) || string.IsNullOrWhiteSpace(tcbBankConfig.TerminalId))
                     {
-                        List<string> missing = null;
+                        List<string> list10 = null;
                         if (IsNotNull(tcbBankConfig))
                         {
-                            missing = new List<string>();
-                            AddIfEmpty(missing, tcbBankConfig.MerchantCode, "MerchantCode");
-                            AddIfEmpty(missing, tcbBankConfig.MerchantId, "MerchantId");
-                            AddIfEmpty(missing, tcbBankConfig.TerminalId, "TerminalId");
+                            list10 = new List<string>();
+                            AddIfEmpty(list10, tcbBankConfig.MerchantCode, "MerchantCode");
+                            AddIfEmpty(list10, tcbBankConfig.MerchantId, "MerchantId");
+                            AddIfEmpty(list10, tcbBankConfig.TerminalId, "TerminalId");
                         }
-                        this.SetAccountConfigError(data.Bank, missing);
-                        Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng Techcombank (MerchantCode/MerchantId/TerminalId)");
+                        SetAccountConfigError(data.Bank, list10);
+                        LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng Techcombank (MerchantCode/MerchantId/TerminalId)");
                         return false;
                     }
                 }
             }
             catch (ArgumentNullException ex)
             {
-                BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.ThieuThongTinBatBuoc);
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-                valid = false;
+                BugUtil.SetBugCode(base.param, Bug.Enum.ThieuThongTinBatBuoc);
+                LogSystem.Warn(ex);
+                result = false;
             }
-            catch (Exception ex)
+            catch (Exception ex2)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
-                if (ex is JsonException)
+                LogSystem.Error(ex2);
+                base.param.HasException = true;
+                if (ex2 is JsonException)
                 {
-                    //vCong 62522: cau hinh QR cua phong khong dung dinh dang JSON truoc day khong bao gi
-                    IntegrationErrorUtil.SetConfigError(param, LibraryMessage.Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank),
-                        string.Format("Cấu hình QR của phòng (QR_CONFIG_JSON, thông tin tài khoản {0}) không đúng định dạng JSON: {1}", IntegrationErrorMessage.GetName(GetPartner(data.Bank)), ex.Message));
+                    IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank), $"Cấu hình QR của phòng (QR_CONFIG_JSON, thông tin tài khoản {IntegrationErrorMessage.GetName(GetPartner(data.Bank))}) không đúng định dạng JSON: {ex2.Message}");
                 }
                 else
                 {
-                    IntegrationErrorUtil.SetException(param, LibraryMessage.Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank), ex);
+                    IntegrationErrorUtil.SetException(base.param, Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank), ex2);
                 }
-                valid = false;
+                result = false;
             }
-            return valid;
+            return result;
         }
 
         internal bool VerifyToken(TDO.QrPaymentGenerateTDO data, HisTransReqCFG.ConfigPVcombank pvcBankConfig, HisTransReqCFG.ConfigDLTWInfo dlTWConfig, ref string token)
@@ -700,7 +654,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                 {
                     client.BaseAddress = new Uri(BankUtil.SHBDomain);
                     client.DefaultRequestHeaders.Clear();
-                    client.DefaultRequestHeaders.Add("Authorization", string.Format("Basic {0}", Convert.ToBase64String(Encoding.UTF8.GetBytes(string.Format("{0}:{1}", BankUtil.SHBConsumerKey, BankUtil.SHBConsumerSecret)))));
+                    client.DefaultRequestHeaders.Add("Authorization", string.Format("Basic {0}", System.Convert.ToBase64String(Encoding.UTF8.GetBytes(string.Format("{0}:{1}", BankUtil.SHBConsumerKey, BankUtil.SHBConsumerSecret)))));
 
                     client.DefaultRequestHeaders.Accept.Add(
                         new MediaTypeWithQualityHeaderValue("application/json")

@@ -11,6 +11,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
+using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisDispense.Handler.Confirm
 {
@@ -40,24 +42,27 @@ namespace MOS.MANAGER.HisDispense.Handler.Confirm
             this.hisMedicineUpdate = new HisMedicineUpdate(param);
         }
 
-        internal bool Run(HIS_DISPENSE dispense, HIS_IMP_MEST impMest, string loginname, string username, ref HIS_MEDICINE medicine, ref List<string> sqls)
+        internal bool Run(HIS_DISPENSE dispense, HIS_IMP_MEST impMest, string loginname, string username, ref HIS_MEDICINE medicine, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                HIS_MEDICINE hisMedicine = null;
-                this.ProcessHisImpMest(dispense, impMest, loginname, username);
-                this.ProcessMedicine(impMest, ref hisMedicine);
-                this.ProcessMedicineBean(impMest, hisMedicine, ref sqls);
-                medicine = hisMedicine;
-                result = true;
+                if (sqlParams == null)
+                {
+                    sqlParams = new Dictionary<string, object>();
+                }
+                HIS_MEDICINE medicine2 = null;
+                ProcessHisImpMest(dispense, impMest, loginname, username);
+                ProcessMedicine(impMest, ref medicine2);
+                ProcessMedicineBean(impMest, medicine2, ref sqls, sqlParams);
+                medicine = medicine2;
+                return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = false;
+                LogSystem.Error(ex);
+                return false;
             }
-            return result;
         }
 
         private void ProcessHisImpMest(HIS_DISPENSE dispense, HIS_IMP_MEST impMest, string loginname, string username)
@@ -98,21 +103,23 @@ namespace MOS.MANAGER.HisDispense.Handler.Confirm
             medicine = hisMedicine;
         }
 
-        private void ProcessMedicineBean(HIS_IMP_MEST impMest, HIS_MEDICINE medicine, ref List<string> sqls)
+        private void ProcessMedicineBean(HIS_IMP_MEST impMest, HIS_MEDICINE medicine, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            HIS_MEDICINE_BEAN bean = new HIS_MEDICINE_BEAN();
-            bean.MEDICINE_ID = medicine.ID;
-            bean.MEDI_STOCK_ID = impMest.MEDI_STOCK_ID;
-            bean.AMOUNT = medicine.AMOUNT;
-            bean.IS_ACTIVE = IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__FALSE;
-            HisMedicineBeanUtil.SetTdl(bean, medicine);
-            if (!this.hisMedicineBeanCreate.Create(bean))
+            HIS_MEDICINE_BEAN hIS_MEDICINE_BEAN = new HIS_MEDICINE_BEAN();
+            hIS_MEDICINE_BEAN.MEDICINE_ID = medicine.ID;
+            hIS_MEDICINE_BEAN.MEDI_STOCK_ID = impMest.MEDI_STOCK_ID;
+            hIS_MEDICINE_BEAN.AMOUNT = medicine.AMOUNT;
+            hIS_MEDICINE_BEAN.IS_ACTIVE = 0;
+            HisMedicineBeanUtil.SetTdl(hIS_MEDICINE_BEAN, medicine);
+            if (!hisMedicineBeanCreate.Create(hIS_MEDICINE_BEAN))
             {
                 throw new Exception("hisMedicineBeanCreate. Ket thuc nghiep vu");
             }
-
-            if (sqls == null) sqls = new List<string>();
-            sqls.Add(String.Format("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1 WHERE ID = {0}", bean.ID));
+            if (sqls == null)
+            {
+                sqls = new List<string>();
+            }
+            sqls.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, hIS_MEDICINE_BEAN.ID));
         }
 
         internal void RollbackData()

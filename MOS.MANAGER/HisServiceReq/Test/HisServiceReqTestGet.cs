@@ -28,6 +28,10 @@ using MOS.MANAGER.HisSereServTein;
 using MOS.MANAGER.Config.CFG;
 using MOS.MANAGER.HisPaanPosition;
 using MOS.MANAGER.HisPaanLiquid;
+using Inventec.Common.DateTime;
+using MOS.Filter;
+using MOS.LibraryMessage;
+using System.Globalization;
 
 namespace MOS.MANAGER.HisServiceReq.Test
 {
@@ -83,203 +87,182 @@ namespace MOS.MANAGER.HisServiceReq.Test
         {
             try
             {
-                List<HisTestServiceReqTDO> result = null;
-                List<long> roomIds = null;
+                List<HisTestServiceReqTDO> list = null;
+                List<long> executeRoomIds = null;
                 if (!string.IsNullOrWhiteSpace(roomTypeCode))
                 {
-                    roomIds = HisExecuteRoomCFG.DATA.Where(o => o.TEST_TYPE_CODE == roomTypeCode).Select(o => o.ROOM_ID).ToList();
+                    executeRoomIds = (from o in HisExecuteRoomCFG.DATA
+                        where o.TEST_TYPE_CODE == roomTypeCode
+                        select o.ROOM_ID).ToList();
                 }
-
                 long? kskContractId = null;
-                if (!String.IsNullOrWhiteSpace(kskContractCode))
+                if (!string.IsNullOrWhiteSpace(kskContractCode))
                 {
-                    //gan 0 de neu sai ma hop dong thi khong tim duoc du lieu
-                    kskContractId = 0;
-                    HIS_KSK_CONTRACT kskContract = new HisKskContractGet().GetByCode(kskContractCode);
-                    if (IsNotNull(kskContract))
+                    kskContractId = 0L;
+                    HIS_KSK_CONTRACT byCode = new HisKskContractGet().GetByCode(kskContractCode);
+                    if (IsNotNull(byCode))
                     {
-                        kskContractId = kskContract.ID;
+                        kskContractId = byCode.ID;
                     }
                 }
-
                 long? departmentId = null;
-                if (!String.IsNullOrWhiteSpace(executeDepartmentCode))
+                if (!string.IsNullOrWhiteSpace(executeDepartmentCode))
                 {
-                    //gan 0 de neu sai ma khoa thi khong tim duoc du lieu
-                    departmentId = 0;
-                    HIS_DEPARTMENT department = HisDepartmentCFG.DATA.FirstOrDefault(o => o.DEPARTMENT_CODE == executeDepartmentCode);
-                    if (IsNotNull(department))
+                    departmentId = 0L;
+                    HIS_DEPARTMENT hIS_DEPARTMENT = HisDepartmentCFG.DATA.FirstOrDefault((HIS_DEPARTMENT o) => o.DEPARTMENT_CODE == executeDepartmentCode);
+                    if (IsNotNull(hIS_DEPARTMENT))
                     {
-                        departmentId = department.ID;
+                        departmentId = hIS_DEPARTMENT.ID;
                     }
                 }
-
-                List<HIS_SERVICE_REQ> hisServiceReqs = this.GetData(createTimeFrom, createTimeTo, serviceReqCode, turnCode, treatmentCode, roomIds, kskContractId, departmentId, hasContract);
-                if (!IsNotNullOrEmpty(hisServiceReqs) && !String.IsNullOrWhiteSpace(serviceReqCode))
+                List<HIS_SERVICE_REQ> data = GetData(createTimeFrom, createTimeTo, serviceReqCode, turnCode, treatmentCode, executeRoomIds, kskContractId, departmentId, hasContract);
+                if (!IsNotNullOrEmpty(data) && !string.IsNullOrWhiteSpace(serviceReqCode))
                 {
-                    hisServiceReqs = this.GetData(serviceReqCode);
+                    data = GetData(serviceReqCode);
                 }
-
-                if (IsNotNullOrEmpty(hisServiceReqs))
+                if (IsNotNullOrEmpty(data))
                 {
-                    List<long> serviceReqIds = hisServiceReqs.Select(o => o.ID).ToList();
-                    List<long> svReqIds = hisServiceReqs.Where(o => o.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL).Select(o => o.ID).ToList();
-
-                    List<HIS_SERE_SERV> vHisSereServs = new HisSereServGet().GetByServiceReqIdsAndIsSpecimen(serviceReqIds, isSpecimen);
-
-                    if (!IsNotNullOrEmpty(vHisSereServs))
+                    List<long> serviceReqIds = data.Select((HIS_SERVICE_REQ o) => o.ID).ToList();
+                    List<long> svReqIds = (from o in data
+                        where o.SERVICE_REQ_STT_ID == 1
+                        select o.ID).ToList();
+                    List<HIS_SERE_SERV> byServiceReqIdsAndIsSpecimen = new HisSereServGet().GetByServiceReqIdsAndIsSpecimen(serviceReqIds, isSpecimen);
+                    if (!IsNotNullOrEmpty(byServiceReqIdsAndIsSpecimen))
                     {
                         if (!isSpecimen.HasValue)
                         {
-                            MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_KhongCoDuLieuChiTiet);
+                            MessageUtil.SetMessage(base.param, Message.Enum.HisServiceReq_KhongCoDuLieuChiTiet);
                             return null;
                         }
-
                         if (isSpecimen.HasValue && isSpecimen.Value)
                         {
-                            MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_KhongCoDuLieuChiTietHoacChuaDuocLayMau);
+                            MessageUtil.SetMessage(base.param, Message.Enum.HisServiceReq_KhongCoDuLieuChiTietHoacChuaDuocLayMau);
                             return null;
                         }
-
                         if (isSpecimen.HasValue && !isSpecimen.Value)
                         {
-                            MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_KhongCoDuLieuChiTietHoacDaDuocLayMau);
+                            MessageUtil.SetMessage(base.param, Message.Enum.HisServiceReq_KhongCoDuLieuChiTietHoacDaDuocLayMau);
                             return null;
                         }
                     }
-
-                    List<long> treatmentIds = vHisSereServs != null ? vHisSereServs
-                        .Where(o => o.TDL_TREATMENT_ID.HasValue)
-                        .Select(o => o.TDL_TREATMENT_ID.Value).Distinct().ToList() : null;
-
-                    List<V_HIS_TREATMENT_FEE_1> treatments = new HisTreatmentGet().GetFeeView1ByIds(treatmentIds);
-                    List<HIS_PATIENT_TYPE_ALTER> patientTypeAlters = new HisPatientTypeAlterGet().GetByTreatmentIds(treatmentIds);
-
-                    //Sinh hieu cua cac ho so (cung cap chieu cao, can nang, huyet ap cho LIS Labconn - viec 62057)
-                    //Phieu xet nghiem khong gan DHST_ID nen lay theo cac lan do cua ho so, moi nhat truoc
-                    Dictionary<long, List<HIS_DHST>> dhstDict = new Dictionary<long, List<HIS_DHST>>();
-                    if (IsNotNullOrEmpty(treatmentIds))
+                    List<long> list2 = byServiceReqIdsAndIsSpecimen?.Where((HIS_SERE_SERV o) => o.TDL_TREATMENT_ID.HasValue).Select((HIS_SERE_SERV o) => o.TDL_TREATMENT_ID.Value).Distinct()
+                        .ToList();
+                    List<V_HIS_TREATMENT_FEE_1> feeView1ByIds = new HisTreatmentGet().GetFeeView1ByIds(list2);
+                    List<HIS_PATIENT_TYPE_ALTER> byTreatmentIds = new HisPatientTypeAlterGet().GetByTreatmentIds(list2);
+                    Dictionary<long, List<HIS_DHST>> dictionary = new Dictionary<long, List<HIS_DHST>>();
+                    if (IsNotNullOrEmpty(list2))
                     {
-                        List<HIS_DHST> dhsts = new HisDhstGet().GetByTreatmentIds(treatmentIds);
-                        if (IsNotNullOrEmpty(dhsts))
+                        List<HIS_DHST> byTreatmentIds2 = new HisDhstGet().GetByTreatmentIds(list2);
+                        if (IsNotNullOrEmpty(byTreatmentIds2))
                         {
-                            dhstDict = dhsts
-                                .Where(t => t.IS_DELETE != Constant.IS_TRUE && t.EXECUTE_TIME.HasValue)
-                                .GroupBy(t => t.TREATMENT_ID)
-                                .ToDictionary(g => g.Key, g => g.OrderByDescending(t => t.EXECUTE_TIME.Value).ThenByDescending(t => t.ID).ToList());
+                            dictionary = (from t in byTreatmentIds2
+                                where t.IS_DELETE != 1
+                                group t by t.TREATMENT_ID).ToDictionary((IGrouping<long, HIS_DHST> g) => g.Key, (IGrouping<long, HIS_DHST> g) => (from t in g
+                                orderby t.EXECUTE_TIME ?? t.CREATE_TIME.GetValueOrDefault() descending, t.ID descending
+                                select t).ToList());
                         }
                     }
-
-                    List<long> sereServServiceReqIds = vHisSereServs.Where(o => o.SERVICE_REQ_ID.HasValue).Select(o => o.SERVICE_REQ_ID.Value).ToList();
-                    List<long> srIds = hisServiceReqs.Where(o => o.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL).Select(o => o.ID).ToList();
-
+                    List<long> list3 = (from o in byServiceReqIdsAndIsSpecimen
+                        where o.SERVICE_REQ_ID.HasValue
+                        select o.SERVICE_REQ_ID.Value).ToList();
+                    List<long> list4 = (from o in data
+                        where o.SERVICE_REQ_STT_ID == 2
+                        select o.ID).ToList();
                     List<HIS_KSK_CONTRACT> kskContracts = null;
-                    List<long> kskContractIds = hisServiceReqs.Where(o => o.TDL_KSK_CONTRACT_ID.HasValue).Select(s => s.TDL_KSK_CONTRACT_ID.Value).Distinct().ToList();
-                    if (kskContractIds != null && kskContractIds.Count > 0)
+                    List<long> list5 = (from s in data
+                        where s.TDL_KSK_CONTRACT_ID.HasValue
+                        select s.TDL_KSK_CONTRACT_ID.Value).Distinct().ToList();
+                    if (list5 != null && list5.Count > 0)
                     {
-                        kskContracts = new HisKskContractGet().GetByIds(kskContractIds);
+                        kskContracts = new HisKskContractGet().GetByIds(list5);
                     }
-
                     List<HIS_PAAN_POSITION> paanPositions = null;
-                    List<long> paanPositionIds = hisServiceReqs.Where(o => o.PAAN_POSITION_ID.HasValue).Select(s => s.PAAN_POSITION_ID.Value).Distinct().ToList();
-                    if (paanPositionIds != null && paanPositionIds.Count > 0)
+                    List<long> list6 = (from s in data
+                        where s.PAAN_POSITION_ID.HasValue
+                        select s.PAAN_POSITION_ID.Value).Distinct().ToList();
+                    if (list6 != null && list6.Count > 0)
                     {
-                        paanPositions = new HisPaanPositionGet().GetByIds(paanPositionIds);
+                        paanPositions = new HisPaanPositionGet().GetByIds(list6);
                     }
-
                     List<HIS_PAAN_LIQUID> paanLiquids = null;
-                    List<long> paanLiquidIds = hisServiceReqs.Where(o => o.PAAN_LIQUID_ID.HasValue).Select(s => s.PAAN_LIQUID_ID.Value).Distinct().ToList();
-                    if (paanLiquidIds != null && paanLiquidIds.Count > 0)
+                    List<long> list7 = (from s in data
+                        where s.PAAN_LIQUID_ID.HasValue
+                        select s.PAAN_LIQUID_ID.Value).Distinct().ToList();
+                    if (list7 != null && list7.Count > 0)
                     {
-                        HisPaanLiquidFilterQuery liquidFilter = new HisPaanLiquidFilterQuery();
-                        liquidFilter.IDs = paanLiquidIds;
-                        paanLiquids = new HisPaanLiquidGet().Get(liquidFilter);
+                        HisPaanLiquidFilterQuery hisPaanLiquidFilterQuery = new HisPaanLiquidFilterQuery();
+                        hisPaanLiquidFilterQuery.IDs = list7;
+                        paanLiquids = new HisPaanLiquidGet().Get(hisPaanLiquidFilterQuery);
                     }
-                    List<long> sereServIds = vHisSereServs.Where(o => svReqIds.Contains(o.SERVICE_REQ_ID ?? 0)).Select(o => o.ID).ToList();
-
-                    // Lay ghi chu chi dinh tung dich vu tu HIS_SERE_SERV_EXT (cung cap cho ben thu 3 - LabConn)
+                    List<long> sereServIds = (from o in byServiceReqIdsAndIsSpecimen
+                        where svReqIds.Contains(o.SERVICE_REQ_ID.GetValueOrDefault())
+                        select o.ID).ToList();
                     Dictionary<long, string> sereServNoteDict = new Dictionary<long, string>();
-                    if (IsNotNullOrEmpty(vHisSereServs))
+                    if (IsNotNullOrEmpty(byServiceReqIdsAndIsSpecimen))
                     {
-                        List<long> sereServIdsForNote = vHisSereServs.Select(o => o.ID).ToList();
-                        List<HIS_SERE_SERV_EXT> sereServExts = new HisSereServExtGet().GetBySereServIds(sereServIdsForNote);
-                        if (IsNotNullOrEmpty(sereServExts))
+                        List<long> sereServIds2 = byServiceReqIdsAndIsSpecimen.Select((HIS_SERE_SERV o) => o.ID).ToList();
+                        List<HIS_SERE_SERV_EXT> bySereServIds = new HisSereServExtGet().GetBySereServIds(sereServIds2);
+                        if (IsNotNullOrEmpty(bySereServIds))
                         {
-                            sereServNoteDict = sereServExts
-                                .Where(t => !string.IsNullOrWhiteSpace(t.INSTRUCTION_NOTE))
-                                .GroupBy(t => t.SERE_SERV_ID)
-                                .ToDictionary(g => g.Key, g => g.First().INSTRUCTION_NOTE);
+                            sereServNoteDict = (from t in bySereServIds
+                                where !string.IsNullOrWhiteSpace(t.INSTRUCTION_NOTE)
+                                group t by t.SERE_SERV_ID).ToDictionary((IGrouping<long, HIS_SERE_SERV_EXT> g) => g.Key, (IGrouping<long, HIS_SERE_SERV_EXT> g) => g.First().INSTRUCTION_NOTE);
                         }
                     }
-
-                    List<HIS_SERE_SERV_BILL> bills = new HisSereServBillGet().GetNoCancelBySereServIds(sereServIds);
-                    List<HIS_SERE_SERV_DEPOSIT> deposits = new HisSereServDepositGet().GetNoCancelBySereServIds(sereServIds);
-                    List<HIS_SERE_SERV_DEBT> depts = new HisSereServDebtGet().GetNoCancelBySereServIds(sereServIds);
-                    List<long> sereServDepositIds = deposits != null ? deposits.Select(o => o.ID).ToList() : null;
-                    List<HIS_SESE_DEPO_REPAY> repays = new HisSeseDepoRepayGet().GetNoCancelBySereServDepositIds(sereServDepositIds);
-
-                    HisPatientTypeAlterGet patientTypeAlterGet = new HisPatientTypeAlterGet();
-                    HisTestSampleTypeGet testSampleTypeGet = new HisTestSampleTypeGet();
-                    result = new List<HisTestServiceReqTDO>();
-
-                    // Tạo biến đếm A và khởi tạo giá trị là 0
-                    int A = 0;
-
-                    // Sắp xếp danh sách y lệnh theo thứ tự BARCODE tăng dần, nếu trùng BARCODE thì xếp theo ID tăng dần
-                    hisServiceReqs = hisServiceReqs.OrderBy(sr => sr.BARCODE).ThenBy(sr => sr.ID).ToList();
-                    foreach (HIS_SERVICE_REQ sr in hisServiceReqs)
+                    List<HIS_SERE_SERV_BILL> noCancelBySereServIds = new HisSereServBillGet().GetNoCancelBySereServIds(sereServIds);
+                    List<HIS_SERE_SERV_DEPOSIT> noCancelBySereServIds2 = new HisSereServDepositGet().GetNoCancelBySereServIds(sereServIds);
+                    List<HIS_SERE_SERV_DEBT> noCancelBySereServIds3 = new HisSereServDebtGet().GetNoCancelBySereServIds(sereServIds);
+                    List<long> sereServDepositIds = noCancelBySereServIds2?.Select((HIS_SERE_SERV_DEPOSIT o) => o.ID).ToList();
+                    List<HIS_SESE_DEPO_REPAY> noCancelBySereServDepositIds = new HisSeseDepoRepayGet().GetNoCancelBySereServDepositIds(sereServDepositIds);
+                    HisPatientTypeAlterGet hisPatientTypeAlterGet = new HisPatientTypeAlterGet();
+                    HisTestSampleTypeGet hisTestSampleTypeGet = new HisTestSampleTypeGet();
+                    list = new List<HisTestServiceReqTDO>();
+                    int num = 0;
+                    data = (from hIS_SERVICE_REQ in data
+                        orderby hIS_SERVICE_REQ.BARCODE, hIS_SERVICE_REQ.ID
+                        select hIS_SERVICE_REQ).ToList();
+                    foreach (HIS_SERVICE_REQ sr in data)
                     {
-                        List<HIS_SERE_SERV> ss = vHisSereServs != null ? vHisSereServs.Where(o => o.SERVICE_REQ_ID == sr.ID).ToList() : null;
-                        V_HIS_TREATMENT_FEE_1 treat = treatments != null ? treatments.Where(o => o.ID == sr.TREATMENT_ID).FirstOrDefault() : null;
-
-                        //Neu he thong co cau hinh khong cho phep lay cac XN chua du vien phi
-                        if (LisCFG.LIS_FORBID_NOT_ENOUGH_FEE && sr.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL)
+                        List<HIS_SERE_SERV> list8 = byServiceReqIdsAndIsSpecimen?.Where((HIS_SERE_SERV o) => o.SERVICE_REQ_ID == sr.ID).ToList();
+                        V_HIS_TREATMENT_FEE_1 v_HIS_TREATMENT_FEE_ = feeView1ByIds?.Where((V_HIS_TREATMENT_FEE_1 o) => o.ID == sr.TREATMENT_ID).FirstOrDefault();
+                        if (LisCFG.LIS_FORBID_NOT_ENOUGH_FEE && sr.SERVICE_REQ_STT_ID == 1)
                         {
-                            HIS_SERVICE_REQ req = Mapper.Map<HIS_SERVICE_REQ>(sr);
-                            //Neu dich vu ko cho phep bat dau thi bo qua
-                            if (IsNotNullOrEmpty(ss) && treat != null && !SendIntegratorCheck.IsAllowSend(treat, req, ss, bills, deposits, repays, depts))
+                            HIS_SERVICE_REQ sr2 = Mapper.Map<HIS_SERVICE_REQ>(sr);
+                            if (IsNotNullOrEmpty(list8) && v_HIS_TREATMENT_FEE_ != null && !SendIntegratorCheck.IsAllowSend(v_HIS_TREATMENT_FEE_, sr2, list8, noCancelBySereServIds, noCancelBySereServIds2, noCancelBySereServDepositIds, noCancelBySereServIds3))
                             {
-                                //Chi bo sung message khi tim kiem theo ma
                                 if (!string.IsNullOrWhiteSpace(serviceReqCode) || !string.IsNullOrWhiteSpace(turnCode))
                                 {
-                                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_NoVienPhi);
+                                    MessageUtil.SetMessage(base.param, Message.Enum.HisServiceReq_NoVienPhi);
                                 }
                                 continue;
                             }
                         }
-
-                        if (IsNotNullOrEmpty(ss) && (sereServServiceReqIds.Contains(sr.ID) || srIds.Contains(sr.ID)))
+                        if (IsNotNullOrEmpty(list8) && (list3.Contains(sr.ID) || list4.Contains(sr.ID)))
                         {
-                            HIS_PATIENT_TYPE_ALTER patientTypeAlter = patientTypeAlterGet
-                                .GetApplied(sr.TREATMENT_ID, sr.INTRUCTION_TIME, patientTypeAlters);
-                            HIS_TEST_SAMPLE_TYPE testSampleType = sr.TEST_SAMPLE_TYPE_ID.HasValue ? HisTestSampleTypeCFG.DATA.Where(o => o.ID == sr.TEST_SAMPLE_TYPE_ID.Value).FirstOrDefault() : null;
-
-                            // Tăng biến đếm A lên 1 đơn vị
-                            A++;
-                            // Nếu A lớn hơn hoặc bằng start thì thêm vào danh sách kết quả
-                            if (A >= (start ?? 0))
+                            HIS_PATIENT_TYPE_ALTER applied = hisPatientTypeAlterGet.GetApplied(sr.TREATMENT_ID, sr.INTRUCTION_TIME, byTreatmentIds);
+                            HIS_TEST_SAMPLE_TYPE testSampleType = (sr.TEST_SAMPLE_TYPE_ID.HasValue ? HisTestSampleTypeCFG.DATA.Where((HIS_TEST_SAMPLE_TYPE o) => o.ID == sr.TEST_SAMPLE_TYPE_ID.Value).FirstOrDefault() : null);
+                            num++;
+                            if (num >= start.GetValueOrDefault())
                             {
-                                List<HIS_DHST> treatmentDhsts = dhstDict.ContainsKey(sr.TREATMENT_ID) ? dhstDict[sr.TREATMENT_ID] : null;
-                                HisTestServiceReqTDO tdo = this.MakeData(patientTypeAlter, testSampleType, ss, sr, kskContracts, paanPositions, paanLiquids, treat, sereServNoteDict, treatmentDhsts);
-                                result.Add(tdo);
+                                List<HIS_DHST> treatmentDhsts = (dictionary.ContainsKey(sr.TREATMENT_ID) ? dictionary[sr.TREATMENT_ID] : null);
+                                HisTestServiceReqTDO item = MakeData(applied, testSampleType, list8, sr, kskContracts, paanPositions, paanLiquids, v_HIS_TREATMENT_FEE_, sereServNoteDict, treatmentDhsts);
+                                list.Add(item);
                             }
-
-                            // Nếu A lớn hơn hoặc bằng start + limit thì dừng xử lý duyệt
-                            if (A >= (((start ?? 0) + (limit ?? int.MaxValue)) - 1))
+                            if (num >= start.GetValueOrDefault() + (limit ?? int.MaxValue) - 1)
                             {
                                 break;
                             }
                         }
                     }
-                    int totalCount = (start.HasValue || limit.HasValue) ? hisServiceReqs.Count : result.Count;
-                    param.Count = totalCount;
+                    int value = ((start.HasValue || limit.HasValue) ? data.Count : list.Count);
+                    base.param.Count = value;
                 }
-                return result;
+                return list;
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 return null;
             }
         }
@@ -354,147 +337,128 @@ namespace MOS.MANAGER.HisServiceReq.Test
 
         private HisTestServiceReqTDO MakeData(HIS_PATIENT_TYPE_ALTER patientTypeAlter, HIS_TEST_SAMPLE_TYPE testSampleType, List<HIS_SERE_SERV> vHisSereServs, HIS_SERVICE_REQ o, List<HIS_KSK_CONTRACT> kskContracts, List<HIS_PAAN_POSITION> paanPositions, List<HIS_PAAN_LIQUID> paanLiquids, V_HIS_TREATMENT_FEE_1 treat, Dictionary<long, string> sereServNoteDict, List<HIS_DHST> treatmentDhsts)
         {
-            HIS_DEPARTMENT department = HisDepartmentCFG.DATA.Where(t => t.ID == o.REQUEST_DEPARTMENT_ID).FirstOrDefault();
-            HIS_DEPARTMENT exeDepart = HisDepartmentCFG.DATA.Where(t => t.ID == o.EXECUTE_DEPARTMENT_ID).FirstOrDefault();
-
-            HisTestServiceReqTDO tdo = new HisTestServiceReqTDO();
+            HIS_DEPARTMENT hIS_DEPARTMENT = HisDepartmentCFG.DATA.Where((HIS_DEPARTMENT t) => t.ID == o.REQUEST_DEPARTMENT_ID).FirstOrDefault();
+            HIS_DEPARTMENT hIS_DEPARTMENT2 = HisDepartmentCFG.DATA.Where((HIS_DEPARTMENT t) => t.ID == o.EXECUTE_DEPARTMENT_ID).FirstOrDefault();
+            HisTestServiceReqTDO hisTestServiceReqTDO = new HisTestServiceReqTDO();
             if (patientTypeAlter != null)
             {
-                HIS_PATIENT_TYPE patientType = HisPatientTypeCFG.DATA.Where(t => t.ID == patientTypeAlter.PATIENT_TYPE_ID).FirstOrDefault();
-                HIS_TREATMENT_TYPE treatmentType = HisTreatmentTypeCFG.DATA.Where(t => t.ID == patientTypeAlter.TREATMENT_TYPE_ID).FirstOrDefault();
-                tdo.PatientTypeName = patientType.PATIENT_TYPE_NAME;
-                tdo.PatientTypeCode = patientType.PATIENT_TYPE_CODE;
-                tdo.TreatmentTypeCode = treatmentType.TREATMENT_TYPE_CODE;
-                tdo.TreatmentTypeName = treatmentType.TREATMENT_TYPE_NAME;
-                tdo.HeinCardNumber = patientTypeAlter.HEIN_CARD_NUMBER;
-                tdo.HeinMediOrgCode = patientTypeAlter.HEIN_MEDI_ORG_CODE;
-                tdo.HeinMediOrgName = patientTypeAlter.HEIN_MEDI_ORG_NAME;
-                tdo.HeinCardFromTime = patientTypeAlter.HEIN_CARD_FROM_TIME;
-                tdo.HeinCardToTime = patientTypeAlter.HEIN_CARD_TO_TIME;
+                HIS_PATIENT_TYPE hIS_PATIENT_TYPE = HisPatientTypeCFG.DATA.Where((HIS_PATIENT_TYPE t) => t.ID == patientTypeAlter.PATIENT_TYPE_ID).FirstOrDefault();
+                HIS_TREATMENT_TYPE hIS_TREATMENT_TYPE = HisTreatmentTypeCFG.DATA.Where((HIS_TREATMENT_TYPE t) => t.ID == patientTypeAlter.TREATMENT_TYPE_ID).FirstOrDefault();
+                hisTestServiceReqTDO.PatientTypeName = hIS_PATIENT_TYPE.PATIENT_TYPE_NAME;
+                hisTestServiceReqTDO.PatientTypeCode = hIS_PATIENT_TYPE.PATIENT_TYPE_CODE;
+                hisTestServiceReqTDO.TreatmentTypeCode = hIS_TREATMENT_TYPE.TREATMENT_TYPE_CODE;
+                hisTestServiceReqTDO.TreatmentTypeName = hIS_TREATMENT_TYPE.TREATMENT_TYPE_NAME;
+                hisTestServiceReqTDO.HeinCardNumber = patientTypeAlter.HEIN_CARD_NUMBER;
+                hisTestServiceReqTDO.HeinMediOrgCode = patientTypeAlter.HEIN_MEDI_ORG_CODE;
+                hisTestServiceReqTDO.HeinMediOrgName = patientTypeAlter.HEIN_MEDI_ORG_NAME;
+                hisTestServiceReqTDO.HeinCardFromTime = patientTypeAlter.HEIN_CARD_FROM_TIME;
+                hisTestServiceReqTDO.HeinCardToTime = patientTypeAlter.HEIN_CARD_TO_TIME;
             }
-            V_HIS_ROOM room = HisRoomCFG.DATA.Where(x => x.ID == o.REQUEST_ROOM_ID).FirstOrDefault();
-            V_HIS_ROOM exeRoom = HisRoomCFG.DATA.FirstOrDefault(r => r.ID == o.EXECUTE_ROOM_ID);
-
-            tdo.Address = o.TDL_PATIENT_ADDRESS;
-            tdo.DateOfBirth = o.TDL_PATIENT_DOB;
-            tdo.Gender = o.TDL_PATIENT_GENDER_NAME;
-            tdo.IcdCode = o.ICD_CODE;
-            tdo.IcdName = o.ICD_NAME;
-            tdo.PatientCode = o.TDL_PATIENT_CODE;
-            tdo.PatientName = o.TDL_PATIENT_NAME;
-            tdo.SamplingNumOrder = o.CALL_SAMPLE_ORDER;
-            tdo.IcdSubCode = o.ICD_SUB_CODE;
-            tdo.IcdText = o.ICD_TEXT;
-            tdo.Note = o.TDL_INSTRUCTION_NOTE;
+            V_HIS_ROOM v_HIS_ROOM = HisRoomCFG.DATA.Where((V_HIS_ROOM x) => x.ID == o.REQUEST_ROOM_ID).FirstOrDefault();
+            V_HIS_ROOM v_HIS_ROOM2 = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM r) => r.ID == o.EXECUTE_ROOM_ID);
+            hisTestServiceReqTDO.Address = o.TDL_PATIENT_ADDRESS;
+            hisTestServiceReqTDO.DateOfBirth = o.TDL_PATIENT_DOB;
+            hisTestServiceReqTDO.Gender = o.TDL_PATIENT_GENDER_NAME;
+            hisTestServiceReqTDO.IcdCode = o.ICD_CODE;
+            hisTestServiceReqTDO.IcdName = o.ICD_NAME;
+            hisTestServiceReqTDO.PatientCode = o.TDL_PATIENT_CODE;
+            hisTestServiceReqTDO.PatientName = o.TDL_PATIENT_NAME;
+            hisTestServiceReqTDO.SamplingNumOrder = o.CALL_SAMPLE_ORDER;
+            hisTestServiceReqTDO.IcdSubCode = o.ICD_SUB_CODE;
+            hisTestServiceReqTDO.IcdText = o.ICD_TEXT;
+            hisTestServiceReqTDO.Note = o.TDL_INSTRUCTION_NOTE;
             if (LisLabconnCFG.IS_USING_SID_INSTEAD_OF_SERVICE_REQ_CODE)
             {
-                tdo.ServiceReqCode = o.BARCODE;
+                hisTestServiceReqTDO.ServiceReqCode = o.BARCODE;
             }
             else
             {
-                tdo.ServiceReqCode = o.SERVICE_REQ_CODE;
+                hisTestServiceReqTDO.ServiceReqCode = o.SERVICE_REQ_CODE;
             }
-            tdo.OriginalServiceReqCode = o.SERVICE_REQ_CODE;
-            tdo.CreateTime = o.CREATE_TIME.Value;
-            tdo.InstructionTime = o.INTRUCTION_TIME;
-            tdo.RequestLoginName = o.REQUEST_LOGINNAME;
-            tdo.RequestUserName = o.REQUEST_USERNAME;
-            string reqDepartmentCodePrefix = LisLabconnCFG.REQUEST_DEPRTMENT_CODE_PREFIX != null ? LisLabconnCFG.REQUEST_DEPRTMENT_CODE_PREFIX : "";
-            string reqRoomCodePrefix = LisLabconnCFG.REQUEST_ROOM_CODE_PREFIX != null ? LisLabconnCFG.REQUEST_ROOM_CODE_PREFIX : "";
-
-            tdo.RequestRoomName = room != null ? room.ROOM_NAME : null;
-            tdo.RequestRoomCode = room != null ? reqRoomCodePrefix + room.ROOM_CODE : null;
-            tdo.RequestDepartmentCode = reqDepartmentCodePrefix + department.DEPARTMENT_CODE;
-            tdo.RequestDepartmentName = department.DEPARTMENT_NAME;
-            tdo.TreatmentCode = o.TDL_TREATMENT_CODE;
-            tdo.TurnCode = o.ASSIGN_TURN_CODE;
-            tdo.ExecuteRoomName = exeRoom != null ? exeRoom.ROOM_NAME : null;
-            tdo.ExecuteRoomCode = exeRoom != null ? exeRoom.ROOM_CODE : null;
-            tdo.ExecuteDepartmentCode = exeDepart != null ? exeDepart.DEPARTMENT_CODE : null;
-            tdo.ExecuteDepartmentName = exeDepart != null ? exeDepart.DEPARTMENT_NAME : null;
-            tdo.PhoneNumber = !string.IsNullOrEmpty(o.TDL_PATIENT_MOBILE) ? o.TDL_PATIENT_MOBILE : o.TDL_PATIENT_PHONE;
-            tdo.TestSampleTypeCode = IsNotNull(testSampleType) ? testSampleType.TEST_SAMPLE_TYPE_CODE : null;
-            tdo.TestSampleTypeName = IsNotNull(testSampleType) ? testSampleType.TEST_SAMPLE_TYPE_NAME : null;
-            tdo.CmndNumber = o.TDL_PATIENT_CMND_NUMBER;
-            tdo.CccdNumber = o.TDL_PATIENT_CCCD_NUMBER;
-            tdo.PassportNumber = o.TDL_PATIENT_PASSPORT_NUMBER;
-            tdo.NationalName = o.TDL_PATIENT_NATIONAL_NAME;
-            //cap cuu va uu tien -> cap cuu -> uu tien-> thuong
-            tdo.Priority = (o.PRIORITY ?? 0) + (o.IS_EMERGENCY == Constant.IS_TRUE ? 2 : 0);
-            //Nhận giá trị true khi thỏa mãn đồng thời các điều kiện
-            //Y lệnh không ở trạng thái hoàn thành(SERVICE_REQ_STT_ID khác 3(IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT)  trong HIS_SERVICE_REQ)
-            //Hoặc thỏa mãn 1 trong các điều kiện
-            //Hồ sơ chưa kết thúc điều trị(IS_PAUSE khác 1)
-            //Hồ sơ đã kết thúc điều trị(IS_PAUSE = 1) và y lệnh không bắt buộc hoàn thành(IS_NOT_REQUIRED_COMPLETE = 1)
-            //Ngước lại nhận giá trị false.
-            tdo.AllowUpdateResult = o.SERVICE_REQ_STT_ID != IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT 
-                && (treat.IS_PAUSE != Constant.IS_TRUE || (treat.IS_PAUSE == Constant.IS_TRUE && o.IS_NOT_REQUIRED_COMPLETE == Constant.IS_TRUE)) ? true : false;
-
-            HIS_KSK_CONTRACT kskContract = (o.TDL_KSK_CONTRACT_ID.HasValue && kskContracts != null) ? kskContracts.FirstOrDefault(e => e.ID == o.TDL_KSK_CONTRACT_ID.Value) : null;
-            tdo.KskContractCode = IsNotNull(kskContract) ? kskContract.KSK_CONTRACT_CODE : null;
-
-            tdo.OriginalBarcode = o.BARCODE;
-            tdo.SampleTime = o.SAMPLE_TIME;
-            tdo.SampleLoginName = o.SAMPLER_LOGINNAME;
-            tdo.SampleUserName = o.SAMPLER_USERNAME;
-            tdo.ReceiveSampleLoginname = o.RECEIVE_SAMPLE_LOGINNAME;
-            tdo.ReceiveSampleUsername = o.RECEIVE_SAMPLE_USERNAME;
-            tdo.ReceiveSampleTime = o.RECEIVE_SAMPLE_TIME;
-
-            HIS_PAAN_POSITION paanPosition = (o.PAAN_POSITION_ID.HasValue && paanPositions != null) ? paanPositions.FirstOrDefault(e => e.ID == o.PAAN_POSITION_ID.Value) : null;
-            tdo.PaanPositionCode = IsNotNull(paanPosition) ? paanPosition.PAAN_POSITION_CODE : null;
-            tdo.PaanPositionName = IsNotNull(paanPosition) ? paanPosition.PAAN_POSITION_NAME : null;
-
-            HIS_PAAN_LIQUID paanLiquid = (o.PAAN_LIQUID_ID.HasValue && paanLiquids != null) ? paanLiquids.FirstOrDefault(e => e.ID == o.PAAN_LIQUID_ID.Value) : null;
-            tdo.PaanLiquidCode = IsNotNull(paanLiquid) ? paanLiquid.PAAN_LIQUID_CODE : null;
-            tdo.PaanLiquidName = IsNotNull(paanLiquid) ? paanLiquid.PAAN_LIQUID_NAME : null;
-            tdo.LiquidTime = o.LIQUID_TIME;
-            //HIS_TREATMENT treatment = new HisTreatmentGet().GetById(o.TREATMENT_ID);
+            hisTestServiceReqTDO.OriginalServiceReqCode = o.SERVICE_REQ_CODE;
+            hisTestServiceReqTDO.CreateTime = o.CREATE_TIME.Value;
+            hisTestServiceReqTDO.InstructionTime = o.INTRUCTION_TIME;
+            hisTestServiceReqTDO.RequestLoginName = o.REQUEST_LOGINNAME;
+            hisTestServiceReqTDO.RequestUserName = o.REQUEST_USERNAME;
+            string text = ((LisLabconnCFG.REQUEST_DEPRTMENT_CODE_PREFIX != null) ? LisLabconnCFG.REQUEST_DEPRTMENT_CODE_PREFIX : "");
+            string text2 = ((LisLabconnCFG.REQUEST_ROOM_CODE_PREFIX != null) ? LisLabconnCFG.REQUEST_ROOM_CODE_PREFIX : "");
+            hisTestServiceReqTDO.RequestRoomName = v_HIS_ROOM?.ROOM_NAME;
+            hisTestServiceReqTDO.RequestRoomCode = ((v_HIS_ROOM != null) ? (text2 + v_HIS_ROOM.ROOM_CODE) : null);
+            hisTestServiceReqTDO.RequestDepartmentCode = text + hIS_DEPARTMENT.DEPARTMENT_CODE;
+            hisTestServiceReqTDO.RequestDepartmentName = hIS_DEPARTMENT.DEPARTMENT_NAME;
+            hisTestServiceReqTDO.TreatmentCode = o.TDL_TREATMENT_CODE;
+            hisTestServiceReqTDO.TurnCode = o.ASSIGN_TURN_CODE;
+            hisTestServiceReqTDO.ExecuteRoomName = v_HIS_ROOM2?.ROOM_NAME;
+            hisTestServiceReqTDO.ExecuteRoomCode = v_HIS_ROOM2?.ROOM_CODE;
+            hisTestServiceReqTDO.ExecuteDepartmentCode = hIS_DEPARTMENT2?.DEPARTMENT_CODE;
+            hisTestServiceReqTDO.ExecuteDepartmentName = hIS_DEPARTMENT2?.DEPARTMENT_NAME;
+            hisTestServiceReqTDO.PhoneNumber = ((!string.IsNullOrEmpty(o.TDL_PATIENT_MOBILE)) ? o.TDL_PATIENT_MOBILE : o.TDL_PATIENT_PHONE);
+            hisTestServiceReqTDO.TestSampleTypeCode = (IsNotNull(testSampleType) ? testSampleType.TEST_SAMPLE_TYPE_CODE : null);
+            hisTestServiceReqTDO.TestSampleTypeName = (IsNotNull(testSampleType) ? testSampleType.TEST_SAMPLE_TYPE_NAME : null);
+            hisTestServiceReqTDO.CmndNumber = o.TDL_PATIENT_CMND_NUMBER;
+            hisTestServiceReqTDO.CccdNumber = o.TDL_PATIENT_CCCD_NUMBER;
+            hisTestServiceReqTDO.PassportNumber = o.TDL_PATIENT_PASSPORT_NUMBER;
+            hisTestServiceReqTDO.NationalName = o.TDL_PATIENT_NATIONAL_NAME;
+            hisTestServiceReqTDO.Priority = o.PRIORITY.GetValueOrDefault() + ((o.IS_EMERGENCY == 1) ? 2 : 0);
+            hisTestServiceReqTDO.AllowUpdateResult = ((o.SERVICE_REQ_STT_ID != 3 && (treat.IS_PAUSE != 1 || (treat.IS_PAUSE == 1 && o.IS_NOT_REQUIRED_COMPLETE == 1))) ? true : false);
+            HIS_KSK_CONTRACT hIS_KSK_CONTRACT = ((o.TDL_KSK_CONTRACT_ID.HasValue && kskContracts != null) ? kskContracts.FirstOrDefault((HIS_KSK_CONTRACT e) => e.ID == o.TDL_KSK_CONTRACT_ID.Value) : null);
+            hisTestServiceReqTDO.KskContractCode = (IsNotNull(hIS_KSK_CONTRACT) ? hIS_KSK_CONTRACT.KSK_CONTRACT_CODE : null);
+            hisTestServiceReqTDO.OriginalBarcode = o.BARCODE;
+            hisTestServiceReqTDO.SampleTime = o.SAMPLE_TIME;
+            hisTestServiceReqTDO.SampleLoginName = o.SAMPLER_LOGINNAME;
+            hisTestServiceReqTDO.SampleUserName = o.SAMPLER_USERNAME;
+            hisTestServiceReqTDO.ReceiveSampleLoginname = o.RECEIVE_SAMPLE_LOGINNAME;
+            hisTestServiceReqTDO.ReceiveSampleUsername = o.RECEIVE_SAMPLE_USERNAME;
+            hisTestServiceReqTDO.ReceiveSampleTime = o.RECEIVE_SAMPLE_TIME;
+            HIS_PAAN_POSITION hIS_PAAN_POSITION = ((o.PAAN_POSITION_ID.HasValue && paanPositions != null) ? paanPositions.FirstOrDefault((HIS_PAAN_POSITION e) => e.ID == o.PAAN_POSITION_ID.Value) : null);
+            hisTestServiceReqTDO.PaanPositionCode = (IsNotNull(hIS_PAAN_POSITION) ? hIS_PAAN_POSITION.PAAN_POSITION_CODE : null);
+            hisTestServiceReqTDO.PaanPositionName = (IsNotNull(hIS_PAAN_POSITION) ? hIS_PAAN_POSITION.PAAN_POSITION_NAME : null);
+            HIS_PAAN_LIQUID hIS_PAAN_LIQUID = ((o.PAAN_LIQUID_ID.HasValue && paanLiquids != null) ? paanLiquids.FirstOrDefault((HIS_PAAN_LIQUID e) => e.ID == o.PAAN_LIQUID_ID.Value) : null);
+            hisTestServiceReqTDO.PaanLiquidCode = (IsNotNull(hIS_PAAN_LIQUID) ? hIS_PAAN_LIQUID.PAAN_LIQUID_CODE : null);
+            hisTestServiceReqTDO.PaanLiquidName = (IsNotNull(hIS_PAAN_LIQUID) ? hIS_PAAN_LIQUID.PAAN_LIQUID_NAME : null);
+            hisTestServiceReqTDO.LiquidTime = o.LIQUID_TIME;
             if (treat != null)
             {
-                tdo.InTime = treat.IN_TIME;
-                tdo.ClinicalInTime = treat.CLINICAL_IN_TIME;
-                if (treat.IS_PAUSE.HasValue && treat.IS_PAUSE == Constant.IS_TRUE)
+                hisTestServiceReqTDO.InTime = treat.IN_TIME;
+                hisTestServiceReqTDO.ClinicalInTime = treat.CLINICAL_IN_TIME;
+                if (treat.IS_PAUSE.HasValue && treat.IS_PAUSE == 1)
                 {
-                    tdo.IsTreatmentFinish = true;
+                    hisTestServiceReqTDO.IsTreatmentFinish = true;
                 }
-                else tdo.IsTreatmentFinish = false;
+                else
+                {
+                    hisTestServiceReqTDO.IsTreatmentFinish = false;
+                }
             }
-
-            //Thong tin bo sung cho LIS Labconn (viec 62057): khong co du lieu thi giu "" (khoi tao trong TDO)
-            tdo.RelativeName = (treat != null ? treat.TDL_PATIENT_RELATIVE_NAME : null) ?? "";
-            tdo.AssignReason = o.DESCRIPTION ?? "";
+            hisTestServiceReqTDO.RelativeName = treat?.TDL_PATIENT_RELATIVE_NAME ?? "";
+            hisTestServiceReqTDO.AssignReason = o.DESCRIPTION ?? "";
             if (treatmentDhsts != null)
             {
-                //Danh sach da sap xep lan do moi nhat truoc; moi truong lay lan do gan nhat co gia tri cua truong do
-                HIS_DHST heightDhst = treatmentDhsts.FirstOrDefault(t => t.HEIGHT.HasValue);
-                HIS_DHST weightDhst = treatmentDhsts.FirstOrDefault(t => t.WEIGHT.HasValue);
-                HIS_DHST bloodPressureDhst = treatmentDhsts.FirstOrDefault(t => t.BLOOD_PRESSURE_MAX.HasValue && t.BLOOD_PRESSURE_MIN.HasValue);
-                if (heightDhst != null)
+                HIS_DHST hIS_DHST = treatmentDhsts.FirstOrDefault((HIS_DHST t) => t.HEIGHT.HasValue && t.HEIGHT.Value > 0m);
+                HIS_DHST hIS_DHST2 = treatmentDhsts.FirstOrDefault((HIS_DHST t) => t.WEIGHT.HasValue && t.WEIGHT.Value > 0m);
+                HIS_DHST hIS_DHST3 = treatmentDhsts.FirstOrDefault((HIS_DHST t) => t.BLOOD_PRESSURE_MAX.HasValue && t.BLOOD_PRESSURE_MAX.Value > 0 && t.BLOOD_PRESSURE_MIN.HasValue && t.BLOOD_PRESSURE_MIN.Value > 0);
+                if (hIS_DHST != null)
                 {
-                    tdo.Height = heightDhst.HEIGHT.Value.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+                    hisTestServiceReqTDO.Height = hIS_DHST.HEIGHT.Value.ToString("0.####", CultureInfo.InvariantCulture);
                 }
-                if (weightDhst != null)
+                if (hIS_DHST2 != null)
                 {
-                    tdo.Weight = weightDhst.WEIGHT.Value.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+                    hisTestServiceReqTDO.Weight = hIS_DHST2.WEIGHT.Value.ToString("0.####", CultureInfo.InvariantCulture);
                 }
-                if (bloodPressureDhst != null)
+                if (hIS_DHST3 != null)
                 {
-                    tdo.BloodPressure = string.Format("{0}/{1}", bloodPressureDhst.BLOOD_PRESSURE_MAX.Value, bloodPressureDhst.BLOOD_PRESSURE_MIN.Value);
+                    hisTestServiceReqTDO.BloodPressure = $"{hIS_DHST3.BLOOD_PRESSURE_MAX.Value}/{hIS_DHST3.BLOOD_PRESSURE_MIN.Value}";
                 }
             }
-
-            tdo.TestServiceTypeList = vHisSereServs
-                .Select(s => new HisTestServiceTypeTDO
-                {
-                    TestServiceTypeCode = s.TDL_SERVICE_CODE,
-                    TestServiceTypeName = s.TDL_SERVICE_NAME,
-                    IsSpecimen = s.IS_SPECIMEN.HasValue
-                        && s.IS_SPECIMEN.Value == MOS.UTILITY.Constant.IS_TRUE,
-                    SearchCode = string.Format("{0}-{1}-{2}", s.TDL_TREATMENT_CODE, s.TDL_SERVICE_REQ_CODE, s.ID),
-                    Note = sereServNoteDict != null && sereServNoteDict.ContainsKey(s.ID) ? sereServNoteDict[s.ID] : null
-                }).ToList();
-            return tdo;
+            hisTestServiceReqTDO.TestServiceTypeList = vHisSereServs.Select((HIS_SERE_SERV s) => new HisTestServiceTypeTDO
+            {
+                TestServiceTypeCode = s.TDL_SERVICE_CODE,
+                TestServiceTypeName = s.TDL_SERVICE_NAME,
+                IsSpecimen = (s.IS_SPECIMEN.HasValue && s.IS_SPECIMEN.Value == 1),
+                SearchCode = $"{s.TDL_TREATMENT_CODE}-{s.TDL_SERVICE_REQ_CODE}-{s.ID}",
+                Note = ((sereServNoteDict != null && sereServNoteDict.ContainsKey(s.ID)) ? sereServNoteDict[s.ID] : null)
+            }).ToList();
+            return hisTestServiceReqTDO;
         }
 
         internal HisTestDetailTDO GetDetailBySearchCode(string searchCode)

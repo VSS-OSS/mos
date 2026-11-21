@@ -18,6 +18,10 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Core;
+using MOS.ApiConsumerManager;
+using MOS.LibraryMessage;
+using MOS.MANAGER.HisTreatment.Xml;
 
 namespace MOS.MANAGER.HisTreatment.Util
 {
@@ -112,55 +116,43 @@ namespace MOS.MANAGER.HisTreatment.Util
         {
             try
             {
-                if (treatment.IS_EMERGENCY != Constant.IS_TRUE && treatment.XML_CHECKIN_URL == null
-                    && HisTreatmentCFG.AUTO_EXPORT_XML_CHECK_IN
-                    && !string.IsNullOrWhiteSpace(HisTreatmentCFG.XML_CHECK_IN_FOLDER_PATH)
-                    && treatment.TDL_PATIENT_TYPE_ID.HasValue
-                    && IsNotNullOrEmpty(HisTreatmentCFG.XML_CHECK_IN__PATIENT_TYPE_IDs)
-                    && HisTreatmentCFG.XML_CHECK_IN__PATIENT_TYPE_IDs.Contains(treatment.TDL_PATIENT_TYPE_ID.Value))
+                if (treatment.IS_EMERGENCY != 1 && treatment.XML_CHECKIN_URL == null && HisTreatmentCFG.AUTO_EXPORT_XML_CHECK_IN && !string.IsNullOrWhiteSpace(HisTreatmentCFG.XML_CHECK_IN_FOLDER_PATH) && treatment.TDL_PATIENT_TYPE_ID.HasValue && IsNotNullOrEmpty(HisTreatmentCFG.XML_CHECK_IN__PATIENT_TYPE_IDs) && HisTreatmentCFG.XML_CHECK_IN__PATIENT_TYPE_IDs.Contains(treatment.TDL_PATIENT_TYPE_ID.Value))
                 {
-                    string folderPath = Path.Combine(HisTreatmentCFG.XML_CHECK_IN_FOLDER_PATH, branch.HEIN_MEDI_ORG_CODE);
-                    InputADO ado = new InputADO();
-                    ado.Treatment = new HisTreatmentGet().GetView3ById(treatment.ID);
-                    ado.Branch = branch;
-                    ado.ExamServiceReq = exam;
-                    ado.TotalIcdData = new HisIcdGet().Get(new HisIcdFilterQuery());
-                    ado.ListSereServ = new HisSereServGet().GetView2ByTreatmentId(treatment.ID);
-                    ado.ListHeinMediOrg = HisMediOrgCFG.DATA;
-
+                    string fileStoreLocation = Path.Combine(HisTreatmentCFG.XML_CHECK_IN_FOLDER_PATH, branch.HEIN_MEDI_ORG_CODE);
+                    InputADO inputADO = new InputADO();
+                    inputADO.Treatment = new HisTreatmentGet().GetView3ById(treatment.ID);
+                    inputADO.Branch = branch;
+                    inputADO.ExamServiceReq = exam;
+                    inputADO.TotalIcdData = new HisIcdGet().Get(new HisIcdFilterQuery());
+                    inputADO.ListSereServ = new HisSereServGet().GetView2ByTreatmentId(treatment.ID);
+                    inputADO.ListHeinMediOrg = HisMediOrgCFG.GetDataContainingCode(pta?.HEIN_MEDI_ORG_CODE);
                     Mapper.CreateMap<HIS_PATIENT_TYPE_ALTER, V_HIS_PATIENT_TYPE_ALTER>();
-                    ado.PatientTypeAlter = Mapper.Map<V_HIS_PATIENT_TYPE_ALTER>(pta);
-
-                    CreateXmlMain xmlCreator = new CreateXmlMain(ado);
-
+                    inputADO.PatientTypeAlter = Mapper.Map<V_HIS_PATIENT_TYPE_ALTER>(pta);
+                    CreateXmlMain createXmlMain = new CreateXmlMain(inputADO);
                     string fileName = "";
                     string messageError = "";
-                    MemoryStream memoryStream = xmlCreator.RunQd130CheckInPlus(ref messageError, ref fileName);
-
-                    // Lưu lại dữ liệu XML trước khi upload (vì upload có thể đóng stream)
-                    byte[] xmlBytes = memoryStream != null ? memoryStream.ToArray() : null;
-
-                    string sql = "UPDATE HIS_TREATMENT SET XML_CHECKIN_URL = :{0}, XML_CHECKIN_DESC = :{1}, XML_CHECKIN_RESULT = :{2} WHERE ID = :{3}";
-                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    string query = "";
+                    MemoryStream memoryStream = createXmlMain.RunQd130CheckInPlus(ref messageError, ref fileName);
+                    byte[] array = memoryStream?.ToArray();
+                    string format = "UPDATE HIS_TREATMENT SET XML_CHECKIN_URL = :{0}, XML_CHECKIN_DESC = :{1}, XML_CHECKIN_RESULT = :{2} WHERE ID = :{3}";
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    string text = "";
                     if (memoryStream == null)
                     {
                         LogSystem.Error("Tu dong xuat XML check in that bai");
-                        query = String.Format(sql, SqlBind.AddP(sqlParams, ""), SqlBind.AddP(sqlParams, messageError), SqlBind.AddP(sqlParams, (short?)xmlCheckinResultOption.failsed), SqlBind.AddP(sqlParams, treatment.ID));
+                        text = string.Format(format, SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, messageError), SqlBind.AddP(dictionary, (short)2), SqlBind.AddP(dictionary, treatment.ID));
                     }
                     else
                     {
-                        // Ký HSM trước khi upload lên FSS
-                        byte[] bytesToUpload = xmlBytes;
-                        if (xmlBytes != null && !string.IsNullOrWhiteSpace(HisTreatmentCFG.HSM_IS_USE_HSM))
+                        byte[] array2 = array;
+                        if (array != null && !string.IsNullOrWhiteSpace(HisTreatmentCFG.HSM_IS_USE_HSM))
                         {
-                            HsmConfigADO hsmConfig = HsmConfigADO.Parse(HisTreatmentCFG.HSM_IS_USE_HSM);
-                            if (hsmConfig != null)
+                            HsmConfigADO hsmConfigADO = HsmConfigADO.Parse(HisTreatmentCFG.HSM_IS_USE_HSM);
+                            if (hsmConfigADO != null)
                             {
-                                byte[] signedBytes = SignXmlByHsm(xmlBytes, hsmConfig, treatment.TREATMENT_CODE);
-                                if (signedBytes != null)
+                                byte[] array3 = SignXmlByHsm(array, hsmConfigADO, treatment.TREATMENT_CODE);
+                                if (array3 != null)
                                 {
-                                    bytesToUpload = signedBytes;
+                                    array2 = array3;
                                     LogSystem.Info("Ky HSM XML checkin thanh cong truoc khi upload FSS: " + treatment.TREATMENT_CODE);
                                 }
                                 else
@@ -169,55 +161,47 @@ namespace MOS.MANAGER.HisTreatment.Util
                                 }
                             }
                         }
-
-                        this.LastCheckInBytes = bytesToUpload;
-
+                        LastCheckInBytes = array2;
                         FileUploadInfo fileUploadInfo = null;
-                        Exception uploadException = null;
+                        Exception ex = null;
                         try
                         {
-                            using (MemoryStream uploadStream = new MemoryStream(bytesToUpload))
+                            using (MemoryStream stream = new MemoryStream(array2))
                             {
-                                fileUploadInfo = FileUpload.UploadFile(Constant.APPLICATION_CODE, folderPath, uploadStream, fileName, true);
+                                fileUploadInfo = FileUpload.UploadFile("MOS", fileStoreLocation, stream, fileName, keepOriginalFile: true);
                             }
                         }
-                        catch (Exception ex)
+                        catch (Exception ex2)
                         {
-                            Inventec.Common.Logging.LogSystem.Error(ex);
-                            uploadException = ex;
+                            LogSystem.Error(ex2);
+                            ex = ex2;
                         }
-
                         if (fileUploadInfo == null)
                         {
                             LogSystem.Error("Tai file XML check in len he thong FSS that bai");
-                            //vCong 62522: ghi ro nguon loi khi tai file len may chu luu tru (FSS): ket noi / quyen ghi / loi phia FSS
-                            string uploadHeadline = MOS.MANAGER.Base.MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisTreatment_UploadXml4210ThatBai, param.LanguageCode);
-                            string uploadDesc = IntegrationErrorMessage.ToShort(uploadException != null
-                                ? IntegrationErrorMessage.FromException(uploadException, IntegrationPartner.FileStorage, null, uploadHeadline)
-                                : IntegrationErrorMessage.Build(ErrorSource.Connection, IntegrationPartner.FileStorage, uploadHeadline, "Máy chủ lưu trữ file không trả về thông tin file đã lưu"), XML_CHECKIN_DESC_MAX_BYTES);
-                            query = String.Format(sql, SqlBind.AddP(sqlParams, ""), SqlBind.AddP(sqlParams, uploadDesc), SqlBind.AddP(sqlParams, (short?)xmlCheckinResultOption.failsed), SqlBind.AddP(sqlParams, treatment.ID));
+                            string message = MessageUtil.GetMessage(Message.Enum.HisTreatment_UploadXml4210ThatBai, base.param.LanguageCode);
+                            string value = IntegrationErrorMessage.ToShort((ex != null) ? IntegrationErrorMessage.FromException(ex, IntegrationPartner.FileStorage, null, message) : IntegrationErrorMessage.Build(ErrorSource.Connection, IntegrationPartner.FileStorage, message, "Máy chủ lưu trữ file không trả về thông tin file đã lưu"), 500);
+                            text = string.Format(format, SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, value), SqlBind.AddP(dictionary, (short)2), SqlBind.AddP(dictionary, treatment.ID));
                         }
                         else
                         {
-                            query = String.Format(sql, SqlBind.AddP(sqlParams, fileUploadInfo.Url), SqlBind.AddP(sqlParams, ""), SqlBind.AddP(sqlParams, (short?)xmlCheckinResultOption.success), SqlBind.AddP(sqlParams, treatment.ID));
+                            text = string.Format(format, SqlBind.AddP(dictionary, fileUploadInfo.Url), SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, (short)1), SqlBind.AddP(dictionary, treatment.ID));
                             LogSystem.Info("Xuất XML checkin ho so dieu tri: " + treatment.TREATMENT_CODE + " thanh cong");
-
                         }
                     }
-                    if (!DAOWorker.SqlDAO.Execute(query, sqlParams))
+                    if (!DAOWorker.SqlDAO.Execute(text, dictionary))
                     {
                         LogSystem.Error("Cap nhat XML_CHECKIN_URL, XML_CHECKIN_DESC, XML_CHECKIN_RESULT cho HIS_TREATMENT that bai");
                     }
-
                 }
                 else
                 {
-                    Inventec.Common.Logging.LogSystem.Error("Xuất xml check-in thất bại, kiểm tra điều kiện lại thỏa mãn để xuất xml check-in");
+                    LogSystem.Error("Xuất xml check-in thất bại, kiểm tra điều kiện lại thỏa mãn để xuất xml check-in");
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex3)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex3);
             }
         }
 

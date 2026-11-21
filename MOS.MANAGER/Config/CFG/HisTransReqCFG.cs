@@ -6,6 +6,8 @@ using System.Configuration;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
+using Newtonsoft.Json;
 
 namespace MOS.MANAGER.Config
 {
@@ -114,6 +116,8 @@ namespace MOS.MANAGER.Config
             public string languagePreference { get; set; }
             //Tên đơn vị chấp nhận thanh toán - tương ứng với MID trong cấu hình kết nối
             public string merchantName { get; set; }
+            public string TransContent { get; set; }
+
         }
 
         public class ConfigBIDVInfo

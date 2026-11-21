@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisExpMest.Common.Delete
 {
@@ -59,116 +60,89 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
             bool result = false;
             try
             {
-                bool valid = true;
-                HIS_EXP_MEST raw = null;
-                HisExpMestCheck checker = new HisExpMestCheck(param);
-                valid = valid && checker.VerifyRequireField(data);
-                valid = valid && checker.VerifyId(data.ExpMestId, ref raw);
-                valid = valid && checker.HasNotBill(raw);
-                valid = valid && checker.HasNoDebt(raw);
-                valid = valid && checker.IsUnlock(raw);
-                valid = valid && checker.IsUnNotTaken(raw);
-                valid = valid && (raw.EXP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK || checker.HasNotInExpMestAggr(raw) );//thuoc phieu tong hop, ko cho xoa don pk van cho phep xoa
-                valid = valid && checker.VerifyStatusForDelete(raw);
-                valid = valid && checker.HasNoNationalCode(raw);
-                valid = valid && checker.CheckPermission(raw, allowDeletePres);
-                //Chi cho phep loai bu co so theo don thi goi vao api nay. Con cac loai bu co so khac thi goi vao api khac (api/HisExpMest/CompensationByBaseDelete, api/HisExpMest/BaseCompensationDelete)
-                valid = valid && checker.IsCompensationPres(raw);
-                valid = valid && new CongMuaSamCheck(param).CheckDelete(raw, null, null);
-                if (valid)
+                bool flag = true;
+                HIS_EXP_MEST data2 = null;
+                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
+                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestCheck.VerifyId(data.ExpMestId, ref data2) && hisExpMestCheck.HasNotBill(data2) && hisExpMestCheck.HasNoDebt(data2) && hisExpMestCheck.IsUnlock(data2) && hisExpMestCheck.IsUnNotTaken(data2) && (data2.EXP_MEST_TYPE_ID == 1 || hisExpMestCheck.HasNotInExpMestAggr(data2)) && hisExpMestCheck.VerifyStatusForDelete(data2) && hisExpMestCheck.HasNoNationalCode(data2) && hisExpMestCheck.CheckPermission(data2, allowDeletePres) && hisExpMestCheck.IsCompensationPres(data2) && new CongMuaSamCheck(base.param).CheckDelete(data2, null, null))
                 {
-                    if (raw.EXP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__PL
-                        || raw.EXP_MEST_STT_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__BL
-                        || raw.EXP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__THPK)
+                    if (data2.EXP_MEST_TYPE_ID == 7 || data2.EXP_MEST_STT_ID == 13 || data2.EXP_MEST_TYPE_ID == 15)
                     {
-                        BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
-                        throw new Exception("Phieu xuat loai la phieu linh. bu le. tong hop phong kham khong duoc thuc hien chuc nang nay" + LogUtil.TraceData("expMest", raw));
+                        BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
+                        throw new Exception("Phieu xuat loai la phieu linh. bu le. tong hop phong kham khong duoc thuc hien chuc nang nay" + LogUtil.TraceData("expMest", data2));
                     }
-                    List<string> listExecuteSql = new List<string>();
+                    List<string> listSql = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-
-                    //Viec 57209 (MOS.HIS_SERVICE_REQ.IS_AUTO_CREATE_SALE_EXP_MEST = 3): xoa phieu xuat ban theo don (ko phai xoa y lenh)
-                    //thi kha dung ko tra ve kho ma chuyen lai thanh giu cho cua y lenh
-                    HIS_SERVICE_REQ reservePrescription = null;
-                    bool isReserveSameStock = false;
-                    this.GetPrescriptionToReserve(raw, allowDeletePres, ref reservePrescription, ref isReserveSameStock);
-
-                    if (!this.medicineProcessor.Run(raw, ref listExecuteSql))
+                    HIS_SERVICE_REQ prescription = null;
+                    bool isSameStock = false;
+                    GetPrescriptionToReserve(data2, allowDeletePres, ref prescription, ref isSameStock);
+                    List<string> list = null;
+                    if ((prescription != null) & isSameStock)
+                    {
+                        list = HisServiceReqPresReserveUtil.SqlMoveBeansOfExpMestToReserve(data2.ID, prescription.ID, ref sqlParams);
+                    }
+                    if (!medicineProcessor.Run(data2, ref listSql))
                     {
                         throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                     }
-                    if (!this.materialProcessor.Run(raw, ref listExecuteSql))
+                    if (!materialProcessor.Run(data2, ref listSql))
                     {
                         throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                     }
-                    if (!this.bloodProcessor.Run(raw, ref listExecuteSql))
+                    if (!bloodProcessor.Run(data2, ref listSql, ref sqlParams))
                     {
                         throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestMetyReqProcessor.Run(raw, ref listExecuteSql))
+                    if (!expMestMetyReqProcessor.Run(data2, ref listSql, ref sqlParams))
                     {
                         throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestMatyReqProcessor.Run(raw, ref listExecuteSql))
+                    if (!expMestMatyReqProcessor.Run(data2, ref listSql, ref sqlParams))
                     {
                         throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestBltyReqProcessor.Run(raw, ref listExecuteSql))
+                    if (!expMestBltyReqProcessor.Run(data2, ref listSql, ref sqlParams))
                     {
                         throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                     }
-                    if (!this.vitaminAProcessor.Run(raw, ref listExecuteSql))
+                    if (!vitaminAProcessor.Run(data2, ref listSql))
                     {
                         throw new Exception("vitaminAProcessor. Rollback du lieu. Ket thuc nghiep vu");
                     }
-                    if (!this.sereServTeinProcessor.Run(raw, ref listExecuteSql))
+                    if (!sereServTeinProcessor.Run(data2, ref listSql, ref sqlParams))
                     {
                         throw new Exception("sereServTeinProcessor. Rollback du lieu. Ket thuc nghiep vu");
                     }
-
-                    //Phieu cung nha thuoc cua don: bean cua phieu chuyen sang giu cho cua don.
-                    //Chay TRUOC cau mo khoa bean cua phieu (bean da bo lien ket phieu nen cau mo khoa ko tac dong)
-                    if (reservePrescription != null && isReserveSameStock)
+                    if (list != null)
                     {
-                        listExecuteSql.InsertRange(0, HisServiceReqPresReserveUtil.SqlMoveBeansOfExpMestToReserve(raw.ID, reservePrescription.ID, ref sqlParams));
+                        listSql.InsertRange(0, list);
                     }
-
-                    //xu ly phieu xuat hoan cs va bu cs
-                    this.ProcessChmsExpMest(raw, listExecuteSql);
-
-                    listExecuteSql.Add(string.Format("DELETE HIS_EXP_MEST WHERE ID = {0}", raw.ID));
-
-                    if (raw.AGGR_EXP_MEST_ID.HasValue)
+                    ProcessChmsExpMest(data2, listSql, sqlParams);
+                    listSql.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, data2.ID));
+                    if (data2.AGGR_EXP_MEST_ID.HasValue)
                     {
-                        //neu khong co phieu con nao khac thuoc phieu tong hop thi sau khi xoa don se tu dong xoa phieu tong hop tuong ung
-                        listExecuteSql.Add(string.Format("DELETE HIS_EXP_MEST WHERE ID = {0} AND (SELECT COUNT(*) FROM HIS_EXP_MEST WHERE AGGR_EXP_MEST_ID = {0}) = 0", raw.AGGR_EXP_MEST_ID.Value));
+                        listSql.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, data2.AGGR_EXP_MEST_ID.Value) + " AND (SELECT COUNT(*) FROM HIS_EXP_MEST WHERE AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, data2.AGGR_EXP_MEST_ID.Value) + ") = 0");
                     }
-
-                    StringBuilder sb = new StringBuilder();
-                    sb.Append(string.Join(";", listExecuteSql)).Append(";");
-
-                    string sql = string.Format("BEGIN {0} END;", sb.ToString());
-                    if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
+                    StringBuilder stringBuilder = new StringBuilder();
+                    stringBuilder.Append(string.Join(";", listSql)).Append(";");
+                    string text = $"BEGIN {stringBuilder.ToString()} END;";
+                    if (!DAOWorker.SqlDAO.Execute(text, sqlParams))
                     {
-                        LogSystem.Warn("Xoa HIS_EXP_MEST that bai. Sql:" + sql.ToString());
+                        LogSystem.Warn("Xoa HIS_EXP_MEST that bai. Sql:" + text.ToString());
                         return false;
                     }
-                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyPhieuXuat).ExpMestCode(raw.EXP_MEST_CODE).Run();
-
-                    //Giu cho bo sung cho du so luong tren don (phan da tra kha dung luc lap phieu, hoac phieu khac nha thuoc cua don).
-                    //Ko chan nghiep vu xoa phieu
-                    if (reservePrescription != null)
+                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyPhieuXuat).ExpMestCode(data2.EXP_MEST_CODE).Run();
+                    if (prescription != null)
                     {
-                        new PresReserveProcessor(new CommonParam()).ReserveShortage(reservePrescription);
+                        new PresReserveProcessor(new CommonParam()).ReserveShortage(prescription);
                     }
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex);
                 result = false;
-                param.HasException = true;
+                base.param.HasException = true;
             }
             return result;
         }
@@ -212,20 +186,21 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
             }
         }
 
-        private void ProcessChmsExpMest(HIS_EXP_MEST data, List<string> listSql)
+        private void ProcessChmsExpMest(HIS_EXP_MEST data, List<string> listSql, Dictionary<string, object> sqlParams)
         {
-            if (data.EXP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__BCS)
+            if (data.EXP_MEST_TYPE_ID != 5)
             {
-                List<HIS_EXP_MEST> hisExpBcs = new HisExpMestGet().GetByXbttExpMestId(data.ID);
-                if (IsNotNullOrEmpty(hisExpBcs))
+                return;
+            }
+            List<HIS_EXP_MEST> byXbttExpMestId = new HisExpMestGet().GetByXbttExpMestId(data.ID);
+            if (IsNotNullOrEmpty(byXbttExpMestId))
+            {
+                if (!new HisExpMestCheck(base.param).IsUnlock(byXbttExpMestId))
                 {
-                    if (!new HisExpMestCheck(param).IsUnlock(hisExpBcs))
-                    {
-                        throw new Exception("hisExpMestBcs dang bi khoa" + LogUtil.TraceData("hisExpBcs", hisExpBcs));
-                    }
-                    string updateExpMest = new StringBuilder().Append("UPDATE HIS_EXP_MEST SET XBTT_EXP_MEST_ID = NULL, TDL_XBTT_EXP_MEST_CODE = NULL WHERE XBTT_EXP_MEST_ID = ").Append(data.ID).ToString();
-                    listSql.Add(updateExpMest);
+                    throw new Exception("hisExpMestBcs dang bi khoa" + LogUtil.TraceData("hisExpBcs", byXbttExpMestId));
                 }
+                string item = "UPDATE HIS_EXP_MEST SET XBTT_EXP_MEST_ID = NULL, TDL_XBTT_EXP_MEST_CODE = NULL WHERE XBTT_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, data.ID);
+                listSql.Add(item);
             }
         }
     }

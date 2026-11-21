@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
 {
@@ -53,80 +54,66 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
             bool result = false;
             try
             {
-                bool valid = true;
-                HIS_MEDI_STOCK_PERIOD raw = null;
+                bool flag = true;
+                HIS_MEDI_STOCK_PERIOD data2 = null;
                 HIS_EXP_MEST expMest = null;
                 HIS_IMP_MEST impMest = null;
-                WorkPlaceSDO workplace = null;
-
-                HisMediStockPeriodUnapproveCheck checker = new HisMediStockPeriodUnapproveCheck(param);
-                HisMediStockPeriodCheck commonChecker = new HisMediStockPeriodCheck(param);
-
-                valid = valid && commonChecker.VerifyRequireField(data);
-                valid = valid && commonChecker.VerifyId(data.MediStockPeriodId, ref raw);
-                valid = valid && commonChecker.IsUnLock(raw);
-                valid = valid && commonChecker.IsApprove(raw);
-                valid = valid && this.HasWorkPlaceInfo(data.WorkingRoomId, ref workplace);
-                valid = valid && commonChecker.VerifyWokingInStock(raw, workplace);
-                valid = valid && checker.ValidData(raw, ref expMest, ref impMest);
-                valid = valid && checker.VerifyExpMest(expMest);
-                valid = valid && checker.VerifyImpMest(impMest);
-
-                if (valid)
+                WorkPlaceSDO workPlace = null;
+                HisMediStockPeriodUnapproveCheck hisMediStockPeriodUnapproveCheck = new HisMediStockPeriodUnapproveCheck(base.param);
+                HisMediStockPeriodCheck hisMediStockPeriodCheck = new HisMediStockPeriodCheck(base.param);
+                if (flag && hisMediStockPeriodCheck.VerifyRequireField(data) && hisMediStockPeriodCheck.VerifyId(data.MediStockPeriodId, ref data2) && hisMediStockPeriodCheck.IsUnLock(data2) && hisMediStockPeriodCheck.IsApprove(data2) && HasWorkPlaceInfo(data.WorkingRoomId, ref workPlace) && hisMediStockPeriodCheck.VerifyWokingInStock(data2, workPlace) && hisMediStockPeriodUnapproveCheck.ValidData(data2, ref expMest, ref impMest) && hisMediStockPeriodUnapproveCheck.VerifyExpMest(expMest) && hisMediStockPeriodUnapproveCheck.VerifyImpMest(impMest))
                 {
                     List<string> sqls = new List<string>();
-
-                    if (!this.mediStockPeriodProcessor.Run(raw))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    if (!mediStockPeriodProcessor.Run(data2))
                     {
                         throw new Exception("mediStockPeriodProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMedicineProcessor.Run(expMest, ref sqls))
+                    if (!expMedicineProcessor.Run(expMest, ref sqls))
                     {
                         throw new Exception("expMedicineProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMaterialProcessor.Run(expMest, ref sqls))
+                    if (!expMaterialProcessor.Run(expMest, ref sqls))
                     {
                         throw new Exception("expMaterialProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestMetyReqProcessor.Run(expMest, ref sqls))
+                    if (!expMestMetyReqProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMetyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestMatyReqProcessor.Run(expMest, ref sqls))
+                    if (!expMestMatyReqProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMetyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestProcessor.Run(expMest, ref sqls))
+                    if (!expMestProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.impMedicineProcessor.Run(impMest, ref sqls))
+                    if (!impMedicineProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMedicineProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.impMaterialProcessor.Run(impMest, ref sqls))
+                    if (!impMaterialProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMaterialProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.impMestProcessor.Run(impMest, ref sqls))
+                    if (!impMestProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Ket thuc nghiep vu");
                     }
-
-                    if (IsNotNullOrEmpty(sqls)&&!DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sql: " + sqls.ToString());
                     }
-
                     result = true;
-                    resultData = raw;
+                    resultData = data2;
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
-                this.Rollback();
+                LogSystem.Error(ex);
+                base.param.HasException = true;
+                Rollback();
                 result = false;
             }
             return result;

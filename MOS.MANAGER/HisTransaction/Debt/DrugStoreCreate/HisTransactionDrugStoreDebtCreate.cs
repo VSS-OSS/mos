@@ -15,6 +15,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
+using MOS.LibraryEventLog;
 
 namespace MOS.MANAGER.HisTransaction.Debt.DrugStoreCreate
 {
@@ -99,9 +101,9 @@ namespace MOS.MANAGER.HisTransaction.Debt.DrugStoreCreate
 
         private void ProcessExpMest(HisTransactionDrugStoreDebtSDO data, HIS_TRANSACTION debt)
         {
-            string ids = string.Join(",", data.ExpMestIds);
-            string sql = string.Format("UPDATE HIS_EXP_MEST SET DEBT_ID = :param1 WHERE ID IN ({0})", ids);
-            if (!DAOWorker.SqlDAO.Execute(sql, debt.ID))
+            Dictionary<string, object> dictionary = new Dictionary<string, object>();
+            string sql = DAOWorker.SqlDAO.AddInClause(data.ExpMestIds, "UPDATE HIS_EXP_MEST SET DEBT_ID = :" + SqlBind.AddP(dictionary, debt.ID) + " WHERE %IN_CLAUSE%", "ID");
+            if (!DAOWorker.SqlDAO.Execute(sql, dictionary))
             {
                 throw new Exception("Cap nhat du lieu DEBT_ID cho HIS_EXP_MEST that bai");
             }

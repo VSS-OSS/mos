@@ -13,6 +13,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
+using Inventec.Token.ResourceSystem;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisSereServ.Discount
 {
@@ -395,24 +399,35 @@ namespace MOS.MANAGER.HisSereServ.Discount
 
         private bool ValidData(HisSereServDiscountSDO data)
         {
-            bool valid = true;
+            bool result = true;
             try
             {
                 if (data.IsAutoDiscount.HasValue && data.IsAutoDiscount.Value)
                 {
-                    if (data.AutoDiscountRatio <= 0 || data.AutoDiscountRatio > 1)
+                    decimal? autoDiscountRatio = data.AutoDiscountRatio;
+                    if ((autoDiscountRatio.GetValueOrDefault() <= 0m) & autoDiscountRatio.HasValue)
                     {
-                        BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
-                        throw new Exception("IsAutoDiscount = true and AutoDiscountRatio invalid");
+                        goto IL_0082;
+                    }
+                    autoDiscountRatio = data.AutoDiscountRatio;
+                    decimal num = 1;
+                    if ((autoDiscountRatio.GetValueOrDefault() > num) & autoDiscountRatio.HasValue)
+                    {
+                        goto IL_0082;
                     }
                 }
+                goto end_IL_0003;
+                IL_0082:
+                BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
+                throw new Exception("IsAutoDiscount = true and AutoDiscountRatio invalid");
+                end_IL_0003:;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                valid = false;
+                LogSystem.Error(ex);
+                result = false;
             }
-            return valid;
+            return result;
         }
 
         private void RollbackData()

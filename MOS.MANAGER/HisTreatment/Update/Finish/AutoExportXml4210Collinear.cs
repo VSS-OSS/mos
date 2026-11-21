@@ -22,6 +22,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisTreatment.Update.Finish
 {
@@ -33,120 +35,112 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
         {
             try
             {
-                if (!string.IsNullOrWhiteSpace(HisTreatmentCFG.XML4210_COLLINEAR_FOLDER_PATH)
-                    && pta.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
+                if (string.IsNullOrWhiteSpace(HisTreatmentCFG.XML4210_COLLINEAR_FOLDER_PATH) || pta.PATIENT_TYPE_ID != HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
                 {
-                    string folderPath = string.Format("{0}\\{1}", HisTreatmentCFG.XML4210_COLLINEAR_FOLDER_PATH, branch.HEIN_MEDI_ORG_CODE);
-                    HIS_TREATMENT_TYPE treatmentType = HisTreatmentTypeCFG.DATA.Where(o => o.ID == pta.TREATMENT_TYPE_ID).FirstOrDefault();
-
-                    List<HIS_DHST> dhsts = new HisDhstGet().GetByTreatmentId(treatmentId);
-                    V_HIS_HEIN_APPROVAL heinApproval = new V_HIS_HEIN_APPROVAL();
-                    heinApproval.ADDRESS = pta.ADDRESS;
-                    heinApproval.BRANCH_ID = branch.ID;
-                    heinApproval.HAS_BIRTH_CERTIFICATE = pta.HAS_BIRTH_CERTIFICATE;
-                    heinApproval.HEIN_CARD_FROM_TIME = pta.HEIN_CARD_FROM_TIME.Value;
-                    heinApproval.HEIN_CARD_NUMBER = pta.HEIN_CARD_NUMBER;
-                    heinApproval.HEIN_CARD_TO_TIME = pta.HEIN_CARD_TO_TIME.Value;
-                    heinApproval.HEIN_MEDI_ORG_CODE = pta.HEIN_MEDI_ORG_CODE;
-                    heinApproval.HEIN_MEDI_ORG_NAME = pta.HEIN_MEDI_ORG_NAME;
-                    heinApproval.HEIN_TREATMENT_TYPE_CODE = treatmentType.HEIN_TREATMENT_TYPE_CODE;
-                    heinApproval.JOIN_5_YEAR = pta.JOIN_5_YEAR;
-                    heinApproval.LEVEL_CODE = pta.LEVEL_CODE;
-                    heinApproval.LIVE_AREA_CODE = pta.LIVE_AREA_CODE;
-                    heinApproval.PAID_6_MONTH = pta.PAID_6_MONTH;
-                    heinApproval.PATIENT_ID = pta.TDL_PATIENT_ID;
-                    heinApproval.RIGHT_ROUTE_CODE = pta.RIGHT_ROUTE_CODE;
-                    heinApproval.RIGHT_ROUTE_TYPE_CODE = pta.RIGHT_ROUTE_TYPE_CODE;
-                    heinApproval.TREATMENT_TYPE_ID = pta.TREATMENT_TYPE_ID;
-
-                    InputADO ado = new InputADO();
-                    ado.HeinApprovals = new List<V_HIS_HEIN_APPROVAL>() { heinApproval };
-
-                    HisSereServView2FilterQuery filter = new HisSereServView2FilterQuery();
-                    filter.TREATMENT_ID = treatmentId;
-                    filter.PATIENT_TYPE_ID = HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT;
-                    ado.ListSereServ = new HisSereServGet().GetView2(filter);
-                    ado.Treatment = new HisTreatmentGet().GetView3ById(treatmentId);
-                    ado.Dhst = IsNotNullOrEmpty(dhsts) ? dhsts.OrderByDescending(o => o.ID).FirstOrDefault(o => o.WEIGHT.HasValue) ?? dhsts.OrderByDescending(o => o.ID).FirstOrDefault() : null;
-                    ado.Branch = branch;
-                    ado.SereServTeins = new HisSereServTeinGet().GetViewByTreatmentId(treatmentId);
-                    ado.Trackings = new HisTrackingGet().GetByTreatmentId(treatmentId);
-                    ado.SereServPttts = new HisSereServPtttGet().GetViewByTreatmentId(treatmentId);
-                    ado.BedLogs = new HisBedLogGet().GetViewByTreatmentId(treatmentId);
-                    ado.ListDebate = new HisDebateGet().GetByTreatmentId(treatmentId);
-                    ado.ListDhsts = dhsts;
-                    List<long> ekipIds = ado.ListSereServ != null ? ado.ListSereServ.Where(o => o.EKIP_ID.HasValue).Select(s => s.EKIP_ID.Value).ToList() : null;
-                    if (IsNotNullOrEmpty(ekipIds))
+                    return;
+                }
+                string fileStoreLocation = $"{HisTreatmentCFG.XML4210_COLLINEAR_FOLDER_PATH}\\{branch.HEIN_MEDI_ORG_CODE}";
+                HIS_TREATMENT_TYPE hIS_TREATMENT_TYPE = HisTreatmentTypeCFG.DATA.Where((HIS_TREATMENT_TYPE o) => o.ID == pta.TREATMENT_TYPE_ID).FirstOrDefault();
+                List<HIS_DHST> byTreatmentId = new HisDhstGet().GetByTreatmentId(treatmentId);
+                V_HIS_HEIN_APPROVAL v_HIS_HEIN_APPROVAL = new V_HIS_HEIN_APPROVAL();
+                v_HIS_HEIN_APPROVAL.ADDRESS = pta.ADDRESS;
+                v_HIS_HEIN_APPROVAL.BRANCH_ID = branch.ID;
+                v_HIS_HEIN_APPROVAL.HAS_BIRTH_CERTIFICATE = pta.HAS_BIRTH_CERTIFICATE;
+                v_HIS_HEIN_APPROVAL.HEIN_CARD_FROM_TIME = pta.HEIN_CARD_FROM_TIME.Value;
+                v_HIS_HEIN_APPROVAL.HEIN_CARD_NUMBER = pta.HEIN_CARD_NUMBER;
+                v_HIS_HEIN_APPROVAL.HEIN_CARD_TO_TIME = pta.HEIN_CARD_TO_TIME.Value;
+                v_HIS_HEIN_APPROVAL.HEIN_MEDI_ORG_CODE = pta.HEIN_MEDI_ORG_CODE;
+                v_HIS_HEIN_APPROVAL.HEIN_MEDI_ORG_NAME = pta.HEIN_MEDI_ORG_NAME;
+                v_HIS_HEIN_APPROVAL.HEIN_TREATMENT_TYPE_CODE = hIS_TREATMENT_TYPE.HEIN_TREATMENT_TYPE_CODE;
+                v_HIS_HEIN_APPROVAL.JOIN_5_YEAR = pta.JOIN_5_YEAR;
+                v_HIS_HEIN_APPROVAL.LEVEL_CODE = pta.LEVEL_CODE;
+                v_HIS_HEIN_APPROVAL.LIVE_AREA_CODE = pta.LIVE_AREA_CODE;
+                v_HIS_HEIN_APPROVAL.PAID_6_MONTH = pta.PAID_6_MONTH;
+                v_HIS_HEIN_APPROVAL.PATIENT_ID = pta.TDL_PATIENT_ID;
+                v_HIS_HEIN_APPROVAL.RIGHT_ROUTE_CODE = pta.RIGHT_ROUTE_CODE;
+                v_HIS_HEIN_APPROVAL.RIGHT_ROUTE_TYPE_CODE = pta.RIGHT_ROUTE_TYPE_CODE;
+                v_HIS_HEIN_APPROVAL.TREATMENT_TYPE_ID = pta.TREATMENT_TYPE_ID;
+                InputADO inputADO = new InputADO();
+                inputADO.HeinApprovals = new List<V_HIS_HEIN_APPROVAL> { v_HIS_HEIN_APPROVAL };
+                HisSereServView2FilterQuery hisSereServView2FilterQuery = new HisSereServView2FilterQuery();
+                hisSereServView2FilterQuery.TREATMENT_ID = treatmentId;
+                hisSereServView2FilterQuery.PATIENT_TYPE_ID = HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT;
+                inputADO.ListSereServ = new HisSereServGet().GetView2(hisSereServView2FilterQuery);
+                inputADO.Treatment = new HisTreatmentGet().GetView3ById(treatmentId);
+                inputADO.Dhst = (IsNotNullOrEmpty(byTreatmentId) ? (byTreatmentId.OrderByDescending((HIS_DHST o) => o.ID).FirstOrDefault((HIS_DHST o) => o.WEIGHT.HasValue) ?? byTreatmentId.OrderByDescending((HIS_DHST o) => o.ID).FirstOrDefault()) : null);
+                inputADO.Branch = branch;
+                inputADO.SereServTeins = new HisSereServTeinGet().GetViewByTreatmentId(treatmentId);
+                inputADO.Trackings = new HisTrackingGet().GetByTreatmentId(treatmentId);
+                inputADO.SereServPttts = new HisSereServPtttGet().GetViewByTreatmentId(treatmentId);
+                inputADO.BedLogs = new HisBedLogGet().GetViewByTreatmentId(treatmentId);
+                inputADO.ListDebate = new HisDebateGet().GetByTreatmentId(treatmentId);
+                inputADO.ListDhsts = byTreatmentId;
+                List<long> list = ((inputADO.ListSereServ != null) ? (from s in inputADO.ListSereServ
+                    where s.EKIP_ID.HasValue
+                    select s.EKIP_ID.Value).ToList() : null);
+                if (IsNotNullOrEmpty(list))
+                {
+                    inputADO.EkipUsers = new HisEkipUserGet().GetByEkipIds(list);
+                }
+                bool flag = HisHeinBhytCFG.CALC_MATERIAL_PACKAGE_PRICE_OPTION == HisHeinBhytCFG.CalcMaterialPackagePriceOption.NO_CONSTRAINT_ROOM;
+                inputADO.MaterialPackageOption = (flag ? "1" : null);
+                inputADO.MaterialPriceOriginalOption = HisHeinBhytCFG.XML__4210__MATERIAL_PRICE_OPTION;
+                inputADO.MaterialStentRatio = HisHeinBhytCFG.XML__4210__MATERIAL_STENT_RATIO_OPTION;
+                inputADO.TenBenhOption = HisHeinBhytCFG.XML_EXPORT__TEN_BENH_OPTION;
+                inputADO.MaterialTypes = HisMaterialTypeCFG.DATA;
+                inputADO.HeinServiceTypeCodeNoTutorial = HisHeinBhytCFG.XML_EXPORT__HEIN_CODE_NO_TUTORIAL;
+                inputADO.XMLNumbers = HisHeinBhytCFG.XML_EXPORT__NUMBER;
+                inputADO.MaterialStent2Limit = HisHeinBhytCFG.XML_EXPORT__MATERIAL_STENT2_LIMIT_OPTION;
+                inputADO.IsTreatmentDayCount6556 = HisHeinBhytCFG.IS_TREATMENT_DAY_COUNT_6556;
+                inputADO.ListHeinMediOrg = HisMediOrgCFG.DATA;
+                inputADO.MaBacSiOption = HisHeinBhytCFG.MA_BAC_SI_EXAM_OPTION;
+                inputADO.ConfigData = Loader.CONFIGs;
+                inputADO.TotalIcdData = HisIcdCFG.DATA;
+                inputADO.TotalSericeData = HisServiceCFG.DATA_VIEW;
+                inputADO.ListHeinServiceType = HisHeinServiceTypeCFG.DATA;
+                SetXmlCreatorConfig();
+                CreateXmlMain createXmlMain = new CreateXmlMain(inputADO);
+                string messageError = "";
+                MemoryStream memoryStream = createXmlMain.Run4210PlusCollinear(ref messageError);
+                string format = "UPDATE HIS_TREATMENT SET COLLINEAR_XML4210_URL = :{0}, COLLINEAR_XML4210_RESULT = :{1}, COLLINEAR_XML4210_DESC= :{2} WHERE ID = :{3}";
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                string text = "";
+                if (memoryStream == null)
+                {
+                    LogSystem.Error("Tu dong xuat XML thong tuyen that bai");
+                    text = string.Format(format, SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, 2L), SqlBind.AddP(dictionary, messageError), SqlBind.AddP(dictionary, treatmentId));
+                }
+                else
+                {
+                    string fileName = $"{Inventec.Common.DateTime.Get.Now().Value}___{treatmentCode}___{patientCode}.xml";
+                    FileUploadInfo fileUploadInfo = null;
+                    try
                     {
-                        ado.EkipUsers = new HisEkipUserGet().GetByEkipIds(ekipIds);
+                        fileUploadInfo = FileUpload.UploadFile("MOS", fileStoreLocation, memoryStream, fileName, keepOriginalFile: true);
                     }
-
-                    bool noConstraintRoomWithMaterialPackage = HisHeinBhytCFG.CALC_MATERIAL_PACKAGE_PRICE_OPTION == HisHeinBhytCFG.CalcMaterialPackagePriceOption.NO_CONSTRAINT_ROOM;
-
-                    ado.MaterialPackageOption = noConstraintRoomWithMaterialPackage ? "1" : null;
-                    ado.MaterialPriceOriginalOption = HisHeinBhytCFG.XML__4210__MATERIAL_PRICE_OPTION;
-                    ado.MaterialStentRatio = HisHeinBhytCFG.XML__4210__MATERIAL_STENT_RATIO_OPTION;
-                    ado.TenBenhOption = HisHeinBhytCFG.XML_EXPORT__TEN_BENH_OPTION;
-                    ado.MaterialTypes = HisMaterialTypeCFG.DATA;
-                    ado.HeinServiceTypeCodeNoTutorial = HisHeinBhytCFG.XML_EXPORT__HEIN_CODE_NO_TUTORIAL;
-                    ado.XMLNumbers = HisHeinBhytCFG.XML_EXPORT__NUMBER;
-                    ado.MaterialStent2Limit = HisHeinBhytCFG.XML_EXPORT__MATERIAL_STENT2_LIMIT_OPTION;
-                    ado.IsTreatmentDayCount6556 = HisHeinBhytCFG.IS_TREATMENT_DAY_COUNT_6556;
-                    ado.ListHeinMediOrg = HisMediOrgCFG.DATA;
-                    ado.MaBacSiOption = HisHeinBhytCFG.MA_BAC_SI_EXAM_OPTION;
-                    ado.ConfigData = Loader.CONFIGs;
-                    ado.TotalIcdData = HisIcdCFG.DATA;
-                    ado.TotalSericeData = HisServiceCFG.DATA_VIEW;
-                    ado.ListHeinServiceType = HisHeinServiceTypeCFG.DATA;
-                    this.SetXmlCreatorConfig();
-                    CreateXmlMain xmlCreator = new CreateXmlMain(ado);
-                    string messageError = "";
-                    MemoryStream memoryStream = xmlCreator.Run4210PlusCollinear(ref messageError);
-
-                    string sql = "UPDATE HIS_TREATMENT SET COLLINEAR_XML4210_URL = :{0}, COLLINEAR_XML4210_RESULT = :{1}, COLLINEAR_XML4210_DESC= :{2} WHERE ID = :{3}";
-                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    string query = "";
-                    if (memoryStream == null)
+                    catch (Exception ex)
                     {
-                        LogSystem.Error("Tu dong xuat XML thong tuyen that bai");
-                        query = String.Format(sql, SqlBind.AddP(sqlParams, ""), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_FAIL), SqlBind.AddP(sqlParams, messageError), SqlBind.AddP(sqlParams, treatmentId));
+                        LogSystem.Error(ex);
+                    }
+                    if (fileUploadInfo == null)
+                    {
+                        LogSystem.Error("Tai file XML4210 thong tuyen len he thong FSS that bai");
+                        text = string.Format(format, SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, 2L), SqlBind.AddP(dictionary, MessageUtil.GetMessage(Message.Enum.HisTreatment_UploadXml4210ThatBai, base.param.LanguageCode)), SqlBind.AddP(dictionary, treatmentId));
                     }
                     else
                     {
-                        var fileName = string.Format("{0}___{1}___{2}.xml", Inventec.Common.DateTime.Get.Now().Value, treatmentCode, patientCode);
-
-                        FileUploadInfo fileUploadInfo = null;
-                        try
-                        {
-                            fileUploadInfo = FileUpload.UploadFile(Constant.APPLICATION_CODE, folderPath, memoryStream, fileName, true);
-                        }
-                        catch (Exception ex)
-                        {
-                            Inventec.Common.Logging.LogSystem.Error(ex);
-                        }
-
-                        if (fileUploadInfo == null)
-                        {
-                            LogSystem.Error("Tai file XML4210 thong tuyen len he thong FSS that bai");
-                            query = String.Format(sql, SqlBind.AddP(sqlParams, fileUploadInfo.Url), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_FAIL), SqlBind.AddP(sqlParams, MOS.MANAGER.Base.MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisTreatment_UploadXml4210ThatBai, param.LanguageCode)), SqlBind.AddP(sqlParams, treatmentId));
-                        }
-                        else
-                        {
-                            //khong dung HisTreatmentUpdate(paramUpdate).Update(toUpdate, beforeUpdate) do Treatment co is_active = 0
-                            query = String.Format(sql, SqlBind.AddP(sqlParams, fileUploadInfo.Url), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_SUCCESS), SqlBind.AddP(sqlParams, ""), SqlBind.AddP(sqlParams, treatmentId));
-                            LogSystem.Info("Xuat XML thong tuyen ho so dieu tri: " + treatmentCode + " thanh cong");
-                        }
-                    }
-
-                    if (!DAOWorker.SqlDAO.Execute(query, sqlParams))
-                    {
-                        LogSystem.Error("Cap nhat XML4210 URL cho HIS_TREATMENT that bai");
+                        text = string.Format(format, SqlBind.AddP(dictionary, fileUploadInfo.Url), SqlBind.AddP(dictionary, 1L), SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, treatmentId));
+                        LogSystem.Info("Xuat XML thong tuyen ho so dieu tri: " + treatmentCode + " thanh cong");
                     }
                 }
+                if (!DAOWorker.SqlDAO.Execute(text, dictionary))
+                {
+                    LogSystem.Error("Cap nhat XML4210 URL cho HIS_TREATMENT that bai");
+                }
             }
-            catch (Exception ex)
+            catch (Exception ex2)
             {
-                LogSystem.Error(ex);
+                LogSystem.Error(ex2);
             }
         }
 

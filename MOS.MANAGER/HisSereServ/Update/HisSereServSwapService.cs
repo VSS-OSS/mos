@@ -19,6 +19,9 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MOS.LibraryBug;
+using MOS.LibraryEventLog;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisSereServ
 {
@@ -172,15 +175,14 @@ namespace MOS.MANAGER.HisSereServ
 
         private void ProcessChildren(long oldSereServId, long newSereServId)
         {
-            string updateSereServ = string.Format("UPDATE HIS_SERE_SERV SET PARENT_ID = {0} WHERE PARENT_ID = {1}", newSereServId, oldSereServId);
-            string updateExpMestMedicine = string.Format("UPDATE HIS_EXP_MEST_MEDICINE SET SERE_SERV_PARENT_ID = {0} WHERE SERE_SERV_PARENT_ID = {1}", newSereServId, oldSereServId);
-            string updateExpMestMaterial = string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET SERE_SERV_PARENT_ID = {0} WHERE SERE_SERV_PARENT_ID = {1}", newSereServId, oldSereServId);
-            string updateExpMestBlood = string.Format("UPDATE HIS_EXP_MEST_BLOOD SET SERE_SERV_PARENT_ID = {0} WHERE SERE_SERV_PARENT_ID = {1}", newSereServId, oldSereServId);
-            string updateExpMestBltyReq = string.Format("UPDATE HIS_EXP_MEST_BLTY_REQ SET SERE_SERV_PARENT_ID = {0} WHERE SERE_SERV_PARENT_ID = {1}", newSereServId, oldSereServId);
-            List<string> sqls = new List<string>() { updateSereServ, updateExpMestMedicine, updateExpMestMaterial, updateExpMestBltyReq };
-
-            //review: trong truong hop can rollback thi xu ly the nao???
-            if (!DAOWorker.SqlDAO.Execute(sqls))
+            Dictionary<string, object> dictionary = new Dictionary<string, object>();
+            string item = "UPDATE HIS_SERE_SERV SET PARENT_ID = :" + SqlBind.AddP(dictionary, newSereServId) + " WHERE PARENT_ID = :" + SqlBind.AddP(dictionary, oldSereServId);
+            string item2 = "UPDATE HIS_EXP_MEST_MEDICINE SET SERE_SERV_PARENT_ID = :" + SqlBind.AddP(dictionary, newSereServId) + " WHERE SERE_SERV_PARENT_ID = :" + SqlBind.AddP(dictionary, oldSereServId);
+            string item3 = "UPDATE HIS_EXP_MEST_MATERIAL SET SERE_SERV_PARENT_ID = :" + SqlBind.AddP(dictionary, newSereServId) + " WHERE SERE_SERV_PARENT_ID = :" + SqlBind.AddP(dictionary, oldSereServId);
+            string item4 = "UPDATE HIS_EXP_MEST_BLOOD SET SERE_SERV_PARENT_ID = :" + SqlBind.AddP(dictionary, newSereServId) + " WHERE SERE_SERV_PARENT_ID = :" + SqlBind.AddP(dictionary, oldSereServId);
+            string item5 = "UPDATE HIS_EXP_MEST_BLTY_REQ SET SERE_SERV_PARENT_ID = :" + SqlBind.AddP(dictionary, newSereServId) + " WHERE SERE_SERV_PARENT_ID = :" + SqlBind.AddP(dictionary, oldSereServId);
+            List<string> sqls = new List<string> { item, item2, item3, item4, item5 };
+            if (!DAOWorker.SqlDAO.Execute(sqls, dictionary))
             {
                 throw new Exception("Cap nhat cac dich vu dinh kem that bai");
             }

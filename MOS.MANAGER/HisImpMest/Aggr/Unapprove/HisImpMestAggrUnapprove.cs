@@ -43,53 +43,35 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unapprove
             bool result = false;
             try
             {
-                bool valid = true;
-                HIS_IMP_MEST raw = null;
+                bool flag = true;
+                HIS_IMP_MEST data2 = null;
                 List<HIS_IMP_MEST> rejectedItemImpMests = null;
-                
                 WorkPlaceSDO workPlace = null;
-
-                HisImpMestCheck impMestChecker = new HisImpMestCheck(param);
-                HisImpMestAggrUnapproveCheck checker = new HisImpMestAggrUnapproveCheck(param);
-
-                valid = valid && impMestChecker.VerifyId(data.ImpMestId, ref raw);
-                valid = valid && impMestChecker.IsUnLock(raw);
-                valid = valid && impMestChecker.HasNotInAggrImpMest(raw);
-                valid = valid && impMestChecker.HasNotMediStockPeriod(raw);
-                valid = valid && impMestChecker.IsUnLockMediStock(raw);
-                valid = valid && impMestChecker.IsApproved(raw);
-                valid = valid && this.HasWorkPlaceInfo(data.RequestRoomId, ref workPlace);
-                valid = valid && impMestChecker.IsWorkingAtMediStock(raw, workPlace);
-                valid = valid && checker.IsValidData(data.ImpMestId, ref rejectedItemImpMests);
-
-                if (valid)
+                HisImpMestCheck hisImpMestCheck = new HisImpMestCheck(base.param);
+                HisImpMestAggrUnapproveCheck hisImpMestAggrUnapproveCheck = new HisImpMestAggrUnapproveCheck(base.param);
+                if (flag && hisImpMestCheck.VerifyId(data.ImpMestId, ref data2) && hisImpMestCheck.IsUnLock(data2) && hisImpMestCheck.HasNotInAggrImpMest(data2) && hisImpMestCheck.HasNotMediStockPeriod(data2) && hisImpMestCheck.IsUnLockMediStock(data2) && hisImpMestCheck.IsApproved(data2) && HasWorkPlaceInfo(data.RequestRoomId, ref workPlace) && hisImpMestCheck.IsWorkingAtMediStock(data2, workPlace) && hisImpMestAggrUnapproveCheck.IsValidData(data.ImpMestId, ref rejectedItemImpMests))
                 {
                     List<string> sqls = new List<string>();
-
-                    //Can xu ly phieu hoan truoc khi xu ly phieu tong hop tra
-                    if (!this.rejectImpMestProcessor.Run(rejectedItemImpMests, ref sqls))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    if (!rejectImpMestProcessor.Run(rejectedItemImpMests, ref sqls))
                     {
                         throw new Exception("Tao sql huy phieu hoan thuoc/vat tu bi tu choi duyet that bai");
                     }
-
-                    if (!this.impMestProcessor.Run(raw, ref sqls))
+                    if (!impMestProcessor.Run(data2, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Tao sql cap nhat tong hop tra that bai");
                     }
-
-                    if (DAOWorker.SqlDAO.Execute(sqls))
+                    if (DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         if (IsNotNullOrEmpty(rejectedItemImpMests))
                         {
-                            foreach (HIS_IMP_MEST imp in rejectedItemImpMests)
+                            foreach (HIS_IMP_MEST item in rejectedItemImpMests)
                             {
-                                new EventLogGenerator(EventLog.Enum.HisImpMest_HuyPhieuNhap).ImpMestCode(imp.IMP_MEST_CODE).Run();
+                                new EventLogGenerator(EventLog.Enum.HisImpMest_HuyPhieuNhap).ImpMestCode(item.IMP_MEST_CODE).Run();
                             }
                         }
-
-                        new EventLogGenerator(EventLog.Enum.HisImpMest_HuyDuyetPhieuNhap).ImpMestCode(raw.IMP_MEST_CODE).Run();
-
-                        resultData = raw;
+                        new EventLogGenerator(EventLog.Enum.HisImpMest_HuyDuyetPhieuNhap).ImpMestCode(data2.IMP_MEST_CODE).Run();
+                        resultData = data2;
                         result = true;
                     }
                 }
@@ -97,7 +79,7 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unapprove
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 result = false;
             }
             return result;

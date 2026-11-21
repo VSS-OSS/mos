@@ -30,31 +30,18 @@ namespace MOS.MANAGER.HisSereServ.Delete
             bool result = true;
             try
             {
-                HisSereServCheck checker = new HisSereServCheck(param);
-                List<long> sereServIds = listRaw.Select(o => o.ID).ToList();
-
-                bool valid = IsNotNullOrEmpty(listRaw);
-                valid = valid && checker.HasNoChild(sereServIds);
-                valid = valid && checker.HasNoBill(listRaw);//Chi cho phep xoa doi voi cac sere_serv chua co bill
-                valid = valid && checker.HasNoDeposit(sereServIds, false);
-                valid = valid && checker.HasNoInvoice(listRaw);//Chi cho phep xoa doi voi cac sere_serv chua co invoice
-                valid = valid && checker.HasNoHeinApproval(listRaw); //da duyet ho so Bao hiem thi ko cho phep sua
-
-                if (valid)
+                HisSereServCheck hisSereServCheck = new HisSereServCheck(base.param);
+                List<long> list = listRaw.Select((HIS_SERE_SERV o) => o.ID).ToList();
+                if (IsNotNullOrEmpty(listRaw) && hisSereServCheck.HasNoChild(list) && hisSereServCheck.HasNoBill(listRaw) && hisSereServCheck.HasNoDeposit(list, andNoRepay: false) && hisSereServCheck.HasNoInvoice(listRaw) && hisSereServCheck.HasNoHeinApproval(listRaw))
                 {
-                    List<string> sqls = new List<string>();
-
-                    //Luu y:
-                    //+ can cap nhat medicine_id, material_id, blood_id ve null de tranh truong hop fk khi nguoi dung xoa thuoc/vat tu/mau sau khi xoa sere_serv
-                    //+ Can cap nhat truong IS_SENT_EXT ve null de phuc vu viec lay du lieu gui sang he thong LIS/PACS
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(sereServIds, "UPDATE HIS_SERE_SERV SET IS_DELETE = 1, MEDICINE_ID = NULL, MATERIAL_ID = NULL, BLOOD_ID = NULL, EXP_MEST_MEDICINE_ID = NULL, EXP_MEST_MATERIAL_ID = NULL, IS_SENT_EXT = NULL WHERE %IN_CLAUSE% ", "ID"));
-
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    List<string> list2 = new List<string>();
+                    list2.Add(DAOWorker.SqlDAO.AddInClause(list, "UPDATE HIS_SERE_SERV SET IS_DELETE = 1, MEDICINE_ID = NULL, MATERIAL_ID = NULL, BLOOD_ID = NULL, EXP_MEST_MEDICINE_ID = NULL, EXP_MEST_MATERIAL_ID = NULL, IS_SENT_EXT = NULL WHERE %IN_CLAUSE% ", "ID"));
+                    if (!DAOWorker.SqlDAO.Execute(list2))
                     {
                         throw new Exception("Xoa sere_serv that bai. Rollback du lieu. Ket thuc nghiep vu");
                     }
-
-                    this.rollbackScripts = this.GenerateRollbackSql(listRaw);
+                    rollbackParams = new Dictionary<string, object>();
+                    rollbackScripts = GenerateRollbackSql(listRaw, rollbackParams);
                 }
                 else
                 {
@@ -63,9 +50,9 @@ namespace MOS.MANAGER.HisSereServ.Delete
             }
             catch (Exception ex)
             {
-                this.Rollback();
+                Rollback();
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 result = false;
             }
             return result;
@@ -75,13 +62,13 @@ namespace MOS.MANAGER.HisSereServ.Delete
         {
             try
             {
-                if (IsNotNullOrEmpty(this.rollbackScripts))
+                if (IsNotNullOrEmpty(rollbackScripts))
                 {
-                    if (!DAOWorker.SqlDAO.Execute(this.rollbackScripts))
+                    if (!DAOWorker.SqlDAO.Execute(rollbackScripts, rollbackParams))
                     {
                         LogSystem.Warn("Rollback xoa sere_serv that bai");
                     }
-                    this.rollbackScripts = null; //tranh truong hop goi rollback 2 lan
+                    rollbackScripts = null;
                 }
             }
             catch (Exception ex)
@@ -90,26 +77,19 @@ namespace MOS.MANAGER.HisSereServ.Delete
             }
         }
 
-        private List<string> GenerateRollbackSql(List<HIS_SERE_SERV> listRaw)
+        private List<string> GenerateRollbackSql(List<HIS_SERE_SERV> listRaw, Dictionary<string, object> sqlParams)
         {
             try
             {
                 if (IsNotNullOrEmpty(listRaw))
                 {
-                    List<string> result = new List<string>();
-
-                    foreach (HIS_SERE_SERV ss in listRaw)
+                    List<string> list = new List<string>();
+                    foreach (HIS_SERE_SERV item2 in listRaw)
                     {
-                        string medicineId = ss.MEDICINE_ID.HasValue ? ss.MEDICINE_ID.ToString() : "NULL";
-                        string materialId = ss.MATERIAL_ID.HasValue ? ss.MATERIAL_ID.ToString() : "NULL";
-                        string bloodId = ss.BLOOD_ID.HasValue ? ss.BLOOD_ID.ToString() : "NULL";
-                        string expMedicineId = ss.EXP_MEST_MEDICINE_ID.HasValue ? ss.EXP_MEST_MEDICINE_ID.ToString() : "NULL";
-                        string expMaterialId = ss.EXP_MEST_MATERIAL_ID.HasValue ? ss.EXP_MEST_MATERIAL_ID.ToString() : "NULL";
-
-                        string sql = string.Format("UPDATE HIS_SERE_SERV SET IS_DELETE = 0, MEDICINE_ID = {0}, MATERIAL_ID = {1}, BLOOD_ID = {2}, EXP_MEST_MEDICINE_ID = {3}, EXP_MEST_MATERIAL_ID = {4} WHERE ID = {5}", medicineId, materialId, bloodId, expMedicineId, expMaterialId, ss.ID);
-                        result.Add(sql);
+                        string item = "UPDATE HIS_SERE_SERV SET IS_DELETE = 0, MEDICINE_ID = :" + SqlBind.AddP(sqlParams, item2.MEDICINE_ID) + ", MATERIAL_ID = :" + SqlBind.AddP(sqlParams, item2.MATERIAL_ID) + ", BLOOD_ID = :" + SqlBind.AddP(sqlParams, item2.BLOOD_ID) + ", EXP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, item2.EXP_MEST_MEDICINE_ID) + ", EXP_MEST_MATERIAL_ID = :" + SqlBind.AddP(sqlParams, item2.EXP_MEST_MATERIAL_ID) + " WHERE ID = :" + SqlBind.AddP(sqlParams, item2.ID);
+                        list.Add(item);
                     }
-                    return result;
+                    return list;
                 }
             }
             catch (Exception ex)
@@ -118,5 +98,7 @@ namespace MOS.MANAGER.HisSereServ.Delete
             }
             return null;
         }
+        private Dictionary<string, object> rollbackParams = new Dictionary<string, object>();
+
     }
 }

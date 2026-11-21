@@ -14,6 +14,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisTransReq.CreateByService
 {
@@ -89,26 +91,20 @@ namespace MOS.MANAGER.HisTransReq.CreateByService
 
         private void ProcessServiceReq(List<HIS_SERVICE_REQ> serviceReqs, Dictionary<long, HIS_TRANS_REQ> dicServiceReq)
         {
-            if (IsNotNullOrEmpty(serviceReqs))
+            if (!IsNotNullOrEmpty(serviceReqs))
             {
-                List<string> querys = new List<string>();
-                string sql = "UPDATE HIS_SERVICE_REQ SET TRANS_REQ_ID = {0} WHERE ID = {1}";
-                foreach (var item in serviceReqs)
-                {
-                    if (dicServiceReq.ContainsKey(item.ID))
-                    {
-                        querys.Add(string.Format(sql, dicServiceReq[item.ID].ID, item.ID));
-                    }
-                    else
-                    {
-                        querys.Add(string.Format(sql, "NULL", item.ID));
-                    }
-                }
-
-                if (IsNotNullOrEmpty(querys) && !DAOWorker.SqlDAO.Execute(querys))
-                {
-                    throw new Exception("Cap nhat y lenh that bai. Rollback du lieu. Ket thuc nghiep vu");
-                }
+                return;
+            }
+            List<string> list = new List<string>();
+            Dictionary<string, object> dictionary = new Dictionary<string, object>();
+            foreach (HIS_SERVICE_REQ serviceReq in serviceReqs)
+            {
+                object value = (dicServiceReq.ContainsKey(serviceReq.ID) ? ((object)dicServiceReq[serviceReq.ID].ID) : null);
+                list.Add("UPDATE HIS_SERVICE_REQ SET TRANS_REQ_ID = :" + SqlBind.AddP(dictionary, value) + " WHERE ID = :" + SqlBind.AddP(dictionary, serviceReq.ID));
+            }
+            if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
+            {
+                throw new Exception("Cap nhat y lenh that bai. Rollback du lieu. Ket thuc nghiep vu");
             }
         }
 

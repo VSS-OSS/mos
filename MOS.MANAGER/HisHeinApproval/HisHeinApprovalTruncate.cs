@@ -28,39 +28,29 @@ namespace MOS.MANAGER.HisHeinApproval
         //da de tu dong set ve null trong truong hop xoa hein_approval
         internal bool Truncate(long heinApprovalId)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                bool valid = true;
-                HisHeinApprovalCheck checker = new HisHeinApprovalCheck(param);
-                HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
-                HisFinancePeriodCheck financePeriodChecker = new HisFinancePeriodCheck(param);
-
+                bool flag2 = true;
+                HisHeinApprovalCheck hisHeinApprovalCheck = new HisHeinApprovalCheck(base.param);
+                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
+                HisFinancePeriodCheck hisFinancePeriodCheck = new HisFinancePeriodCheck(base.param);
                 HIS_HEIN_APPROVAL raw = null;
-                HIS_TREATMENT treatment = null;
-                valid = valid && checker.VerifyId(heinApprovalId, ref raw);
-                valid = valid && checker.IsUnLock(raw);
-                valid = valid && treatmentChecker.VerifyId(raw.TREATMENT_ID, ref treatment);
-                valid = valid && treatmentChecker.IsUnLockHein(treatment);
-
-                if (valid)
+                HIS_TREATMENT data = null;
+                flag2 = flag2 && hisHeinApprovalCheck.VerifyId(heinApprovalId, ref raw) && hisHeinApprovalCheck.IsUnLock(raw) && hisTreatmentCheck.VerifyId(raw.TREATMENT_ID, ref data) && hisTreatmentCheck.IsUnLockHein(data);
+                if (flag2)
                 {
-                    V_HIS_CASHIER_ROOM room = HisCashierRoomCFG.DATA.Where(o => o.ID == raw.CASHIER_ROOM_ID).FirstOrDefault();
-                    valid = valid && financePeriodChecker.HasNotFinancePeriod(room.BRANCH_ID, raw.EXECUTE_TIME.Value);
-
-                    if (valid)
+                    V_HIS_CASHIER_ROOM v_HIS_CASHIER_ROOM = HisCashierRoomCFG.DATA.Where((V_HIS_CASHIER_ROOM o) => o.ID == raw.CASHIER_ROOM_ID).FirstOrDefault();
+                    if (flag2 && hisFinancePeriodCheck.HasNotFinancePeriod(v_HIS_CASHIER_ROOM.BRANCH_ID, raw.EXECUTE_TIME.Value))
                     {
-                        result = DAOWorker.HisHeinApprovalDAO.Truncate(raw);
+                        flag = DAOWorker.HisHeinApprovalDAO.Truncate(raw);
                     }
                 }
-
-                if (result)
+                if (flag)
                 {
-                    string sql = "UPDATE HIS_TREATMENT SET XML4210_URL = null WHERE ID = {0}";
-
-                    string query = String.Format(sql, treatment.ID);
-
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_TREATMENT SET XML4210_URL = null WHERE ID = :" + SqlBind.AddP(dictionary, data.ID);
+                    if (!DAOWorker.SqlDAO.Execute(sql, dictionary))
                     {
                         LogSystem.Error("Cap nhat XML4210 URL cho HIS_TREATMENT that bai");
                     }
@@ -69,10 +59,10 @@ namespace MOS.MANAGER.HisHeinApproval
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
-                result = false;
+                base.param.HasException = true;
+                flag = false;
             }
-            return result;
+            return flag;
         }
     }
 }

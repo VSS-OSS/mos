@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisImpMest.Chms
 {
@@ -24,59 +25,60 @@ namespace MOS.MANAGER.HisImpMest.Chms
             this.hisImpMestMaterialCreate = new HisImpMestMaterialCreate(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MATERIAL> hisExpMestMaterials, ref List<HIS_IMP_MEST_MATERIAL> hisImpMestMaterials, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MATERIAL> hisExpMestMaterials, ref List<HIS_IMP_MEST_MATERIAL> hisImpMestMaterials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
                 if (IsNotNullOrEmpty(hisExpMestMaterials))
                 {
-                    List<HIS_IMP_MEST_MATERIAL> impMestMaterials = new List<HIS_IMP_MEST_MATERIAL>();
-
-                    var Groups = hisExpMestMaterials.GroupBy(g => new { g.MATERIAL_ID, g.SERIAL_NUMBER}).ToList();
-                    foreach (var group in Groups)
+                    List<HIS_IMP_MEST_MATERIAL> list = new List<HIS_IMP_MEST_MATERIAL>();
+                    var list2 = (from g in hisExpMestMaterials
+                        group g by new { g.MATERIAL_ID, g.SERIAL_NUMBER }).ToList();
+                    foreach (var item3 in list2)
                     {
-                        decimal amount = group.Sum(s => s.AMOUNT);
-                        if (amount <= 0)
-                            continue;
-                        var reCount = group.Where(m => m.REMAIN_REUSE_COUNT.HasValue).ToList();
-                        long? remainReuseCount = IsNotNullOrEmpty(reCount) ? reCount.Min(m => m.REMAIN_REUSE_COUNT) : null;
-                        HIS_IMP_MEST_MATERIAL impMaterial = new HIS_IMP_MEST_MATERIAL();
-                        impMaterial.MATERIAL_ID = group.Key.MATERIAL_ID ?? 0;
-                        impMaterial.IMP_MEST_ID = impMest.ID;
-                        impMaterial.AMOUNT = amount;
-                        impMaterial.SERIAL_NUMBER = group.Key.SERIAL_NUMBER;
-                        impMaterial.REMAIN_REUSE_COUNT = remainReuseCount;
-                        impMestMaterials.Add(impMaterial);
+                        decimal num = item3.Sum((HIS_EXP_MEST_MATERIAL s) => s.AMOUNT);
+                        if (!(num <= 0m))
+                        {
+                            List<HIS_EXP_MEST_MATERIAL> list3 = item3.Where((HIS_EXP_MEST_MATERIAL m) => m.REMAIN_REUSE_COUNT.HasValue).ToList();
+                            long? rEMAIN_REUSE_COUNT = (IsNotNullOrEmpty(list3) ? list3.Min((HIS_EXP_MEST_MATERIAL m) => m.REMAIN_REUSE_COUNT) : ((long?)null));
+                            HIS_IMP_MEST_MATERIAL hIS_IMP_MEST_MATERIAL = new HIS_IMP_MEST_MATERIAL();
+                            hIS_IMP_MEST_MATERIAL.MATERIAL_ID = item3.Key.MATERIAL_ID.GetValueOrDefault();
+                            hIS_IMP_MEST_MATERIAL.IMP_MEST_ID = impMest.ID;
+                            hIS_IMP_MEST_MATERIAL.AMOUNT = num;
+                            hIS_IMP_MEST_MATERIAL.SERIAL_NUMBER = item3.Key.SERIAL_NUMBER;
+                            hIS_IMP_MEST_MATERIAL.REMAIN_REUSE_COUNT = rEMAIN_REUSE_COUNT;
+                            list.Add(hIS_IMP_MEST_MATERIAL);
+                        }
                     }
-                    if (IsNotNullOrEmpty(impMestMaterials))
+                    if (IsNotNullOrEmpty(list))
                     {
-                        if (!this.hisImpMestMaterialCreate.CreateList(impMestMaterials))
+                        if (!hisImpMestMaterialCreate.CreateList(list))
                         {
                             throw new Exception("Tao HIS_EXP_MEST_MATERIAL that bai");
                         }
                         Mapper.CreateMap<HIS_EXP_MEST_MATERIAL, HIS_EXP_MEST_MATERIAL>();
-
-                        foreach (var item in impMestMaterials)
+                        foreach (HIS_IMP_MEST_MATERIAL item in list)
                         {
-                            List<HIS_EXP_MEST_MATERIAL> listGroup = hisExpMestMaterials.Where(o => o.MATERIAL_ID == item.MATERIAL_ID && o.SERIAL_NUMBER == item.SERIAL_NUMBER).ToList();
-                            listGroup.ForEach(o => o.CK_IMP_MEST_MATERIAL_ID = item.ID);
-
-                            string sql = DAOWorker.SqlDAO.AddInClause(listGroup.Select(s => s.ID).ToList(), String.Format("UPDATE HIS_EXP_MEST_MATERIAL SET CK_IMP_MEST_MATERIAL_ID = {0} WHERE %IN_CLAUSE%", item.ID), "ID");
-                            sqls.Add(sql);
+                            List<HIS_EXP_MEST_MATERIAL> list4 = hisExpMestMaterials.Where((HIS_EXP_MEST_MATERIAL o) => o.MATERIAL_ID == item.MATERIAL_ID && o.SERIAL_NUMBER == item.SERIAL_NUMBER).ToList();
+                            list4.ForEach(delegate(HIS_EXP_MEST_MATERIAL o)
+                            {
+                                o.CK_IMP_MEST_MATERIAL_ID = item.ID;
+                            });
+                            string item2 = DAOWorker.SqlDAO.AddInClause(list4.Select((HIS_EXP_MEST_MATERIAL s) => s.ID).ToList(), "UPDATE HIS_EXP_MEST_MATERIAL SET CK_IMP_MEST_MATERIAL_ID = :" + SqlBind.AddP(sqlParams, item.ID) + " WHERE %IN_CLAUSE%", "ID");
+                            sqls.Add(item2);
                         }
-                        hisImpMestMaterials = impMestMaterials;
+                        hisImpMestMaterials = list;
                     }
                 }
-                result = true;
+                return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
-                result = false;
+                LogSystem.Error(ex);
+                base.param.HasException = true;
+                return false;
             }
-            return result;
         }
 
         internal void Rollback()

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
 {
@@ -23,21 +24,21 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST raw, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST raw, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                sqls.Add(String.Format("DELETE HIS_EXP_MEST WHERE ID = {0} ", raw.ID));
-                result = true;
+                sqls.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID));
+                flag = true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = false;
-                param.HasException = true;
+                LogSystem.Error(ex);
+                flag = false;
+                base.param.HasException = true;
             }
-            return result;
+            return flag;
         }
     }
 }

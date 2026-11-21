@@ -9,9 +9,9 @@ namespace MOS.MANAGER.HisServiceReq.Pacs
 {
     interface IPacsProcessor
     {
-        bool SendOrder(PacsOrderData data, ref List<string> sqls);
+        bool SendOrder(PacsOrderData data, ref List<string> sqls, ref Dictionary<string, object> sqlParams);
 
-        void UpdateStatus(List<PacsOrderData> listData, List<string> sqls);
+        void UpdateStatus(List<PacsOrderData> listData, List<string> sqls, ref Dictionary<string, object> sqlParams);
 
         bool UpdatePatientInfo(HIS_PATIENT data, ref List<string> messages);
     }

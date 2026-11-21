@@ -143,20 +143,16 @@ namespace MOS.API.Controllers
         {
             try
             {
-                IEnumerable<string> serectkey = Request.Headers.GetValues("x-api-key");
-
-                if (!serectkey.Any(a => a == apiKey))
+                IEnumerable<string> values = base.Request.Headers.GetValues("x-api-key");
+                if (!values.Any((string a) => a == apiKey))
                 {
-                    Inventec.Common.Logging.LogSystem.Warn("ApiKey invalid: " + serectkey.FirstOrDefault());
-                    return new ApiForbiddenResult(Request,"api key khÙng chÌnh x·c");
+                    LogSystem.Warn("ApiKey invalid: " + values.FirstOrDefault());
+                    return new ApiForbiddenResult(base.Request, "api key kh√¥ng ch√≠nh x√°c");
                 }
-
-                ApiResultObject<HisAppointmentRegisterResultSDO> result = new ApiResultObject<HisAppointmentRegisterResultSDO>(null);
-
-                HisAppointmentManager mng = new HisAppointmentManager(new CommonParam());
-                result = mng.Register(data);
-
-                return new ApiResult(result, this.ActionContext);
+                ApiResultObject<HisAppointmentRegisterResultSDO> apiResultObject = new ApiResultObject<HisAppointmentRegisterResultSDO>(null);
+                HisAppointmentManager hisAppointmentManager = new HisAppointmentManager(new CommonParam());
+                apiResultObject = hisAppointmentManager.Register(data);
+                return new ApiResult(apiResultObject, base.ActionContext);
             }
             catch (Exception ex)
             {

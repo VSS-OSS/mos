@@ -8126,6 +8126,14 @@
     <Compile Include="HisTreatment\Update\Chronic\ChronicOutPatientTimeUtil.cs" />
     <Compile Include="HisTreatment\Update\Chronic\HisTreatmentSetChronic.cs" />
     <Compile Include="HisTreatment\Update\Emergency\EmergencyInPatientUtil.cs" />
+    <Compile Include="HisTransReq\QrPayment\TransContentUtil.cs" />
+    <Compile Include="HisImpMestMedicine\HisImpMestMedicineSyncPrice.cs" />
+    <Compile Include="HisImpMestMaterial\HisImpMestMaterialSyncPrice.cs" />
+    <Compile Include="HisImpMest\UpdateType\HisImpMestUpdateType.cs" />
+    <Compile Include="HisBedLog\HeldBed\BedUsingRange.cs" />
+    <Compile Include="HisBedLog\HeldBed\ConfirmChangeBedLog.cs" />
+    <Compile Include="HisBedLog\HeldBed\HisBedCapacityCheck.cs" />
+    <Compile Include="HisBedLog\HeldBed\HisBedHeldGet.cs" />
     <Compile Include="HisTreatment\Update\Emergency\HisTreatmentEmergencyInPatient.cs" />
     <Compile Include="HisTreatment\Update\Emergency\HisTreatmentEmergencyInPatientProcessor.cs" />
     <Compile Include="HisTreatment\Update\Finish\HisTreatmentFinish.cs" />

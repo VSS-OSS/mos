@@ -38,10 +38,10 @@ namespace MOS.MANAGER.HisMediStockPeriod
             try
             {
                 List<string> sqls = new List<string>();
-                this.GenSql(sdo.MediStockPeriodId, sdo.Materials, ref sqls);
-                this.GenSql(sdo.MediStockPeriodId, sdo.Medicines, ref sqls);
-
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                GenSql(sdo.MediStockPeriodId, sdo.Materials, ref sqls, ref sqlParams);
+                GenSql(sdo.MediStockPeriodId, sdo.Medicines, ref sqls, ref sqlParams);
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     LogSystem.Warn("Cap nhat so luong kiem ke that bai");
                 }
@@ -53,7 +53,7 @@ namespace MOS.MANAGER.HisMediStockPeriod
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 result = false;
             }
             return result;
@@ -83,5 +83,31 @@ namespace MOS.MANAGER.HisMediStockPeriod
                 }
             }
         }
+        private void GenSql(long mediStockPeriodId, List<HisMestPeriodMateSDO> materials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
+        {
+            if (!IsNotNullOrEmpty(materials))
+            {
+                return;
+            }
+            foreach (HisMestPeriodMateSDO material in materials)
+            {
+                string item = "UPDATE HIS_MEST_PERIOD_MATE S SET S.INVENTORY_AMOUNT = :" + SqlBind.AddP(sqlParams, material.InventoryAmount) + " WHERE S.ID = :" + SqlBind.AddP(sqlParams, material.Id) + " AND S.MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, mediStockPeriodId);
+                sqls.Add(item);
+            }
+        }
+
+        private void GenSql(long mediStockPeriodId, List<HisMestPeriodMediSDO> materials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
+        {
+            if (!IsNotNullOrEmpty(materials))
+            {
+                return;
+            }
+            foreach (HisMestPeriodMediSDO material in materials)
+            {
+                string item = "UPDATE HIS_MEST_PERIOD_MEDI S SET S.INVENTORY_AMOUNT = :" + SqlBind.AddP(sqlParams, material.InventoryAmount) + " WHERE S.ID = :" + SqlBind.AddP(sqlParams, material.Id) + " AND S.MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, mediStockPeriodId);
+                sqls.Add(item);
+            }
+        }
+
     }
 }

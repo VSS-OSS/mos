@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
 {
@@ -22,41 +23,41 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
                 if (expMest != null)
                 {
-                    List<HIS_EXP_MEST_MATY_REQ> matyReqs = new HisExpMestMatyReqGet().GetByExpMestId(expMest.ID);
-                    if (IsNotNullOrEmpty(matyReqs))
+                    List<HIS_EXP_MEST_MATY_REQ> byExpMestId = new HisExpMestMatyReqGet().GetByExpMestId(expMest.ID);
+                    if (IsNotNullOrEmpty(byExpMestId))
                     {
-                        this.ProcessMetyReq(expMest, matyReqs, ref sqls);
+                        ProcessMetyReq(expMest, byExpMestId, ref sqls, ref sqlParams);
                     }
                 }
-                result = true;
+                flag = true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = false;
-                param.HasException = true;
+                LogSystem.Error(ex);
+                flag = false;
+                base.param.HasException = true;
             }
-            return result;
+            return flag;
         }
 
-        private void ProcessMetyReq(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATY_REQ> metyReqs, ref List<string> sqls)
+        private void ProcessMetyReq(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATY_REQ> metyReqs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            foreach (var matyReq in metyReqs)
+            foreach (HIS_EXP_MEST_MATY_REQ metyReq in metyReqs)
             {
-                if (matyReq.IS_ACTIVE != IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE)
+                if (metyReq.IS_ACTIVE != 1)
                 {
-                    MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.DuLieuDangBiKhoa);
-                    throw new Exception("Ton tai HIS_EXP_MEST_MATY_REQ dang bi khoa" + LogUtil.TraceData("matyReq", matyReq));
+                    MessageUtil.SetMessage(base.param, Message.Enum.DuLieuDangBiKhoa);
+                    throw new Exception("Ton tai HIS_EXP_MEST_MATY_REQ dang bi khoa" + LogUtil.TraceData("matyReq", metyReq));
                 }
             }
-            sqls.Add(String.Format("DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = {0}", expMest.ID));
+            sqls.Add("DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
         }
     }
 }

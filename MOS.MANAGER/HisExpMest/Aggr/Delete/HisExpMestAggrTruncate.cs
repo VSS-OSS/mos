@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 {
@@ -43,60 +44,48 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 
         internal bool Truncate(long id)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                bool valid = true;
-                HIS_EXP_MEST raw = null;
-                HisExpMestCheck checker = new HisExpMestCheck(param);
-                valid = valid && checker.VerifyId(id, ref raw);
-                valid = valid && checker.IsUnlock(raw);
-                valid = valid && checker.VerifyStatusForDelete(raw);
-                if (valid)
+                bool flag2 = true;
+                HIS_EXP_MEST data = null;
+                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
+                if (flag2 && hisExpMestCheck.VerifyId(id, ref data) && hisExpMestCheck.IsUnlock(data) && hisExpMestCheck.VerifyStatusForDelete(data))
                 {
-                    if (raw.EXP_MEST_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__PL)
+                    if (data.EXP_MEST_TYPE_ID != 7)
                     {
-                        BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
-                        throw new Exception("Chi co phieu linh moi duoc thuc hien chuc nang nay" + LogUtil.TraceData("expMest", raw));
+                        BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
+                        throw new Exception("Chi co phieu linh moi duoc thuc hien chuc nang nay" + LogUtil.TraceData("expMest", data));
                     }
-
                     List<string> sqls = new List<string>();
-                    if (!this.oddExpMestProcessor.Run(raw, ref sqls))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    if (!oddExpMestProcessor.Run(data, ref sqls, ref sqlParams))
                     {
                         throw new Exception("oddExpMestProcessor. Ket thuc nghiep vu");
                     }
-
-                    //update exp_mest con
-                    string sqlExpMest = string.Format("UPDATE HIS_EXP_MEST SET AGGR_EXP_MEST_ID = NULL, TDL_AGGR_EXP_MEST_CODE = NULL WHERE AGGR_EXP_MEST_ID = {0}", id);
-                    //update exp_mest_medicine
-                    string sqlMedicine = string.Format("UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = {0} ", id);
-                    //update exp_mest_material
-                    string sqlMaterial = string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = {0} ", id);
-
-                    //Xoa phieu linh
-                    string sqlDelete = string.Format("DELETE HIS_EXP_MEST WHERE ID = {0} ", id);
-
-                    sqls.Add(sqlExpMest);
-                    sqls.Add(sqlMedicine);
-                    sqls.Add(sqlMaterial);
-                    sqls.Add(sqlDelete);
-
-                    result = DAOWorker.SqlDAO.Execute(sqls);
-
-                    if (result)
+                    string item = "UPDATE HIS_EXP_MEST SET AGGR_EXP_MEST_ID = NULL, TDL_AGGR_EXP_MEST_CODE = NULL WHERE AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(item);
+                    string item2 = "UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(item2);
+                    string item3 = "UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(item3);
+                    string item4 = "DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(item4);
+                    flag = DAOWorker.SqlDAO.Execute(sqls, sqlParams);
+                    if (flag)
                     {
-                        new EventLogGenerator(EventLog.Enum.HisExpMest_HuyPhieuXuat).ExpMestCode(raw.EXP_MEST_CODE).Run();
+                        new EventLogGenerator(EventLog.Enum.HisExpMest_HuyPhieuXuat).ExpMestCode(data.EXP_MEST_CODE).Run();
                     }
                 }
             }
             catch (Exception ex)
             {
-                this.RollbackData();
+                RollbackData();
                 LogSystem.Error(ex);
-                param.HasException = true;
-                result = false;
+                base.param.HasException = true;
+                flag = false;
             }
-            return result;
+            return flag;
         }
 
         private void RollbackData()

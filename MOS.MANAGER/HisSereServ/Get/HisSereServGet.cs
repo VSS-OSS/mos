@@ -6,6 +6,11 @@ using MOS.MANAGER.Config;
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using Inventec.Common.DateTime;
+using Inventec.Core;
+using MOS.Filter;
+using MOS.SDO;
+using System.Text;
 
 namespace MOS.MANAGER.HisSereServ
 {

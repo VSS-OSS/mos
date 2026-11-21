@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Token.ResourceSystem;
 
 namespace MOS.MANAGER.HisServiceReq.AssignService.Deposit
 {
@@ -34,172 +35,184 @@ namespace MOS.MANAGER.HisServiceReq.AssignService.Deposit
         {
             try
             {
-                //Neu khong bat cau hinh thi khong xu ly
                 if (!EpaymentCFG.IS_USING_EXECUTE_ROOM_PAYMENT)
                 {
                     return;
                 }
-
-                //Chi xu ly tam ung voi doi tuong khong phai BHYT
-                List<V_HIS_SERE_SERV> nonBhytSereServs = IsNotNullOrEmpty(sereServs) ? sereServs.Where(o => o.PATIENT_TYPE_ID != HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT && o.VIR_TOTAL_PATIENT_PRICE > 0).ToList() : null;
-
-                //lay ra dich vu kham co doi tuong khong phai BHYT co tien benh nhan phai tra va khong phai dich vu kham cha
-                List<HIS_SERE_SERV> nonBhytExamOtherSereServs = IsNotNullOrEmpty(existedSereServs) ? existedSereServs.Where(o => o.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH && o.PATIENT_TYPE_ID != HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT && o.VIR_TOTAL_PATIENT_PRICE > 0 && (!IsNotNull(parent) || o.SERVICE_REQ_ID != parent.ID)).ToList() : null;
-
-                if (IsNotNullOrEmpty(nonBhytExamOtherSereServs))
+                List<V_HIS_SERE_SERV> list = (IsNotNullOrEmpty(sereServs) ? sereServs.Where(delegate(V_HIS_SERE_SERV o)
                 {
-                    List<V_HIS_SERE_SERV> addSereServ = GetUnpaidBySereServ(nonBhytExamOtherSereServs);
-
-                    if (IsNotNullOrEmpty(addSereServ))
+                    int result;
+                    if (o.PATIENT_TYPE_ID != HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
                     {
-                        if (!IsNotNullOrEmpty(nonBhytSereServs))
-                        {
-                            nonBhytSereServs = new List<V_HIS_SERE_SERV>();
-                        }
-
-                        nonBhytSereServs.AddRange(addSereServ);
-                    }
-                }
-
-                //Neu dv cha tick "thu sau" thi kiem tra, neu chua dong tien thi thuc hien xu ly de thu tien luon
-                List<V_HIS_SERE_SERV> unpaidParents = parent != null && parent.IS_NOT_REQUIRE_FEE == Constant.IS_TRUE ? this.GetUnpaid(parent) : null;
-                unpaidParents = IsNotNullOrEmpty(unpaidParents) ? unpaidParents.Where(o => o.PATIENT_TYPE_ID != HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT && o.VIR_TOTAL_PATIENT_PRICE > 0).ToList() : null;
-                //Neu ko co dich vu can thanh toan thi ket thuc
-                if (!IsNotNullOrEmpty(unpaidParents) && !IsNotNullOrEmpty(nonBhytSereServs))
-                {
-                    return;
-                }
-
-
-                //Kiem tra xem phong chi dinh da duoc cau hinh phong thu ngan tuong ung chua
-                V_HIS_ROOM room = HisRoomCFG.DATA.Where(o => o.ID == requestRoomId).FirstOrDefault();
-                if (!room.DEFAULT_CASHIER_ROOM_ID.HasValue)
-                {
-                    LogSystem.Warn("Phong " + room.ROOM_CODE + " chua cau hinh phong thu ngan, khong the thuc hien tam thu dich vu tu dong");
-                    return;
-                }
-
-                //Lay so du cua tai khoan the cua BN
-                decimal? balance = new HisPatientBalance().GetCardBalance(treatment.PATIENT_ID, ref theBranchCode, ref hisCard);
-
-                //Neu the ko ton tai hoac so du nho hon 0 thi ket thuc xu ly
-                if (!balance.HasValue || balance <= 0 || hisCard == null || string.IsNullOrWhiteSpace(hisCard.SERVICE_CODE))
-                {
-                    return;
-                }
-
-                //Xu ly de lay ra danh sach cac y lenh phu hop de thuc hien tam thu theo so du tai khoan cua BN                
-                //Neu cau hinh bat buoc phai thanh toan toan bo
-                if (EpaymentCFG.MUST_PAY_ALL)
-                {
-                    decimal toPaidPrice = 0;
-                    toPaidPrice += unpaidParents != null ? unpaidParents.Where(o => o.VIR_TOTAL_PATIENT_PRICE.HasValue).Sum(o => o.VIR_TOTAL_PATIENT_PRICE.Value) : 0;
-                    toPaidPrice += nonBhytSereServs != null ? nonBhytSereServs.Where(o => o.VIR_TOTAL_PATIENT_PRICE.HasValue).Sum(o => o.VIR_TOTAL_PATIENT_PRICE.Value) : 0;
-
-                    if (toPaidPrice <= balance.Value)
-                    {
-                        forPaymentsSereServs = new List<V_HIS_SERE_SERV>();
-                        if (IsNotNullOrEmpty(unpaidParents))
-                        {
-                            forPaymentsSereServs.AddRange(unpaidParents);
-                        }
-                        if (IsNotNullOrEmpty(nonBhytSereServs))
-                        {
-                            forPaymentsSereServs.AddRange(nonBhytSereServs);
-                        }
+                        decimal? vIR_TOTAL_PATIENT_PRICE = o.VIR_TOTAL_PATIENT_PRICE;
+                        result = (((vIR_TOTAL_PATIENT_PRICE.GetValueOrDefault() > 0m) & vIR_TOTAL_PATIENT_PRICE.HasValue) ? 1 : 0);
                     }
                     else
                     {
+                        result = 0;
+                    }
+                    return (byte)result != 0;
+                }).ToList() : null);
+                List<HIS_SERE_SERV> list2 = (IsNotNullOrEmpty(existedSereServs) ? existedSereServs.Where(delegate(HIS_SERE_SERV o)
+                {
+                    int result;
+                    if (o.TDL_SERVICE_TYPE_ID == 1 && o.PATIENT_TYPE_ID != HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
+                    {
+                        decimal? vIR_TOTAL_PATIENT_PRICE = o.VIR_TOTAL_PATIENT_PRICE;
+                        if ((vIR_TOTAL_PATIENT_PRICE.GetValueOrDefault() > 0m) & vIR_TOTAL_PATIENT_PRICE.HasValue)
+                        {
+                            result = ((!IsNotNull(parent) || o.SERVICE_REQ_ID != parent.ID) ? 1 : 0);
+                            goto IL_0081;
+                        }
+                    }
+                    result = 0;
+                    goto IL_0081;
+                    IL_0081:
+                    return (byte)result != 0;
+                }).ToList() : null);
+                if (IsNotNullOrEmpty(list2))
+                {
+                    List<V_HIS_SERE_SERV> unpaidBySereServ = GetUnpaidBySereServ(list2);
+                    if (IsNotNullOrEmpty(unpaidBySereServ))
+                    {
+                        if (!IsNotNullOrEmpty(list))
+                        {
+                            list = new List<V_HIS_SERE_SERV>();
+                        }
+                        list.AddRange(unpaidBySereServ);
+                    }
+                }
+                List<V_HIS_SERE_SERV> list3 = ((parent != null && parent.IS_NOT_REQUIRE_FEE == 1) ? GetUnpaid(parent) : null);
+                list3 = (IsNotNullOrEmpty(list3) ? list3.Where(delegate(V_HIS_SERE_SERV o)
+                {
+                    int result;
+                    if (o.PATIENT_TYPE_ID != HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
+                    {
+                        decimal? vIR_TOTAL_PATIENT_PRICE = o.VIR_TOTAL_PATIENT_PRICE;
+                        result = (((vIR_TOTAL_PATIENT_PRICE.GetValueOrDefault() > 0m) & vIR_TOTAL_PATIENT_PRICE.HasValue) ? 1 : 0);
+                    }
+                    else
+                    {
+                        result = 0;
+                    }
+                    return (byte)result != 0;
+                }).ToList() : null);
+                if (!IsNotNullOrEmpty(list3) && !IsNotNullOrEmpty(list))
+                {
+                    return;
+                }
+                V_HIS_ROOM v_HIS_ROOM = HisRoomCFG.DATA.Where((V_HIS_ROOM o) => o.ID == requestRoomId).FirstOrDefault();
+                if (!v_HIS_ROOM.DEFAULT_CASHIER_ROOM_ID.HasValue)
+                {
+                    LogSystem.Warn("Phong " + v_HIS_ROOM.ROOM_CODE + " chua cau hinh phong thu ngan, khong the thuc hien tam thu dich vu tu dong");
+                    return;
+                }
+                decimal? cardBalance = new HisPatientBalance().GetCardBalance(treatment.PATIENT_ID, ref theBranchCode, ref hisCard);
+                if (!cardBalance.HasValue)
+                {
+                    return;
+                }
+                decimal? num = cardBalance;
+                if (((num.GetValueOrDefault() <= 0m) & num.HasValue) || hisCard == null || string.IsNullOrWhiteSpace(hisCard.SERVICE_CODE))
+                {
+                    return;
+                }
+                if (EpaymentCFG.MUST_PAY_ALL)
+                {
+                    decimal num2 = 0m;
+                    num2 += list3?.Where((V_HIS_SERE_SERV o) => o.VIR_TOTAL_PATIENT_PRICE.HasValue).Sum((V_HIS_SERE_SERV o) => o.VIR_TOTAL_PATIENT_PRICE.Value) ?? 0m;
+                    num2 += list?.Where((V_HIS_SERE_SERV o) => o.VIR_TOTAL_PATIENT_PRICE.HasValue).Sum((V_HIS_SERE_SERV o) => o.VIR_TOTAL_PATIENT_PRICE.Value) ?? 0m;
+                    if (!(num2 <= cardBalance.Value))
+                    {
                         return;
                     }
-                }
-                //Neu ko bat buoc thanh toan tat ca thi xu ly de lay ra cac y lenh co phep thanh toan (voi toi da so tien)
-                else
-                {
-                    //Uu tien thanh toan dv cha truoc
-                    this.MaximizePaymentAmount(balance.Value, unpaidParents, ref forPaymentsSereServs);
-
-                    //Neu thanh toan duoc het dv cha thi thanh toan dv moi tao
-                    if ((!IsNotNullOrEmpty(unpaidParents) && !IsNotNullOrEmpty(forPaymentsSereServs))
-                        || (IsNotNullOrEmpty(unpaidParents) && IsNotNullOrEmpty(forPaymentsSereServs) && unpaidParents.Count == forPaymentsSereServs.Count))
+                    forPaymentsSereServs = new List<V_HIS_SERE_SERV>();
+                    if (IsNotNullOrEmpty(list3))
                     {
-                        decimal parentTotal = forPaymentsSereServs != null ? forPaymentsSereServs.Sum(o => o.VIR_TOTAL_PATIENT_PRICE.Value) : 0;
-                        //Xu ly de lay ra danh sach cac y lenh phu hop de thuc hien tam thu theo so du tai khoan cua BN
-                        this.MaximizePaymentAmount(balance.Value - parentTotal, nonBhytSereServs, ref forPaymentsSereServs);
+                        forPaymentsSereServs.AddRange(list3);
+                    }
+                    if (IsNotNullOrEmpty(list))
+                    {
+                        forPaymentsSereServs.AddRange(list);
                     }
                 }
-
+                else
+                {
+                    MaximizePaymentAmount(cardBalance.Value, list3, ref forPaymentsSereServs);
+                    if ((!IsNotNullOrEmpty(list3) && !IsNotNullOrEmpty(forPaymentsSereServs)) || (IsNotNullOrEmpty(list3) && IsNotNullOrEmpty(forPaymentsSereServs) && list3.Count == forPaymentsSereServs.Count))
+                    {
+                        decimal num3 = ((forPaymentsSereServs != null) ? forPaymentsSereServs.Sum((V_HIS_SERE_SERV o) => o.VIR_TOTAL_PATIENT_PRICE.Value) : 0m);
+                        MaximizePaymentAmount(cardBalance.Value - num3, list, ref forPaymentsSereServs);
+                    }
+                }
                 if (!IsNotNullOrEmpty(forPaymentsSereServs))
                 {
                     return;
                 }
-
-                cashierRoomId = room.DEFAULT_CASHIER_ROOM_ID;
-                string loginName = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
-
-                //Neu phong kham da duoc gan so thu chi thi lay so thu chi gan theo phong kham
-                //Neu phong kham chua duoc gan so thu chi thi lay so thu chi gan theo phong thu ngan hoac tai khoan bac sy
-                if (!room.DEPOSIT_ACCOUNT_BOOK_ID.HasValue)
+                cashierRoomId = v_HIS_ROOM.DEFAULT_CASHIER_ROOM_ID;
+                string loginName = ResourceTokenManager.GetLoginName();
+                if (!v_HIS_ROOM.DEPOSIT_ACCOUNT_BOOK_ID.HasValue)
                 {
-                    //Kiem tra xem tai khoan nguoi dung da duoc gan so tam ung nao chua
-                    HisUserAccountBookViewFilterQuery filter = new HisUserAccountBookViewFilterQuery();
-                    filter.LOGINNAME__EXACT = loginName;
-                    filter.IS_ACTIVE = Constant.IS_TRUE;
-                    filter.ACCOUNT_BOOK_IS_ACTIVE = Constant.IS_TRUE;
-                    filter.FOR_DEPOSIT = true;
-                    filter.IS_OUT_OF_BILL = false;
-
-                    List<V_HIS_USER_ACCOUNT_BOOK> userAccountBooks = new HisUserAccountBookGet().GetView(filter);
-                    if (IsNotNullOrEmpty(userAccountBooks))
+                    HisUserAccountBookViewFilterQuery hisUserAccountBookViewFilterQuery = new HisUserAccountBookViewFilterQuery();
+                    hisUserAccountBookViewFilterQuery.LOGINNAME__EXACT = loginName;
+                    hisUserAccountBookViewFilterQuery.IS_ACTIVE = 1;
+                    hisUserAccountBookViewFilterQuery.ACCOUNT_BOOK_IS_ACTIVE = 1;
+                    hisUserAccountBookViewFilterQuery.FOR_DEPOSIT = true;
+                    hisUserAccountBookViewFilterQuery.IS_OUT_OF_BILL = false;
+                    List<V_HIS_USER_ACCOUNT_BOOK> view = new HisUserAccountBookGet().GetView(hisUserAccountBookViewFilterQuery);
+                    if (IsNotNullOrEmpty(view))
                     {
-                        accountBookId = userAccountBooks.OrderByDescending(o => o.ID).Select(o => o.ACCOUNT_BOOK_ID).FirstOrDefault();
+                        accountBookId = (from o in view
+                            orderby o.ID descending
+                            select o.ACCOUNT_BOOK_ID).FirstOrDefault();
                     }
                     else
                     {
-                        HisCaroAccountBookViewFilterQuery f = new HisCaroAccountBookViewFilterQuery();
-                        f.CASHIER_ROOM_ID = room.DEFAULT_CASHIER_ROOM_ID.Value;
-                        f.FOR_DEPOSIT = true;
-                        f.IS_OUT_OF_BILL = false;
-                        f.ACCOUNT_BOOK_IS_ACTIVE = true;
-                        List<V_HIS_CARO_ACCOUNT_BOOK> caroAccountBook = new HisCaroAccountBookGet().GetView(f);
-
-                        if (IsNotNullOrEmpty(caroAccountBook))
+                        HisCaroAccountBookViewFilterQuery hisCaroAccountBookViewFilterQuery = new HisCaroAccountBookViewFilterQuery();
+                        hisCaroAccountBookViewFilterQuery.CASHIER_ROOM_ID = v_HIS_ROOM.DEFAULT_CASHIER_ROOM_ID.Value;
+                        hisCaroAccountBookViewFilterQuery.FOR_DEPOSIT = true;
+                        hisCaroAccountBookViewFilterQuery.IS_OUT_OF_BILL = false;
+                        hisCaroAccountBookViewFilterQuery.ACCOUNT_BOOK_IS_ACTIVE = true;
+                        List<V_HIS_CARO_ACCOUNT_BOOK> view2 = new HisCaroAccountBookGet().GetView(hisCaroAccountBookViewFilterQuery);
+                        if (IsNotNullOrEmpty(view2))
                         {
-                            accountBookId = caroAccountBook.OrderByDescending(o => o.ID).Select(o => o.ACCOUNT_BOOK_ID).FirstOrDefault();
+                            accountBookId = (from o in view2
+                                orderby o.ID descending
+                                select o.ACCOUNT_BOOK_ID).FirstOrDefault();
                         }
                     }
-
                     if (!accountBookId.HasValue)
                     {
                         LogSystem.Warn("Tai khoan " + loginName + " va phong thu ngan tuong ung chua duoc gan so tam ung.");
-                        return;
                     }
+                    return;
+                }
+                V_HIS_ACCOUNT_BOOK viewById = new HisAccountBookGet().GetViewById(v_HIS_ROOM.DEPOSIT_ACCOUNT_BOOK_ID.Value);
+                if (viewById == null || viewById.IS_ACTIVE != 1)
+                {
+                    LogSystem.Warn("So duoc gan tuong ung voi phong kham " + v_HIS_ROOM.ROOM_CODE + " khong ton tai hoac bi khoa");
+                    return;
+                }
+                if (viewById.IS_FOR_DEPOSIT != 1)
+                {
+                    LogSystem.Warn("So duoc gan tuong ung voi phong kham " + v_HIS_ROOM.ROOM_CODE + " ko phai so tam ung");
+                    return;
+                }
+                num = viewById.CURRENT_NUM_ORDER;
+                decimal num4 = viewById.FROM_NUM_ORDER + viewById.TOTAL - 1;
+                if ((num.GetValueOrDefault() >= num4) & num.HasValue)
+                {
+                    LogSystem.Warn("So duoc gan tuong ung voi phong kham " + v_HIS_ROOM.ROOM_CODE + " da het so'");
                 }
                 else
                 {
-                    V_HIS_ACCOUNT_BOOK accountBook = new HisAccountBookGet().GetViewById(room.DEPOSIT_ACCOUNT_BOOK_ID.Value);
-                    if (accountBook == null || accountBook.IS_ACTIVE != Constant.IS_TRUE)
-                    {
-                        LogSystem.Warn("So duoc gan tuong ung voi phong kham " + room.ROOM_CODE + " khong ton tai hoac bi khoa");
-                    }
-                    else if (accountBook.IS_FOR_DEPOSIT != Constant.IS_TRUE)
-                    {
-                        LogSystem.Warn("So duoc gan tuong ung voi phong kham " + room.ROOM_CODE + " ko phai so tam ung");
-                    }
-                    else if (accountBook.CURRENT_NUM_ORDER >= (accountBook.FROM_NUM_ORDER + accountBook.TOTAL - 1))
-                    {
-                        LogSystem.Warn("So duoc gan tuong ung voi phong kham " + room.ROOM_CODE + " da het so'");
-                    }
-                    else
-                    {
-                        accountBookId = room.DEPOSIT_ACCOUNT_BOOK_ID.Value;
-                    }
+                    accountBookId = v_HIS_ROOM.DEPOSIT_ACCOUNT_BOOK_ID.Value;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
             }
         }
 

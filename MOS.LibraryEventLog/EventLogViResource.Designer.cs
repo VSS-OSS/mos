@@ -7122,5 +7122,11 @@ namespace MOS.LibraryEventLog {
             }
         }
 
+        internal static string HisBedLog_XacNhanChuyenGiuong {
+            get {
+                return ResourceManager.GetString("HisBedLog_XacNhanChuyenGiuong", resourceCulture);
+            }
+        }
+
     }
 }

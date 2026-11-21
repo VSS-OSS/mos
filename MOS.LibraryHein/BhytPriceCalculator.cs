@@ -24,19 +24,17 @@ namespace MOS.LibraryHein.Bhyt
             {
                 if (!string.IsNullOrWhiteSpace(sereServ.JSON_PATIENT_TYPE_ALTER))
                 {
-                    BhytServiceRequestData bhytService = new BhytServiceRequestData(sereServ.JSON_PATIENT_TYPE_ALTER, HeinRatioTypeCode.NORMAL);
-
-                    if (bhytService != null && bhytService.PatientTypeData != null)
+                    BhytServiceRequestData bhytServiceRequestData = new BhytServiceRequestData(sereServ.JSON_PATIENT_TYPE_ALTER, HeinRatioTypeCode.NORMAL);
+                    if (bhytServiceRequestData != null && bhytServiceRequestData.PatientTypeData != null)
                     {
-                        BhytHeinProcessor processor = new BhytHeinProcessor();
-
-                        decimal? ratio = processor.GetDefaultHeinRatio(HeinTreatmentTypeCode.EXAM, sereServ.HEIN_CARD_NUMBER, bhytService.PatientTypeData.LEVEL_CODE, bhytService.PatientTypeData.RIGHT_ROUTE_CODE);
-                        if (sereServ.VIR_PRICE.HasValue && ratio.HasValue)
+                        BhytHeinProcessor bhytHeinProcessor = new BhytHeinProcessor();
+                        decimal? defaultHeinRatio = bhytHeinProcessor.GetDefaultHeinRatio("KH", sereServ.HEIN_CARD_NUMBER, bhytServiceRequestData.PatientTypeData.LEVEL_CODE, bhytServiceRequestData.PatientTypeData.RIGHT_ROUTE_CODE);
+                        if (sereServ.VIR_PRICE.HasValue && defaultHeinRatio.HasValue)
                         {
-                            decimal chenhLech = (sereServ.VIR_PRICE.Value - (sereServ.HEIN_LIMIT_PRICE ?? sereServ.VIR_PRICE.Value)) * sereServ.AMOUNT;
-                            decimal bnDongChiTra = (sereServ.HEIN_LIMIT_PRICE ?? sereServ.VIR_PRICE.Value) * sereServ.AMOUNT * (1 - ratio.Value);
-                            decimal chietKhau = sereServ.DISCOUNT ?? 0;
-                            result = chenhLech + bnDongChiTra - chietKhau;
+                            decimal num = (sereServ.VIR_PRICE.Value - (sereServ.HEIN_LIMIT_PRICE ?? sereServ.VIR_PRICE.Value)) * sereServ.AMOUNT;
+                            decimal num2 = (sereServ.HEIN_LIMIT_PRICE ?? sereServ.VIR_PRICE.Value) * sereServ.AMOUNT * (1m - defaultHeinRatio.Value);
+                            decimal num3 = sereServ.DISCOUNT ?? 0m;
+                            result = num + num2 - num3;
                         }
                     }
                 }

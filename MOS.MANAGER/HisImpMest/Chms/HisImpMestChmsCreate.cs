@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisImpMest.Chms
 {
@@ -55,61 +56,44 @@ namespace MOS.MANAGER.HisImpMest.Chms
             bool result = false;
             try
             {
-                bool valid = true;
+                bool flag = true;
                 HIS_EXP_MEST expMest = null;
                 List<HIS_EXP_MEST_MATERIAL> hisExpMestMaterials = null;
                 List<HIS_EXP_MEST_MEDICINE> hisExpMestMedicines = null;
                 List<HIS_EXP_MEST_BLOOD> hisExpMestBloods = null;
-                HisImpMestChmsCheck checker = new HisImpMestChmsCheck(param);
-                valid = valid && checker.VerifyRequireField(data);
-                valid = valid && checker.VerifyExpMestId(data.CHMS_EXP_MEST_ID.Value, ref expMest);
-                valid = valid && checker.IsValidExpMestType(data, expMest);
-                valid = valid && checker.IsValidExpMestStt(expMest);
-                valid = valid && checker.IsValidImpMediStock(data, expMest);
-                valid = valid && checker.IsNotExistsImpMest(expMest);
-                valid = valid && checker.IsNotExistsMoba(expMest);
-                valid = valid && checker.IsValidMediStock(data);
-                valid = valid && checker.ValidData(expMest, ref hisExpMestMedicines, ref hisExpMestMaterials, ref hisExpMestBloods);
-                if (valid)
+                HisImpMestChmsCheck hisImpMestChmsCheck = new HisImpMestChmsCheck(base.param);
+                if (flag && hisImpMestChmsCheck.VerifyRequireField(data) && hisImpMestChmsCheck.VerifyExpMestId(data.CHMS_EXP_MEST_ID.Value, ref expMest) && hisImpMestChmsCheck.IsValidExpMestType(data, expMest) && hisImpMestChmsCheck.IsValidExpMestStt(expMest) && hisImpMestChmsCheck.IsValidImpMediStock(data, expMest) && hisImpMestChmsCheck.IsNotExistsImpMest(expMest) && hisImpMestChmsCheck.IsNotExistsMoba(expMest) && hisImpMestChmsCheck.IsValidMediStock(data) && hisImpMestChmsCheck.ValidData(expMest, ref hisExpMestMedicines, ref hisExpMestMaterials, ref hisExpMestBloods))
                 {
                     List<string> sqls = new List<string>();
-
-                    this.ProcessHisImpMest(data, expMest);
-
-                    if (!this.materialProcessor.Run(this.recentHisImpMest, hisExpMestMaterials, ref this.recentHisImpMestMaterials, ref sqls))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    ProcessHisImpMest(data, expMest);
+                    if (!materialProcessor.Run(recentHisImpMest, hisExpMestMaterials, ref recentHisImpMestMaterials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Rollback du lieu");
                     }
-
-                    if (!this.medicineProcessor.Run(this.recentHisImpMest, hisExpMestMedicines, ref this.recentHisImpMestMedicines, ref sqls))
+                    if (!medicineProcessor.Run(recentHisImpMest, hisExpMestMedicines, ref recentHisImpMestMedicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Rollback du lieu");
                     }
-
-                    if (!this.bloodProcessor.Run(this.recentHisImpMest, hisExpMestBloods, ref this.recentHisImpMestBloods))
+                    if (!bloodProcessor.Run(recentHisImpMest, hisExpMestBloods, ref recentHisImpMestBloods))
                     {
                         throw new Exception("bloodProcessor. Rollback du lieu");
                     }
-
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls: " + sqls.ToString());
                     }
-
-                    this.PassResult(ref resultData);
+                    PassResult(ref resultData);
                     result = true;
-
-                    new EventLogGenerator(EventLog.Enum.HisImpMest_TaoPhieuNhapChuyenKho).ImpMestCode(this.recentHisImpMest.IMP_MEST_CODE).ExpMestCode(expMest.EXP_MEST_CODE).Run();
-
-                    this.ProcessAuto(expMest);
-
+                    new EventLogGenerator(EventLog.Enum.HisImpMest_TaoPhieuNhapChuyenKho).ImpMestCode(recentHisImpMest.IMP_MEST_CODE).ExpMestCode(expMest.EXP_MEST_CODE).Run();
+                    ProcessAuto(expMest);
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                this.RollbackData();
-                param.HasException = true;
+                LogSystem.Error(ex);
+                RollbackData();
+                base.param.HasException = true;
                 result = false;
             }
             return result;

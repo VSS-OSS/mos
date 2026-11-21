@@ -14,6 +14,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
+using Inventec.Common.Logging;
 
 
 namespace MOS.MANAGER.EventLogUtil
@@ -421,7 +423,7 @@ namespace MOS.MANAGER.EventLogUtil
         }
         private static bool IsDiffDecimal(decimal? oldValue, decimal? newValue)
         {
-            return (oldValue ?? -1) != (newValue ?? -1);
+            return oldValue.GetValueOrDefault(-1m) != newValue.GetValueOrDefault(-1m);
         }
         private static bool IsDiffShort(short? oldValue, short? newValue)
         {

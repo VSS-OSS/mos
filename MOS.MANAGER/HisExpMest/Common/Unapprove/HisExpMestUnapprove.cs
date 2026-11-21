@@ -73,47 +73,33 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                 List<HIS_EXP_MEST_MATERIAL> approveMaterials = null;
                 List<HIS_EXP_MEST_BLOOD> approveBloods = null;
                 HIS_SERVICE_REQ serviceReq = null;
-                bool valid = true;
+                bool flag = true;
                 HIS_EXP_MEST expMest = null;
-                HisExpMestUnapproveCheck checker = new HisExpMestUnapproveCheck(param);
-                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
-                valid = valid && commonChecker.VerifyRequireField(data);
-                valid = valid && checker.IsAllowed(data, ref expMest);
-                valid = valid && commonChecker.HasNotInExpMestAggr(expMest);
-                valid = valid && commonChecker.IsUnNotTaken(expMest);
-                valid = valid && commonChecker.IsNotBeingApproved(expMest);
-                valid = valid && checker.IsExists(expMest, ref medicines, ref materials, ref bloods, ref approveMedicines, ref approveMaterials, ref approveBloods);
-                valid = valid && new CongMuaSamCheck(param).CheckEdit(expMest);
-                if (valid)
+                HisExpMestUnapproveCheck hisExpMestUnapproveCheck = new HisExpMestUnapproveCheck(base.param);
+                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
+                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestUnapproveCheck.IsAllowed(data, ref expMest) && hisExpMestCheck.HasNotInExpMestAggr(expMest) && hisExpMestCheck.IsUnNotTaken(expMest) && hisExpMestCheck.IsNotBeingApproved(expMest) && hisExpMestUnapproveCheck.IsExists(expMest, ref medicines, ref materials, ref bloods, ref approveMedicines, ref approveMaterials, ref approveBloods) && new CongMuaSamCheck(base.param).CheckEdit(expMest))
                 {
                     List<string> sqls = new List<string>();
-
-                    this.ProcessExpMest(expMest, medicines, materials, bloods);
-
-                    this.ProcessServiceReq(expMest, ref serviceReq);
-
-                    if (!this.medicineProcessor.Run(approveMedicines, expMest, ref sqls))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    ProcessExpMest(expMest, medicines, materials, bloods);
+                    ProcessServiceReq(expMest, ref serviceReq);
+                    if (!medicineProcessor.Run(approveMedicines, expMest, ref sqls))
                     {
                         throw new Exception("Rollback");
                     }
-                    if (!this.materialProcessor.Run(approveMaterials, expMest, ref sqls))
+                    if (!materialProcessor.Run(approveMaterials, expMest, ref sqls))
                     {
                         throw new Exception("Rollback");
                     }
-                    if (!this.bloodProcessor.Run(approveBloods, expMest, ref sqls))
+                    if (!bloodProcessor.Run(approveBloods, expMest, ref sqls))
                     {
                         throw new Exception("Rollback");
                     }
-
-                    //Set TDL_TOTAL_PRICE
-                    this.ProcessTdlTotalPrice(expMest, approveMaterials, approveMedicines, approveBloods, ref sqls);
-
-                    ///execute sql se thuc hien cuoi cung de de dang trong viec rollback
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    ProcessTdlTotalPrice(expMest, approveMaterials, approveMedicines, approveBloods, ref sqls, ref sqlParams);
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-                    
                     resultData = expMest;
                     result = true;
                     new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuXuat).ExpMestCode(expMest.EXP_MEST_CODE).Run();
@@ -122,9 +108,9 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 resultData = null;
-                this.RollBack();
+                RollBack();
                 result = false;
             }
             return result;
@@ -184,7 +170,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
             }
         }
 
-        private void ProcessTdlTotalPrice(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> sqls)
+        private void ProcessTdlTotalPrice(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -192,72 +178,62 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                 {
                     return;
                 }
-                decimal? totalPrice = null;
+                decimal? num = null;
                 if (IsNotNullOrEmpty(expMestMaterials))
                 {
-                    decimal matePrice = 0;
-                    foreach (HIS_EXP_MEST_MATERIAL mate in expMestMaterials)
+                    decimal num2 = 0m;
+                    foreach (HIS_EXP_MEST_MATERIAL expMestMaterial in expMestMaterials)
                     {
-                        if (!mate.PRICE.HasValue)
+                        if (expMestMaterial.PRICE.HasValue)
                         {
-                            continue;
+                            num2 += expMestMaterial.AMOUNT * expMestMaterial.PRICE.Value * (1m + expMestMaterial.VAT_RATIO.GetValueOrDefault());
                         }
-                        matePrice += (mate.AMOUNT * mate.PRICE.Value * (1 + (mate.VAT_RATIO ?? 0)));
                     }
-                    if (matePrice > 0)
+                    if (num2 > 0m)
                     {
-                        totalPrice = matePrice;
+                        num = num2;
                     }
                 }
                 if (IsNotNullOrEmpty(expMestMedicines))
                 {
-                    decimal mediPrice = 0;
-                    foreach (HIS_EXP_MEST_MEDICINE medi in expMestMedicines)
+                    decimal num3 = 0m;
+                    foreach (HIS_EXP_MEST_MEDICINE expMestMedicine in expMestMedicines)
                     {
-                        if (!medi.PRICE.HasValue)
+                        if (expMestMedicine.PRICE.HasValue)
                         {
-                            continue;
+                            num3 += expMestMedicine.AMOUNT * expMestMedicine.PRICE.Value * (1m + expMestMedicine.VAT_RATIO.GetValueOrDefault());
                         }
-                        mediPrice += (medi.AMOUNT * medi.PRICE.Value * (1 + (medi.VAT_RATIO ?? 0)));
                     }
-                    if (mediPrice > 0)
+                    if (num3 > 0m)
                     {
-                        totalPrice = (totalPrice ?? 0) + mediPrice;
+                        num = num.GetValueOrDefault() + num3;
                     }
                 }
                 if (IsNotNullOrEmpty(expMestBloods))
                 {
-                    decimal mediPrice = 0;
-                    foreach (HIS_EXP_MEST_BLOOD medi in expMestBloods)
+                    decimal num4 = 0m;
+                    foreach (HIS_EXP_MEST_BLOOD expMestBlood in expMestBloods)
                     {
-                        if (!medi.PRICE.HasValue)
+                        if (expMestBlood.PRICE.HasValue)
                         {
-                            continue;
+                            num4 += expMestBlood.PRICE.Value * (1m + expMestBlood.VAT_RATIO.GetValueOrDefault());
                         }
-                        mediPrice += (medi.PRICE.Value * (1 + (medi.VAT_RATIO ?? 0)));
                     }
-                    if (mediPrice > 0)
+                    if (num4 > 0m)
                     {
-                        totalPrice = (totalPrice ?? 0) + mediPrice;
+                        num = num.GetValueOrDefault() + num4;
                     }
                 }
-                if (totalPrice.HasValue)
+                if (num.HasValue)
                 {
-                    string updateSql = "";
-                    if (expMest.TDL_TOTAL_PRICE.HasValue && expMest.TDL_TOTAL_PRICE.Value >= totalPrice.Value)
-                    {
-                        updateSql = string.Format("UPDATE HIS_EXP_MEST SET TDL_TOTAL_PRICE = NVL(TDL_TOTAL_PRICE,0) - {0} WHERE ID = {1}", totalPrice.Value, expMest.ID);
-                    }
-                    else
-                    {
-                        updateSql = string.Format("UPDATE HIS_EXP_MEST SET TDL_TOTAL_PRICE = 0 WHERE ID = {0}", expMest.ID);
-                    }
-                    sqls.Add(updateSql);
+                    string text = "";
+                    text = ((!expMest.TDL_TOTAL_PRICE.HasValue || !(expMest.TDL_TOTAL_PRICE.Value >= num.Value)) ? ("UPDATE HIS_EXP_MEST SET TDL_TOTAL_PRICE = 0 WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID)) : ("UPDATE HIS_EXP_MEST SET TDL_TOTAL_PRICE = NVL(TDL_TOTAL_PRICE,0) - :" + SqlBind.AddP(sqlParams, num.Value) + " WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID)));
+                    sqls.Add(text);
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex);
             }
         }
 

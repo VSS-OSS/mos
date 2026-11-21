@@ -20,6 +20,7 @@ using MOS.MANAGER.HisImpMest.UpdateDetail;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
+using MOS.MANAGER.HisImpMest.UpdateType;
 
 namespace MOS.MANAGER.HisImpMest
 {
@@ -332,6 +333,28 @@ namespace MOS.MANAGER.HisImpMest
                 param.HasException = true;
             }
             return result;
+        }
+
+        [Logger]
+        public ApiResultObject<HisImpMestResultSDO> UpdateType(HisImpMestUpdateTypeSDO data)
+        {
+            ApiResultObject<HisImpMestResultSDO> apiResultObject = new ApiResultObject<HisImpMestResultSDO>(null);
+            try
+            {
+                bool flag = true && IsNotNull(base.param) && IsNotNull(data);
+                HisImpMestResultSDO resultData = null;
+                if (flag)
+                {
+                    new HisImpMestUpdateType(base.param).Run(data, ref resultData);
+                }
+                apiResultObject = PackSingleResult(resultData);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                base.param.HasException = true;
+            }
+            return apiResultObject;
         }
     }
 }

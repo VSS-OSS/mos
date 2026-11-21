@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisDispense.Packing.Delete
 {
@@ -44,57 +45,45 @@ namespace MOS.MANAGER.HisDispense.Packing.Delete
             bool result = false;
             try
             {
-                bool valid = true;
+                bool flag = true;
                 HIS_DISPENSE dispense = null;
                 HIS_EXP_MEST expMest = null;
-                HIS_IMP_MEST impMest = null;
-                HisPackingTruncateCheck checker = new HisPackingTruncateCheck(param);
-                HisDispenseCheck commonChecker = new HisDispenseCheck(param);
-                valid = valid && checker.CheckValidData(data);
-                valid = valid && checker.ValidDispense(data, ref dispense);
-                valid = valid && commonChecker.IsUnLock(dispense);
-                valid = valid && commonChecker.IsPacking(dispense);
-                valid = valid && checker.CheckExpMest(dispense, ref expMest);
-                valid = valid && checker.CheckImpMest(dispense, ref impMest);
-                valid = valid && checker.CheckWorkPlace(data, dispense);
-                valid = valid && checker.CheckPermission(dispense);
-                if (valid)
+                HIS_IMP_MEST imppMest = null;
+                HisPackingTruncateCheck hisPackingTruncateCheck = new HisPackingTruncateCheck(base.param);
+                HisDispenseCheck hisDispenseCheck = new HisDispenseCheck(base.param);
+                if (flag && hisPackingTruncateCheck.CheckValidData(data) && hisPackingTruncateCheck.ValidDispense(data, ref dispense) && hisDispenseCheck.IsUnLock(dispense) && hisDispenseCheck.IsPacking(dispense) && hisPackingTruncateCheck.CheckExpMest(dispense, ref expMest) && hisPackingTruncateCheck.CheckImpMest(dispense, ref imppMest) && hisPackingTruncateCheck.CheckWorkPlace(data, dispense) && hisPackingTruncateCheck.CheckPermission(dispense))
                 {
                     List<string> sqls = new List<string>();
-                    if (!this.impMestProcessor.Run(impMest, ref sqls))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    if (!impMestProcessor.Run(imppMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Rollback du lieu");
                     }
-
-                    if (!this.expMestMaterialProcessor.Run(expMest, ref sqls))
+                    if (!expMestMaterialProcessor.Run(expMest, ref sqls))
                     {
                         throw new Exception("expMestMaterialProcessor. Rollback du lieu");
                     }
-
-                    if (!this.expMestProcessor.Run(expMest, ref sqls))
+                    if (!expMestProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestProcessor. Rollback du lieu");
                     }
-
-                    if (!this.packingProcessor.Run(dispense, ref sqls))
+                    if (!packingProcessor.Run(dispense, ref sqls, ref sqlParams))
                     {
                         throw new Exception("packingProcessor. Rollback du lieu");
                     }
-
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls. Rollback du lieu");
                     }
-
-                    new EventLogGenerator(EventLog.Enum.HisDispense_XoaPhieuDongGoi).DispenseCode(dispense.DISPENSE_CODE).ExpMestCode(expMest.EXP_MEST_CODE).ImpMestCode(impMest.IMP_MEST_CODE).Run();
-
+                    new EventLogGenerator(EventLog.Enum.HisDispense_XoaPhieuDongGoi).DispenseCode(dispense.DISPENSE_CODE).ExpMestCode(expMest.EXP_MEST_CODE).ImpMestCode(imppMest.IMP_MEST_CODE)
+                        .Run();
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
+                LogSystem.Error(ex);
+                base.param.HasException = true;
                 result = false;
             }
             return result;

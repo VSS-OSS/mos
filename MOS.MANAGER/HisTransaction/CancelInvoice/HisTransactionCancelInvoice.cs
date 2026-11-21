@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisTransaction.CancelInvoice
 {
@@ -101,25 +102,15 @@ namespace MOS.MANAGER.HisTransaction.CancelInvoice
             {
                 if (IsNotNull(raw.ALL_TRANS_CODES_IN_INVOICE))
                 {
-                    string[] codes = raw.ALL_TRANS_CODES_IN_INVOICE.Split(',');
-
-                    List<string> listCodeSql = new List<string>();
-                    int skip = 0;
-                    while (codes.Count() - skip > 0)
-                    {
-                        List<string> ids = codes.Skip(skip).Take(100).ToList();
-                        skip += 100;
-
-                        listCodeSql.Add(string.Format("('{0}')", string.Join("','", ids)));
-                    }
-
-                    string sql = string.Format("SELECT * FROM HIS_TRANSACTION WHERE TRANSACTION_CODE IN  {0}", string.Join(" OR TRANSACTION_CODE IN ", listCodeSql));
-                    ListDataSampleInvoice = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION>(sql);
+                    List<string> values = raw.ALL_TRANS_CODES_IN_INVOICE.Split(',').ToList();
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    string sql = "SELECT * FROM HIS_TRANSACTION WHERE " + SqlBind.AddIn(dictionary, "TRANSACTION_CODE", values);
+                    ListDataSampleInvoice = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION>(sql, dictionary);
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex);
             }
         }
 

@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
 {
@@ -29,18 +30,18 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
             this.decreaseDdAmount = new HisExpMestMatyReqDecreaseDdAmount(param);
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMaterials, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMaterials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
-                this.ProcessMatyReq(expMest, expMaterials);
-                this.ProcessMaterialBean(expMaterials, expMest.MEDI_STOCK_ID, ref sqls);
-                this.ProcessExpMestMaterial(expMest, expMaterials, ref sqls);
+                ProcessMatyReq(expMest, expMaterials);
+                ProcessMaterialBean(expMaterials, expMest.MEDI_STOCK_ID, ref sqls);
+                ProcessExpMestMaterial(expMest, expMaterials, ref sqls, ref sqlParams);
                 return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex);
                 return false;
             }
         }
@@ -83,13 +84,12 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
         /// <param name="loginName"></param>
         /// <param name="userName"></param>
         /// <param name="expTime"></param>
-        private void ProcessExpMestMaterial(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMaterials, ref List<string> sqls)
+        private void ProcessExpMestMaterial(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMaterials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(expMaterials))
             {
-                string sqlDelete = String.Format("UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE EXP_MEST_ID = {0}", expMest.ID);
-
-                sqls.Add(sqlDelete);
+                string item = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
+                sqls.Add(item);
             }
         }
 

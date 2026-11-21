@@ -34,5 +34,7 @@ namespace MOS.SDO
         /// </summary>
         public Nullable<bool> IsWriteLog { get; set; }
         #endregion
+
+        public bool? IsSent { get; set; }
     }
 }

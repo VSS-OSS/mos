@@ -38,25 +38,25 @@ namespace MOS.MANAGER.HisExpMestMatyReq
             {
                 if (decreaseDic != null && decreaseDic.Count > 0)
                 {
-                    List<string> sqls = new List<string>();
-                    foreach (long k in decreaseDic.Keys)
+                    List<string> list = new List<string>();
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    foreach (long key in decreaseDic.Keys)
                     {
-                        string sql = string.Format("UPDATE HIS_EXP_MEST_MATY_REQ SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT, 0) - {0} WHERE ID = {1}", CommonUtil.ToString(decreaseDic[k]), k);
-                        sqls.Add(sql);
+                        string item = "UPDATE HIS_EXP_MEST_MATY_REQ SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT, 0) - :" + SqlBind.AddP(dictionary, decreaseDic[key]) + " WHERE ID = :" + SqlBind.AddP(dictionary, key);
+                        list.Add(item);
                     }
-
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
                     {
                         LogSystem.Warn("Giam so luong BCS_REQ_AMOUNT that bai.");
                         return false;
                     }
-                    this.recentDecreaseDic = decreaseDic;
+                    recentDecreaseDic = decreaseDic;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 result = false;
             }
             return result;
@@ -66,20 +66,21 @@ namespace MOS.MANAGER.HisExpMestMatyReq
         {
             try
             {
-                if (this.recentDecreaseDic != null && this.recentDecreaseDic.Count > 0)
+                if (recentDecreaseDic == null || recentDecreaseDic.Count <= 0)
                 {
-                    StringBuilder sqlBuilder = new StringBuilder();
-                    foreach (long k in this.recentDecreaseDic.Keys)
-                    {
-                        sqlBuilder.Append(string.Format("UPDATE HIS_EXP_MEST_MATY_REQ SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT, 0) + {0} WHERE ID = {1};", CommonUtil.ToString(this.recentDecreaseDic[k]), k));
-                    }
-                    string sql = string.Format("BEGIN {0} END;", sqlBuilder.ToString());
-                    if (!DAOWorker.SqlDAO.Execute(sql))
-                    {
-                        LogSystem.Warn("Rollback giam so luong BCS_REQ_AMOUNT that bai. Sql:" + sql.ToString());
-                    }
-                    this.recentDecreaseDic = null; //tranh truong hop goi rollback 2 lan
+                    return;
                 }
+                List<string> list = new List<string>();
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                foreach (long key in recentDecreaseDic.Keys)
+                {
+                    list.Add("UPDATE HIS_EXP_MEST_MATY_REQ SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT, 0) + :" + SqlBind.AddP(dictionary, recentDecreaseDic[key]) + " WHERE ID = :" + SqlBind.AddP(dictionary, key));
+                }
+                if (!DAOWorker.SqlDAO.Execute(list, dictionary))
+                {
+                    LogSystem.Warn("Rollback giam so luong BCS_REQ_AMOUNT that bai. Sql:" + string.Join("; ", list));
+                }
+                recentDecreaseDic = null;
             }
             catch (Exception ex)
             {
