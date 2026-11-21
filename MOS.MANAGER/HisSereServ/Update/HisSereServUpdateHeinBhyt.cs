@@ -171,7 +171,7 @@ namespace MOS.MANAGER.HisSereServ
                 bool noConstraintRoomWithMaterialPackage = HisHeinBhytCFG.CALC_MATERIAL_PACKAGE_PRICE_OPTION == HisHeinBhytCFG.CalcMaterialPackagePriceOption.NO_CONSTRAINT_ROOM;
                 bool isNoLimitSecondStentForSpecials = HisHeinBhytCFG.SECOND_STENT_RATIO_OPTION == HisHeinBhytCFG.SecondStentRatioOption.ALL_FOR_SPECIAL_CARD;
 
-                BhytHeinProcessor heinProcessor = new BhytHeinProcessor(bhytParam.BASE_SALARY, bhytParam.MIN_TOTAL_BY_SALARY, bhytParam.MAX_TOTAL_PACKAGE_BY_SALARY, bhytParam.SECOND_STENT_PAID_RATIO, noConstraintRoomWithMaterialPackage, HisHeinBhytCFG.NO_LIMIT_HIGH_HEIN_SERVICE_PRICE__PREFIXs, HisHeinBhytCFG.NO_LIMIT_MEDICINE_MATERIAL_PRICE__PREFIXs, isNoLimitSecondStentForSpecials, this.GetAcceptedOrgCode(), HisHeinBhytCFG.APPLY_OUT_PATIENT_OVER_ROUTE_PAID_RATIO);
+                BhytHeinProcessor heinProcessor = new BhytHeinProcessor(bhytParam.BASE_SALARY, bhytParam.MIN_TOTAL_BY_SALARY, bhytParam.MAX_TOTAL_PACKAGE_BY_SALARY, bhytParam.SECOND_STENT_PAID_RATIO, noConstraintRoomWithMaterialPackage, HisHeinBhytCFG.NO_LIMIT_HIGH_HEIN_SERVICE_PRICE__PREFIXs, HisHeinBhytCFG.NO_LIMIT_MEDICINE_MATERIAL_PRICE__PREFIXs, isNoLimitSecondStentForSpecials, this.GetAcceptedOrgCode(treatment), HisHeinBhytCFG.APPLY_OUT_PATIENT_OVER_ROUTE_PAID_RATIO);
 
                 if (!heinProcessor.UpdateHeinInfo(treatmentTypeCode, heinServiceData))
                 {
@@ -219,10 +219,25 @@ namespace MOS.MANAGER.HisSereServ
         /// <summary>
         /// Lay ra danh sach cac ma KCB ban dau duoc chap nhan la dung tuyen
         /// </summary>
+        /// <param name="treatment">Ho so dang tinh. Luong khong co phien dang nhap (vd tien trinh nen chuyen dien Cap cuu)
+        /// thi lay chi nhanh cua ho so thay cho chi nhanh cua phien.</param>
         /// <returns></returns>
-        public List<string> GetAcceptedOrgCode()
+        public List<string> GetAcceptedOrgCode(HIS_TREATMENT treatment = null)
         {
-            HIS_BRANCH currentBranch = new TokenManager().GetBranch();
+            HIS_BRANCH currentBranch = null;
+            try
+            {
+                currentBranch = new TokenManager().GetBranch();
+            }
+            catch (Exception ex)
+            {
+                if (treatment == null)
+                {
+                    throw;
+                }
+                LogSystem.Warn("Khong lay duoc chi nhanh tu phien dang nhap (luong khong co token), lui ve chi nhanh cua ho so. TreatmentId=" + treatment.ID + ". " + ex.Message);
+                currentBranch = HisBranchCFG.DATA != null ? HisBranchCFG.DATA.FirstOrDefault(o => o.ID == treatment.BRANCH_ID) : null;
+            }
             List<string> acceptedMediOrgCodes = new List<string>();
             if (currentBranch != null)
             {
