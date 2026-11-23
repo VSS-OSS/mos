@@ -97,7 +97,7 @@ Controller **chỉ mở 2 API trên**, không mở Create/Update/Delete/ChangeLo
 
 ## 5. Triển khai
 
-1. Chạy `docs/SQL_57943_HIS_TREATMENT_OUT_PAPER.sql` trên schema `HIS_RS` (HKPRO: đã chạy ngày 23/11/2026).
+1. CSDL: script phát hành là `database/HIS_RS/0618.0/37.sql` (MR database !5), HisSetup chạy ở bước Database; trigger do `97.sql`, `98.sql` của đợt tạo. `docs/SQL_57943_HIS_TREATMENT_OUT_PAPER.sql` chỉ là bản đã chạy tay trên HKPRO ngày 23/11/2026 (kèm trigger), không dùng để phát hành.
 2. Build MOS, cài lên máy APP, Recycle Application Pool `MOS`.
 3. Chép `MOS.EFMODEL.dll`, `MOS.SDO.dll`, `MOS.Filter.dll` mới sang `frontend/lib` để build plugin.
 4. Khai báo module `HIS.Desktop.Plugins.TreatmentOutPaper` trong ACS và gán cho vai trò được phép sửa giấy ra viện.
