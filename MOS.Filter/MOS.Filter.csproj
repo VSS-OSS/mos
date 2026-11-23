@@ -209,6 +209,7 @@
     <Compile Include="HisTransactionReplaceFilter.cs" />
     <Compile Include="HisTransReqViewFilter.cs" />
     <Compile Include="HisTreatmentExtFilter.cs" />
+    <Compile Include="HisTreatmentOutPaperFilter.cs" />
     <Compile Include="HisTreatmentFeeView4Filter.cs" />
     <Compile Include="HisTreatmentFeeView5Filter.cs" />
     <Compile Include="HisAgeTypeFilter.cs" />

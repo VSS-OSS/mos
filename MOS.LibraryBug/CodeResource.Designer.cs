@@ -8946,5 +8946,23 @@ namespace MOS.LibraryBug {
                 return ResourceManager.GetString("HisSupportRequestFile_CapNhatThatBai", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MOS1101.
+        /// </summary>
+        internal static string HisTreatmentOutPaper_CapNhatThatBai {
+            get {
+                return ResourceManager.GetString("HisTreatmentOutPaper_CapNhatThatBai", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MOS1100.
+        /// </summary>
+        internal static string HisTreatmentOutPaper_ThemMoiThatBai {
+            get {
+                return ResourceManager.GetString("HisTreatmentOutPaper_ThemMoiThatBai", resourceCulture);
+            }
+        }
     }
 }

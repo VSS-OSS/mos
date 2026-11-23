@@ -1770,6 +1770,9 @@
     <Compile Include="DataModels\HIS_TREATMENT_EXT.cs">
       <DependentUpon>DataModelTable.tt</DependentUpon>
     </Compile>
+    <Compile Include="DataModels\HIS_TREATMENT_OUT_PAPER.cs">
+      <DependentUpon>DataModelTable.tt</DependentUpon>
+    </Compile>
     <Compile Include="DataModels\HIS_TREATMENT_FILE.cs">
       <DependentUpon>DataModelTable.tt</DependentUpon>
     </Compile>
@@ -3612,6 +3615,7 @@
     <Compile Include="Decorator\DenyUpdateDecoratorLoad\LoadHisTreatmentEndType.cs" />
     <Compile Include="Decorator\DenyUpdateDecoratorLoad\LoadHisTreatmentEndTypeExt.cs" />
     <Compile Include="Decorator\DenyUpdateDecoratorLoad\LoadHisTreatmentExt.cs" />
+    <Compile Include="Decorator\DenyUpdateDecoratorLoad\LoadHisTreatmentOutPaper.cs" />
     <Compile Include="Decorator\DenyUpdateDecoratorLoad\LoadHisTreatmentFile.cs" />
     <Compile Include="Decorator\DenyUpdateDecoratorLoad\LoadHisTreatmentLogging.cs" />
     <Compile Include="Decorator\DenyUpdateDecoratorLoad\LoadHisTreatmentLogType.cs" />

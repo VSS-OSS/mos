@@ -2463,4 +2463,10 @@
   <data name="HisBedLog_XacNhanChuyenGiuong" xml:space="preserve">
     <value>Xác nhận chuyển giường. %TREATMENT_CODE%. Giường: {0} ==&gt; {1}</value>
   </data>
+  <data name="HisTreatment_GiaiPhauBenh" xml:space="preserve">
+    <value>Giải phẫu bệnh</value>
+  </data>
+  <data name="HisTreatment_SuaGiayRaVien" xml:space="preserve">
+    <value>Sửa giấy ra viện (không ảnh hưởng XML): %TREATMENT_CODE%. {0}</value>
+  </data>
 </root>

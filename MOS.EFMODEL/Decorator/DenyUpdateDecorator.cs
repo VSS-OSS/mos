@@ -507,6 +507,7 @@ namespace MOS.EFMODEL.Decorator
                     LoadHisSurgQuota();
                     LoadHisSurgQuotaDetail();
                     LoadHisTreatmentExt();
+                    LoadHisTreatmentOutPaper();
                     LoadHisHivGroupPatient();
                     LoadHisStockDataError();
                     LoadHisGfrAlertLog();

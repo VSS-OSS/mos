@@ -359,6 +359,7 @@
     <Compile Include="HisTreatmentXmlResultSDO.cs" />
     <Compile Include="ServiceTypeUpdateSDO.cs" />
     <Compile Include="UpdateDoctorInfoSDO.cs" />
+    <Compile Include="HisTreatmentOutPaperSDO.cs" />
     <Compile Include="UpdateForEmrSDO.cs" />
     <Compile Include="UpdateGuaranteeInfoSDO.cs" />
     <Compile Include="UpdatePresInApproveSDO.cs" />

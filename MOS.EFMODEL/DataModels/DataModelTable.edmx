@@ -590,6 +590,7 @@
           <EntitySet Name="HIS_TREATMENT_END_TYPE" EntityType="DataModels.Store.HIS_TREATMENT_END_TYPE" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_TREATMENT_END_TYPE_EXT" EntityType="DataModels.Store.HIS_TREATMENT_END_TYPE_EXT" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_TREATMENT_EXT" EntityType="DataModels.Store.HIS_TREATMENT_EXT" store:Type="Tables" Schema="HIS_RS" />
+          <EntitySet Name="HIS_TREATMENT_OUT_PAPER" EntityType="DataModels.Store.HIS_TREATMENT_OUT_PAPER" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_TREATMENT_FILE" EntityType="DataModels.Store.HIS_TREATMENT_FILE" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_TREATMENT_LOG_TYPE" EntityType="DataModels.Store.HIS_TREATMENT_LOG_TYPE" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_TREATMENT_LOGGING" EntityType="DataModels.Store.HIS_TREATMENT_LOGGING" store:Type="Tables" Schema="HIS_RS" />
@@ -21591,6 +21592,27 @@
           <Property Name="CLINICAL_NOTE" Type="clob" />
           <Property Name="TREATMENT_ID" Type="number" Precision="19" />
         </EntityType>
+                        <EntityType Name="HIS_TREATMENT_OUT_PAPER">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="number" Nullable="false" Precision="19" StoreGeneratedPattern="Identity" />
+          <Property Name="CREATE_TIME" Type="number" Precision="14" />
+          <Property Name="MODIFY_TIME" Type="number" Precision="14" />
+          <Property Name="CREATOR" Type="varchar2" MaxLength="50" />
+          <Property Name="MODIFIER" Type="varchar2" MaxLength="50" />
+          <Property Name="APP_CREATOR" Type="varchar2" MaxLength="50" />
+          <Property Name="APP_MODIFIER" Type="varchar2" MaxLength="50" />
+          <Property Name="IS_ACTIVE" Type="number" Precision="2" />
+          <Property Name="IS_DELETE" Type="number" Precision="2" />
+          <Property Name="GROUP_CODE" Type="varchar2" MaxLength="50" />
+          <Property Name="TREATMENT_ID" Type="number" Precision="19" Nullable="false" />
+          <Property Name="TREATMENT_METHOD" Type="varchar2" MaxLength="3000" />
+          <Property Name="ADVISE" Type="varchar2" MaxLength="4000" />
+          <Property Name="SURGERY" Type="varchar2" MaxLength="3000" />
+          <Property Name="CLINICAL_NOTE" Type="clob" />
+          <Property Name="SUBCLINICAL_RESULT" Type="clob" />
+        </EntityType>
                         <EntityType Name="HIS_TREATMENT_FILE">
           <Key>
             <PropertyRef Name="ID" />
@@ -36526,6 +36548,7 @@
           <EntitySet Name="HIS_TREATMENT_END_TYPE" EntityType="DataModels.HIS_TREATMENT_END_TYPE" />
           <EntitySet Name="HIS_TREATMENT_END_TYPE_EXT" EntityType="DataModels.HIS_TREATMENT_END_TYPE_EXT" />
           <EntitySet Name="HIS_TREATMENT_EXT" EntityType="DataModels.HIS_TREATMENT_EXT" />
+          <EntitySet Name="HIS_TREATMENT_OUT_PAPER" EntityType="DataModels.HIS_TREATMENT_OUT_PAPER" />
           <EntitySet Name="HIS_TREATMENT_FILE" EntityType="DataModels.HIS_TREATMENT_FILE" />
           <EntitySet Name="HIS_TREATMENT_LOG_TYPE" EntityType="DataModels.HIS_TREATMENT_LOG_TYPE" />
           <EntitySet Name="HIS_TREATMENT_LOGGING" EntityType="DataModels.HIS_TREATMENT_LOGGING" />
@@ -59678,6 +59701,27 @@
           <Property Name="CLINICAL_NOTE" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
           <Property Name="TREATMENT_ID" Type="Int64" />
           <NavigationProperty Name="HIS_TREATMENT" Relationship="DataModels.HIS_TREATMENT_EXT_FK1" FromRole="HIS_TREATMENT_EXT" ToRole="HIS_TREATMENT" />
+        </EntityType>
+                        <EntityType Name="HIS_TREATMENT_OUT_PAPER">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CREATE_TIME" Type="Int64" />
+          <Property Name="MODIFY_TIME" Type="Int64" />
+          <Property Name="CREATOR" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="MODIFIER" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="APP_CREATOR" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="APP_MODIFIER" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="IS_ACTIVE" Type="Int16" />
+          <Property Name="IS_DELETE" Type="Int16" />
+          <Property Name="GROUP_CODE" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="TREATMENT_ID" Type="Int64" Nullable="false" />
+          <Property Name="TREATMENT_METHOD" Type="String" MaxLength="3000" Unicode="false" FixedLength="false" />
+          <Property Name="ADVISE" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="SURGERY" Type="String" MaxLength="3000" Unicode="false" FixedLength="false" />
+          <Property Name="CLINICAL_NOTE" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
+          <Property Name="SUBCLINICAL_RESULT" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
         </EntityType>
                         <EntityType Name="HIS_TREATMENT_FILE">
           <Key>
@@ -91082,6 +91126,28 @@
                 <ScalarProperty Name="SUBCLINICAL_RESULT" ColumnName="SUBCLINICAL_RESULT" />
                 <ScalarProperty Name="CLINICAL_NOTE" ColumnName="CLINICAL_NOTE" />
                 <ScalarProperty Name="TREATMENT_ID" ColumnName="TREATMENT_ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="HIS_TREATMENT_OUT_PAPER">
+            <EntityTypeMapping TypeName="DataModels.HIS_TREATMENT_OUT_PAPER">
+              <MappingFragment StoreEntitySet="HIS_TREATMENT_OUT_PAPER">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="CREATE_TIME" ColumnName="CREATE_TIME" />
+                <ScalarProperty Name="MODIFY_TIME" ColumnName="MODIFY_TIME" />
+                <ScalarProperty Name="CREATOR" ColumnName="CREATOR" />
+                <ScalarProperty Name="MODIFIER" ColumnName="MODIFIER" />
+                <ScalarProperty Name="APP_CREATOR" ColumnName="APP_CREATOR" />
+                <ScalarProperty Name="APP_MODIFIER" ColumnName="APP_MODIFIER" />
+                <ScalarProperty Name="IS_ACTIVE" ColumnName="IS_ACTIVE" />
+                <ScalarProperty Name="IS_DELETE" ColumnName="IS_DELETE" />
+                <ScalarProperty Name="GROUP_CODE" ColumnName="GROUP_CODE" />
+                <ScalarProperty Name="TREATMENT_ID" ColumnName="TREATMENT_ID" />
+                <ScalarProperty Name="TREATMENT_METHOD" ColumnName="TREATMENT_METHOD" />
+                <ScalarProperty Name="ADVISE" ColumnName="ADVISE" />
+                <ScalarProperty Name="SURGERY" ColumnName="SURGERY" />
+                <ScalarProperty Name="CLINICAL_NOTE" ColumnName="CLINICAL_NOTE" />
+                <ScalarProperty Name="SUBCLINICAL_RESULT" ColumnName="SUBCLINICAL_RESULT" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

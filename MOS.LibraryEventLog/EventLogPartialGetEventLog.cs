@@ -747,6 +747,8 @@
                     case Enum.HisDepartmentTran_KhoaThongTinChuyenKhoa: content = EventLogViResource.HisDepartmentTran_KhoaThongTinChuyenKhoa; break;
                     case Enum.HisDepartmentTran_MoKhoaThongTinChuyenKhoa: content = EventLogViResource.HisDepartmentTran_MoKhoaThongTinChuyenKhoa; break;
                     case Enum.HisTreatment_SuaThongTinBacSiDieuTri: content = EventLogViResource.HisTreatment_SuaThongTinBacSiDieuTri; break;
+                    case Enum.HisTreatment_SuaGiayRaVien: content = EventLogViResource.HisTreatment_SuaGiayRaVien; break;
+                    case Enum.HisTreatment_GiaiPhauBenh: content = EventLogViResource.HisTreatment_GiaiPhauBenh; break;
                     case Enum.HisBedLog_GanGiuongNamGhepTheoLichSuGiuong: content = EventLogViResource.HisBedLog_GanGiuongNamGhepTheoLichSuGiuong; break;
                     case Enum.DungTichTruyenDich: content = EventLogViResource.DungTichTruyenDich; break;
                     case Enum.HisTransaction_DoiHinhThucGIaoDich: content = EventLogViResource.HisTransaction_DoiHinhThucGIaoDich; break;

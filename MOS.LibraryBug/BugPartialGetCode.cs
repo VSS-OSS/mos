@@ -924,6 +924,8 @@
                 case Enum.HisSurgQuotaDetail_CapNhatThatBai: code = CodeResource.HisSurgQuotaDetail_CapNhatThatBai; break;
                 case Enum.HisTreatmentExt_ThemMoiThatBai: code = CodeResource.HisTreatmentExt_ThemMoiThatBai; break;
                 case Enum.HisTreatmentExt_CapNhatThatBai: code = CodeResource.HisTreatmentExt_CapNhatThatBai; break;
+                case Enum.HisTreatmentOutPaper_ThemMoiThatBai: code = CodeResource.HisTreatmentOutPaper_ThemMoiThatBai; break;
+                case Enum.HisTreatmentOutPaper_CapNhatThatBai: code = CodeResource.HisTreatmentOutPaper_CapNhatThatBai; break;
                 case Enum.HisHivGroupPatient_ThemMoiThatBai: code = CodeResource.HisHivGroupPatient_ThemMoiThatBai; break;
                 case Enum.HisHivGroupPatient_CapNhatThatBai: code = CodeResource.HisHivGroupPatient_CapNhatThatBai; break;
                 case Enum.HisStockDataError_ThemMoiThatBai: code = CodeResource.HisHivGroupPatient_ThemMoiThatBai; break;

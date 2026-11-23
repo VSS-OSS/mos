@@ -342,6 +342,7 @@
     <Compile Include="Controllers\HisSurgQuotaControllerView.cs" />
     <Compile Include="Controllers\HisSurgQuotaDetailController.cs" />
     <Compile Include="Controllers\HisTreatmentExtController.cs" />
+    <Compile Include="Controllers\HisTreatmentOutPaperController.cs" />
     <Compile Include="Controllers\KioskController.cs" />
     <Compile Include="Controllers\DangKyKhamController.cs" />
     <Compile Include="Controllers\HisAlertDepartmentController.cs" />

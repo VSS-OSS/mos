@@ -2912,6 +2912,17 @@
     <Compile Include="HisTreatmentExt\HisTreatmentExtManager.cs" />
     <Compile Include="HisTreatmentExt\HisTreatmentExtTruncate.cs" />
     <Compile Include="HisTreatmentExt\HisTreatmentExtUpdate.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperCheck.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperCreate.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperDelete.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperFilterQuery.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperGet.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperLock.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperManager.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperTruncate.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperUpdate.cs" />
+    <Compile Include="HisTreatmentOutPaper\Save\HisTreatmentOutPaperSave.cs" />
+    <Compile Include="HisTreatmentOutPaper\Save\HisTreatmentOutPaperSaveCheck.cs" />
     <Compile Include="HisTreatment\Appointment\AppointmentAttendedProcessor.cs" />
     <Compile Include="HisTreatment\Appointment\HisTreatmentAppointmentRemind.cs" />
     <Compile Include="HisTreatment\Appointment\HisTreatmentAppointmentUnremind.cs" />
@@ -3423,6 +3434,7 @@
     <Compile Include="EventLogUtil\HisServiceReqLog.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="EventLogUtil\HisTreatmentOutPaperLog.cs" />
     <Compile Include="EventLogUtil\HisTreatmentLog.cs">
       <SubType>Code</SubType>
     </Compile>

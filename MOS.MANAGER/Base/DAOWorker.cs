@@ -509,6 +509,7 @@ namespace MOS.MANAGER.Base
         internal static MOS.DAO.HisSurgQuota.HisSurgQuotaDAO HisSurgQuotaDAO { get { return (MOS.DAO.HisSurgQuota.HisSurgQuotaDAO)Worker.Get<MOS.DAO.HisSurgQuota.HisSurgQuotaDAO>(); } }
         internal static MOS.DAO.HisSurgQuotaDetail.HisSurgQuotaDetailDAO HisSurgQuotaDetailDAO { get { return (MOS.DAO.HisSurgQuotaDetail.HisSurgQuotaDetailDAO)Worker.Get<MOS.DAO.HisSurgQuotaDetail.HisSurgQuotaDetailDAO>(); } }
         internal static MOS.DAO.HisTreatmentExt.HisTreatmentExtDAO HisTreatmentExtDAO { get { return (MOS.DAO.HisTreatmentExt.HisTreatmentExtDAO)Worker.Get<MOS.DAO.HisTreatmentExt.HisTreatmentExtDAO>(); } }
+        internal static MOS.DAO.HisTreatmentOutPaper.HisTreatmentOutPaperDAO HisTreatmentOutPaperDAO { get { return (MOS.DAO.HisTreatmentOutPaper.HisTreatmentOutPaperDAO)Worker.Get<MOS.DAO.HisTreatmentOutPaper.HisTreatmentOutPaperDAO>(); } }
         internal static MOS.DAO.HisHivGroupPatient.HisHivGroupPatientDAO HisHivGroupPatientDAO { get { return (MOS.DAO.HisHivGroupPatient.HisHivGroupPatientDAO)Worker.Get<MOS.DAO.HisHivGroupPatient.HisHivGroupPatientDAO>(); } }
         internal static MOS.DAO.HisStockDataError.HisStockDataErrorDAO HisStockDataErrorDAO { get { return (MOS.DAO.HisStockDataError.HisStockDataErrorDAO)Worker.Get<MOS.DAO.HisStockDataError.HisStockDataErrorDAO>(); } }
         internal static MOS.DAO.HisGfrAlertLog.HisGfrAlertLogDAO HisGfrAlertLogDAO { get { return (MOS.DAO.HisGfrAlertLog.HisGfrAlertLogDAO)Worker.Get<MOS.DAO.HisGfrAlertLog.HisGfrAlertLogDAO>(); } }
