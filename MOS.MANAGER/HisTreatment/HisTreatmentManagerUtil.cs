@@ -38,6 +38,37 @@ namespace MOS.MANAGER.HisTreatment
             return result;
         }
 
+        /// <summary>
+        /// Viec 61363: lay so phieu bang ke cua ho so dieu tri, chua co thi cap.
+        /// Goi khi in bang ke tong hop 697 (Mps000512).
+        /// Tra null neu ho so khong thuoc dien duoc cap so hoac cau hinh tat.
+        /// </summary>
+        [Logger]
+        public ApiResultObject<long?> IssueExamOrder(long treatmentId)
+        {
+            ApiResultObject<long?> result = new ApiResultObject<long?>(null);
+
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                long? resultData = null;
+                if (valid)
+                {
+                    //onlyBhyt = false: in bang ke thi cap cho moi ho so thuoc dien duoc cap
+                    resultData = new MOS.MANAGER.HisTreatment.ExamOrder.HisTreatmentExamOrderIssue(param).Run(treatmentId, false);
+                }
+                result = this.PackSingleResult(resultData);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+
+            return result;
+        }
+
         [Logger]
         public ApiResultObject<HisTreatmentOrderSDO> CheckExistsTreatmentOrder(HisTreatmentOrderSDO data)
         {
