@@ -93,7 +93,7 @@
     </Reference>
     <Reference Include="itextsharp, Version=5.1.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\RELEASE\Library packages\itextsharp\itextsharp.dll</HintPath>
+      <HintPath>..\..\..\RELEASE\Library packages\itextsharp\5.5.3.0\itextsharp.dll</HintPath>
     </Reference>
     <Reference Include="jose-jwt">
       <HintPath>..\_Library\jose-jwt.dll</HintPath>
