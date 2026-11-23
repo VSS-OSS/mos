@@ -7,6 +7,7 @@ using MOS.SDO;
 using System;
 using System.Collections.Generic;
 using System.Web.Http;
+using System.Web.Http.Description;
 
 namespace MOS.API.Controllers
 {
@@ -173,5 +174,26 @@ namespace MOS.API.Controllers
                 return null;
             }
         }
+        [HttpPost]
+        [ActionName("TakeBedsHeld")]
+        public ApiResult TakeBedsHeld(ApiParam<TakeBedsHeldSDO> param)
+        {
+            try
+            {
+                ApiResultObject<List<HisBedHeldSDO>> value = new ApiResultObject<List<HisBedHeldSDO>>(null);
+                if (param != null)
+                {
+                    HisBedLogManager hisBedLogManager = new HisBedLogManager(param.CommonParam);
+                    value = hisBedLogManager.TakeBedsHeld(param.ApiData);
+                }
+                return new ApiResult(value, base.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
     }
 }

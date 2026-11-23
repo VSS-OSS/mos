@@ -16,6 +16,7 @@ using MOS.SDO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MOS.PubSub;
 
 
 
@@ -127,32 +128,28 @@ namespace MOS.MANAGER.HisServiceReq
 
         private HashSet<string> GetExistingTitles(List<string> titles)
         {
-            HashSet<string> result = new HashSet<string>();
+            HashSet<string> hashSet = new HashSet<string>();
             try
             {
                 if (!IsNotNullOrEmpty(titles))
                 {
-                    return result;
+                    return hashSet;
                 }
-
-                //Chia lo 1000 phan tu cho menh de IN
-                const int MAX_IN = 1000;
-                for (int i = 0; i < titles.Count; i += MAX_IN)
+                for (int i = 0; i < titles.Count; i += 1000)
                 {
-                    List<string> chunk = titles.Skip(i).Take(MAX_IN).ToList();
-                    StringBuilder inClause = new StringBuilder();
-                    for (int j = 0; j < chunk.Count; j++)
+                    List<string> values = titles.Skip(i).Take(1000).ToList();
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    string sql = "SELECT TITLE FROM HIS_ALERT WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND " + SqlBind.AddIn(dictionary, "TITLE", values);
+                    List<string> sql2 = DAOWorker.SqlDAO.GetSql<string>(sql, dictionary);
+                    if (!IsNotNullOrEmpty(sql2))
                     {
-                        if (j > 0) inClause.Append(",");
-                        inClause.Append("N'").Append(EscapeSql(chunk[j])).Append("'");
+                        continue;
                     }
-                    string sql = "SELECT TITLE FROM HIS_ALERT WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND TITLE IN (" + inClause + ")";
-                    List<string> existing = DAOWorker.SqlDAO.GetSql<string>(sql);
-                    if (IsNotNullOrEmpty(existing))
+                    foreach (string item in sql2)
                     {
-                        foreach (string t in existing)
+                        if (!string.IsNullOrEmpty(item))
                         {
-                            if (!string.IsNullOrEmpty(t)) result.Add(t);
+                            hashSet.Add(item);
                         }
                     }
                 }
@@ -161,7 +158,7 @@ namespace MOS.MANAGER.HisServiceReq
             {
                 LogSystem.Error(ex);
             }
-            return result;
+            return hashSet;
         }
 
         private static string BuildTitle(ClsAlertCandidate c)

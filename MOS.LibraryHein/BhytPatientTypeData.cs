@@ -19,6 +19,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
 
 namespace MOS.LibraryHein.Bhyt
 {
@@ -135,8 +136,8 @@ namespace MOS.LibraryHein.Bhyt
                     }
                     DateTime fromDt = new DateTime(DateTime.Now.Year, 1, 1);
                     DateTime toDt = new DateTime(DateTime.Now.Year, 12, 31);
-                    this.HEIN_CARD_FROM_TIME = Convert.ToInt64(fromDt.ToString("yyyyMMdd") + "000000");
-                    this.HEIN_CARD_TO_TIME = Convert.ToInt64(toDt.ToString("yyyyMMdd") + "000000");
+                    this.HEIN_CARD_FROM_TIME = System.Convert.ToInt64(fromDt.ToString("yyyyMMdd") + "000000");
+                    this.HEIN_CARD_TO_TIME = System.Convert.ToInt64(toDt.ToString("yyyyMMdd") + "000000");
                     this.HEIN_CARD_NUMBER = generateCardNumber;
 
                     this.LEVEL_CODE = levelCode;
@@ -157,52 +158,23 @@ namespace MOS.LibraryHein.Bhyt
 
         public bool ValidateData(string currentHeinMediOrgCode, List<string> acceptedHeinMediOrgCodes)
         {
-            bool valid = true;
-
-            //Neu ma noi KCB ban dau co trong danh sach chap nhan thi se la dung tuyen
-            if (this.LEVEL_CODE == HeinLevelCode.DISTRICT || this.LEVEL_CODE == HeinLevelCode.COMMUNE)
+            bool flag = true;
+            if (!(base.LEVEL_CODE == "3") && !(base.LEVEL_CODE == "4") && !currentHeinMediOrgCode.Equals(base.HEIN_MEDI_ORG_CODE) && (acceptedHeinMediOrgCodes == null || !acceptedHeinMediOrgCodes.Contains(base.HEIN_MEDI_ORG_CODE)) && !(base.HAS_BIRTH_CERTIFICATE == "C"))
             {
-                //bo validate nay vi co the BN vao o chi nhanh tuyen huyen nhung chuyen sang chi nhanh tuyen tinh
-                /*
-                if (!HeinRightRouteCode.TRUE.Equals(this.RIGHT_ROUTE_CODE))
+                if (base.RIGHT_ROUTE_TYPE_CODE != null && HeinRightRouteTypeStore.IsValidCode(base.RIGHT_ROUTE_TYPE_CODE))
                 {
-                    LogSystem.Error("Neu benh vien la tuyen xa hoac tuyen huyen thi phai luon la 'Dung Tuyen'");
-                    valid = false;
-                }*/
-            }
-            else if (currentHeinMediOrgCode.Equals(this.HEIN_MEDI_ORG_CODE) || (acceptedHeinMediOrgCodes != null && acceptedHeinMediOrgCodes.Contains(this.HEIN_MEDI_ORG_CODE)) || this.HAS_BIRTH_CERTIFICATE == HeinHasBirthCertificateCode.TRUE)
-            {
-                //tam thoi bo validate nay vi se co truong hop luc tao moi thi ko dung tuyen, nhung khi update thi la DT,
-                //tuy vay, nguoi dung van can luu lai thong tin nhu cu
-                /*if (!HeinRightRouteCode.TRUE.Equals(this.RIGHT_ROUTE_CODE))
+                    if (!"DT".Equals(base.RIGHT_ROUTE_CODE))
+                    {
+                        LogSystem.Error("Neu co du lieu 'Loai Dung tuyen' thi doi tuong phai luon la 'Dung Tuyen'");
+                        flag = false;
+                    }
+                }
+                else
                 {
-                    LogSystem.Error("Neu ma noi KCB ban dau nam trong Danh sach chap nhan cua benh vien hoac thuoc loai 'Chung sinh' thi phai la 'Dung Tuyen'");
-                    valid = false;
-                }*/
-            }
-            else if (this.RIGHT_ROUTE_TYPE_CODE != null && HeinRightRouteTypeStore.IsValidCode(this.RIGHT_ROUTE_TYPE_CODE))
-            {
-                if (!HeinRightRouteCode.TRUE.Equals(this.RIGHT_ROUTE_CODE))
-                {
-                    LogSystem.Error("Neu co du lieu 'Loai Dung tuyen' thi doi tuong phai luon la 'Dung Tuyen'");
-                    valid = false;
+                    "TT".Equals(base.RIGHT_ROUTE_CODE);
                 }
             }
-            else if (!HeinRightRouteCode.FALSE.Equals(this.RIGHT_ROUTE_CODE))
-            {
-                //Bo validate nay vi cho phep chuyen BN giua cac khoa cua nhieu chi nhanh (cac chi nhanh nay co the co ma KCB khac nhau)
-                //LogSystem.Error("Neu co du lieu ma KCB ko nam trong danh sach chap nhan dung tuyen, benh vien ko phai la tuyen huyen va ko thuoc loai cap cuu hoac gioi thieu thi doi tuong phai luon la 'Trai Tuyen'");
-                //valid = false;
-            }
-            valid = valid && HeinRightRouteStore.IsValidCode(this.RIGHT_ROUTE_CODE)
-                && (this.JOIN_5_YEAR == null || HeinJoin5YearStore.IsValidCode(this.JOIN_5_YEAR))
-                && (this.PAID_6_MONTH == null || HeinPaid6MonthStore.IsValidCode(this.PAID_6_MONTH))
-                //neu la the tre em do he thong tu sinh thi ma KCB la ma cua tinh/thanh pho ==> ko co trong danh sach duoc khai bao trong file xml
-                //&& (this.HAS_BIRTH_CERTIFICATE == HeinHasBirthCertificateCode.TRUE || HeinMediOrgStore.IsValidCode(this.HEIN_MEDI_ORG_CODE)) cần chú ý
-                && HeinLevelStore.IsValidCode(this.LEVEL_CODE)
-                && (this.LIVE_AREA_CODE == null || HeinLiveAreaStore.IsValidCode(this.LIVE_AREA_CODE))
-                && (this.RIGHT_ROUTE_TYPE_CODE == null || HeinRightRouteTypeStore.IsValidCode(this.RIGHT_ROUTE_TYPE_CODE));
-            return valid;
+            return flag && HeinRightRouteStore.IsValidCode(base.RIGHT_ROUTE_CODE) && (base.JOIN_5_YEAR == null || HeinJoin5YearStore.IsValidCode(base.JOIN_5_YEAR)) && (base.PAID_6_MONTH == null || HeinPaid6MonthStore.IsValidCode(base.PAID_6_MONTH)) && HeinLevelStore.IsValidCode(base.LEVEL_CODE) && (base.LIVE_AREA_CODE == null || HeinLiveAreaStore.IsValidCode(base.LIVE_AREA_CODE)) && (base.RIGHT_ROUTE_TYPE_CODE == null || HeinRightRouteTypeStore.IsValidCode(base.RIGHT_ROUTE_TYPE_CODE));
         }
 
         public static string ToJsonString(HIS_PATIENT_TYPE_ALTER bhyt)

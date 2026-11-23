@@ -9,6 +9,10 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Inventec.Common.DateTime;
+using Inventec.Token.ResourceSystem;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisSupplyOrder
 {
@@ -177,38 +181,59 @@ namespace MOS.MANAGER.HisSupplyOrder
         {
             if (data.Lines == null || data.Lines.Count == 0)
             {
-                MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_ChuaCoMatHang);
+                MessageUtil.SetMessage(base.param, Message.Enum.HisSupplyOrder_ChuaCoMatHang);
                 return false;
             }
-            if (data.Lines.Exists(o => o == null))
+            if (data.Lines.Exists((HisSupplyOrderLineSDO o) => o == null))
             {
-                BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
+                BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
                 return false;
             }
-            HisSupplyOrderUtil.LoadTypes(data.Lines.Where(o => !o.IsMaterial).Select(o => o.TypeId).ToList(),
-                data.Lines.Where(o => o.IsMaterial).Select(o => o.TypeId).ToList(), ref medicineTypes, ref materialTypes);
-
+            HisSupplyOrderUtil.LoadTypes((from o in data.Lines
+                where !o.IsMaterial
+                select o.TypeId).ToList(), (from o in data.Lines
+                where o.IsMaterial
+                select o.TypeId).ToList(), ref medicineTypes, ref materialTypes);
             foreach (HisSupplyOrderLineSDO line in data.Lines)
             {
-                string name = GetTypeName(line.IsMaterial, line.TypeId, medicineTypes, materialTypes);
-                bool isActive = line.IsMaterial
-                    ? materialTypes.ContainsKey(line.TypeId) && materialTypes[line.TypeId].IS_ACTIVE == Constant.IS_TRUE
-                    : medicineTypes.ContainsKey(line.TypeId) && medicineTypes[line.TypeId].IS_ACTIVE == Constant.IS_TRUE;
-                if (!isActive)
+                string typeName = GetTypeName(line.IsMaterial, line.TypeId, medicineTypes, materialTypes);
+                bool num;
+                if (!line.IsMaterial)
                 {
-                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisAnticipateSupply_MatHangKhongHopLe, name);
-                    return false;
+                    if (medicineTypes.ContainsKey(line.TypeId))
+                    {
+                        num = medicineTypes[line.TypeId].IS_ACTIVE == 1;
+                        goto IL_023b;
+                    }
                 }
-                if (line.Amount <= 0)
+                else if (materialTypes.ContainsKey(line.TypeId))
                 {
-                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_SoLuongDatPhaiLonHon0, name);
-                    return false;
+                    num = materialTypes[line.TypeId].IS_ACTIVE == 1;
+                    goto IL_023b;
                 }
+                goto IL_0248;
+                IL_023b:
+                if (num)
+                {
+                    if (line.Amount <= 0m)
+                    {
+                        MessageUtil.SetMessage(base.param, Message.Enum.HisSupplyOrder_SoLuongDatPhaiLonHon0, typeName);
+                        return false;
+                    }
+                    continue;
+                }
+                goto IL_0248;
+                IL_0248:
+                MessageUtil.SetMessage(base.param, Message.Enum.HisAnticipateSupply_MatHangKhongHopLe, typeName);
+                return false;
             }
-            HisSupplyOrderLineSDO dup = data.Lines.GroupBy(o => HisSupplyOrderUtil.Key(o.IsMaterial, o.TypeId)).Where(g => g.Count() > 1).Select(g => g.First()).FirstOrDefault();
-            if (dup != null)
+            HisSupplyOrderLineSDO hisSupplyOrderLineSDO = (from o in data.Lines
+                group o by HisSupplyOrderUtil.Key(o.IsMaterial, o.TypeId) into g
+                where g.Count() > 1
+                select g.First()).FirstOrDefault();
+            if (hisSupplyOrderLineSDO != null)
             {
-                MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_MatHangChonNhieuNhaCungCap, GetTypeName(dup.IsMaterial, dup.TypeId, medicineTypes, materialTypes));
+                MessageUtil.SetMessage(base.param, Message.Enum.HisSupplyOrder_MatHangChonNhieuNhaCungCap, GetTypeName(hisSupplyOrderLineSDO.IsMaterial, hisSupplyOrderLineSDO.TypeId, medicineTypes, materialTypes));
                 return false;
             }
             return true;

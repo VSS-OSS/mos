@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
+using Inventec.Token.ResourceSystem;
 
 namespace MOS.MANAGER.HisDispense.Handler.Confirm
 {
@@ -50,80 +52,64 @@ namespace MOS.MANAGER.HisDispense.Handler.Confirm
             bool result = false;
             try
             {
-                bool valid = true;
+                bool flag = true;
                 HIS_DISPENSE dispense = null;
                 HIS_EXP_MEST expMest = null;
-                HIS_IMP_MEST impMest = null;
+                HIS_IMP_MEST imppMest = null;
                 List<HIS_EXP_MEST_MATERIAL> expMestMaterials = null;
                 List<HIS_EXP_MEST_MEDICINE> expMestMedicines = null;
                 HIS_MEDICINE medicine = null;
-                HisDispenseHandlerConfirmCheck checker = new HisDispenseHandlerConfirmCheck(param);
-                HisDispenseCheck commonChecker = new HisDispenseCheck(param);
-                valid = valid && checker.CheckValidData(data);
-                valid = valid && checker.ValidDispense(data, ref dispense);
-                valid = valid && commonChecker.IsUnLock(dispense);
-                valid = valid && commonChecker.IsDispense(dispense);
-                valid = valid && checker.CheckExpMest(dispense, ref expMest);
-                valid = valid && checker.CheckImpMest(dispense, ref impMest);
-                valid = valid && checker.CheckWorkPlace(data, dispense);
-                if (valid)
+                HisDispenseHandlerConfirmCheck hisDispenseHandlerConfirmCheck = new HisDispenseHandlerConfirmCheck(base.param);
+                HisDispenseCheck hisDispenseCheck = new HisDispenseCheck(base.param);
+                if (flag && hisDispenseHandlerConfirmCheck.CheckValidData(data) && hisDispenseHandlerConfirmCheck.ValidDispense(data, ref dispense) && hisDispenseCheck.IsUnLock(dispense) && hisDispenseCheck.IsDispense(dispense) && hisDispenseHandlerConfirmCheck.CheckExpMest(dispense, ref expMest) && hisDispenseHandlerConfirmCheck.CheckImpMest(dispense, ref imppMest) && hisDispenseHandlerConfirmCheck.CheckWorkPlace(data, dispense))
                 {
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    string loginname = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
-                    string username = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();
-                    if (!this.dispenseProcessor.Run(dispense))
+                    string loginName = ResourceTokenManager.GetLoginName();
+                    string userName = ResourceTokenManager.GetUserName();
+                    if (!dispenseProcessor.Run(dispense))
                     {
                         throw new Exception("dispenseProcessor. Rollback du lieu");
                     }
-
-                    if (!this.expMestProcessor.Run(dispense, expMest, loginname, username))
+                    if (!expMestProcessor.Run(dispense, expMest, loginName, userName))
                     {
                         throw new Exception("expMestProcessor. Rollback du lieu");
                     }
-
-                    if (!this.expMestMaterialProcesor.Run(expMest, ref expMestMaterials, ref sqls, ref sqlParams))
+                    if (!expMestMaterialProcesor.Run(expMest, ref expMestMaterials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMaterialProcesor. Rollback du lieu");
                     }
-
-                    if (!this.expMestMedicineProcessor.Run(expMest, ref expMestMedicines, ref sqls, ref sqlParams))
+                    if (!expMestMedicineProcessor.Run(expMest, ref expMestMedicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMedicineProcessor. Rollback du lieu");
                     }
-
-                    if (!this.impMestProcessor.Run(dispense, impMest, loginname, username, ref medicine, ref sqls))
+                    if (!impMestProcessor.Run(dispense, imppMest, loginName, userName, ref medicine, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Rollback du lieu");
                     }
-
-                    if (!this.medicineMaterialProcessor.Run(medicine, expMestMaterials))
+                    if (!medicineMaterialProcessor.Run(medicine, expMestMaterials))
                     {
                         throw new Exception("medicineMaterialProcessor. Rollback du lieu");
                     }
-
-                    if (!this.medicineMedicineProcessor.Run(medicine, expMestMedicines))
+                    if (!medicineMedicineProcessor.Run(medicine, expMestMedicines))
                     {
                         throw new Exception("medicineMedicineProcessor. Rollback du lieu");
                     }
-
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-
-                    this.ParseResult(ref resultData, dispense, expMest, impMest);
-
-                    new EventLogGenerator(EventLog.Enum.HisDispense_XacNhanPhieuBaoChe).DispenseCode(dispense.DISPENSE_CODE).ExpMestCode(expMest.EXP_MEST_CODE).ImpMestCode(impMest.IMP_MEST_CODE).Run();
-
+                    ParseResult(ref resultData, dispense, expMest, imppMest);
+                    new EventLogGenerator(EventLog.Enum.HisDispense_XacNhanPhieuBaoChe).DispenseCode(dispense.DISPENSE_CODE).ExpMestCode(expMest.EXP_MEST_CODE).ImpMestCode(imppMest.IMP_MEST_CODE)
+                        .Run();
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
-                this.Rollback();
+                LogSystem.Error(ex);
+                base.param.HasException = true;
+                Rollback();
                 resultData = null;
                 result = false;
             }

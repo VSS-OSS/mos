@@ -260,170 +260,161 @@ namespace MOS.MANAGER.HisExpMest.Common.Auto
         {
             try
             {
-                string sqlExpMest = "SELECT * FROM HIS_EXP_MEST WHERE TDL_SERVICE_REQ_CODE IS NOT NULL AND BILL_ID IS NOT NULL AND EXP_MEST_TYPE_ID = :PARAM1 AND CREATE_TIME BETWEEN :PARAM2 AND :PARAM3 AND (IS_SENT_SOLD_QTY_ERX IS NULL OR IS_SENT_SOLD_QTY_ERX  <> 1) AND (IS_DELETE IS NULL OR IS_DELETE <> 1) AND (IS_ACTIVE IS NOT NULL AND IS_ACTIVE = 1) AND EXP_MEST_STT_ID  = :PARAM4";
-                long dateFrom = Convert.ToInt64(DateTime.Now.AddDays(-HisServiceReqCFG.INTEGRATE_SYSTEM_DAY_NUM_SYNC).ToString("yyyyMMdd") + "000000");
-                long dateTo = Convert.ToInt64(DateTime.Now.ToString("yyyyMMdd") + "235959");
-                List<HIS_EXP_MEST> lstExpMest = MANAGER.Base.DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST>(sqlExpMest, IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__BAN, dateFrom, dateTo, IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__DONE);
-                if (!IsNotNullOrEmpty(lstExpMest))
+                string sql = "SELECT * FROM HIS_EXP_MEST WHERE TDL_SERVICE_REQ_CODE IS NOT NULL AND BILL_ID IS NOT NULL AND EXP_MEST_TYPE_ID = :PARAM1 AND CREATE_TIME BETWEEN :PARAM2 AND :PARAM3 AND (IS_SENT_SOLD_QTY_ERX IS NULL OR IS_SENT_SOLD_QTY_ERX  <> 1) AND (IS_DELETE IS NULL OR IS_DELETE <> 1) AND (IS_ACTIVE IS NOT NULL AND IS_ACTIVE = 1) AND EXP_MEST_STT_ID  = :PARAM4";
+                long num = Convert.ToInt64(DateTime.Now.AddDays(-HisServiceReqCFG.INTEGRATE_SYSTEM_DAY_NUM_SYNC).ToString("yyyyMMdd") + "000000");
+                long num2 = Convert.ToInt64(DateTime.Now.ToString("yyyyMMdd") + "235959");
+                List<HIS_EXP_MEST> sql2 = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST>(sql, new object[4] { 8L, num, num2, 5L });
+                if (!IsNotNullOrEmpty(sql2))
                 {
                     return;
                 }
-                List<long> lstBillId = lstExpMest.Where(o => o.BILL_ID.HasValue).Select(o => o.BILL_ID.Value).Distinct().ToList();
-                if (!IsNotNullOrEmpty(lstBillId))
+                List<long> list = (from o in sql2
+                    where o.BILL_ID.HasValue
+                    select o.BILL_ID.Value).Distinct().ToList();
+                if (!IsNotNullOrEmpty(list))
                 {
                     return;
                 }
-                StringBuilder sbSqlTransaction = new StringBuilder("SELECT * ");
-                sbSqlTransaction.Append("FROM HIS_TRANSACTION ");
-                sbSqlTransaction.Append("WHERE 1 = 1 ");
-                sbSqlTransaction.AppendFormat("AND TRANSACTION_TYPE_ID = {0} ", IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT);
-                sbSqlTransaction.Append("AND (IS_CANCEL IS NULL OR IS_CANCEL <> 1) ");
-                sbSqlTransaction.Append("AND (IS_DELETE IS NULL OR IS_DELETE <> 1) ");
-                sbSqlTransaction.Append("AND (IS_ACTIVE IS NOT NULL AND IS_ACTIVE = 1) ");
-                sbSqlTransaction.Append("AND INVOICE_CODE IS NOT NULL ");
-                sbSqlTransaction.Append("AND INVOICE_SYS IS NOT NULL ");
-                sbSqlTransaction.Append(" AND %IN_CLAUSE% ");
-                string sbSqlTransactionExtand = DAOWorker.SqlDAO.AddInClause(lstBillId, sbSqlTransaction.ToString(), "ID");
-
-                List<HIS_TRANSACTION> lstTransaction = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION>(sbSqlTransactionExtand.ToString(), string.Join(", ", lstBillId));
-                if (!IsNotNullOrEmpty(lstTransaction))
+                StringBuilder stringBuilder = new StringBuilder("SELECT * ");
+                stringBuilder.Append("FROM HIS_TRANSACTION ");
+                stringBuilder.Append("WHERE 1 = 1 ");
+                stringBuilder.AppendFormat("AND TRANSACTION_TYPE_ID = {0} ", 3L);
+                stringBuilder.Append("AND (IS_CANCEL IS NULL OR IS_CANCEL <> 1) ");
+                stringBuilder.Append("AND (IS_DELETE IS NULL OR IS_DELETE <> 1) ");
+                stringBuilder.Append("AND (IS_ACTIVE IS NOT NULL AND IS_ACTIVE = 1) ");
+                stringBuilder.Append("AND INVOICE_CODE IS NOT NULL ");
+                stringBuilder.Append("AND INVOICE_SYS IS NOT NULL ");
+                stringBuilder.Append(" AND %IN_CLAUSE% ");
+                string text = DAOWorker.SqlDAO.AddInClause(list, stringBuilder.ToString(), "ID");
+                List<HIS_TRANSACTION> sql3 = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION>(text.ToString(), new object[0]);
+                if (!IsNotNullOrEmpty(sql3))
                 {
                     return;
                 }
-                List<string> lstServiceReqCode = lstExpMest.Select(o => o.TDL_SERVICE_REQ_CODE).Distinct().ToList();
-                HisServiceReqFilterQuery sereFilter = new HisServiceReqFilterQuery();
-                sereFilter.SERVICE_REQ_CODES = lstServiceReqCode;
-                List<HIS_SERVICE_REQ> lstServiceReq = new HisServiceReqGet().Get(sereFilter);
-                if (!IsNotNullOrEmpty(lstServiceReq))
+                List<string> sERVICE_REQ_CODES = sql2.Select((HIS_EXP_MEST o) => o.TDL_SERVICE_REQ_CODE).Distinct().ToList();
+                HisServiceReqFilterQuery hisServiceReqFilterQuery = new HisServiceReqFilterQuery();
+                hisServiceReqFilterQuery.SERVICE_REQ_CODES = sERVICE_REQ_CODES;
+                List<HIS_SERVICE_REQ> list2 = new HisServiceReqGet().Get(hisServiceReqFilterQuery);
+                if (!IsNotNullOrEmpty(list2))
                 {
                     return;
                 }
-
-                List<HIS_SERVICE_REQ_METY> lstServiceReqMety = new HisServiceReqMetyGet().GetByServiceReqIds(lstServiceReq.Select(o => o.ID).ToList());
-
-                foreach (var branch in Config.HisBranchCFG.DATA)
+                List<HIS_SERVICE_REQ_METY> byServiceReqIds = new HisServiceReqMetyGet().GetByServiceReqIds(list2.Select((HIS_SERVICE_REQ o) => o.ID).ToList());
+                foreach (HIS_BRANCH branch in HisBranchCFG.DATA)
                 {
-                    string erx_config = Config.HisExpMestCFG.ErxConfig(branch.ID);
-                    string erxClientAppConfig = Config.HisExpMestCFG.ErxClientAppConfig(branch.ID);
-
-                    List<string> erxConfigs = new List<string>();
-                    if (string.IsNullOrEmpty(erx_config))
+                    string text2 = HisExpMestCFG.ErxConfig(branch.ID);
+                    string text3 = HisExpMestCFG.ErxClientAppConfig(branch.ID);
+                    List<string> list3 = new List<string>();
+                    if (string.IsNullOrEmpty(text2))
                     {
                         LogSystem.Warn("Lỗi cấu hình hệ thống HIS.Desktop.Plugins.InterconnectionPrescription.SysConfig");
-                        return;
+                        break;
                     }
-                    else
+                    list3 = text2.Split('|').ToList();
+                    if (list3.Count != 3 || string.IsNullOrEmpty(list3[0]) || string.IsNullOrEmpty(list3[1]) || string.IsNullOrEmpty(list3[2]))
                     {
-                        erxConfigs = erx_config.Split('|').ToList();
-                        if (erxConfigs.Count != 3 || string.IsNullOrEmpty(erxConfigs[0]) || string.IsNullOrEmpty(erxConfigs[1]) || string.IsNullOrEmpty(erxConfigs[2]))
-                        {
-                            LogSystem.Warn("Lỗi cấu hình hệ thống HIS.Desktop.Plugins.InterconnectionPrescription.SysConfig");
-                            return;
-                        }
+                        LogSystem.Warn("Lỗi cấu hình hệ thống HIS.Desktop.Plugins.InterconnectionPrescription.SysConfig");
+                        break;
                     }
-
-                    List<string> erxClientAppConfigs = new List<string>();
-                    if (string.IsNullOrEmpty(erxClientAppConfig))
+                    List<string> list4 = new List<string>();
+                    if (string.IsNullOrEmpty(text3))
                     {
                         LogSystem.Warn("Lỗi cấu hình hệ thống HIS.Desktop.Plugins.InterconnectionPrescription.ClientAppConfig");
-                        return;
+                        break;
                     }
-                    else
+                    list4 = text3.Split('|').ToList();
+                    if (list4.Count != 7 || string.IsNullOrEmpty(list4[0]) || string.IsNullOrEmpty(list4[1]) || string.IsNullOrEmpty(list4[2]) || string.IsNullOrEmpty(list4[3]) || string.IsNullOrEmpty(list4[4]) || string.IsNullOrEmpty(list4[5]) || string.IsNullOrEmpty(list4[6]))
                     {
-                        erxClientAppConfigs = erxClientAppConfig.Split('|').ToList();
-                        if (erxClientAppConfigs.Count != 7 || string.IsNullOrEmpty(erxClientAppConfigs[0]) || string.IsNullOrEmpty(erxClientAppConfigs[1]) || string.IsNullOrEmpty(erxClientAppConfigs[2]) || string.IsNullOrEmpty(erxClientAppConfigs[3]) || string.IsNullOrEmpty(erxClientAppConfigs[4]) || string.IsNullOrEmpty(erxClientAppConfigs[5]) || string.IsNullOrEmpty(erxClientAppConfigs[6]))
-                        {
-                            LogSystem.Warn("Lỗi cấu hình hệ thống HIS.Desktop.Plugins.InterconnectionPrescription.ClientAppConfig");
-                            return;
-                        }
+                        LogSystem.Warn("Lỗi cấu hình hệ thống HIS.Desktop.Plugins.InterconnectionPrescription.ClientAppConfig");
+                        break;
                     }
-
-                    if (String.IsNullOrWhiteSpace(branch.HEIN_MEDI_ORG_CODE))
+                    if (string.IsNullOrWhiteSpace(branch.HEIN_MEDI_ORG_CODE))
+                    {
                         continue;
-
-                    var listDepartment = Config.HisDepartmentCFG.DATA.Where(o => o.BRANCH_ID == branch.ID).ToList();
+                    }
+                    List<HIS_DEPARTMENT> listDepartment = HisDepartmentCFG.DATA.Where((HIS_DEPARTMENT o) => o.BRANCH_ID == branch.ID).ToList();
                     if (!IsNotNullOrEmpty(listDepartment))
+                    {
                         continue;
-
-                    List<HIS_EXP_MEST> lstExpMestReqDepartment = lstExpMest.Where(o => listDepartment.Select(s => s.ID).Contains(o.REQ_DEPARTMENT_ID)).ToList();
+                    }
+                    List<HIS_EXP_MEST> lstExpMestReqDepartment = sql2.Where((HIS_EXP_MEST o) => listDepartment.Select((HIS_DEPARTMENT s) => s.ID).Contains(o.REQ_DEPARTMENT_ID)).ToList();
                     if (!IsNotNullOrEmpty(lstExpMestReqDepartment))
                     {
                         continue;
                     }
-
-                    List<HIS_TRANSACTION> lstTransactionExp = lstTransaction.Where(o => lstExpMestReqDepartment.Select(s => s.BILL_ID.Value).Contains(o.ID)).ToList();
-                    if (!IsNotNullOrEmpty(lstTransactionExp))
+                    List<HIS_TRANSACTION> list5 = sql3.Where((HIS_TRANSACTION o) => lstExpMestReqDepartment.Select((HIS_EXP_MEST s) => s.BILL_ID.Value).Contains(o.ID)).ToList();
+                    if (!IsNotNullOrEmpty(list5))
                     {
                         continue;
                     }
-
-                    List<HIS_SERVICE_REQ> lstServiceReqExp = lstServiceReq.Where(o => lstExpMestReqDepartment.Select(s => s.TDL_SERVICE_REQ_CODE).Contains(o.SERVICE_REQ_CODE)).ToList();
+                    List<HIS_SERVICE_REQ> lstServiceReqExp = list2.Where((HIS_SERVICE_REQ o) => lstExpMestReqDepartment.Select((HIS_EXP_MEST s) => s.TDL_SERVICE_REQ_CODE).Contains(o.SERVICE_REQ_CODE)).ToList();
                     if (!IsNotNullOrEmpty(lstServiceReqExp))
                     {
                         continue;
                     }
-
-                    List<HIS_SERVICE_REQ_METY> lstServiceReqMetyExp = lstServiceReqMety.Where(o => lstServiceReqExp.Select(s => s.ID).Contains(o.SERVICE_REQ_ID)).ToList();
-                    if (!IsNotNullOrEmpty(lstServiceReqMetyExp))
+                    List<HIS_SERVICE_REQ_METY> list6 = byServiceReqIds.Where((HIS_SERVICE_REQ_METY o) => lstServiceReqExp.Select((HIS_SERVICE_REQ s) => s.ID).Contains(o.SERVICE_REQ_ID)).ToList();
+                    if (!IsNotNullOrEmpty(list6))
                     {
                         continue;
                     }
-                    DataInput sendData = new DataInput();
-                    sendData.Url = erxConfigs[0];
-                    sendData.UrlQuantitySold = erxClientAppConfigs[0];
-                    sendData.Loginname = erxConfigs[1];
-                    sendData.Password = erxConfigs[2];
-                    sendData.HospitalLoginname = erxConfigs[1];
-                    sendData.HospitalPassword = erxConfigs[2];
-                    sendData.MediOrgCode = branch.HEIN_MEDI_ORG_CODE;
-                    sendData.AppName = erxClientAppConfigs[2];
-                    sendData.AppKey = erxClientAppConfigs[1];
-                    sendData.MaCoSoCungUng = erxClientAppConfigs[3];
-                    sendData.TenCoSoCungUng = erxClientAppConfigs[4];
-                    sendData.SDTCoSoCungUng = erxClientAppConfigs[5];
-                    sendData.DiaChiCoSoCungUng = erxClientAppConfigs[6];
-
-                    sendData.ListExpMest = lstExpMestReqDepartment;
-                    sendData.ListTransaction = lstTransactionExp;
-                    sendData.ListServiceReq = lstServiceReqExp;
-                    sendData.ListReqMety = lstServiceReqMetyExp;
-                    sendData.ListMedicineType = Config.HisMedicineTypeCFG.DATA;
-                    sendData.ListEmplyee = Config.HisEmployeeCFG.DATA;
-                    
-                    var dataResult = new HIS.ERXConnect.ERXConnectProcessor().SendQuantitySold(sendData);
-
+                    DataInput dataInput = new DataInput();
+                    dataInput.Url = list3[0];
+                    dataInput.UrlQuantitySold = list4[0];
+                    dataInput.Loginname = list3[1];
+                    dataInput.Password = list3[2];
+                    dataInput.HospitalLoginname = list3[1];
+                    dataInput.HospitalPassword = list3[2];
+                    dataInput.MediOrgCode = branch.HEIN_MEDI_ORG_CODE;
+                    dataInput.AppName = list4[2];
+                    dataInput.AppKey = list4[1];
+                    dataInput.MaCoSoCungUng = list4[3];
+                    dataInput.TenCoSoCungUng = list4[4];
+                    dataInput.SDTCoSoCungUng = list4[5];
+                    dataInput.DiaChiCoSoCungUng = list4[6];
+                    dataInput.ListExpMest = lstExpMestReqDepartment;
+                    dataInput.ListTransaction = list5;
+                    dataInput.ListServiceReq = lstServiceReqExp;
+                    dataInput.ListReqMety = list6;
+                    dataInput.ListMedicineType = HisMedicineTypeCFG.DATA;
+                    dataInput.ListEmplyee = HisEmployeeCFG.DATA;
+                    DataResult dataResult = new ERXConnectProcessor().SendQuantitySold(dataInput);
                     if (dataResult != null && dataResult.Datas != null && dataResult.Datas.Count > 0)
                     {
-                        var groupByExpMestCode = dataResult.Datas.GroupBy(o => o.ExpMestCode);
-                        foreach (var data in groupByExpMestCode)
+                        IEnumerable<IGrouping<string, PrescriptionResult>> enumerable = from o in dataResult.Datas
+                            group o by o.ExpMestCode;
+                        foreach (IGrouping<string, PrescriptionResult> data in enumerable)
                         {
-                            var exp = lstExpMestReqDepartment.FirstOrDefault(o => o.EXP_MEST_CODE == data.Key);
-                            if (exp != null)
+                            HIS_EXP_MEST hIS_EXP_MEST = lstExpMestReqDepartment.FirstOrDefault((HIS_EXP_MEST o) => o.EXP_MEST_CODE == data.Key);
+                            if (hIS_EXP_MEST != null && IsNotNullOrEmpty(data.ToList()))
                             {
-                                if (IsNotNullOrEmpty(data.ToList()))
+                                if (!data.ToList().Exists((PrescriptionResult o) => !o.Success))
                                 {
-                                    if (!data.ToList().Exists(o => o.Success == false))
+                                    updateData.Add(new HIS_EXP_MEST
                                     {
-                                        updateData.Add(new HIS_EXP_MEST() { ID = exp.ID, IS_SENT_SOLD_QTY_ERX = 1 });
-                                    }
-                                    else
+                                        ID = hIS_EXP_MEST.ID,
+                                        IS_SENT_SOLD_QTY_ERX = (short)1
+                                    });
+                                }
+                                else
+                                {
+                                    updateData.Add(new HIS_EXP_MEST
                                     {
-                                        updateData.Add(new HIS_EXP_MEST() { ID = exp.ID, IS_SENT_SOLD_QTY_ERX = 2 });
-                                    }
+                                        ID = hIS_EXP_MEST.ID,
+                                        IS_SENT_SOLD_QTY_ERX = (short)2
+                                    });
                                 }
                             }
                         }
                     }
-
                     if (dataResult != null && dataResult.Messages != null && dataResult.Messages.Count > 0)
                     {
-                        Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData("___ProcessSendQuantitySoldToErx__ErrorMessage:", dataResult.Messages));
+                        LogSystem.Debug(LogUtil.TraceData("___ProcessSendQuantitySoldToErx__ErrorMessage:", dataResult.Messages));
                     }
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex);
             }
         }
 

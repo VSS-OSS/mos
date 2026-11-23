@@ -2460,4 +2460,7 @@
   <data name="HisTreatment_BoDuyetDuDieuKienRaVien" xml:space="preserve">
     <value>Bỏ duyệt đủ điều kiện ra viện. %TREATMENT_CODE%.</value>
   </data>
+  <data name="HisBedLog_XacNhanChuyenGiuong" xml:space="preserve">
+    <value>Xác nhận chuyển giường. %TREATMENT_CODE%. Giường: {0} ==&gt; {1}</value>
+  </data>
 </root>

@@ -12,6 +12,21 @@ using MOS.SDO;
 using AutoMapper;
 using MOS.MANAGER.Config;
 using MOS.MANAGER.HisHeinApproval;
+using Inventec.Common.DateTime;
+using MOS.DynamicDTO;
+using MOS.LibraryMessage;
+using MOS.MANAGER.HisExpMestMedicine;
+using MOS.MANAGER.HisMaterialType;
+using MOS.MANAGER.HisMedicineType;
+using MOS.MANAGER.HisPtttGroup;
+using MOS.MANAGER.HisRecordInspectionImp;
+using MOS.MANAGER.HisSereServ;
+using MOS.MANAGER.HisServiceReqMety;
+using MOS.MANAGER.HisTreatment.Get;
+using MOS.TDO;
+using MOS.UTILITY;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace MOS.MANAGER.HisTreatment
 {

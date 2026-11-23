@@ -7,6 +7,7 @@ using MOS.MANAGER.CongMuaSam;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
+using MOS.MANAGER.HisImpMestMaterial;
 
 namespace MOS.MANAGER.HisMaterial
 {
@@ -215,28 +216,36 @@ namespace MOS.MANAGER.HisMaterial
         [Logger]
         public ApiResultObject<HIS_MATERIAL> Update(HIS_MATERIAL data)
         {
-            ApiResultObject<HIS_MATERIAL> result = new ApiResultObject<HIS_MATERIAL>(null);
-
+            ApiResultObject<HIS_MATERIAL> apiResultObject = new ApiResultObject<HIS_MATERIAL>(null);
             try
             {
-                bool valid = true;
-                valid = valid && IsNotNull(param);
-                valid = valid && IsNotNull(data);
-                valid = valid && new CongMuaSamCheck(param).CheckEditMaterialLot(data.ID);
-                HIS_MATERIAL resultData = null;
-                if (valid && new HisMaterialUpdate(param).Update(data))
+                bool flag = true && IsNotNull(base.param) && IsNotNull(data) && new CongMuaSamCheck(base.param).CheckEditMaterialLot(data.ID);
+                HIS_MATERIAL data2 = null;
+                if (flag)
                 {
-                    resultData = data;
+                    HisMaterialUpdate hisMaterialUpdate = new HisMaterialUpdate(base.param);
+                    if (hisMaterialUpdate.Update(data))
+                    {
+                        HisImpMestMaterialSyncPrice hisImpMestMaterialSyncPrice = new HisImpMestMaterialSyncPrice(base.param);
+                        if (hisImpMestMaterialSyncPrice.Run(data))
+                        {
+                            data2 = data;
+                        }
+                        else
+                        {
+                            hisImpMestMaterialSyncPrice.RollbackData();
+                            hisMaterialUpdate.RollbackData();
+                        }
+                    }
                 }
-                result = this.PackSingleResult(resultData);
+                apiResultObject = PackSingleResult(data2);
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
             }
-
-            return result;
+            return apiResultObject;
         }
 
         [Logger]

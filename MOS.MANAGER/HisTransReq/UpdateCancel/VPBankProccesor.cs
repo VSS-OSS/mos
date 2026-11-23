@@ -60,49 +60,66 @@ namespace MOS.MANAGER.HisTransReq.UpdateCancel
         internal bool Run(HIS_TRANS_REQ data)
         {
             bool result = true;
-            QrPaymentVPBankUpdateTransactionTDO createOrderTdo = null;
-            bool calledBank = false;
+            QrPaymentVPBankUpdateTransactionTDO qrPaymentVPBankUpdateTransactionTDO = null;
+            bool flag = false;
             try
             {
-                HisTransReqCFG.VPBankConfigInfo config = HisTransReqCFG.CONFIG_VPB_INFO;
-                if (config == null)
+                HisTransReqCFG.VPBankConfigInfo vPBankConfigInfo = HisTransReqCFG.CONFIG_VPB_INFO;
+                V_HIS_ROOM v_HIS_ROOM = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == data.REQUEST_ROOM_ID);
+                if (vPBankConfigInfo == null && (v_HIS_ROOM == null || string.IsNullOrWhiteSpace(v_HIS_ROOM.QR_CONFIG_JSON)))
                 {
-                    Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
-                    this.LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, HEADLINE + ": chưa cấu hình tài khoản VPBank (cấu hình hệ thống HIS.Desktop.Plugins.PaymentQrCode.VPBInfo)"));
+                    LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
+                    LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, "Hủy mã QR VPBank (tiến trình nền sau khi hủy yêu cầu thanh toán) thất bại: chưa cấu hình tài khoản VPBank (cấu hình hệ thống HIS.Desktop.Plugins.PaymentQrCode.VPBInfo hoặc thông tin QR của phòng tạo yêu cầu)"));
                     return false;
                 }
-
+                if (v_HIS_ROOM != null && !string.IsNullOrWhiteSpace(v_HIS_ROOM.QR_CONFIG_JSON))
+                {
+                    QR_CONFIG_SDO qR_CONFIG_SDO = JsonConvert.DeserializeObject<QR_CONFIG_SDO>(v_HIS_ROOM.QR_CONFIG_JSON);
+                    if (qR_CONFIG_SDO != null && !string.IsNullOrWhiteSpace(qR_CONFIG_SDO.VALUE))
+                    {
+                        vPBankConfigInfo = JsonConvert.DeserializeObject<HisTransReqCFG.VPBankConfigInfo>(qR_CONFIG_SDO.VALUE);
+                    }
+                }
+                if (vPBankConfigInfo == null || string.IsNullOrWhiteSpace(vPBankConfigInfo.type) || (string.IsNullOrWhiteSpace(data.TERMINAL_ID) && string.IsNullOrWhiteSpace(vPBankConfigInfo.terminalId)))
+                {
+                    LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng VPBank (type/terminalId) khi hủy QR");
+                    LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, "Hủy mã QR VPBank (tiến trình nền sau khi hủy yêu cầu thanh toán) thất bại: cấu hình tài khoản VPBank thiếu type/terminalId"));
+                    return false;
+                }
                 if (!VPBankClient.IsConfigured(BankUtil.VPBankUrlUpdateTransaction))
                 {
-                    Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình kết nối ngân hàng");
-                    this.LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, HEADLINE + ": thiếu cấu hình kết nối VPBank trên máy chủ HIS (khóa MOS.MANAGER.VPBank.UrlUpdateTransaction, UrlGetToken, AuthorizationBasic, PartnerPrivateKeyPath, PublicKeyPath trong Web.config)"));
+                    LogSystem.Error("Thiếu thông tin cấu hình kết nối ngân hàng");
+                    LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, "Hủy mã QR VPBank (tiến trình nền sau khi hủy yêu cầu thanh toán) thất bại: thiếu cấu hình kết nối VPBank trên máy chủ HIS (khóa MOS.MANAGER.VPBank.UrlUpdateTransaction, UrlGetToken, AuthorizationBasic, PartnerPrivateKeyPath, PublicKeyPath trong Web.config)"));
                     return false;
                 }
-
                 string responseData = "";
-                createOrderTdo = MakeData(data, config);
+                qrPaymentVPBankUpdateTransactionTDO = MakeData(data, vPBankConfigInfo);
                 QrPaymentVPBankUpdateTransactionResultTDO orderResult = null;
-                calledBank = true;
-                if (!this.CreateOrder(createOrderTdo, ref orderResult, ref responseData))
+                flag = true;
+                if (!CreateOrder(qrPaymentVPBankUpdateTransactionTDO, ref orderResult, ref responseData))
                 {
                     throw new Exception("Gọi ngân hàng VPBank hủy mã qr thất bại.");
                 }
-                calledBank = false;
-                HIS_TRANS_REQ updateTransReq = this.MakeTransReq(data, responseData);
-                HisTransReqUpdate hisTransReqUpdate = new HisTransReqUpdate(param);
-                if (!hisTransReqUpdate.Update(updateTransReq))
+                flag = false;
+                HIS_TRANS_REQ data2 = MakeTransReq(data, responseData);
+                HisTransReqUpdate hisTransReqUpdate = new HisTransReqUpdate(base.param);
+                if (!hisTransReqUpdate.Update(data2))
                 {
                     throw new Exception("Cap nhat thong tin HisTransReq that bai.");
                 }
             }
             catch (Exception ex)
             {
-                param.HasException = true;
-                this.Rollback();
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                if (!this.errorLogged && calledBank)
+                base.param.HasException = true;
+                Rollback();
+                LogSystem.Error(ex);
+                if (!errorLogged && ex is JsonException)
                 {
-                    this.LogError(data, IntegrationErrorMessage.FromException(ex, PARTNER, null, HEADLINE));
+                    LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, "Hủy mã QR VPBank (tiến trình nền sau khi hủy yêu cầu thanh toán) thất bại: thông tin QR cấu hình tại phòng tạo yêu cầu thanh toán không đúng định dạng (" + ex.Message + ")"));
+                }
+                else if (!errorLogged & flag)
+                {
+                    LogError(data, IntegrationErrorMessage.FromException(ex, PARTNER, null, "Hủy mã QR VPBank (tiến trình nền sau khi hủy yêu cầu thanh toán) thất bại"));
                 }
                 result = false;
             }

@@ -4,6 +4,7 @@ using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
 using System;
 using System.Collections.Generic;
+using MOS.MANAGER.Config;
 
 namespace MOS.MANAGER.HisMediOrg
 {

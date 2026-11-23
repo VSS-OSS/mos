@@ -21,6 +21,7 @@ using MOS.MANAGER.EventLogUtil;
 using MOS.UTILITY;
 using MOS.MANAGER.HisSereServ.Update;
 using MOS.MANAGER.HisNumOrderIssue;
+using MOS.MANAGER.HisTreatment.Update.Emergency;
 
 namespace MOS.MANAGER.HisServiceReq.Exam.Change
 {
@@ -35,6 +36,7 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Change
         private HisSereServUpdateHein hisSereServUpdateHein;
         private HisSereServUpdate hisSereServUpdate;
         private HisDepartmentTranUpdate hisDepartmentTranUpdate;
+        private bool isEmergencyExamPatientType;
 
         internal HisServiceReqExamChange()
             : base()
@@ -95,6 +97,7 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Change
                     List<HIS_SERE_SERV> allSereServs = new HisSereServGet().GetByTreatmentId(currentServiceReq.TREATMENT_ID);
                     HIS_SERE_SERV currentSereServ = allSereServs != null ? allSereServs.Where(o => o.SERVICE_REQ_ID == currentServiceReq.ID && o.IS_NO_EXECUTE != Constant.IS_TRUE).FirstOrDefault() : null;
                     List<HIS_PATIENT_TYPE_ALTER> patientTypeAlters = new HisPatientTypeAlterGet().GetByTreatmentId(currentServiceReq.TREATMENT_ID);
+                    this.ApplyEmergencyExamPatientType(data, currentServiceReq, patientTypeAlters);
 
                     HIS_SERVICE_REQ newSr = this.MakeNewServiceReq(treatment, data, currentServiceReq, workPlace);
 
@@ -548,7 +551,8 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Change
             List<long> toReloadPriceSereServIds = existSereServToCalcPrices != null ? existSereServToCalcPrices.Select(o => o.ID).ToList() : null;
 
             // Neu nguoi dung ko gui len doi tuongphu thu thi tu dong set lai doi tuong phu thu va doi tuong thanh toan
-            if (!data.PrimaryPatientTypeId.HasValue)
+            // (tru cong kham chinh cua ho so da chuyen dien Noi tru tai Cap cuu: tu set se dua cong kham ve BHYT + phu thu)
+            if (!data.PrimaryPatientTypeId.HasValue && !this.isEmergencyExamPatientType)
             {
                 SereServPriceUtil.SetPrimaryPatientTypeId(alls, newSereServ, usingPta, treatment);
             }
@@ -556,6 +560,32 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Change
             SereServPriceUtil.ReloadPrice(param, treatment, existSereServToCalcPrices, newSereServ, toReloadPriceSereServIds);
 
             return newSereServ;
+        }
+
+        /// <summary>
+        /// Ho so da chuyen dien Noi tru theo quy tac luu Cap cuu (viec 59380): cong kham chinh giu doi tuong thanh toan
+        /// theo cau hinh MOS.HIS_TREATMENT.EMERGENCY_EXAM_PATIENT_TYPE_CODE, BHYT khong chi tra cong kham
+        /// du nguoi dung chon doi tuong nao khi sua cong kham. Phu thu trung doi tuong nay thi bo.
+        /// </summary>
+        private void ApplyEmergencyExamPatientType(HisServiceReqExamChangeSDO data, HIS_SERVICE_REQ currentServiceReq, List<HIS_PATIENT_TYPE_ALTER> ptas)
+        {
+            HIS_PATIENT_TYPE examPatientType = EmergencyInPatientUtil.GetForcedExamPatientType(currentServiceReq.IS_MAIN_EXAM == Constant.IS_TRUE, ptas);
+            if (examPatientType == null)
+            {
+                return;
+            }
+
+            this.isEmergencyExamPatientType = true;
+            if (data.PatientTypeId != examPatientType.ID)
+            {
+                LogSystem.Info("Ho so da chuyen dien Noi tru tai Cap cuu, cong kham chinh giu doi tuong thanh toan theo cau hinh."
+                    + " TreatmentId=" + currentServiceReq.TREATMENT_ID + ", DoiTuongNguoiDungChon=" + data.PatientTypeId + ", DoiTuongApDung=" + examPatientType.ID);
+                data.PatientTypeId = examPatientType.ID;
+            }
+            if (data.PrimaryPatientTypeId == examPatientType.ID)
+            {
+                data.PrimaryPatientTypeId = null;
+            }
         }
 
         /// <summary>

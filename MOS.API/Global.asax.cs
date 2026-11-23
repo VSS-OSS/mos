@@ -14,6 +14,7 @@ namespace MOS.API
     // Note: For instructions on enabling IIS6 or IIS7 classic mode, 
     // visit http://go.microsoft.com/?LinkId=9394801
 
+    // 22/11/2026: dong ghi chu de thu cong cu nang cap (tao ban MOS.API.dll moi), bo di cung duoc
     public class WebApiApplication : System.Web.HttpApplication
     {
         protected void Application_Start()

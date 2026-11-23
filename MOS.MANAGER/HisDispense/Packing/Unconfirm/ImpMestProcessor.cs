@@ -12,6 +12,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
 {
@@ -38,23 +40,26 @@ namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
             this.hisMaterialUpdate = new HisMaterialUpdate(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                this.CheckExistsImpExpMest(impMest, impMestMaterial);
-                this.ProcessHisImpMest(impMest);
-                this.ProcessHisMaterial(impMestMaterial);
-                this.ProcessHisMaterialBean(impMestMaterial, ref sqls);
-                result = true;
+                if (sqlParams == null)
+                {
+                    sqlParams = new Dictionary<string, object>();
+                }
+                CheckExistsImpExpMest(impMest, impMestMaterial);
+                ProcessHisImpMest(impMest);
+                ProcessHisMaterial(impMestMaterial);
+                ProcessHisMaterialBean(impMestMaterial, ref sqls, sqlParams);
+                return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = false;
+                LogSystem.Error(ex);
+                return false;
             }
-            return result;
         }
 
         private void ProcessHisImpMest(HIS_IMP_MEST impMest)
@@ -87,10 +92,10 @@ namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
             }
         }
 
-        private void ProcessHisMaterialBean(HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls)
+        private void ProcessHisMaterialBean(HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            string sqlDelete = String.Format("DELETE HIS_MATERIAL_BEAN WHERE MATERIAL_ID = {0}", impMestMaterial.MATERIAL_ID);
-            sqls.Add(sqlDelete);
+            string item = "DELETE HIS_MATERIAL_BEAN WHERE MATERIAL_ID = :" + SqlBind.AddP(sqlParams, impMestMaterial.MATERIAL_ID);
+            sqls.Add(item);
         }
 
         private void CheckExistsImpExpMest(HIS_IMP_MEST impMest, HIS_IMP_MEST_MATERIAL impMestMaterial)

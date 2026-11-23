@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
 {
@@ -25,47 +26,48 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
 
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
                 if (IsNotNull(impMest))
                 {
-                    List<HIS_IMP_MEST_MATERIAL> impMestMaterials = new HisImpMestMaterialGet().GetByImpMestId(impMest.ID);
-                    if (IsNotNullOrEmpty(impMestMaterials))
+                    List<HIS_IMP_MEST_MATERIAL> byImpMestId = new HisImpMestMaterialGet().GetByImpMestId(impMest.ID);
+                    if (IsNotNullOrEmpty(byImpMestId))
                     {
-                        this.ProcessImpMestMaterial(impMest, impMestMaterials, ref sqls);
-
-                        this.ProcessMaterialBean(impMestMaterials, ref sqls);
-
-                        this.ProcessMaterial(impMestMaterials, ref sqls);
+                        ProcessImpMestMaterial(impMest, byImpMestId, ref sqls, ref sqlParams);
+                        ProcessMaterialBean(byImpMestId, ref sqls);
+                        ProcessMaterial(byImpMestId, ref sqls);
                     }
                 }
-                result = true;
+                return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = false;
+                LogSystem.Error(ex);
+                return false;
             }
-            return result;
         }
 
-        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> executeSqls)
+        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> executeSqls, ref Dictionary<string, object> sqlParams)
         {
-            bool valid = true;
-            HisImpMestMaterialCheck checker = new HisImpMestMaterialCheck(param);
-            foreach (var item in impMestMaterials)
+            bool flag = true;
+            HisImpMestMaterialCheck hisImpMestMaterialCheck = new HisImpMestMaterialCheck(base.param);
+            foreach (HIS_IMP_MEST_MATERIAL impMestMaterial in impMestMaterials)
             {
-                valid = valid && checker.IsUnLock(item);
+                flag = flag && hisImpMestMaterialCheck.IsUnLock(impMestMaterial);
             }
-            if (!valid)
+            if (!flag)
             {
                 throw new Exception("Ket thuc nghiep vu.");
             }
-            string deleteImpMestMaterialSql = new StringBuilder().Append("DELETE HIS_IMP_MEST_MATERIAL WHERE IMP_MEST_ID = ").Append(impMest.ID).ToString();
-            executeSqls.Add(deleteImpMestMaterialSql);
+            if (sqlParams == null)
+            {
+                sqlParams = new Dictionary<string, object>();
+            }
+            string item = "DELETE HIS_IMP_MEST_MATERIAL WHERE IMP_MEST_ID = :" + SqlBind.AddP(sqlParams, impMest.ID);
+            executeSqls.Add(item);
         }
 
         private void ProcessMaterialBean(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> executeSqls)

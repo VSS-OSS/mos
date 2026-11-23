@@ -10,6 +10,8 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MOS.LibraryMessage;
+using MOS.MANAGER.HisTreatmentLogging;
 
 namespace MOS.MANAGER.HisTreatment.PayBeforeFinish
 {
@@ -219,25 +221,20 @@ namespace MOS.MANAGER.HisTreatment.PayBeforeFinish
                 {
                     return false;
                 }
-
-                if (treatment == null || treatment.OUT_TIME.HasValue)
+                if (treatment == null || treatment.IS_PAUSE == 1)
                 {
                     return false;
                 }
-
-                //Tinh nang chi ap cho ho so NOI TRU. Khong loc o day thi moi ca kham da thu tien
-                //ma ke them deu bi hoi lai - lam phien phong kham va nam ngoai pham vi yeu cau.
-                if (treatment.TDL_TREATMENT_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNOITRU)
+                if (treatment.TDL_TREATMENT_TYPE_ID != 3)
                 {
                     return false;
                 }
-
-                return this.HasActiveBill(treatment.ID);
+                return HasActiveBill(treatment.ID);
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 return false;
             }
         }

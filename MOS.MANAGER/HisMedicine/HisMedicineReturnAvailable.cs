@@ -8,6 +8,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using AutoMapper;
+using MOS.DAO.Sql;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
+using MOS.MANAGER.HisMedicineBean.Update;
+using MOS.SDO;
 
 namespace MOS.MANAGER.HisMedicine
 {
@@ -135,27 +141,25 @@ namespace MOS.MANAGER.HisMedicine
             bool result = true;
             try
             {
-                List<string> listSql = new List<string>();
+                List<string> list = new List<string>();
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
                 if (IsNotNullOrEmpty(updateActiveBean))
                 {
-                    string sql = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE=1, AMOUNT={0} WHERE ID={1}";
-                    foreach (var item in updateActiveBean)
+                    foreach (HIS_MEDICINE_BEAN item in updateActiveBean)
                     {
-                        listSql.Add(string.Format(sql, item.AMOUNT.ToString("G27", CultureInfo.InvariantCulture), item.ID));
+                        list.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE=1, AMOUNT=:" + SqlBind.AddP(dictionary, item.AMOUNT) + " WHERE ID=:" + SqlBind.AddP(dictionary, item.ID));
                     }
                 }
-
                 if (IsNotNullOrEmpty(updateStockBean))
                 {
-                    string sql = "UPDATE HIS_MEDICINE_BEAN SET MEDI_STOCK_ID=null WHERE ID={0}";
-                    Inventec.Common.Logging.LogSystem.Info("Update bean out stock: "+sql);
-                    foreach (var item in updateStockBean)
+                    string text = "UPDATE HIS_MEDICINE_BEAN SET MEDI_STOCK_ID=null WHERE ID=:";
+                    LogSystem.Info("Update bean out stock: " + text);
+                    foreach (HIS_MEDICINE_BEAN item2 in updateStockBean)
                     {
-                        listSql.Add(string.Format(sql, item.ID));
+                        list.Add(text + SqlBind.AddP(dictionary, item2.ID));
                     }
                 }
-
-                if (!DAOWorker.SqlDAO.Execute(listSql))
+                if (!DAOWorker.SqlDAO.Execute(list, dictionary))
                 {
                     result = false;
                 }
@@ -163,122 +167,122 @@ namespace MOS.MANAGER.HisMedicine
             catch (Exception ex)
             {
                 result = false;
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex);
             }
             return result;
         }
 
         private decimal GetInStockAmount(long medistockId, long medicineId)
         {
-            decimal result = 0;
+            decimal result = 0m;
             try
             {
-                string sql = "SELECT SUM(AMOUNT) FROM HIS_MEDICINE_BEAN WHERE MEDICINE_ID = {0} AND MEDI_STOCK_ID = {1}";
-                sql = string.Format(sql, medicineId, medistockId);
-                var amount = new MOS.DAO.Sql.SqlDAO().GetSqlSingle<Nullable<decimal>>(sql);
-                if (amount.HasValue)
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                string sql = "SELECT SUM(AMOUNT) FROM HIS_MEDICINE_BEAN WHERE MEDICINE_ID = :" + SqlBind.AddP(dictionary, medicineId) + " AND MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, medistockId);
+                decimal? sqlSingle = new SqlDAO().GetSqlSingle<decimal?>(sql, dictionary);
+                if (sqlSingle.HasValue)
                 {
-                    result = amount.Value;
+                    return sqlSingle.Value;
                 }
             }
             catch (Exception ex)
             {
-                result = 0;
-                Inventec.Common.Logging.LogSystem.Info(string.Format("medistockId {0} medicineId {1}", medistockId, medicineId));
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = 0m;
+                LogSystem.Info($"medistockId {medistockId} medicineId {medicineId}");
+                LogSystem.Error(ex);
             }
             return result;
         }
 
         private decimal GetExpAmount(long medistockId, long medicineId)
         {
-            decimal result = 0;
+            decimal result = 0m;
             try
             {
-                string sql = "SELECT SUM(AMOUNT) FROM HIS_EXP_MEST_MEDICINE WHERE MEDICINE_ID = {0} AND TDL_MEDI_STOCK_ID = {1} AND IS_EXPORT = 1";
-                sql = string.Format(sql, medicineId, medistockId);
-                var amount = new MOS.DAO.Sql.SqlDAO().GetSqlSingle<Nullable<decimal>>(sql);
-                if (amount.HasValue)
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                string sql = "SELECT SUM(AMOUNT) FROM HIS_EXP_MEST_MEDICINE WHERE MEDICINE_ID = :" + SqlBind.AddP(dictionary, medicineId) + " AND TDL_MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, medistockId) + " AND IS_EXPORT = 1";
+                decimal? sqlSingle = new SqlDAO().GetSqlSingle<decimal?>(sql, dictionary);
+                if (sqlSingle.HasValue)
                 {
-                    result = amount.Value;
+                    return sqlSingle.Value;
                 }
             }
             catch (Exception ex)
             {
-                result = 0;
-                Inventec.Common.Logging.LogSystem.Info(string.Format("medistockId {0} medicineId {1}", medistockId, medicineId));
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = 0m;
+                LogSystem.Info($"medistockId {medistockId} medicineId {medicineId}");
+                LogSystem.Error(ex);
             }
             return result;
         }
 
         private decimal GetImpAmount(long medistockId, long medicineId)
         {
-            decimal result = 0;
+            decimal result = 0m;
             try
             {
-                string sql = "SELECT SUM(AMOUNT) FROM HIS_IMP_MEST_MEDICINE MEMA WHERE MEDICINE_ID = {0} AND EXISTS (SELECT 1 FROM HIS_IMP_MEST WHERE MEMA.IMP_MEST_ID = ID AND MEDI_STOCK_ID = {1} AND IMP_TIME IS NOT NULL AND IMP_MEST_STT_ID = 5)";
-                sql = string.Format(sql, medicineId, medistockId);
-                var amount = new MOS.DAO.Sql.SqlDAO().GetSqlSingle<Nullable<decimal>>(sql);
-                if (amount.HasValue)
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                string sql = "SELECT SUM(AMOUNT) FROM HIS_IMP_MEST_MEDICINE MEMA WHERE MEDICINE_ID = :" + SqlBind.AddP(dictionary, medicineId) + " AND EXISTS (SELECT 1 FROM HIS_IMP_MEST WHERE MEMA.IMP_MEST_ID = ID AND MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, medistockId) + " AND IMP_TIME IS NOT NULL AND IMP_MEST_STT_ID = 5)";
+                decimal? sqlSingle = new SqlDAO().GetSqlSingle<decimal?>(sql, dictionary);
+                if (sqlSingle.HasValue)
                 {
-                    result = amount.Value;
+                    return sqlSingle.Value;
                 }
             }
             catch (Exception ex)
             {
-                result = 0;
-                Inventec.Common.Logging.LogSystem.Info(string.Format("medistockId {0} medicineId {1}", medistockId, medicineId));
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = 0m;
+                LogSystem.Info($"medistockId {medistockId} medicineId {medicineId}");
+                LogSystem.Error(ex);
             }
             return result;
         }
 
         private bool checkerMedicineByType(CommonParam param, long mediStockId, long medicineTypeId, ref List<HIS_MEDICINE> raws)
         {
-            bool valid = true;
+            bool result = true;
             try
             {
-                string sql = "SELECT * FROM HIS_MEDICINE M WHERE EXISTS (SELECT 1 FROM HIS_MEDICINE_BEAN WHERE M.ID=MEDICINE_ID AND MEDI_STOCK_ID={0} AND TDL_MEDICINE_TYPE_ID={1})";
-                sql = string.Format(sql, mediStockId, medicineTypeId);
-                raws = new MOS.DAO.Sql.SqlDAO().GetSql<HIS_MEDICINE>(sql);
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                string sql = "SELECT * FROM HIS_MEDICINE M WHERE EXISTS (SELECT 1 FROM HIS_MEDICINE_BEAN WHERE M.ID=MEDICINE_ID AND MEDI_STOCK_ID=:" + SqlBind.AddP(dictionary, mediStockId) + " AND TDL_MEDICINE_TYPE_ID=:" + SqlBind.AddP(dictionary, medicineTypeId) + ")";
+                raws = new SqlDAO().GetSql<HIS_MEDICINE>(sql, dictionary);
                 if (!IsNotNullOrEmpty(raws))
                 {
-                    BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.KXDDDuLieuCanXuLy);
+                    BugUtil.SetBugCode(param, Bug.Enum.KXDDDuLieuCanXuLy);
                     Logging("ERROR mediStockId: " + mediStockId + "| medicineTypeId: " + medicineTypeId, LogType.Error);
-                    valid = false;
+                    result = false;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                valid = false;
+                result = false;
                 param.HasException = true;
             }
-            return valid;
+            return result;
         }
 
         private bool CheckBean(CommonParam param, long mediStockId, List<long> medicineIds, ref List<HIS_MEDICINE_BEAN> medicineBean)
         {
-            bool valid = true;
+            bool result = true;
             try
             {
-                string sql = "SELECT * FROM HIS_MEDICINE_BEAN WHERE MEDI_STOCK_ID = {0} AND MEDICINE_ID IN ({1}) AND (IS_ACTIVE IS NULL OR IS_ACTIVE <> 1) AND SESSION_KEY IS NULL AND EXP_MEST_MEDICINE_ID IS NULL";
-                sql = string.Format(sql, mediStockId, string.Join(",", medicineIds));
-                medicineBean = new MOS.DAO.Sql.SqlDAO().GetSql<HIS_MEDICINE_BEAN>(sql);
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                string sql = "SELECT * FROM HIS_MEDICINE_BEAN WHERE MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, mediStockId) + " AND MEDICINE_ID IN (" + string.Join(",", medicineIds) + ") AND (IS_ACTIVE IS NULL OR IS_ACTIVE <> 1) AND SESSION_KEY IS NULL AND EXP_MEST_MEDICINE_ID IS NULL";
+                medicineBean = new SqlDAO().GetSql<HIS_MEDICINE_BEAN>(sql, dictionary);
                 if (!IsNotNullOrEmpty(medicineBean))
                 {
-                    valid = false;
-                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisMedicine_ThuocDangThuocPhieuXuatChuaThucXuat);
+                    result = false;
+                    MessageUtil.SetMessage(param, Message.Enum.HisMedicine_ThuocDangThuocPhieuXuatChuaThucXuat);
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                valid = false;
+                result = false;
                 param.HasException = true;
             }
-            return valid;
+            return result;
         }
 
         internal void RollbackData()

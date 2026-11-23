@@ -35,6 +35,12 @@ using Newtonsoft.Json;
 using System.Text;
 using AutoMapper;
 using MOS.MANAGER.HisDhst;
+using Inventec.Common.DateTime;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
+using MOS.MANAGER.Base.IntegrationError;
+using MOS.MANAGER.HisCard;
+using SDA.EFMODEL.DataModels;
 
 namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
 {
@@ -331,14 +337,17 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
             {
                 if (IsNotNullOrEmpty(mediOrgCode))
                 {
-                    var mediOrg = HisMediOrgCFG.DATA.Where(o => o.MEDI_ORG_CODE == mediOrgCode && o.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE).FirstOrDefault();
-                    if (mediOrg != null) result = mediOrg.MEDI_ORG_NAME;
+                    HIS_MEDI_ORG byCode = HisMediOrgCFG.GetByCode(mediOrgCode);
+                    if (byCode != null && byCode.IS_ACTIVE == 1)
+                    {
+                        result = byCode.MEDI_ORG_NAME;
+                    }
                 }
             }
             catch (Exception ex)
             {
                 result = mediOrgCode;
-                Inventec.Common.Logging.LogSystem.Error(String.Format("Khong lay duoc ten CSKCBBD theo ma: {0}", mediOrgCode), ex);
+                LogSystem.Error($"Khong lay duoc ten CSKCBBD theo ma: {mediOrgCode}", ex);
             }
             return result;
         }
@@ -574,7 +583,7 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
                 {
                     List<FileHolder> fileHolders = new List<FileHolder>();
                     // Convert chuỗi base64 thành file
-                    byte[] patientAvatarBytes = Convert.FromBase64String(data.PatientAvatar);
+                    byte[] patientAvatarBytes = System.Convert.FromBase64String(data.PatientAvatar);
                     if (data.PatientAvatar != null && data.PatientAvatar.Length > 0)
                     {
                         FileHolder avaFile = new FileHolder();

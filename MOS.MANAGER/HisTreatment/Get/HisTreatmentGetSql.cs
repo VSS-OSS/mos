@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisTreatment
 {
@@ -136,106 +137,39 @@ namespace MOS.MANAGER.HisTreatment
 
         internal HisTreatmentCounterAndPriceSDO GetTreatmentCounterAndPriceByTime(HisTreatmentCounterAndPriceFilter filter)
         {
-            HisTreatmentCounterAndPriceSDO result = null;
+            HisTreatmentCounterAndPriceSDO hisTreatmentCounterAndPriceSDO = null;
             try
             {
-                //Cung mot khoang thoi gian dung lai o nhieu cau con -> bind theo ten chi can 1 cap key
                 Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                string betweenTime = String.Format(" BETWEEN :{0} AND :{1}", SqlBind.AddP(sqlParams, filter.FROM_TIME), SqlBind.AddP(sqlParams, filter.TO_TIME));
-
-                //Số lượng bệnh nhân đến khám
-                string queryTempExam = "(SELECT COUNT(1) FROM HIS_TREATMENT TREA "
-                    + "WHERE TREA.IN_TIME " + betweenTime
-                    + " AND EXISTS (SELECT 1 FROM HIS_PATIENT_TYPE_ALTER PTAL "
-                    + "WHERE PTAL.TREATMENT_TYPE_ID = {0} "
-                    + "AND PTAL.TREATMENT_ID = TREA.ID "
-                    + " ORDER BY PTAL.LOG_TIME FETCH FIRST ROW ONLY)) AS COUNT_TREATMENT_EXAM";
-
-                string queryExam = String.Format(queryTempExam, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM);
-
-                //Số lượng bệnh nhân nhập viện
-                string queryTempTreat = "(SELECT COUNT(1) FROM HIS_TREATMENT TREA "
-                    + "WHERE TREA.IN_TIME " + betweenTime
-                    + " AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL "
-                    + "WHERE PTAL.TREATMENT_TYPE_ID IN ({0},{1}) "
-                    + "AND PTAL.TREATMENT_ID = TREA.ID "
-                    + " ORDER BY PTAL.LOG_TIME FETCH FIRST ROW ONLY) " + betweenTime + ") AS COUNT_TREATMENT_IN";
-
-                string queryTreat = String.Format(queryTempTreat, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNOITRU, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNGOAITRU);
-
-                //Số lượng bệnh nhân chuyển viện
-                string queryTempTran = "(SELECT COUNT(1) FROM HIS_TREATMENT TREA "
-                    + "WHERE TREA.OUT_TIME " + betweenTime
-                    + " AND TREA.TREATMENT_END_TYPE_ID = {0} "
-                    + "AND TREA.IS_PAUSE = {1}) AS COUNT_TREATMENT_TRAN";
-
-                string queryTran = String.Format(queryTempTran, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE.ID__CHUYEN, MOS.UTILITY.Constant.IS_TRUE);
-
-                //Tổng thu
-                string queryTempTotalPrice = "(SELECT SUM(SESE.VIR_TOTAL_PRICE) FROM HIS_SERE_SERV SESE "
-                    + " JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID "
-                    + "WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) "
-                    + "AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) "
-                    + "AND SERE.INTRUCTION_TIME " + betweenTime + ") AS TOTAL_PRICE";
-                string queryTotalPrice = String.Format(queryTempTotalPrice, IMSys.DbConfig.HIS_RS.COMMON.IS_DELETE__TRUE, MOS.UTILITY.Constant.IS_TRUE);
-
-                //Tổng BH
-                string queryTempHeinPrice = "(SELECT SUM(SESE.VIR_TOTAL_HEIN_PRICE) FROM HIS_SERE_SERV SESE "
-                    + "JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID "
-                    + "WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) "
-                    + "AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) "
-                    + "AND SERE.INTRUCTION_TIME " + betweenTime + ") AS TOTAL_HEIN_PRICE ";
-                string queryHeinPrice = String.Format(queryTempHeinPrice, IMSys.DbConfig.HIS_RS.COMMON.IS_DELETE__TRUE, MOS.UTILITY.Constant.IS_TRUE);
-
-                //Tổng BN
-                string queryTempPatientPrice = "(SELECT SUM(SESE.VIR_TOTAL_PATIENT_PRICE) FROM HIS_SERE_SERV SESE "
-                    + "JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID "
-                    + "WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) "
-                    + "AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) "
-                    + "AND SERE.INTRUCTION_TIME " + betweenTime + ") AS TOTAL_PATIENT_PRICE";
-                string queryPatienrPrice = String.Format(queryTempPatientPrice, IMSys.DbConfig.HIS_RS.COMMON.IS_DELETE__TRUE, MOS.UTILITY.Constant.IS_TRUE);
-
-                //BN Thanh toán
-                string queryTempBill = "(SELECT SUM(TRAN.AMOUNT - BILL.KC_AMOUNT) FROM HIS_TRANSACTION TRAN "
-                    + "JOIN HIS_BILL BILL ON BILL.TRANSACTION_ID = TRAN.ID "
-                    + "WHERE TRAN.TRANSACTION_TIME " + betweenTime
-                    + " AND (TRAN.IS_CANCEL IS NULL OR TRAN.IS_CANCEL <> {0})) AS TOTAL_BILL_AMOUNT";
-                string queryBill = String.Format(queryTempBill, MOS.UTILITY.Constant.IS_TRUE);
-                //BN Tạm ứng
-                string queryTempDeposit = "(SELECT SUM(AMOUNT) FROM HIS_TRANSACTION "
-                    + "WHERE (IS_CANCEL IS NULL OR IS_CANCEL <> {0}) "
-                    + "AND TRANSACTION_TYPE_ID = {1} "
-                    + "AND TRANSACTION_TIME " + betweenTime + ") AS TOTAL_DEPOSIT_AMOUNT";
-                string queryDeposit = String.Format(queryTempDeposit, MOS.UTILITY.Constant.IS_TRUE, IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TU);
-
-                //BN Hoàn ứng
-                string queryTempRepay = "(SELECT SUM(AMOUNT) FROM HIS_TRANSACTION "
-                    + "WHERE (IS_CANCEL IS NULL OR IS_CANCEL <> {0}) "
-                    + "AND TRANSACTION_TYPE_ID = {1} "
-                    + "AND TRANSACTION_TIME " + betweenTime + ") AS TOTAL_REPAY_AMOUNT";
-                string queryRepay = String.Format(queryTempRepay, MOS.UTILITY.Constant.IS_TRUE, IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__HU);
-
-                string query = "SELECT "
-                + queryExam
-                + " , " + queryTreat
-                + " , " + queryTran
-                + " , " + queryTotalPrice
-                + " , " + queryHeinPrice
-                + " , " + queryPatienrPrice
-                + " , " + queryBill
-                + " , " + queryDeposit
-                + " , " + queryRepay
-                + " FROM DUAL";
-
-                result = DAOWorker.SqlDAO.GetSqlSingle<HisTreatmentCounterAndPriceSDO>(query, sqlParams);
+                Func<string> func = () => " BETWEEN :" + SqlBind.AddP(sqlParams, filter.FROM_TIME) + " AND :" + SqlBind.AddP(sqlParams, filter.TO_TIME);
+                string format = "(SELECT COUNT(1) FROM HIS_TREATMENT TREA WHERE TREA.IN_TIME " + func() + " AND EXISTS (SELECT 1 FROM HIS_PATIENT_TYPE_ALTER PTAL WHERE PTAL.TREATMENT_TYPE_ID = {0} AND PTAL.TREATMENT_ID = TREA.ID  ORDER BY PTAL.LOG_TIME FETCH FIRST ROW ONLY)) AS COUNT_TREATMENT_EXAM";
+                string text = string.Format(format, 1L);
+                string format2 = "(SELECT COUNT(1) FROM HIS_TREATMENT TREA WHERE TREA.IN_TIME " + func() + " AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL WHERE PTAL.TREATMENT_TYPE_ID IN ({0},{1}) AND PTAL.TREATMENT_ID = TREA.ID  ORDER BY PTAL.LOG_TIME FETCH FIRST ROW ONLY) " + func() + ") AS COUNT_TREATMENT_IN";
+                string text2 = string.Format(format2, 3L, 2L);
+                string format3 = "(SELECT COUNT(1) FROM HIS_TREATMENT TREA WHERE TREA.OUT_TIME " + func() + " AND TREA.TREATMENT_END_TYPE_ID = {0} AND TREA.IS_PAUSE = {1}) AS COUNT_TREATMENT_TRAN";
+                string text3 = string.Format(format3, 2L, (short)1);
+                string format4 = "(SELECT SUM(SESE.VIR_TOTAL_PRICE) FROM HIS_SERE_SERV SESE  JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) AND SERE.INTRUCTION_TIME " + func() + ") AS TOTAL_PRICE";
+                string text4 = string.Format(format4, (short)1, (short)1);
+                string format5 = "(SELECT SUM(SESE.VIR_TOTAL_HEIN_PRICE) FROM HIS_SERE_SERV SESE JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) AND SERE.INTRUCTION_TIME " + func() + ") AS TOTAL_HEIN_PRICE ";
+                string text5 = string.Format(format5, (short)1, (short)1);
+                string format6 = "(SELECT SUM(SESE.VIR_TOTAL_PATIENT_PRICE) FROM HIS_SERE_SERV SESE JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) AND SERE.INTRUCTION_TIME " + func() + ") AS TOTAL_PATIENT_PRICE";
+                string text6 = string.Format(format6, (short)1, (short)1);
+                string format7 = "(SELECT SUM(TRAN.AMOUNT - BILL.KC_AMOUNT) FROM HIS_TRANSACTION TRAN JOIN HIS_BILL BILL ON BILL.TRANSACTION_ID = TRAN.ID WHERE TRAN.TRANSACTION_TIME " + func() + " AND (TRAN.IS_CANCEL IS NULL OR TRAN.IS_CANCEL <> {0})) AS TOTAL_BILL_AMOUNT";
+                string text7 = string.Format(format7, (short)1);
+                string format8 = "(SELECT SUM(AMOUNT) FROM HIS_TRANSACTION WHERE (IS_CANCEL IS NULL OR IS_CANCEL <> {0}) AND TRANSACTION_TYPE_ID = {1} AND TRANSACTION_TIME " + func() + ") AS TOTAL_DEPOSIT_AMOUNT";
+                string text8 = string.Format(format8, (short)1, 1L);
+                string format9 = "(SELECT SUM(AMOUNT) FROM HIS_TRANSACTION WHERE (IS_CANCEL IS NULL OR IS_CANCEL <> {0}) AND TRANSACTION_TYPE_ID = {1} AND TRANSACTION_TIME " + func() + ") AS TOTAL_REPAY_AMOUNT";
+                string text9 = string.Format(format9, (short)1, 2L);
+                string sql = "SELECT " + text + " , " + text2 + " , " + text3 + " , " + text4 + " , " + text5 + " , " + text6 + " , " + text7 + " , " + text8 + " , " + text9 + " FROM DUAL";
+                hisTreatmentCounterAndPriceSDO = DAOWorker.SqlDAO.GetSqlSingle<HisTreatmentCounterAndPriceSDO>(sql, sqlParams);
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = null;
-                param.HasException = true;
+                LogSystem.Error(ex);
+                hisTreatmentCounterAndPriceSDO = null;
+                base.param.HasException = true;
             }
-            return result;
+            return hisTreatmentCounterAndPriceSDO;
         }
 
         internal List<HisTreatmentCounterSDO> GetTreatmentCounter(List<List<string>> filter)
@@ -283,109 +217,39 @@ namespace MOS.MANAGER.HisTreatment
 
         private HisTreatmentCounterSDO GetTreatmentCounter(long FROM_TIME, long TO_TIME)
         {
-            HisTreatmentCounterSDO result = null;
+            HisTreatmentCounterSDO hisTreatmentCounterSDO = null;
             try
             {
-                //Cung mot khoang thoi gian dung lai o nhieu cau con -> bind theo ten chi can 1 cap key
                 Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                string betweenTime = String.Format(" BETWEEN :{0} AND :{1} ", SqlBind.AddP(sqlParams, FROM_TIME), SqlBind.AddP(sqlParams, TO_TIME));
-
-                //Tổng bệnh nhân tiếp đón
-                string queryTreat = "(SELECT COUNT(*) FROM HIS_TREATMENT WHERE IN_TIME " + betweenTime + " ) AS bntd";
-
-                //Bệnh nhân tiếp đón bảo hiểm
-                string queryTempTreatBhyt = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE TREA.IN_TIME " + betweenTime +
-                    "AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL " +
-                    "WHERE PTAL.PATIENT_TYPE_ID = {0} AND PTAL.TREATMENT_ID = TREA.ID " +
-                    "ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime + ") AS bntd_bh";
-
-                string queryTreatBhyt = String.Format(queryTempTreatBhyt, MANAGER.Config.HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT);
-
-                //Tổng bệnh nhân khám thực tế
-                string queryTempExam = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE IN_TIME " + betweenTime +
-                    "AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ SERE WHERE SERE.TREATMENT_ID = TREA.ID AND " +
-                    "SERE.SERVICE_REQ_TYPE_ID = {0} AND SERE.START_TIME " + betweenTime + ")) AS bnktt";
-                string queryExam = String.Format(queryTempExam, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH);
-
-                //Bệnh nhân khám thực tế bảo hiểm
-                string queryTempExamBhyt = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE IN_TIME " + betweenTime +
-                    "AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ SERE WHERE SERE.TREATMENT_ID = TREA.ID AND " +
-                    "SERE.SERVICE_REQ_TYPE_ID = {0} AND SERE.START_TIME " + betweenTime + ") " +
-                    "AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL " +
-                    "WHERE PTAL.PATIENT_TYPE_ID = {1} AND PTAL.TREATMENT_ID = TREA.ID " +
-                    "ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime + ") AS bnktt_bh";
-                string queryExamBhyt = String.Format(queryTempExamBhyt, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH, MANAGER.Config.HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT);
-
-                //Tổng bệnh nhân nhập viện nội trú
-                string queryTempTreatIn = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA "
-                    + "WHERE TREA.IN_TIME " + betweenTime
-                    + " AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL "
-                    + "WHERE PTAL.TREATMENT_TYPE_ID = {0} "
-                    + "AND PTAL.TREATMENT_ID = TREA.ID "
-                    + " ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime + ") AS bnnv";
-                string queryTreatIn = String.Format(queryTempTreatIn, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNOITRU);
-
-                //Bệnh nhân nhập viện nội trú bảo hiểm
-                string queryTempTreatInBhyt = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA "
-                    + "WHERE TREA.IN_TIME " + betweenTime
-                    + " AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL "
-                    + "WHERE PTAL.TREATMENT_TYPE_ID = {0} AND PTAL.TREATMENT_ID = TREA.ID "
-                    + " ORDER BY PTAL.LOG_TIME FETCH FIRST ROW ONLY) " + betweenTime +
-                    "AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL " +
-                    "WHERE PTAL.PATIENT_TYPE_ID = {1} AND PTAL.TREATMENT_ID = TREA.ID " +
-                    "ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime + ") AS bnnv_bh";
-                string queryTreatInBhyt = String.Format(queryTempTreatInBhyt, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNOITRU, MANAGER.Config.HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT);
-
-                //Tổng bệnh nhân cấp toa cho về
-                string queryTempTreatEnd = "(SELECT COUNT(*) FROM HIS_TREATMENT WHERE IN_TIME " + betweenTime +
-                    "AND TREATMENT_END_TYPE_ID = {0}) AS {1}";
-
-                string queryTreatEndPres = String.Format(queryTempTreatEnd, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE.ID__CTCV, "bnct");
-
-                //Bệnh nhân cấp toa cho về bảo hiểm
-                string queryTempTreatEndBhyt = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE TREA.IN_TIME " + betweenTime +
-                    "AND TREA.TREATMENT_END_TYPE_ID = {0}" +
-                    "AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL " +
-                    "WHERE PTAL.PATIENT_TYPE_ID = {1} AND PTAL.TREATMENT_ID = TREA.ID " +
-                    "ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime + ") AS {2}";
-
-                string queryTreatEndPresBhyt = String.Format(queryTempTreatEndBhyt, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE.ID__CTCV, MANAGER.Config.HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT, "bnct_bh");
-
-                //Tổng bệnh nhân chuyển viện
-                string queryTreatEndTran = String.Format(queryTempTreatEnd, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE.ID__CHUYEN, "bncv");
-
-                //Bệnh nhân chuyển viện bảo hiểm
-                string queryTreatEndTranBhyt = String.Format(queryTempTreatEndBhyt, IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE.ID__CHUYEN, MANAGER.Config.HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT, "bncv_bh");
-
-                string query = "SELECT "
-                + queryTreat
-                + " , " + queryTreatBhyt
-                + " , " + queryExam
-                + " , " + queryExamBhyt
-                + " , " + queryTreatIn
-                + " , " + queryTreatInBhyt
-                + " , " + queryTreatEndPres
-                + " , " + queryTreatEndPresBhyt
-                + " , " + queryTreatEndTran
-                + " , " + queryTreatEndTranBhyt
-                + " FROM DUAL";
-
-                result = DAOWorker.SqlDAO.GetSqlSingle<HisTreatmentCounterSDO>(query, sqlParams);
-                if (result == null)
+                Func<string> betweenTime = () => " BETWEEN :" + SqlBind.AddP(sqlParams, FROM_TIME) + " AND :" + SqlBind.AddP(sqlParams, TO_TIME) + " ";
+                Func<string> bhytTypeId = () => ":" + SqlBind.AddP(sqlParams, HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT);
+                string text = "(SELECT COUNT(*) FROM HIS_TREATMENT WHERE IN_TIME " + betweenTime() + " ) AS bntd";
+                string text2 = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE TREA.IN_TIME " + betweenTime() + "AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL WHERE PTAL.PATIENT_TYPE_ID = " + bhytTypeId() + " AND PTAL.TREATMENT_ID = TREA.ID ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime() + ") AS bntd_bh";
+                string text3 = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE IN_TIME " + betweenTime() + "AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ SERE WHERE SERE.TREATMENT_ID = TREA.ID AND SERE.SERVICE_REQ_TYPE_ID = " + 1L + " AND SERE.START_TIME " + betweenTime() + ")) AS bnktt";
+                string text4 = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE IN_TIME " + betweenTime() + "AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ SERE WHERE SERE.TREATMENT_ID = TREA.ID AND SERE.SERVICE_REQ_TYPE_ID = " + 1L + " AND SERE.START_TIME " + betweenTime() + ") AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL WHERE PTAL.PATIENT_TYPE_ID = " + bhytTypeId() + " AND PTAL.TREATMENT_ID = TREA.ID ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime() + ") AS bnktt_bh";
+                string text5 = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE TREA.IN_TIME " + betweenTime() + " AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL WHERE PTAL.TREATMENT_TYPE_ID = " + 3L + " AND PTAL.TREATMENT_ID = TREA.ID  ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime() + ") AS bnnv";
+                string text6 = "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE TREA.IN_TIME " + betweenTime() + " AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL WHERE PTAL.TREATMENT_TYPE_ID = " + 3L + " AND PTAL.TREATMENT_ID = TREA.ID  ORDER BY PTAL.LOG_TIME FETCH FIRST ROW ONLY) " + betweenTime() + "AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL WHERE PTAL.PATIENT_TYPE_ID = " + bhytTypeId() + " AND PTAL.TREATMENT_ID = TREA.ID ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime() + ") AS bnnv_bh";
+                Func<long, string, string> func = (long endTypeId, string alias) => "(SELECT COUNT(*) FROM HIS_TREATMENT WHERE IN_TIME " + betweenTime() + "AND TREATMENT_END_TYPE_ID = " + endTypeId + ") AS " + alias;
+                string text7 = func(4L, "bnct");
+                Func<long, string, string> func2 = (long endTypeId, string alias) => "(SELECT COUNT(*) FROM HIS_TREATMENT TREA WHERE TREA.IN_TIME " + betweenTime() + "AND TREA.TREATMENT_END_TYPE_ID = " + endTypeId + " AND (SELECT PTAL.LOG_TIME FROM HIS_PATIENT_TYPE_ALTER PTAL WHERE PTAL.PATIENT_TYPE_ID = " + bhytTypeId() + " AND PTAL.TREATMENT_ID = TREA.ID ORDER BY PTAL.LOG_TIME DESC FETCH FIRST ROW ONLY) " + betweenTime() + ") AS " + alias;
+                string text8 = func2(4L, "bnct_bh");
+                string text9 = func(2L, "bncv");
+                string text10 = func2(2L, "bncv_bh");
+                string sql = "SELECT " + text + " , " + text2 + " , " + text3 + " , " + text4 + " , " + text5 + " , " + text6 + " , " + text7 + " , " + text8 + " , " + text9 + " , " + text10 + " FROM DUAL";
+                hisTreatmentCounterSDO = DAOWorker.SqlDAO.GetSqlSingle<HisTreatmentCounterSDO>(sql, sqlParams);
+                if (hisTreatmentCounterSDO == null)
                 {
-                    result = new HisTreatmentCounterSDO();
-                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HipoApiResult_KhongCoDuLieu,
-                        Inventec.Common.DateTime.Convert.TimeNumberToDateString(FROM_TIME),
-                        Inventec.Common.DateTime.Convert.TimeNumberToDateString(TO_TIME));
+                    hisTreatmentCounterSDO = new HisTreatmentCounterSDO();
+                    MessageUtil.SetMessage(base.param, Message.Enum.HipoApiResult_KhongCoDuLieu, Inventec.Common.DateTime.Convert.TimeNumberToDateString(FROM_TIME), Inventec.Common.DateTime.Convert.TimeNumberToDateString(TO_TIME));
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = null;
-                param.HasException = true;
+                LogSystem.Error(ex);
+                hisTreatmentCounterSDO = null;
+                base.param.HasException = true;
             }
-            return result;
+            return hisTreatmentCounterSDO;
         }
 
         internal List<HipoFinanceReportSDO> GetFinanceReport(List<List<string>> filter)
@@ -433,84 +297,27 @@ namespace MOS.MANAGER.HisTreatment
 
         private HipoFinanceReportSDO GetFinanceReport(long FROM_TIME, long TO_TIME)
         {
-            HipoFinanceReportSDO result = null;
+            HipoFinanceReportSDO hipoFinanceReportSDO = null;
             try
             {
-                //Cung mot khoang thoi gian dung lai o nhieu cau con -> bind theo ten chi can 1 cap key
                 Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                string betweenTime = String.Format(" BETWEEN :{0} AND :{1} ", SqlBind.AddP(sqlParams, FROM_TIME), SqlBind.AddP(sqlParams, TO_TIME));
-
-                //Tổng thu
-                string queryTempTotalPrice = "(SELECT NVL(SUM(SESE.VIR_TOTAL_PRICE),0) FROM HIS_SERE_SERV SESE "
-                    + " JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID "
-                    + "WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) "
-                    + "AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) "
-                    + "AND SERE.INTRUCTION_TIME " + betweenTime
-                    + "AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL BILL WHERE BILL.SERE_SERV_ID = SESE.ID)) AS dt";
-                string queryTotalPrice = String.Format(queryTempTotalPrice, IMSys.DbConfig.HIS_RS.COMMON.IS_DELETE__TRUE, MOS.UTILITY.Constant.IS_TRUE);
-
-                //Tổng thu vp
-                string queryTempTotalPriceVp = "(SELECT NVL(SUM(SESE.VIR_TOTAL_PRICE),0) FROM HIS_SERE_SERV SESE "
-                    + " JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID "
-                    + "WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) "
-                    + "AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) "
-                    + "AND SERE.INTRUCTION_TIME " + betweenTime
-                    + "AND SESE.PATIENT_TYPE_ID = {2} "
-                    + "AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL BILL WHERE BILL.SERE_SERV_ID = SESE.ID)) AS dt_vp";
-                string queryTotalPriceVp = String.Format(queryTempTotalPriceVp, IMSys.DbConfig.HIS_RS.COMMON.IS_DELETE__TRUE, MOS.UTILITY.Constant.IS_TRUE, MANAGER.Config.HisPatientTypeCFG.PATIENT_TYPE_ID__HOSPITAL_FEE);
-
-                //Tổng thu bhyt
-                string queryTempTotalPriceBhyt = "(SELECT NVL(SUM(SESE.VIR_TOTAL_PRICE),0) FROM HIS_SERE_SERV SESE "
-                    + " JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID "
-                    + "WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) "
-                    + "AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) "
-                    + "AND SERE.INTRUCTION_TIME " + betweenTime
-                    + "AND SESE.PATIENT_TYPE_ID = {2}"
-                    + "AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL BILL WHERE BILL.SERE_SERV_ID = SESE.ID)) AS dt_bh";
-                string queryTotalPriceBhyt = String.Format(queryTempTotalPriceBhyt, IMSys.DbConfig.HIS_RS.COMMON.IS_DELETE__TRUE, MOS.UTILITY.Constant.IS_TRUE, MANAGER.Config.HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT);
-
-                //Dịch vụ
-                string queryTempService = "(SELECT NVL(SUM(SESE.VIR_TOTAL_PRICE),0) FROM HIS_SERE_SERV SESE "
-                    + " JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID "
-                    + "WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> {0}) "
-                    + "AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> {1}) "
-                    + "AND SESE.BLOOD_ID IS NULL AND SESE.MATERIAL_ID IS NULL AND SESE.MEDICINE_ID IS NULL "
-                    + "AND SERE.INTRUCTION_TIME " + betweenTime
-                    + "AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL BILL WHERE BILL.SERE_SERV_ID = SESE.ID)) AS dt_dv";
-                string queryService = String.Format(queryTempService, MOS.UTILITY.Constant.IS_TRUE, IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TU);
-
-                //Tạm ứng
-                string queryTempDeposit = "(SELECT NVL(SUM(AMOUNT),0) FROM HIS_TRANSACTION "
-                    + "WHERE (IS_CANCEL IS NULL OR IS_CANCEL <> {0}) "
-                    + "AND TRANSACTION_TYPE_ID = {1} "
-                    + "AND TRANSACTION_TIME " + betweenTime + ") AS dt_tu";
-                string queryDeposit = String.Format(queryTempDeposit, MOS.UTILITY.Constant.IS_TRUE, IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TU);
-
-                string query = "SELECT "
-                + queryTotalPrice
-                + " , " + queryTotalPriceVp
-                + " , " + queryTotalPriceBhyt
-                + " , " + queryTotalPrice
-                + " , " + queryService
-                + " , " + queryDeposit
-                + " FROM DUAL";
-
-                result = DAOWorker.SqlDAO.GetSqlSingle<HipoFinanceReportSDO>(query, sqlParams);
-                if (result == null)
+                Func<string> betweenTime = () => " BETWEEN :" + SqlBind.AddP(sqlParams, FROM_TIME) + " AND :" + SqlBind.AddP(sqlParams, TO_TIME) + " ";
+                Func<string> func = () => "(SELECT NVL(SUM(SESE.VIR_TOTAL_PRICE),0) FROM HIS_SERE_SERV SESE  JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> " + (short)1 + ") AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> " + (short)1 + ") AND SERE.INTRUCTION_TIME " + betweenTime() + "AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL BILL WHERE BILL.SERE_SERV_ID = SESE.ID)) AS dt";
+                string sql = "SELECT " + func() + " , (SELECT NVL(SUM(SESE.VIR_TOTAL_PRICE),0) FROM HIS_SERE_SERV SESE  JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> " + (short)1 + ") AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> " + (short)1 + ") AND SERE.INTRUCTION_TIME " + betweenTime() + "AND SESE.PATIENT_TYPE_ID = :" + SqlBind.AddP(sqlParams, HisPatientTypeCFG.PATIENT_TYPE_ID__HOSPITAL_FEE) + " AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL BILL WHERE BILL.SERE_SERV_ID = SESE.ID)) AS dt_vp , (SELECT NVL(SUM(SESE.VIR_TOTAL_PRICE),0) FROM HIS_SERE_SERV SESE  JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> " + (short)1 + ") AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> " + (short)1 + ") AND SERE.INTRUCTION_TIME " + betweenTime() + "AND SESE.PATIENT_TYPE_ID = :" + SqlBind.AddP(sqlParams, HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT) + " AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL BILL WHERE BILL.SERE_SERV_ID = SESE.ID)) AS dt_bh , " + func() + " , (SELECT NVL(SUM(SESE.VIR_TOTAL_PRICE),0) FROM HIS_SERE_SERV SESE  JOIN HIS_SERVICE_REQ SERE ON SERE.ID = SESE.SERVICE_REQ_ID WHERE (SESE.IS_DELETE IS NULL OR SESE.IS_DELETE <> " + (short)1 + ") AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> " + (short)1 + ") AND SESE.BLOOD_ID IS NULL AND SESE.MATERIAL_ID IS NULL AND SESE.MEDICINE_ID IS NULL AND SERE.INTRUCTION_TIME " + betweenTime() + "AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL BILL WHERE BILL.SERE_SERV_ID = SESE.ID)) AS dt_dv , (SELECT NVL(SUM(AMOUNT),0) FROM HIS_TRANSACTION WHERE (IS_CANCEL IS NULL OR IS_CANCEL <> " + (short)1 + ") AND TRANSACTION_TYPE_ID = " + 1L + " AND TRANSACTION_TIME " + betweenTime() + ") AS dt_tu FROM DUAL";
+                hipoFinanceReportSDO = DAOWorker.SqlDAO.GetSqlSingle<HipoFinanceReportSDO>(sql, sqlParams);
+                if (hipoFinanceReportSDO == null)
                 {
-                    result = new HipoFinanceReportSDO();
-                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HipoApiResult_KhongCoDuLieu,
-                        Inventec.Common.DateTime.Convert.TimeNumberToDateString(FROM_TIME),
-                        Inventec.Common.DateTime.Convert.TimeNumberToDateString(TO_TIME));
+                    hipoFinanceReportSDO = new HipoFinanceReportSDO();
+                    MessageUtil.SetMessage(base.param, Message.Enum.HipoApiResult_KhongCoDuLieu, Inventec.Common.DateTime.Convert.TimeNumberToDateString(FROM_TIME), Inventec.Common.DateTime.Convert.TimeNumberToDateString(TO_TIME));
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = null;
-                param.HasException = true;
+                LogSystem.Error(ex);
+                hipoFinanceReportSDO = null;
+                base.param.HasException = true;
             }
-            return result;
+            return hipoFinanceReportSDO;
         }
 
         private long ConvertTimeStringToTimeNumber(string time)

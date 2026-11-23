@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
 {
@@ -44,60 +45,44 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
             bool result = false;
             try
             {
-                List<HIS_EXP_MEST_MEDICINE> medicines = null;
-                List<HIS_EXP_MEST_MATERIAL> materials = null;
-
-                bool valid = true;
-                HIS_EXP_MEST expMest = null;
-                WorkPlaceSDO workplace = null;
-                HisExpMestBaseHandlerCheck checker = new HisExpMestBaseHandlerCheck(param);
-                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
-
-                valid = valid && commonChecker.VerifyRequireField(data);
-                valid = valid && commonChecker.VerifyId(data.ExpMestId, ref expMest);
-                valid = valid && commonChecker.IsUnlock(expMest);
-                valid = valid && commonChecker.IsChmsAdditionOrReduction(expMest);
-                valid = valid && this.HasWorkPlaceInfo(data.ReqRoomId, ref workplace);
-                valid = valid && checker.IsStockAllowHandler(expMest, workplace);
-                valid = valid && commonChecker.HasNotInExpMestAggr(expMest);
-                valid = valid && commonChecker.IsUnNotTaken(expMest);
-                valid = valid && commonChecker.IsNotBeingApproved(expMest);
-                valid = valid && checker.IsAllowUnapprove(expMest, ref medicines, ref materials);
-                if (valid)
+                List<HIS_EXP_MEST_MEDICINE> expMedicines = null;
+                List<HIS_EXP_MEST_MATERIAL> expMaterials = null;
+                bool flag = true;
+                HIS_EXP_MEST data2 = null;
+                WorkPlaceSDO workPlace = null;
+                HisExpMestBaseHandlerCheck hisExpMestBaseHandlerCheck = new HisExpMestBaseHandlerCheck(base.param);
+                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
+                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestCheck.VerifyId(data.ExpMestId, ref data2) && hisExpMestCheck.IsUnlock(data2) && hisExpMestCheck.IsChmsAdditionOrReduction(data2) && HasWorkPlaceInfo(data.ReqRoomId, ref workPlace) && hisExpMestBaseHandlerCheck.IsStockAllowHandler(data2, workPlace) && hisExpMestCheck.HasNotInExpMestAggr(data2) && hisExpMestCheck.IsUnNotTaken(data2) && hisExpMestCheck.IsNotBeingApproved(data2) && hisExpMestBaseHandlerCheck.IsAllowUnapprove(data2, ref expMedicines, ref expMaterials))
                 {
                     List<string> sqls = new List<string>();
-
-                    if (!this.expMestProcessor.Run(expMest))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    if (!expMestProcessor.Run(data2))
                     {
                         throw new Exception("expMestProcessor. Ket thuoc nghiep vu");
                     }
-
-                    if (!this.medicineProcessor.Run(expMest, medicines, ref sqls))
+                    if (!medicineProcessor.Run(data2, expMedicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!this.materialProcessor.Run(expMest, materials, ref sqls))
+                    if (!materialProcessor.Run(data2, expMaterials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Ket thuoc nghiep vu");
                     }
-
-                    ///execute sql se thuc hien cuoi cung de de dang trong viec rollback
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-
-                    resultData = expMest;
+                    resultData = data2;
                     result = true;
-                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuThayDoiCoSo).ExpMestCode(expMest.EXP_MEST_CODE).Run();
+                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuThayDoiCoSo).ExpMestCode(data2.EXP_MEST_CODE).Run();
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
+                LogSystem.Error(ex);
+                base.param.HasException = true;
                 resultData = null;
-                this.RollBack();
+                RollBack();
                 result = false;
             }
             return result;

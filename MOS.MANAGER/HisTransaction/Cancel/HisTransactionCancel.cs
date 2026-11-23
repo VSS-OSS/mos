@@ -32,6 +32,9 @@ using MOS.MANAGER.HisCancelReason;
 using YTT.SDO;
 using MOS.MANAGER.HisTransaction.Cancel.Epayment;
 using MOS.MANAGER.HisTransactionExp;
+using Inventec.Token.ResourceSystem;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisTransaction.Cancel
 {
@@ -77,75 +80,61 @@ namespace MOS.MANAGER.HisTransaction.Cancel
         /// <returns></returns>
         internal bool Cancel(HisTransactionCancelSDO data, ref HIS_TRANSACTION resultData)
         {
-            //Co danh sach giao dich huy kem (cung lan thanh toan hai so) thi huy ca nhom
             if (data != null && IsNotNullOrEmpty(data.RelatedTransactionIds))
             {
-                return this.CancelSession(data, ref resultData);
+                return CancelSession(data, ref resultData);
             }
-
             bool result = false;
             try
             {
-                bool valid = true;
+                bool flag = true;
                 V_HIS_CASHIER_ROOM cashierRoom = null;
-                HIS_TRANSACTION raw = null;
+                HIS_TRANSACTION data2 = null;
                 HIS_TREATMENT hisTreatment = null;
                 List<HIS_SERE_SERV_DEPOSIT> hisSereServDeposits = null;
-                HisTransactionCheck checker = new HisTransactionCheck(param);
-                HisTransactionCancelCheck cancelChecker = new HisTransactionCancelCheck(param);
-
-                valid = valid && cancelChecker.VerifyRequireField(data);
-                valid = valid && cancelChecker.HasPermission(data.RequestRoomId, ref cashierRoom);
-                valid = valid && checker.VerifyId(data.TransactionId, ref raw);
-                valid = valid && this.VerifyTransaction(data, raw, ref hisTreatment, ref hisSereServDeposits);
-                //Kiem tra truoc cac chan dang nam trong buoc xu ly (nhu CancelSession), de chan thi chua ghi gi
-                List<long> billIdsHasFund = new List<long>();
-                valid = valid && this.VerifySereServBill(raw);
-                valid = valid && this.VerifyBillFund(raw, billIdsHasFund);
-                valid = valid && this.VerifySeseDepoRepay(raw);
-
-                if (valid)
+                HisTransactionCheck hisTransactionCheck = new HisTransactionCheck(base.param);
+                HisTransactionCancelCheck hisTransactionCancelCheck = new HisTransactionCancelCheck(base.param);
+                flag = flag && hisTransactionCancelCheck.VerifyRequireField(data) && hisTransactionCancelCheck.HasPermission(data.RequestRoomId, ref cashierRoom) && hisTransactionCheck.VerifyId(data.TransactionId, ref data2) && VerifyTransaction(data, data2, ref hisTreatment, ref hisSereServDeposits);
+                List<long> list = new List<long>();
+                if (flag && VerifySereServBill(data2) && VerifyBillFund(data2, list) && VerifySeseDepoRepay(data2))
                 {
                     List<string> sqls = new List<string>();
-                    this.ProcessTransaction(data, raw, cashierRoom);
-                    this.ProcessSereServBill(raw, ref sqls);
-                    this.ProcessSereServDeposit(raw, hisSereServDeposits);
-                    this.ProcessServiceReq(raw, hisSereServDeposits);
-                    this.ProcessSereServDept(raw);
-                    this.ProcessDebt(raw);
-                    this.ProcessSeseDepoRepay(raw);
-                    this.ProcessSeseBillRepay(raw, ref sqls);
-                    this.ProcessSaleExpMest(raw);
-                    this.ProcessVaccination(raw);
-
-                    //Xoa HIS_BILL_FUND (khong hoan tac duoc) gom vao lan chay cuoi, cung khoi lenh voi cap nhat HIS_SERE_SERV_BILL:
-                    //buoc nao truoc do loi thi dong quy van con nguyen
-                    foreach (long billId in billIdsHasFund)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    ProcessTransaction(data, data2, cashierRoom);
+                    ProcessSereServBill(data2, ref sqls, ref sqlParams);
+                    ProcessSereServDeposit(data2, hisSereServDeposits);
+                    ProcessServiceReq(data2, hisSereServDeposits);
+                    ProcessSereServDept(data2);
+                    ProcessDebt(data2);
+                    ProcessSeseDepoRepay(data2);
+                    ProcessSeseBillRepay(data2, ref sqls, ref sqlParams);
+                    ProcessSaleExpMest(data2);
+                    ProcessVaccination(data2);
+                    foreach (long item in list)
                     {
-                        sqls.Add(String.Format("DELETE FROM HIS_BILL_FUND WHERE BILL_ID = {0}", billId));
+                        sqls.Add("DELETE FROM HIS_BILL_FUND WHERE BILL_ID = :" + SqlBind.AddP(sqlParams, item));
                     }
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls faild. sqls: " + sqls.ToString());
                     }
-
-                    resultData = raw;
+                    resultData = data2;
                     result = true;
-                    if (raw.TREATMENT_ID.HasValue)
+                    if (data2.TREATMENT_ID.HasValue)
                     {
-                        new EventLogGenerator(EventLog.Enum.HisTransaction_HuyGiaoDichBenhNhan).TreatmentCode(raw.TDL_TREATMENT_CODE).TransactionCode(raw.TRANSACTION_CODE).Run();
+                        new EventLogGenerator(EventLog.Enum.HisTransaction_HuyGiaoDichBenhNhan).TreatmentCode(data2.TDL_TREATMENT_CODE).TransactionCode(data2.TRANSACTION_CODE).Run();
                     }
                     else
                     {
-                        new EventLogGenerator(EventLog.Enum.HisTransaction_HuyGiaoDich).TransactionCode(raw.TRANSACTION_CODE).Run();
+                        new EventLogGenerator(EventLog.Enum.HisTransaction_HuyGiaoDich).TransactionCode(data2.TRANSACTION_CODE).Run();
                     }
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                this.Rollback();
-                param.HasException = true;
+                Rollback();
+                base.param.HasException = true;
                 result = false;
             }
             return result;
@@ -206,112 +195,96 @@ namespace MOS.MANAGER.HisTransaction.Cancel
         /// </summary>
         private bool CancelSession(HisTransactionCancelSDO data, ref HIS_TRANSACTION resultData)
         {
-            bool result = false;
-            HIS_TRANSACTION main = null;
-            HIS_TRANSACTION processing = null;
+            bool flag = false;
+            HIS_TRANSACTION data2 = null;
+            HIS_TRANSACTION hIS_TRANSACTION = null;
             try
             {
-                bool valid = true;
+                bool flag2 = true;
                 V_HIS_CASHIER_ROOM cashierRoom = null;
                 List<HIS_TRANSACTION> relates = null;
-                HisTransactionCheck checker = new HisTransactionCheck(param);
-                HisTransactionCancelCheck cancelChecker = new HisTransactionCancelCheck(param);
-
-                valid = valid && cancelChecker.VerifyRequireField(data);
-                valid = valid && cancelChecker.HasPermission(data.RequestRoomId, ref cashierRoom);
-                valid = valid && checker.VerifyId(data.TransactionId, ref main);
-                valid = valid && this.VerifySession(data, main, ref relates);
-                if (!valid)
+                HisTransactionCheck hisTransactionCheck = new HisTransactionCheck(base.param);
+                HisTransactionCancelCheck hisTransactionCancelCheck = new HisTransactionCancelCheck(base.param);
+                if (!flag2 || !hisTransactionCancelCheck.VerifyRequireField(data) || !hisTransactionCancelCheck.HasPermission(data.RequestRoomId, ref cashierRoom) || !hisTransactionCheck.VerifyId(data.TransactionId, ref data2) || !VerifySession(data, data2, ref relates))
                 {
                     return false;
                 }
-
-                List<HIS_TRANSACTION> transactions = new List<HIS_TRANSACTION>() { main };
-                transactions.AddRange(relates);
-
-                //Kiem tra tat ca giao dich truoc khi huy giao dich dau tien, gom ca cac chan dang nam trong buoc xu ly
-                Dictionary<long, List<HIS_SERE_SERV_DEPOSIT>> dicSereServDeposits = new Dictionary<long, List<HIS_SERE_SERV_DEPOSIT>>();
-                List<long> billIdsHasFund = new List<long>();
-                foreach (HIS_TRANSACTION raw in transactions)
+                List<HIS_TRANSACTION> list = new List<HIS_TRANSACTION> { data2 };
+                list.AddRange(relates);
+                Dictionary<long, List<HIS_SERE_SERV_DEPOSIT>> dictionary = new Dictionary<long, List<HIS_SERE_SERV_DEPOSIT>>();
+                List<long> list2 = new List<long>();
+                foreach (HIS_TRANSACTION item in list)
                 {
                     HIS_TREATMENT hisTreatment = null;
                     List<HIS_SERE_SERV_DEPOSIT> hisSereServDeposits = null;
-                    bool ok = this.VerifyTransaction(data, raw, ref hisTreatment, ref hisSereServDeposits)
-                        && this.VerifySereServBill(raw)
-                        && this.VerifyBillFund(raw, billIdsHasFund)
-                        && this.VerifySeseDepoRepay(raw);
-                    if (!ok)
+                    if (!VerifyTransaction(data, item, ref hisTreatment, ref hisSereServDeposits) || !VerifySereServBill(item) || !VerifyBillFund(item, list2) || !VerifySeseDepoRepay(item))
                     {
-                        MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisTransaction_GiaoDichCungLanThanhToanKhongHuyDuoc, raw.TRANSACTION_CODE);
+                        MessageUtil.SetMessage(base.param, Message.Enum.HisTransaction_GiaoDichCungLanThanhToanKhongHuyDuoc, item.TRANSACTION_CODE);
                         return false;
                     }
-                    dicSereServDeposits[raw.ID] = hisSereServDeposits;
+                    dictionary[item.ID] = hisSereServDeposits;
                 }
-
-                //Huy tung giao dich. Cap nhat HIS_SERE_SERV_BILL va xoa HIS_BILL_FUND (khong hoan tac duoc) gom chay 1 lan sau cung
                 List<string> sqls = new List<string>();
-                foreach (HIS_TRANSACTION raw in transactions)
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                foreach (HIS_TRANSACTION item2 in list)
                 {
-                    processing = raw;
-                    HisTransactionCancelSDO sdo = new HisTransactionCancelSDO();
-                    sdo.TransactionId = raw.ID;
-                    sdo.RequestRoomId = data.RequestRoomId;
-                    sdo.CancelReason = data.CancelReason;
-                    sdo.CancelReasonId = data.CancelReasonId;
-                    sdo.CancelTime = data.CancelTime;
-                    sdo.IsInternal = data.IsInternal;
-                    sdo.RelatedTransactionIds = null;
-
-                    List<HIS_SERE_SERV_DEPOSIT> hisSereServDeposits = dicSereServDeposits[raw.ID];
-                    this.ProcessTransaction(sdo, raw, cashierRoom);
-                    this.ProcessSereServBill(raw, ref sqls);
-                    this.ProcessSereServDeposit(raw, hisSereServDeposits);
-                    this.ProcessServiceReq(raw, hisSereServDeposits);
-                    this.ProcessSereServDept(raw);
-                    this.ProcessDebt(raw);
-                    this.ProcessSeseDepoRepay(raw);
-                    this.ProcessSeseBillRepay(raw, ref sqls);
-                    this.ProcessSaleExpMest(raw);
-                    this.ProcessVaccination(raw);
+                    hIS_TRANSACTION = item2;
+                    HisTransactionCancelSDO hisTransactionCancelSDO = new HisTransactionCancelSDO();
+                    hisTransactionCancelSDO.TransactionId = item2.ID;
+                    hisTransactionCancelSDO.RequestRoomId = data.RequestRoomId;
+                    hisTransactionCancelSDO.CancelReason = data.CancelReason;
+                    hisTransactionCancelSDO.CancelReasonId = data.CancelReasonId;
+                    hisTransactionCancelSDO.CancelTime = data.CancelTime;
+                    hisTransactionCancelSDO.IsInternal = data.IsInternal;
+                    hisTransactionCancelSDO.RelatedTransactionIds = null;
+                    List<HIS_SERE_SERV_DEPOSIT> hisSereServDeposits2 = dictionary[item2.ID];
+                    ProcessTransaction(hisTransactionCancelSDO, item2, cashierRoom);
+                    ProcessSereServBill(item2, ref sqls, ref sqlParams);
+                    ProcessSereServDeposit(item2, hisSereServDeposits2);
+                    ProcessServiceReq(item2, hisSereServDeposits2);
+                    ProcessSereServDept(item2);
+                    ProcessDebt(item2);
+                    ProcessSeseDepoRepay(item2);
+                    ProcessSeseBillRepay(item2, ref sqls, ref sqlParams);
+                    ProcessSaleExpMest(item2);
+                    ProcessVaccination(item2);
                 }
-                processing = null;
-
-                foreach (long billId in billIdsHasFund)
+                hIS_TRANSACTION = null;
+                foreach (long item3 in list2)
                 {
-                    sqls.Add(String.Format("DELETE FROM HIS_BILL_FUND WHERE BILL_ID = {0}", billId));
+                    sqls.Add("DELETE FROM HIS_BILL_FUND WHERE BILL_ID = :" + SqlBind.AddP(sqlParams, item3));
                 }
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
-                    throw new Exception("sqls faild. sqls: " + String.Join(";", sqls));
+                    throw new Exception("sqls faild. sqls: " + string.Join(";", sqls));
                 }
-
-                resultData = main;
-                result = true;
-                foreach (HIS_TRANSACTION raw in transactions)
+                resultData = data2;
+                flag = true;
+                foreach (HIS_TRANSACTION item4 in list)
                 {
-                    if (raw.TREATMENT_ID.HasValue)
+                    if (item4.TREATMENT_ID.HasValue)
                     {
-                        new EventLogGenerator(EventLog.Enum.HisTransaction_HuyGiaoDichBenhNhan).TreatmentCode(raw.TDL_TREATMENT_CODE).TransactionCode(raw.TRANSACTION_CODE).Run();
+                        new EventLogGenerator(EventLog.Enum.HisTransaction_HuyGiaoDichBenhNhan).TreatmentCode(item4.TDL_TREATMENT_CODE).TransactionCode(item4.TRANSACTION_CODE).Run();
                     }
                     else
                     {
-                        new EventLogGenerator(EventLog.Enum.HisTransaction_HuyGiaoDich).TransactionCode(raw.TRANSACTION_CODE).Run();
+                        new EventLogGenerator(EventLog.Enum.HisTransaction_HuyGiaoDich).TransactionCode(item4.TRANSACTION_CODE).Run();
                     }
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                this.Rollback();
-                HIS_TRANSACTION failed = processing ?? main;
-                if (failed != null)
+                Rollback();
+                HIS_TRANSACTION hIS_TRANSACTION2 = hIS_TRANSACTION ?? data2;
+                if (hIS_TRANSACTION2 != null)
                 {
-                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisTransaction_GiaoDichCungLanThanhToanKhongHuyDuoc, failed.TRANSACTION_CODE);
+                    MessageUtil.SetMessage(base.param, Message.Enum.HisTransaction_GiaoDichCungLanThanhToanKhongHuyDuoc, hIS_TRANSACTION2.TRANSACTION_CODE);
                 }
-                param.HasException = true;
-                result = false;
+                base.param.HasException = true;
+                flag = false;
             }
-            return result;
+            return flag;
         }
 
         /// <summary>
@@ -509,58 +482,46 @@ namespace MOS.MANAGER.HisTransaction.Cancel
             this.beforeUpdateHisTransactions.Add(before);
         }
 
-        private void ProcessSereServBill(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessSereServBill(HIS_TRANSACTION data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            //Lay ra cac sereServ co billId
-            if (data.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT
-                || !data.TREATMENT_ID.HasValue)
+            if (data.TRANSACTION_TYPE_ID != 3 || !data.TREATMENT_ID.HasValue)
             {
                 return;
             }
-            List<V_HIS_SERE_SERV_BILL> hisSereServBills = new HisSereServBillGet().GetViewByBillId(data.ID);
-
-            if (IsNotNullOrEmpty(hisSereServBills))
+            List<V_HIS_SERE_SERV_BILL> viewByBillId = new HisSereServBillGet().GetViewByBillId(data.ID);
+            if (!IsNotNullOrEmpty(viewByBillId))
             {
-                //Kiem tra xem BN co don nao da linh thuoc va chua thu hoi het hay ko
-                List<long> serviceReqIds = hisSereServBills
-                        .Where(o => o.SERVICE_REQ_ID.HasValue && o.TDL_SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__DONK && o.AMOUNT > 0)
-                        .Select(o => o.SERVICE_REQ_ID.Value)
-                        .ToList();
-
-                //Kiem tra neu don phong kham da thuc xuat thi khong cho phep huy thanh toan
-                if (IsNotNullOrEmpty(serviceReqIds))
-                {
-                    HisExpMestFilterQuery filter = new HisExpMestFilterQuery();
-                    filter.SERVICE_REQ_IDs = serviceReqIds;
-                    filter.EXP_MEST_STT_ID = IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__DONE;
-                    List<HIS_EXP_MEST> expMests = new HisExpMestGet().Get(filter);
-
-                    if (IsNotNullOrEmpty(expMests))
-                    {
-                        List<string> expMestCodes = expMests.Select(o => o.EXP_MEST_CODE).ToList();
-                        string expMestCodeStr = string.Join(",", expMestCodes);
-                        MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisBill_BenhNhanDaLinhThuoc, expMestCodeStr);
-                        throw new Exception("Benh nhan da linh thuoc, khong cho phep huy hoa don neu chua thu hoi het");
-                    }
-                }
-
-                if (!new HisSereServCheck(param).HasNoInvoice(hisSereServBills.Select(s => s.SERE_SERV_ID).ToList()))
-                {
-                    throw new Exception("Rollback du lieu. ket thuc nghiep vu");
-                }
-
-
-                Mapper.CreateMap<V_HIS_SERE_SERV_BILL, HIS_SERE_SERV_BILL>();
-                //List<HIS_SERE_SERV_BILL> toUpdates = Mapper.Map<List<HIS_SERE_SERV_BILL>>(hisSereServBills);
-                List<HIS_SERE_SERV_BILL> beforeUpdates = Mapper.Map<List<HIS_SERE_SERV_BILL>>(hisSereServBills);
-
-                if (!new HisSereServBillCheck(param).IsUnLock(beforeUpdates))
-                {
-                    throw new Exception("HisSereServBillCheck.IsUnLock. ket thuc nghiep vu");
-                }
-                string sql = String.Format("UPDATE HIS_SERE_SERV_BILL SET IS_CANCEL = 1 WHERE BILL_ID = {0}", data.ID);
-                sqls.Add(sql);
+                return;
             }
+            List<long> list = (from o in viewByBillId
+                where o.SERVICE_REQ_ID.HasValue && o.TDL_SERVICE_REQ_TYPE_ID == 6 && o.AMOUNT > 0m
+                select o.SERVICE_REQ_ID.Value).ToList();
+            if (IsNotNullOrEmpty(list))
+            {
+                HisExpMestFilterQuery hisExpMestFilterQuery = new HisExpMestFilterQuery();
+                hisExpMestFilterQuery.SERVICE_REQ_IDs = list;
+                hisExpMestFilterQuery.EXP_MEST_STT_ID = 5L;
+                List<HIS_EXP_MEST> list2 = new HisExpMestGet().Get(hisExpMestFilterQuery);
+                if (IsNotNullOrEmpty(list2))
+                {
+                    List<string> values = list2.Select((HIS_EXP_MEST o) => o.EXP_MEST_CODE).ToList();
+                    string text = string.Join(",", values);
+                    MessageUtil.SetMessage(base.param, Message.Enum.HisBill_BenhNhanDaLinhThuoc, text);
+                    throw new Exception("Benh nhan da linh thuoc, khong cho phep huy hoa don neu chua thu hoi het");
+                }
+            }
+            if (!new HisSereServCheck(base.param).HasNoInvoice(viewByBillId.Select((V_HIS_SERE_SERV_BILL s) => s.SERE_SERV_ID).ToList()))
+            {
+                throw new Exception("Rollback du lieu. ket thuc nghiep vu");
+            }
+            Mapper.CreateMap<V_HIS_SERE_SERV_BILL, HIS_SERE_SERV_BILL>();
+            List<HIS_SERE_SERV_BILL> listData = Mapper.Map<List<HIS_SERE_SERV_BILL>>(viewByBillId);
+            if (!new HisSereServBillCheck(base.param).IsUnLock(listData))
+            {
+                throw new Exception("HisSereServBillCheck.IsUnLock. ket thuc nghiep vu");
+            }
+            string item = "UPDATE HIS_SERE_SERV_BILL SET IS_CANCEL = 1 WHERE BILL_ID = :" + SqlBind.AddP(sqlParams, data.ID);
+            sqls.Add(item);
         }
 
         private void ProcessSereServDeposit(HIS_TRANSACTION data, List<HIS_SERE_SERV_DEPOSIT> hisSereServDeposits)
@@ -612,16 +573,15 @@ namespace MOS.MANAGER.HisTransaction.Cancel
         /// Huy hoan ung theo dich vu thanh toan: danh dau huy HIS_SESE_BILL_REPAY, gom vao khoi lenh sqls chay cuoi
         /// (cung khoi lenh voi cap nhat HIS_SERE_SERV_BILL, xoa HIS_BILL_FUND)
         /// </summary>
-        private void ProcessSeseBillRepay(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessSeseBillRepay(HIS_TRANSACTION data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            if (data.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__HU)
+            if (data.TRANSACTION_TYPE_ID == 2)
             {
-                return;
-            }
-            List<HIS_SESE_BILL_REPAY> hisSeseBillRepays = new HisSeseBillRepayGet().GetByRepayId(data.ID);
-            if (IsNotNullOrEmpty(hisSeseBillRepays))
-            {
-                sqls.Add(String.Format("UPDATE HIS_SESE_BILL_REPAY SET IS_CANCEL = 1 WHERE REPAY_ID = {0}", data.ID));
+                List<HIS_SESE_BILL_REPAY> byRepayId = new HisSeseBillRepayGet().GetByRepayId(data.ID);
+                if (IsNotNullOrEmpty(byRepayId))
+                {
+                    sqls.Add("UPDATE HIS_SESE_BILL_REPAY SET IS_CANCEL = 1 WHERE REPAY_ID = :" + SqlBind.AddP(sqlParams, data.ID));
+                }
             }
         }
 
@@ -649,65 +609,53 @@ namespace MOS.MANAGER.HisTransaction.Cancel
 
         private void ProcessSaleExpMest(HIS_TRANSACTION data)
         {
-            //Neu la phieu xuat ban hoac phieu chot no nha thuoc thi can cap nhat lai phieu xuat ban
-            if ((data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT && data.SALE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SALE_TYPE.ID__SALE_EXP)
-                || (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__NO && data.DEBT_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION.DEBT_TYPE__DRUG_STORE))
+            if ((data.TRANSACTION_TYPE_ID != 3 || data.SALE_TYPE_ID != 1) && (data.TRANSACTION_TYPE_ID != 4 || data.DEBT_TYPE != 3))
             {
-                List<HIS_EXP_MEST> hisSaleExpMests = null;
-                if (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT && data.SALE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SALE_TYPE.ID__SALE_EXP)
+                return;
+            }
+            List<HIS_EXP_MEST> list = null;
+            list = ((data.TRANSACTION_TYPE_ID != 3 || data.SALE_TYPE_ID != 1) ? new HisExpMestGet().GetByDebtId(data.ID) : new HisExpMestGet().GetByBillId(data.ID));
+            if (IsNotNullOrEmpty(list))
+            {
+                if (((data.TRANSACTION_TYPE_ID == 3 && data.SALE_TYPE_ID == 1 && !HisExpMestCFG.DONOT_ALLOW_UNEXPORT_SALE_WHEN_HAS_TRANSACTION) || data.TRANSACTION_TYPE_ID == 4) && HisExpMestCFG.EXPORT_SALE_MUST_BILL)
                 {
-                    hisSaleExpMests = new HisExpMestGet().GetByBillId(data.ID);
-                }
-                else
-                {
-                    hisSaleExpMests = new HisExpMestGet().GetByDebtId(data.ID);
-                }
-
-                if (IsNotNullOrEmpty(hisSaleExpMests))
-                {
-                    if (((data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT && data.SALE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SALE_TYPE.ID__SALE_EXP)
-                        || data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__NO)
-                        && HisExpMestCFG.EXPORT_SALE_MUST_BILL)
+                    List<string> list2 = (from s in list
+                        where s.EXP_MEST_STT_ID == 5
+                        select s.EXP_MEST_CODE).ToList();
+                    if (IsNotNullOrEmpty(list2))
                     {
-                        List<string> codes = hisSaleExpMests.Where(e => e.EXP_MEST_STT_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__DONE).Select(s => s.EXP_MEST_CODE).ToList();
-
-                        if (IsNotNullOrEmpty(codes))
-                        {
-                            MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisTransaction_PhieuXuatBanChuaHuyThucXuat, String.Join(",", codes));
-                            throw new Exception("Phieu xuat ban chua huy thuc xuat. Khong cho phep huy giao dich");
-                        }
-                    }
-
-                    Mapper.CreateMap<HIS_EXP_MEST, HIS_EXP_MEST>();
-                    List<HIS_EXP_MEST> befores = Mapper.Map<List<HIS_EXP_MEST>>(hisSaleExpMests);
-                    hisSaleExpMests.ForEach(o =>
-                    {
-                        if (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT)
-                        {
-                            o.BILL_ID = null;
-                        }
-                        if (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__NO)
-                        {
-                            o.DEBT_ID = null;
-                        }
-                        o.CASHIER_LOGINNAME = null;
-                        o.CASHIER_USERNAME = null;
-                    });
-                    if (!this.hisExpMestUpdate.UpdateTransactionId(hisSaleExpMests, befores))
-                    {
-                        throw new Exception("hisExpMestUpdate. Rollback du lieu. Ket thuc nghiep vu");
+                        MessageUtil.SetMessage(base.param, Message.Enum.HisTransaction_PhieuXuatBanChuaHuyThucXuat, string.Join(",", list2));
+                        throw new Exception("Phieu xuat ban chua huy thuc xuat. Khong cho phep huy giao dich");
                     }
                 }
-                else if (this.IsOrphanSaleBill(data))
+                Mapper.CreateMap<HIS_EXP_MEST, HIS_EXP_MEST>();
+                List<HIS_EXP_MEST> befores = Mapper.Map<List<HIS_EXP_MEST>>(list);
+                list.ForEach(delegate(HIS_EXP_MEST o)
                 {
-                    //Giao dich thu tien phieu xuat ban bi mat lien ket (phieu da duoc thu o giao dich khac) --> cho phep huy, khong cap nhat phieu xuat
-                    LogSystem.Warn("Huy giao dich thanh toan xuat ban khong con phieu xuat ban nao tro ve (BILL_ID). Cac phieu trong HIS_TRANSACTION_EXP da duoc thanh toan o giao dich khac. TRANSACTION_CODE: " + data.TRANSACTION_CODE);
+                    if (data.TRANSACTION_TYPE_ID == 3)
+                    {
+                        o.BILL_ID = null;
+                    }
+                    if (data.TRANSACTION_TYPE_ID == 4)
+                    {
+                        o.DEBT_ID = null;
+                    }
+                    o.CASHIER_LOGINNAME = null;
+                    o.CASHIER_USERNAME = null;
+                });
+                if (!hisExpMestUpdate.UpdateTransactionId(list, befores))
+                {
+                    throw new Exception("hisExpMestUpdate. Rollback du lieu. Ket thuc nghiep vu");
                 }
-                else
+            }
+            else
+            {
+                if (!IsOrphanSaleBill(data))
                 {
-                    BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.KXDDDuLieuCanXuLy);
+                    BugUtil.SetBugCode(base.param, Bug.Enum.KXDDDuLieuCanXuLy);
                     throw new Exception("Huy giao dich thanh toan xuat ban, nhung khong lay duoc phieu xuat ban tuong ung");
                 }
+                LogSystem.Warn("Huy giao dich thanh toan xuat ban khong con phieu xuat ban nao tro ve (BILL_ID). Cac phieu trong HIS_TRANSACTION_EXP da duoc thanh toan o giao dich khac. TRANSACTION_CODE: " + data.TRANSACTION_CODE);
             }
         }
 

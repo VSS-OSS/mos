@@ -6,6 +6,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisTransReq.QrPayment
 {
@@ -440,6 +441,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
             // PadLeft để trả về đúng định dạng 12 chữ số
             return result.ToString().PadLeft(12, '0');
         }
+        internal const int VPBANK_PURPOSE_MAX_LENGTH = 25;
+
     }
 
     public class CTGConfigInfo

@@ -16,6 +16,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
+using MOS.MANAGER.HisSereServ.BedTemp;
 
 namespace MOS.MANAGER.HisDepartmentTran.Create
 {
@@ -40,128 +42,97 @@ namespace MOS.MANAGER.HisDepartmentTran.Create
         /// </summary>
         public bool Run(HisDepartmentTranSDO data, HIS_TREATMENT treatment, WorkPlaceSDO workPlace)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                //Chinh sach BB 2885 = 1: thay buoc tinh tam tinh hien tai bang bo phan bo (muc B.3.1.1).
-                //Khac 1 -> chay tiep cong thuc hien tai ben duoi
-                if (MOS.MANAGER.HisSereServ.BedTemp.BedTempAllocator.CanRun(treatment))
+                if (BedTempAllocator.CanRun(treatment))
                 {
-                    return this.RunAllocator(data, treatment);
+                    return RunAllocator(data, treatment);
                 }
-
-                if (treatment != null && treatment.CLINICAL_IN_TIME.HasValue
-                    && treatment.TDL_TREATMENT_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNOITRU
-                    && treatment.IS_OLD_TEMP_BED != Constant.IS_TRUE //chi ap dung voi cac ban ghi moi (cac ban ghi cu truoc day van ap dung co che nhu cu)
-                    && HisSereServCFG.IS_USING_BED_TEMP)
+                if (treatment != null && treatment.CLINICAL_IN_TIME.HasValue && treatment.TDL_TREATMENT_TYPE_ID == 3 && treatment.IS_OLD_TEMP_BED != 1 && HisSereServCFG.IS_USING_BED_TEMP)
                 {
-                    List<string> sqls = new List<string>();
-
-                    string sqlTmp = "UPDATE HIS_BED_LOG B SET B.FINISH_TIME = {0} "
-                        + " WHERE B.FINISH_TIME IS NULL AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ REQ WHERE REQ.BED_LOG_ID = B.ID AND REQ.REQUEST_DEPARTMENT_ID = {1})";
-
-                    string sqlUpdateFinishTime = string.Format(sqlTmp, data.Time, workPlace.DepartmentId);
-                    sqls.Add(sqlUpdateFinishTime);
-
-                    //Lay ra cac ban ghi chi dinh giuong chua duoc xu ly cua khoa nay
-                    HisSereServView16FilterQuery filter = new HisSereServView16FilterQuery();
-                    filter.TREATMENT_ID = treatment.ID;
-                    filter.SERVICE_TYPE_ID = IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__G;
-                    filter.AMOUNT_TEMP = 0;
-                    filter.HAS_AMOUNT_TEMP = true;
-                    filter.HAS_BED_LOG_ID = true;
-                    filter.REQUEST_DEPARTMENT_ID = workPlace.DepartmentId;
-
-                    List<V_HIS_SERE_SERV_16> sereServs = new HisSereServGet().GetView16(filter);
-
-                    if (IsNotNullOrEmpty(sereServs))
+                    List<string> list = new List<string>();
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    string item = "UPDATE HIS_BED_LOG B SET B.FINISH_TIME = :" + SqlBind.AddP(dictionary, data.Time) + " WHERE B.FINISH_TIME IS NULL AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ REQ WHERE REQ.BED_LOG_ID = B.ID AND REQ.REQUEST_DEPARTMENT_ID = :" + SqlBind.AddP(dictionary, workPlace.DepartmentId) + ")";
+                    list.Add(item);
+                    HisSereServView16FilterQuery hisSereServView16FilterQuery = new HisSereServView16FilterQuery();
+                    hisSereServView16FilterQuery.TREATMENT_ID = treatment.ID;
+                    hisSereServView16FilterQuery.SERVICE_TYPE_ID = 8L;
+                    hisSereServView16FilterQuery.AMOUNT_TEMP = 0L;
+                    hisSereServView16FilterQuery.HAS_AMOUNT_TEMP = true;
+                    hisSereServView16FilterQuery.HAS_BED_LOG_ID = true;
+                    hisSereServView16FilterQuery.REQUEST_DEPARTMENT_ID = workPlace.DepartmentId;
+                    List<V_HIS_SERE_SERV_16> view = new HisSereServGet().GetView16(hisSereServView16FilterQuery);
+                    if (IsNotNullOrEmpty(view))
                     {
-                        //Ngay nhap vien
-                        long dateN = Inventec.Common.DateTime.Get.StartDay(treatment.CLINICAL_IN_TIME.Value).Value;
-                        //Ngay chuyen khoa
-                        long dateH = Inventec.Common.DateTime.Get.StartDay(data.Time).Value;
-
-                        foreach (V_HIS_SERE_SERV_16 s in sereServs)
+                        long value = Get.StartDay(treatment.CLINICAL_IN_TIME.Value).Value;
+                        long value2 = Get.StartDay(data.Time).Value;
+                        foreach (V_HIS_SERE_SERV_16 item3 in view)
                         {
-                            long finishDateInstructionTime = Inventec.Common.DateTime.Get.EndDay(s.INTRUCTION_TIME).Value;
-                            
-                            //So sanh cuoi ngay cua thoi gian chi dinh va thoi gian hien tai, thoi gian nao nho hon thi lay thoi gian do de tinh toan
-                            //Chi lay den don vi phut, ko lay don vi giay (vì BHYT ko lay giay)
-                            long tmp = finishDateInstructionTime > data.Time ? (data.Time - data.Time%100) : finishDateInstructionTime;
-                            DateTime x = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(tmp).Value;
-                            
-                            //Ngay vao giuong
-                            long dateG = Inventec.Common.DateTime.Get.StartDay(s.START_TIME.Value).Value;
-
-                            long itmp = s.INTRUCTION_TIME - s.INTRUCTION_TIME % 100; //Chi lay den don vi phut, ko lay don vi giay (vì BHYT ko lay giay)
-                            DateTime i = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(itmp).Value;
-
-                            //Neu ngay nam giuong = ngay nhap vien
-                            if (dateG == dateN && dateG == dateH)
+                            long value3 = Get.EndDay(item3.INTRUCTION_TIME).Value;
+                            long time = ((value3 > data.Time) ? (data.Time - data.Time % 100) : value3);
+                            DateTime value4 = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(time).Value;
+                            long value5 = Get.StartDay(item3.START_TIME.Value).Value;
+                            long time2 = item3.INTRUCTION_TIME - item3.INTRUCTION_TIME % 100;
+                            DateTime value6 = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(time2).Value;
+                            if (value5 == value && value5 == value2)
                             {
-                                if ((x - i).TotalHours < BhytConstant.CLINICAL_TIME_FOR_EMERGENCY)
+                                if ((value4 - value6).TotalHours < 4.0)
                                 {
-                                    s.AMOUNT_TEMP = 0;
+                                    item3.AMOUNT_TEMP = 0m;
                                 }
                                 else
                                 {
-                                    s.AMOUNT_TEMP = 0.5m;
+                                    item3.AMOUNT_TEMP = 0.5m;
                                 }
                             }
-                            else if ((dateG == dateN && dateG < dateH) || (dateG > dateN))
+                            else if ((value5 == value && value5 < value2) || value5 > value)
                             {
-                                //Neu khoa chi dinh ko phai la khoa cap cuu
-                                if (s.IS_EMERGENCY != Constant.IS_TRUE)
+                                if (item3.IS_EMERGENCY != 1)
                                 {
-                                    if ((x - i).TotalHours < 24)
+                                    if ((value4 - value6).TotalHours < 24.0)
                                     {
-                                        s.AMOUNT_TEMP = 0.5m;
+                                        item3.AMOUNT_TEMP = 0.5m;
                                     }
                                     else
                                     {
-                                        s.AMOUNT_TEMP = 1m;
+                                        item3.AMOUNT_TEMP = 1m;
                                     }
+                                }
+                                else if ((value4 - value6).TotalHours < 4.0)
+                                {
+                                    item3.AMOUNT_TEMP = 0m;
+                                }
+                                else if ((value4 - value6).TotalHours < 24.0 && (value4 - value6).TotalHours >= 4.0)
+                                {
+                                    item3.AMOUNT_TEMP = 0.5m;
                                 }
                                 else
                                 {
-                                    if ((x - i).TotalHours < BhytConstant.CLINICAL_TIME_FOR_EMERGENCY)
-                                    {
-                                        s.AMOUNT_TEMP = 0;
-                                    }
-                                    else if ((x - i).TotalHours < 24 && (x - i).TotalHours >= BhytConstant.CLINICAL_TIME_FOR_EMERGENCY)
-                                    {
-                                        s.AMOUNT_TEMP = 0.5m;
-                                    }
-                                    else
-                                    {
-                                        s.AMOUNT_TEMP = 1;
-                                    }
+                                    item3.AMOUNT_TEMP = 1;
                                 }
                             }
-
-                            //Neu co thay doi so luong thi tao sql de cap nhat lai vao DB
-                            if (s.AMOUNT_TEMP > 0)
+                            decimal? aMOUNT_TEMP = item3.AMOUNT_TEMP;
+                            if ((aMOUNT_TEMP.GetValueOrDefault() > 0m) & aMOUNT_TEMP.HasValue)
                             {
-                                string sql = string.Format("UPDATE HIS_SERE_SERV SET AMOUNT_TEMP = {0} WHERE ID = {1}", s.AMOUNT_TEMP.Value, s.ID);
-                                sqls.Add(sql);
+                                string item2 = "UPDATE HIS_SERE_SERV SET AMOUNT_TEMP = :" + SqlBind.AddP(dictionary, item3.AMOUNT_TEMP.Value) + " WHERE ID = :" + SqlBind.AddP(dictionary, item3.ID);
+                                list.Add(item2);
                             }
                         }
                     }
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
                     {
                         throw new Exception("Cap nhat lai thoi gian ket thuc giuong + so luong giuong tam that bai");
                     }
                 }
-
-                //Thanh cong, ke ca truong hop khong thoa dieu kien xu ly (khong co gi de lam)
-                result = true;
+                flag = true;
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                result = false;
+                flag = false;
             }
-            return result;
+            return flag;
         }
 
         /// <summary>

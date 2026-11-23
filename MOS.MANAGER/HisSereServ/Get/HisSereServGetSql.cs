@@ -139,37 +139,25 @@ namespace MOS.MANAGER.HisSereServ
             {
                 if (filter != null)
                 {
-                    List<object> listParam = new List<object>();
-
-                    StringBuilder query = new StringBuilder("SELECT SS.* FROM HIS_SERE_SERV SS JOIN HIS_SERVICE_REQ SR ON SS.SERVICE_REQ_ID = SR.ID WHERE SR.TDL_PATIENT_ID = :param1 AND SS.IS_DELETE = 0 AND SS.SERVICE_REQ_ID IS NOT NULL AND SS.IS_NO_EXECUTE IS NULL AND SS.IS_EXPEND IS NULL AND SR.SERVICE_REQ_STT_ID = :param2 AND SR.SERVICE_REQ_TYPE_ID IN (:param3, :param4) ");
-
-                    listParam.Add(filter.PATIENT_ID);
-                    listParam.Add(IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT);
-                    listParam.Add(IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__PT);
-                    listParam.Add(IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__TT);
-
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    StringBuilder stringBuilder = new StringBuilder("SELECT SS.* FROM HIS_SERE_SERV SS JOIN HIS_SERVICE_REQ SR ON SS.SERVICE_REQ_ID = SR.ID WHERE SR.TDL_PATIENT_ID = :" + SqlBind.AddP(dictionary, filter.PATIENT_ID) + " AND SS.IS_DELETE = 0 AND SS.SERVICE_REQ_ID IS NOT NULL AND SS.IS_NO_EXECUTE IS NULL AND SS.IS_EXPEND IS NULL AND SR.SERVICE_REQ_STT_ID = :" + SqlBind.AddP(dictionary, 3L) + " AND SR.SERVICE_REQ_TYPE_ID IN (:" + SqlBind.AddP(dictionary, 10L) + ", :" + SqlBind.AddP(dictionary, 4L) + ") ");
                     if (filter.INTRUCTION_TIME.HasValue)
                     {
-                        query.Append(" AND SR.INTRUCTION_TIME <= :param5 ");
-                        listParam.Add(filter.INTRUCTION_TIME.Value);
+                        stringBuilder.Append(" AND SR.INTRUCTION_TIME <= :" + SqlBind.AddP(dictionary, filter.INTRUCTION_TIME.Value) + " ");
                     }
                     if (filter.SERVICE_ID.HasValue)
                     {
-                        query.Append(" AND SS.SERVICE_ID = :param6 ");
-                        listParam.Add(filter.SERVICE_ID.Value);
+                        stringBuilder.Append(" AND SS.SERVICE_ID = :" + SqlBind.AddP(dictionary, filter.SERVICE_ID.Value) + " ");
                     }
-
-                    // add order by
-                    query.Append(string.Format(" ORDER BY SR.INTRUCTION_TIME DESC FETCH FIRST {0} ROWS ONLY", filter.COUNT));
-
-                    return DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(query.ToString(), listParam.ToArray());
+                    stringBuilder.Append(" ORDER BY SR.INTRUCTION_TIME DESC FETCH FIRST :" + SqlBind.AddP(dictionary, filter.COUNT) + " ROWS ONLY");
+                    return DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(stringBuilder.ToString(), dictionary);
                 }
                 return null;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
+                LogSystem.Error(ex);
+                base.param.HasException = true;
                 return null;
             }
         }

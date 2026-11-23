@@ -9,6 +9,7 @@ using MOS.MANAGER.HisMedicine;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisMedicinePaty
 {
@@ -114,7 +115,7 @@ namespace MOS.MANAGER.HisMedicinePaty
         }
         private static bool IsDiffDecimal(decimal? oldValue, decimal? newValue)
         {
-            return (oldValue ?? -1) != (newValue ?? -1);
+            return oldValue.GetValueOrDefault(-1m) != newValue.GetValueOrDefault(-1m);
         }
         private static bool IsDiffString(string oldValue, string newValue)
         {

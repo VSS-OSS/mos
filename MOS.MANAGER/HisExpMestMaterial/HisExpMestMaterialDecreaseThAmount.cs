@@ -32,25 +32,25 @@ namespace MOS.MANAGER.HisExpMestMaterial
             {
                 if (dicData != null && dicData.Count > 0)
                 {
-                    StringBuilder sb = new StringBuilder();
-                    foreach (var dic in dicData)
+                    List<string> list = new List<string>();
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    foreach (KeyValuePair<long, decimal> dicDatum in dicData)
                     {
-                        sb.Append(String.Format("UPDATE HIS_EXP_MEST_MATERIAL SET TH_AMOUNT = NVL(TH_AMOUNT,0) - {0} WHERE ID = {1};",  CommonUtil.ToString(dic.Value), dic.Key));
+                        list.Add("UPDATE HIS_EXP_MEST_MATERIAL SET TH_AMOUNT = NVL(TH_AMOUNT,0) - :" + SqlBind.AddP(dictionary, dicDatum.Value) + " WHERE ID = :" + SqlBind.AddP(dictionary, dicDatum.Key));
                     }
-                    string sql = String.Format("BEGIN {0} END;", sb.ToString());
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    if (!DAOWorker.SqlDAO.Execute(list, dictionary))
                     {
-                        LogSystem.Warn("giam so luong TH_AMOUNT that bai. Sql:" + sql.ToString());
+                        LogSystem.Warn("giam so luong TH_AMOUNT that bai. Sql:" + string.Join("; ", list));
                         return false;
                     }
                     result = true;
-                    this.dicDecrease = dicData;
+                    dicDecrease = dicData;
                 }
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
+                LogSystem.Error(ex);
+                base.param.HasException = true;
                 result = false;
             }
             return result;
@@ -58,20 +58,21 @@ namespace MOS.MANAGER.HisExpMestMaterial
 
         internal void RollbackData()
         {
-            if (this.dicDecrease != null && this.dicDecrease.Count > 0)
+            if (dicDecrease == null || dicDecrease.Count <= 0)
             {
-                StringBuilder sbRollback = new StringBuilder();
-                foreach (var dic in dicDecrease)
-                {
-                    sbRollback.Append(String.Format("UPDATE HIS_EXP_MEST_MATERIAL SET TH_AMOUNT = NVL(TH_AMOUNT,0) + {0} WHERE ID = {1};", CommonUtil.ToString(dic.Value), dic.Key));
-                }
-                string sql = String.Format("BEGIN {0} END;", sbRollback.ToString());
-                if (!DAOWorker.SqlDAO.Execute(sql))
-                {
-                    LogSystem.Warn("Rollback giam so luong TH_AMOUNT that bai. Sql:" + sql.ToString());
-                }
-                this.dicDecrease = null; //tranh truong hop goi rollback 2 lan
+                return;
             }
+            List<string> list = new List<string>();
+            Dictionary<string, object> dictionary = new Dictionary<string, object>();
+            foreach (KeyValuePair<long, decimal> item in dicDecrease)
+            {
+                list.Add("UPDATE HIS_EXP_MEST_MATERIAL SET TH_AMOUNT = NVL(TH_AMOUNT,0) + :" + SqlBind.AddP(dictionary, item.Value) + " WHERE ID = :" + SqlBind.AddP(dictionary, item.Key));
+            }
+            if (!DAOWorker.SqlDAO.Execute(list, dictionary))
+            {
+                LogSystem.Warn("Rollback giam so luong TH_AMOUNT that bai. Sql:" + string.Join("; ", list));
+            }
+            dicDecrease = null;
         }
     }
 }

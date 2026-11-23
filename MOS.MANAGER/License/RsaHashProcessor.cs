@@ -6,12 +6,14 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Org.BouncyCastle.Utilities.IO.Pem;
+using System.Security.Cryptography;
 
 namespace MOS.MANAGER.License
 {
     class RsaHashProcessor
     {
-        private const string PublicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCSi6MdrVadrZe5AP0CU9uKZ4ohyYH2e+OAtrRkdsKv7ga+gzQf+MIPgiwMI0O6K0CFYGTwVslMe0PcWh81EQe7cbnpafon651ZtAazwLL/jgYD8xoLmD6XNy90PqCC5gw+1ITf+qZbSQZ4f1XfQrRgR1uOt7pCzjE7CpPhOqDo7wIDAQAB";
+        private const string PublicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBdRGp9rFsCmx18cCo8N+XSu/4vyFZ9FkobcB9WS7PiHhnBCotuN3rUMoj1iXJuZ1Tqkw7AGjPJ1hBAa6cCMfSQlQX8FVDb+4136eJZp6M7AaNprd/KtnzLB3uIcDAPsjhYKxMcWWY/ov7JqhRSePU7X7NZFCiMA6M+DGsQB3BPQIDAQAB";
 
         private static string Algorithm = "RSA";//"RSA/ECB/OAEPWithSHA1AndMGF1Padding"
         private const int DefaultRsaBlockSize = 190;
@@ -19,21 +21,18 @@ namespace MOS.MANAGER.License
 
         public string Decrypt(string encryptedData)
         {
-            var decryptionKey = ReadPublicKey(PublicKey);
-
-            var cipher = CipherUtilities.GetCipher(Algorithm);
-            cipher.Init(false, decryptionKey);
-
-            System.Security.Cryptography.RSACryptoServiceProvider rsa = new System.Security.Cryptography.RSACryptoServiceProvider(KeySize);
-            System.Security.Cryptography.RSAParameters rp = rsa.ExportParameters(true);
-            AsymmetricCipherKeyPair kp = DotNetUtilities.GetRsaKeyPair(rp);
-            int blockSize = DefaultRsaBlockSize;// SmallPrimesProduct.BitLength / 8;
-            blockSize = cipher.GetBlockSize();
-
-            var dataToDecrypt = Convert.FromBase64String(encryptedData);
-            var decryptedData = ApplyCipher(dataToDecrypt, cipher, blockSize);
-            string decryptRawString = Convert.ToBase64String(decryptedData).Replace("Af////////////////////////////////////////////////////////////////////////////////////8A", "");
-            return Encoding.UTF8.GetString(Convert.FromBase64String(decryptRawString));
+            AsymmetricKeyParameter parameters = ReadPublicKey("MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBdRGp9rFsCmx18cCo8N+XSu/4vyFZ9FkobcB9WS7PiHhnBCotuN3rUMoj1iXJuZ1Tqkw7AGjPJ1hBAa6cCMfSQlQX8FVDb+4136eJZp6M7AaNprd/KtnzLB3uIcDAPsjhYKxMcWWY/ov7JqhRSePU7X7NZFCiMA6M+DGsQB3BPQIDAQAB");
+            IBufferedCipher cipher = CipherUtilities.GetCipher(Algorithm);
+            cipher.Init(forEncryption: false, parameters);
+            RSACryptoServiceProvider rSACryptoServiceProvider = new RSACryptoServiceProvider(KeySize);
+            RSAParameters rp = rSACryptoServiceProvider.ExportParameters(includePrivateParameters: true);
+            AsymmetricCipherKeyPair rsaKeyPair = DotNetUtilities.GetRsaKeyPair(rp);
+            int num = 190;
+            num = cipher.GetBlockSize();
+            byte[] data = Convert.FromBase64String(encryptedData);
+            byte[] inArray = ApplyCipher(data, cipher, num);
+            string s = Convert.ToBase64String(inArray).Replace("Af////////////////////////////////////////////////////////////////////////////////////8A", "");
+            return Encoding.UTF8.GetString(Convert.FromBase64String(s));
         }
 
         private AsymmetricKeyParameter ReadPublicKey(String key)

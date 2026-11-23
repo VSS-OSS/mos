@@ -26,6 +26,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
+using MOS.MANAGER.HisTreatment.PayBeforeFinish;
+using System.Globalization;
 
 namespace MOS.MANAGER.HisTreatment.Update.Finish
 {
@@ -434,64 +439,56 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
         /// <returns></returns>
         public bool IsValidBhytClinicalEmergencyBedPolicy(HisTreatmentFinishSDO data, HIS_TREATMENT treatment, List<HIS_SERE_SERV> existsSereServs)
         {
-            if (HisHeinBhytCFG.EMERGENCY_EXAM_POLICY_OPTION == HisHeinBhytCFG.EmergencyExamPolicyOption.BY_EXECUTE_ROOM
-                && treatment.CLINICAL_IN_TIME.HasValue
-                && IsNotNullOrEmpty(existsSereServs))
+            if (HisHeinBhytCFG.EMERGENCY_EXAM_POLICY_OPTION == HisHeinBhytCFG.EmergencyExamPolicyOption.BY_EXECUTE_ROOM && treatment.CLINICAL_IN_TIME.HasValue && IsNotNullOrEmpty(existsSereServs))
             {
-                //Kiem tra xem BN co cong kham chinh o phong kham cap cuu ko
-                //(Can cu vao phong xu ly cua dich vu kham duoc danh dau la kham chinh)
                 HIS_SERE_SERV firstExam = null;
                 if (HisTreatmentCFG.IS_PRICING_FIRST_EXAM_AS_MAIN_EXAM)
                 {
-                    firstExam = existsSereServs
-                        .Where(o => o.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH
-                            && o.IS_NO_EXECUTE != Constant.IS_TRUE && o.SERVICE_REQ_ID.HasValue)
-                        .OrderBy(o => o.TDL_INTRUCTION_TIME).ThenBy(o => o.ID).FirstOrDefault();
+                    firstExam = (from o in existsSereServs
+                        where o.TDL_SERVICE_TYPE_ID == 1 && o.IS_NO_EXECUTE != 1 && o.SERVICE_REQ_ID.HasValue
+                        orderby o.TDL_INTRUCTION_TIME, o.ID
+                        select o).FirstOrDefault();
+                }
+                else if (HisServiceReqCFG.AUTO_SET_MAIN_EXAM_WHICH_FINISH == HisServiceReqCFG.AutoSetMainExamWhichFinishOption.OPT2)
+                {
+                    firstExam = (from o in existsSereServs
+                        where o.TDL_SERVICE_TYPE_ID == 1 && o.IS_NO_EXECUTE != 1 && o.SERVICE_REQ_ID.HasValue
+                        orderby (o.TDL_IS_MAIN_EXAM == 1) ? 1 : 0 descending, (o.TDL_IS_MAIN_EXAM == 1) ? 0 : o.TDL_INTRUCTION_TIME, (o.TDL_IS_MAIN_EXAM == 1) ? 0 : o.ID
+                        select o).FirstOrDefault();
                 }
                 else
                 {
-                    if (HisServiceReqCFG.AUTO_SET_MAIN_EXAM_WHICH_FINISH == HisServiceReqCFG.AutoSetMainExamWhichFinishOption.OPT2)
-                    {
-                        firstExam = existsSereServs
-                            .Where(o => o.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH
-                                && o.IS_NO_EXECUTE != Constant.IS_TRUE && o.SERVICE_REQ_ID.HasValue)
-                            .OrderByDescending(o => o.TDL_IS_MAIN_EXAM == 1 ? 1 : 0)
-                            .ThenBy(o => o.TDL_IS_MAIN_EXAM == 1 ? 0 : o.TDL_INTRUCTION_TIME)
-                            .ThenBy(o => o.TDL_IS_MAIN_EXAM == 1 ? 0 : o.ID)
-                            .FirstOrDefault();
-                    }
-                    else
-                    {
-                        firstExam = existsSereServs
-                        .Where(o => o.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH
-                            && o.IS_NO_EXECUTE != Constant.IS_TRUE && o.SERVICE_REQ_ID.HasValue)
-                        .OrderByDescending(o => o.TDL_IS_MAIN_EXAM)
-                        .ThenBy(o => o.TDL_INTRUCTION_TIME)
-                        .ThenBy(o => o.ID).FirstOrDefault();
-                    }
+                    firstExam = (from o in existsSereServs
+                        where o.TDL_SERVICE_TYPE_ID == 1 && o.IS_NO_EXECUTE != 1 && o.SERVICE_REQ_ID.HasValue
+                        orderby o.TDL_IS_MAIN_EXAM descending, o.TDL_INTRUCTION_TIME, o.ID
+                        select o).FirstOrDefault();
                 }
-
-                V_HIS_EXECUTE_ROOM firstExamRoom = firstExam != null ? HisExecuteRoomCFG.DATA.Where(o => o.ROOM_ID == firstExam.TDL_EXECUTE_ROOM_ID).FirstOrDefault() : null;
-
-                DateTime? clinicalInTime = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(treatment.CLINICAL_IN_TIME.Value);
-                DateTime? outTime = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(data.TreatmentFinishTime);
-                if (clinicalInTime.HasValue && outTime.HasValue && firstExamRoom != null && firstExamRoom.IS_EMERGENCY == Constant.IS_TRUE)
+                V_HIS_EXECUTE_ROOM v_HIS_EXECUTE_ROOM = ((firstExam != null) ? HisExecuteRoomCFG.DATA.Where((V_HIS_EXECUTE_ROOM o) => o.ROOM_ID == firstExam.TDL_EXECUTE_ROOM_ID).FirstOrDefault() : null);
+                DateTime? dateTime = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(treatment.CLINICAL_IN_TIME.Value);
+                DateTime? dateTime2 = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(data.TreatmentFinishTime);
+                if (dateTime.HasValue && dateTime2.HasValue && v_HIS_EXECUTE_ROOM != null && v_HIS_EXECUTE_ROOM.IS_EMERGENCY == 1)
                 {
-                    //Tinh thoi gian dieu tri noi tru
-                    double hours = (outTime.Value - clinicalInTime.Value).TotalSeconds / 3600;
-
-                    //Neu thoi gian dieu tri noi tru be hon 4h
-                    //va ton tai du lieu "ngay giuong" co doi tuong thanh toan BHYT co gia > 0 
-                    //thi hien thi canh bao, ko cho ket thuc dieu tri
-                    bool existsBed = existsSereServs.Exists(o =>
-                        o.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__G
-                        && o.IS_NO_EXECUTE != IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE
-                        && o.SERVICE_REQ_ID.HasValue
-                        && o.IS_EXPEND != Constant.IS_TRUE && o.VIR_PRICE > 0
-                        && o.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT);
-                    if (hours < BhytConstant.CLINICAL_TIME_FOR_EMERGENCY && existsBed)
+                    double num = (dateTime2.Value - dateTime.Value).TotalSeconds / 3600.0;
+                    bool flag = existsSereServs.Exists(delegate(HIS_SERE_SERV o)
                     {
-                        MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisTreatment_BenhNhanBhytCapCuuBeHon4hCoNgayGiuong);
+                        int result;
+                        if (o.TDL_SERVICE_TYPE_ID == 8 && o.IS_NO_EXECUTE != 1 && o.SERVICE_REQ_ID.HasValue && o.IS_EXPEND != 1)
+                        {
+                            decimal? vIR_PRICE = o.VIR_PRICE;
+                            if ((vIR_PRICE.GetValueOrDefault() > 0m) & vIR_PRICE.HasValue)
+                            {
+                                result = ((o.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT) ? 1 : 0);
+                                goto IL_00d8;
+                            }
+                        }
+                        result = 0;
+                        goto IL_00d8;
+                        IL_00d8:
+                        return (byte)result != 0;
+                    });
+                    if ((num < 4.0) & flag)
+                    {
+                        MessageUtil.SetMessage(base.param, Message.Enum.HisTreatment_BenhNhanBhytCapCuuBeHon4hCoNgayGiuong);
                         return false;
                     }
                 }

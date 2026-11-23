@@ -12,6 +12,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisSereServ
 {
@@ -39,56 +41,48 @@ namespace MOS.MANAGER.HisSereServ
         {
             if (data.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
             {
-                if (!this.IsHasBhytInfo(hisService, data.HEIN_CARD_NUMBER))
+                if (!IsHasBhytInfo(hisService, data.HEIN_CARD_NUMBER))
                 {
                     throw new Exception();
                 }
                 decimal? heinLimitRatio = null;
                 decimal? heinLimitPrice = null;
-
-                this.GetHeinLimitPrice(hisService, instructionTime, treatment, data.SERVICE_CONDITION_ID, data.TDL_EXECUTE_BRANCH_ID, icdCode, icdSubCode, ref heinLimitPrice, ref heinLimitRatio);
-
-                if (!this.IsNoHeinLimit(data) && (heinLimitPrice.HasValue || heinLimitRatio.HasValue || heinLimitMeMa.HasValue))
+                GetHeinLimitPrice(hisService, instructionTime, treatment, data.SERVICE_CONDITION_ID, data.TDL_EXECUTE_BRANCH_ID, icdCode, icdSubCode, ref heinLimitPrice, ref heinLimitRatio);
+                if (!IsNoHeinLimit(data) && (heinLimitPrice.HasValue || heinLimitRatio.HasValue || heinLimitMeMa.HasValue))
                 {
-                    //co gia tran trong lo
                     if (heinLimitMeMa.HasValue)
                     {
-                        //neu co gia tran trong lo thi lay
                         data.CONFIG_HEIN_LIMIT_PRICE = heinLimitMeMa.Value;
-
                         if (heinLimitMeMa.Value <= data.PRICE)
                         {
-                            //neu co gia tran trong lo, tinh theo gia tran nhan ti le
-                            data.HEIN_LIMIT_PRICE = data.MEDICINE_ID.HasValue ? heinLimitMeMa.Value * (heinLimitRatio.HasValue ? heinLimitRatio.Value : 1) : heinLimitMeMa.Value;
-                            //neu co gia tran thi set lai bang gia tran
-                            //data.ORIGINAL_PRICE = data.HEIN_LIMIT_PRICE.Value * (1 + data.VAT_RATIO);
-                            data.ORIGINAL_PRICE = heinLimitMeMa.Value / (1 + data.VAT_RATIO);
+                            data.HEIN_LIMIT_PRICE = (data.MEDICINE_ID.HasValue ? (heinLimitMeMa.Value * (heinLimitRatio.HasValue ? heinLimitRatio.Value : 1m)) : heinLimitMeMa.Value);
+                            data.ORIGINAL_PRICE = heinLimitMeMa.Value / (1m + data.VAT_RATIO);
                         }
-                        else if (heinLimitRatio.HasValue && heinLimitRatio.Value < 1)
+                        else if (heinLimitRatio.HasValue && heinLimitRatio.Value < 1m)
                         {
-                            data.HEIN_LIMIT_PRICE = heinLimitRatio.Value * data.PRICE * (1 + data.VAT_RATIO);
+                            data.HEIN_LIMIT_PRICE = heinLimitRatio.Value * data.PRICE * (1m + data.VAT_RATIO);
                         }
                     }
                     else
                     {
-                        //can review lai code ==> bo sung nghiep vu thanh toan theo ti le
-                        //Neu la dich vu BHYT thiet lap ti le tran (thuoc/vat tu thanh toan theo ti le)
                         if (heinLimitPrice.HasValue)
                         {
-                            //neu co gia tran trong lo thi lay
                             data.CONFIG_HEIN_LIMIT_PRICE = heinLimitPrice;
                         }
-
-                        if (heinLimitPrice.HasValue && heinLimitPrice <= data.PRICE)
+                        if (heinLimitPrice.HasValue)
                         {
-                            data.HEIN_LIMIT_PRICE = heinLimitPrice;
-                            //neu co gia tran thi set lai bang gia tran
-                            //data.ORIGINAL_PRICE = data.HEIN_LIMIT_PRICE.Value * (1 + data.VAT_RATIO);
-                            data.ORIGINAL_PRICE = data.HEIN_LIMIT_PRICE.Value / (1 + data.VAT_RATIO);
+                            decimal? num = heinLimitPrice;
+                            decimal pRICE = data.PRICE;
+                            if ((num.GetValueOrDefault() <= pRICE) & num.HasValue)
+                            {
+                                data.HEIN_LIMIT_PRICE = heinLimitPrice;
+                                data.ORIGINAL_PRICE = data.HEIN_LIMIT_PRICE.Value / (1m + data.VAT_RATIO);
+                                goto IL_02af;
+                            }
                         }
-                        else if (heinLimitRatio.HasValue && heinLimitRatio.Value < 1)
+                        if (heinLimitRatio.HasValue && heinLimitRatio.Value < 1m)
                         {
-                            data.HEIN_LIMIT_PRICE = heinLimitRatio.Value * data.PRICE * (1 + data.VAT_RATIO);
+                            data.HEIN_LIMIT_PRICE = heinLimitRatio.Value * data.PRICE * (1m + data.VAT_RATIO);
                         }
                     }
                 }
@@ -96,16 +90,14 @@ namespace MOS.MANAGER.HisSereServ
                 {
                     data.HEIN_LIMIT_PRICE = null;
                 }
-
-                //Neu nguoi dung chon "ko tinh gia chenh lech" thi gan lai gia
-                if (data.HEIN_LIMIT_PRICE.HasValue && data.IS_NO_HEIN_DIFFERENCE == Constant.IS_TRUE)
-                {
-                    data.PRICE = data.HEIN_LIMIT_PRICE.Value;
-                }
+                goto IL_02af;
             }
-            else
+            data.HEIN_LIMIT_PRICE = null;
+            return;
+            IL_02af:
+            if (data.HEIN_LIMIT_PRICE.HasValue && data.IS_NO_HEIN_DIFFERENCE == 1)
             {
-                data.HEIN_LIMIT_PRICE = null;
+                data.PRICE = data.HEIN_LIMIT_PRICE.Value;
             }
         }
 

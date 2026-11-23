@@ -11,6 +11,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 {
@@ -28,44 +30,41 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST aggExpMest, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST aggExpMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                List<HIS_EXP_MEST> oddExpMests = new HisExpMestGet().GetOddByAggrExpMestId(aggExpMest.ID);
-                if (IsNotNullOrEmpty(oddExpMests))
+                List<HIS_EXP_MEST> oddByAggrExpMestId = new HisExpMestGet().GetOddByAggrExpMestId(aggExpMest.ID);
+                if (IsNotNullOrEmpty(oddByAggrExpMestId))
                 {
-                    bool valid = true;
-                    HisExpMestCheck checker = new HisExpMestCheck(param);
-                    foreach (HIS_EXP_MEST expMest in oddExpMests)
+                    bool flag2 = true;
+                    HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
+                    foreach (HIS_EXP_MEST item in oddByAggrExpMestId)
                     {
-                        valid = valid && checker.IsUnlock(expMest);
-                        valid = valid && checker.VerifyStatusForDelete(expMest);
+                        flag2 = flag2 && hisExpMestCheck.IsUnlock(item);
+                        flag2 = flag2 && hisExpMestCheck.VerifyStatusForDelete(item);
                     }
-                    if (valid)
-                    {
-                        foreach (HIS_EXP_MEST expMest in oddExpMests)
-                        {
-                            this.ProcessMaterial(expMest, ref sqls);
-                            this.ProcessMaterial(expMest, ref sqls);
-                            sqls.Add(String.Format("DELETE HIS_EXP_MEST WHERE ID = {0}", expMest.ID));
-                        }
-                    }
-                    else
+                    if (!flag2)
                     {
                         return false;
                     }
+                    foreach (HIS_EXP_MEST item2 in oddByAggrExpMestId)
+                    {
+                        ProcessMedicine(item2, ref sqls);
+                        ProcessMaterial(item2, ref sqls);
+                        sqls.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, item2.ID));
+                    }
                 }
-                result = true;
+                flag = true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
-                result = false;
+                LogSystem.Error(ex);
+                base.param.HasException = true;
+                flag = false;
             }
-            return result;
+            return flag;
         }
 
 

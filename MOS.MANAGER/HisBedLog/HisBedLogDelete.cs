@@ -8,6 +8,7 @@ using MOS.MANAGER.HisTreatmentBedRoom;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MOS.MANAGER.HisSereServ.BedTemp;
 
 namespace MOS.MANAGER.HisBedLog
 {
@@ -99,17 +100,16 @@ namespace MOS.MANAGER.HisBedLog
 
         private bool ProcessServiceReq(HIS_BED_LOG bedLog, HIS_TREATMENT_BED_ROOM treatmentBedRoom)
         {
-            string ssSql = "SELECT * FROM HIS_SERE_SERV S WHERE S.AMOUNT_TEMP IS NOT NULL AND S.IS_DELETE = 0 AND S.SERVICE_REQ_ID IS NOT NULL AND S.TDL_TREATMENT_ID = :param1 AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_EXT EXT WHERE EXT.SERE_SERV_ID = S.ID AND EXT.BED_LOG_ID = :param2)";
-            HIS_SERE_SERV ss = DAOWorker.SqlDAO.GetSqlSingle<HIS_SERE_SERV>(ssSql, treatmentBedRoom.TREATMENT_ID, bedLog.ID);
-
-            if (ss != null)
+            string sql = "SELECT * FROM HIS_SERE_SERV S WHERE S.AMOUNT_TEMP IS NOT NULL AND S.IS_DELETE = 0 AND S.SERVICE_REQ_ID IS NOT NULL AND S.TDL_TREATMENT_ID = :param1 AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_EXT EXT WHERE EXT.SERE_SERV_ID = S.ID AND EXT.BED_LOG_ID = :param2)";
+            HIS_SERE_SERV sqlSingle = DAOWorker.SqlDAO.GetSqlSingle<HIS_SERE_SERV>(sql, new object[2] { treatmentBedRoom.TREATMENT_ID, bedLog.ID });
+            if (sqlSingle != null)
             {
-                string sqlExt = string.Format("UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE SERE_SERV_ID = {0}", ss.ID);
-                string sqlSs = string.Format("UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE ID = {0}", ss.ID);
-                string sqlSr = string.Format("UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE ID = {0}", ss.SERVICE_REQ_ID);
-                List<string> sqls = new List<string>(){sqlExt, sqlSs, sqlSr};
-
-                if (!DAOWorker.SqlDAO.Execute(sqls))
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                string item = "UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE SERE_SERV_ID = :" + SqlBind.AddP(dictionary, sqlSingle.ID);
+                string item2 = "UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE ID = :" + SqlBind.AddP(dictionary, sqlSingle.ID);
+                string item3 = "UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE ID = :" + SqlBind.AddP(dictionary, sqlSingle.SERVICE_REQ_ID);
+                List<string> sqls = new List<string> { item, item2, item3 };
+                if (!DAOWorker.SqlDAO.Execute(sqls, dictionary))
                 {
                     LogSystem.Warn("Xoa HIS_SERE_SERV_EXT, HIS_SERE_SERV, HIS_SERVICE_REQ that bai");
                     return false;

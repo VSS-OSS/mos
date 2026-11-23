@@ -30,6 +30,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MOS.MANAGER.Config.CFG;
+using Inventec.Common.DateTime;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisServiceReq
 {
@@ -56,38 +59,35 @@ namespace MOS.MANAGER.HisServiceReq
         /// <returns></returns>
         internal bool Run(long serviceReqId)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
                 HIS_SERVICE_REQ sr = null;
                 List<HIS_SERE_SERV> ss = null;
-
-                if (this.IsAllowToSend(serviceReqId, ref sr, ref ss))
+                if (IsAllowToSend(serviceReqId, ref sr, ref ss))
                 {
                     List<string> sqls = new List<string>();
-
-                    //Neu la xet nghiem
-                    if (sr.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    if (sr.SERVICE_REQ_TYPE_ID == 2)
                     {
                         if (Lis2CFG.LIS_INTEGRATION_VERSION == Lis2CFG.LisIntegrationVersion.V2)
                         {
-                            OrderData data = new OrderData();
-                            data.ServiceReq = sr;
-                            data.Availables = ss;
-                            data.Inserts = ss;//coi nhu la gui lan dau
-                            ILisProcessor sender = LisFactory.GetProcessor(param);
+                            OrderData orderData = new OrderData();
+                            orderData.ServiceReq = sr;
+                            orderData.Availables = ss;
+                            orderData.Inserts = ss;
+                            ILisProcessor processor = LisFactory.GetProcessor(base.param);
                             List<string> messages = null;
-
-                            if (Lis2CFG.LIS_INTEGRATION_TYPE == Lis2CFG.LisIntegrationType.LABCONN) // Neu sender bang null thi loai tien trinh gui sang lis la Labconn
+                            if (Lis2CFG.LIS_INTEGRATION_TYPE == Lis2CFG.LisIntegrationType.LABCONN)
                             {
                                 LogSystem.Info("Batdau goi api send to Labconn");
-                                List<long> executeRoomIds = DataPrepare.GetExecuteRoomId();
-                                LogSystem.Info(LogUtil.TraceData("thong tin phong xu ly executeRoomIds:", executeRoomIds));
-                                if (IsNotNullOrEmpty(executeRoomIds) && executeRoomIds.Contains(data.ServiceReq.EXECUTE_ROOM_ID))
+                                List<long> executeRoomId = DataPrepare.GetExecuteRoomId();
+                                LogSystem.Info(LogUtil.TraceData("thong tin phong xu ly executeRoomIds:", executeRoomId));
+                                if (IsNotNullOrEmpty(executeRoomId) && executeRoomId.Contains(orderData.ServiceReq.EXECUTE_ROOM_ID))
                                 {
-                                    if (new LisLabconnProcessor(param).ProcessDataToLabconn(new List<HIS_SERVICE_REQ>() { data.ServiceReq }))
+                                    if (new LisLabconnProcessor(base.param).ProcessDataToLabconn(new List<HIS_SERVICE_REQ> { orderData.ServiceReq }))
                                     {
-                                        result = true;
+                                        flag = true;
                                     }
                                     else
                                     {
@@ -100,66 +100,52 @@ namespace MOS.MANAGER.HisServiceReq
                                 }
                                 LogSystem.Info("Ketthuc goi api send to Labconn");
                             }
-                            else if (sender != null)  // Khi sender khong null thi tuc la loai tien trinh gui sang lis là Inventec hoac Roche
+                            else if (processor != null)
                             {
-                                result = sender.RequestOrder(data, ref messages);
-                                if (result)
+                                flag = processor.RequestOrder(orderData, ref messages);
+                                if (flag && !new UpdateOrderStatus(base.param).UpdateSentOrder(new List<OrderData> { orderData }))
                                 {
-                                    if (!new UpdateOrderStatus(param).UpdateSentOrder(new List<OrderData>() { data }))
-                                    {
-                                        LogSystem.Warn("Cap nhat trang thai 'Da gui sang LIS' that bai");
-                                    }
+                                    LogSystem.Warn("Cap nhat trang thai 'Da gui sang LIS' that bai");
                                 }
                             }
                         }
-                        else
+                        else if (LisCFG.LIS_INTEGRATE_OPTION == 1)
                         {
-                            if (LisCFG.LIS_INTEGRATE_OPTION == (int)LisCFG.LisIntegrateOption.LIS)
+                            flag = new LisUtil(base.param).SendOrderToLis(serviceReqId, ss, ref sqls, ref sqlParams);
+                            if (flag && IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                             {
-                                result = (new LisUtil(param)).SendOrderToLis(serviceReqId, ss, ref sqls);
-                                if (result && IsNotNullOrEmpty(sqls))
-                                {
-                                    if (!DAOWorker.SqlDAO.Execute(sqls))
-                                    {
-                                        LogSystem.Warn("Cap nhat trang thai 'Da gui sang LIS/PACS' that bai");
-                                    }
-                                }
+                                LogSystem.Warn("Cap nhat trang thai 'Da gui sang LIS/PACS' that bai");
                             }
                         }
                     }
-                    //Neu ko phai la XN thi la PACS
+                    else if (sr.ALLOW_SEND_PACS == 1)
+                    {
+                        PacsOrderData pacsOrderData = new PacsOrderData();
+                        pacsOrderData.ServiceReq = sr;
+                        pacsOrderData.Availables = ss;
+                        pacsOrderData.Inserts = ss;
+                        pacsOrderData.Treatment = ((sr != null) ? new HisTreatmentGet().GetById(sr.TREATMENT_ID) : null);
+                        IPacsProcessor processor2 = PacsFactory.GetProcessor(base.param);
+                        flag = processor2.SendOrder(pacsOrderData, ref sqls, ref sqlParams);
+                        if (flag)
+                        {
+                            processor2.UpdateStatus(new List<PacsOrderData> { pacsOrderData }, sqls, ref sqlParams);
+                        }
+                    }
                     else
                     {
-                        if (sr.ALLOW_SEND_PACS == Constant.IS_TRUE)
-                        {
-                            PacsOrderData data = new PacsOrderData();
-                            data.ServiceReq = sr;
-                            data.Availables = ss;
-                            data.Inserts = ss;//coi nhu la gui lan dau
-                            data.Treatment = sr != null ? new HisTreatmentGet().GetById(sr.TREATMENT_ID) : null;
-
-                            IPacsProcessor processor = PacsFactory.GetProcessor(param);
-                            result = processor.SendOrder(data, ref sqls);
-                            if (result)
-                            {
-                                processor.UpdateStatus(new List<PacsOrderData>() { data }, sqls);
-                            }
-                        }
-                        else
-                        {
-                            MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_KhongChoPhepGuiSangHeThongTichHop);
-                            LogSystem.Warn("Y lenh khong cho phep gui sang pacs");
-                        }
+                        MessageUtil.SetMessage(base.param, Message.Enum.HisServiceReq_KhongChoPhepGuiSangHeThongTichHop);
+                        LogSystem.Warn("Y lenh khong cho phep gui sang pacs");
                     }
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
-                result = false;
+                base.param.HasException = true;
+                flag = false;
             }
-            return result;
+            return flag;
         }
 
         private bool IsAllowToSend(long serviceReqId, ref HIS_SERVICE_REQ sr, ref List<HIS_SERE_SERV> ss)

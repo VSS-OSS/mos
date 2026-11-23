@@ -8,6 +8,9 @@ using MOS.SDO;
 using MOS.MANAGER.HisBedLog.Update;
 using MOS.MANAGER.HisBedLog.UpdateShareCount;
 using MOS.MANAGER.HisBedLog.TakeBedsInUse;
+using MOS.MANAGER.HisBedLog.HeldBed;
+using MOS.LibraryMessage;
+using MOS.MANAGER.Config;
 
 namespace MOS.MANAGER.HisBedLog
 {
@@ -253,6 +256,43 @@ namespace MOS.MANAGER.HisBedLog
             }
 
             return result;
+        }
+
+        [Logger]
+        public ApiResultObject<List<HisBedHeldSDO>> TakeBedsHeld(TakeBedsHeldSDO data)
+        {
+            ApiResultObject<List<HisBedHeldSDO>> apiResultObject = new ApiResultObject<List<HisBedHeldSDO>>(null);
+            try
+            {
+                bool flag = true && IsNotNull(base.param) && IsNotNull(data);
+                if (flag && !IsNotNullOrEmpty(data.BedIds) && !IsNotNullOrEmpty(data.TreatmentIds))
+                {
+                    MessageUtil.SetMessage(base.param, Message.Enum.DuLieuDauVaoKhongHopLe);
+                    flag = false;
+                }
+                List<HisBedHeldSDO> list = null;
+                bool isSuccess = false;
+                if (flag)
+                {
+                    if (!HisServiceReqCFG.DEFAULT_BED_BY_LAST_ASSIGNED)
+                    {
+                        list = new List<HisBedHeldSDO>();
+                        isSuccess = true;
+                    }
+                    else
+                    {
+                        list = new HisBedHeldGet(base.param).Get(data.BedIds, data.TreatmentIds);
+                        isSuccess = list != null && !base.param.HasException;
+                    }
+                }
+                apiResultObject = PackResult(list, isSuccess);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                base.param.HasException = true;
+            }
+            return apiResultObject;
         }
     }
 }

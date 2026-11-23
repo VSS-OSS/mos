@@ -6,6 +6,7 @@ using MOS.MANAGER.Base;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
+using MOS.MANAGER.HisImpMestMedicine;
 
 namespace MOS.MANAGER.HisMedicine
 {
@@ -213,27 +214,36 @@ namespace MOS.MANAGER.HisMedicine
         [Logger]
         public ApiResultObject<HIS_MEDICINE> Update(HIS_MEDICINE data)
         {
-            ApiResultObject<HIS_MEDICINE> result = new ApiResultObject<HIS_MEDICINE>(null);
-
+            ApiResultObject<HIS_MEDICINE> apiResultObject = new ApiResultObject<HIS_MEDICINE>(null);
             try
             {
-                bool valid = true;
-                valid = valid && IsNotNull(param);
-                valid = valid && IsNotNull(data);
-                HIS_MEDICINE resultData = null;
-                if (valid && new HisMedicineUpdate(param).Update(data))
+                bool flag = true && IsNotNull(base.param) && IsNotNull(data);
+                HIS_MEDICINE data2 = null;
+                if (flag)
                 {
-                    resultData = data;
+                    HisMedicineUpdate hisMedicineUpdate = new HisMedicineUpdate(base.param);
+                    if (hisMedicineUpdate.Update(data))
+                    {
+                        HisImpMestMedicineSyncPrice hisImpMestMedicineSyncPrice = new HisImpMestMedicineSyncPrice(base.param);
+                        if (hisImpMestMedicineSyncPrice.Run(data))
+                        {
+                            data2 = data;
+                        }
+                        else
+                        {
+                            hisImpMestMedicineSyncPrice.RollbackData();
+                            hisMedicineUpdate.RollbackData();
+                        }
+                    }
                 }
-                result = this.PackSingleResult(resultData);
+                apiResultObject = PackSingleResult(data2);
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
             }
-
-            return result;
+            return apiResultObject;
         }
 
         [Logger]

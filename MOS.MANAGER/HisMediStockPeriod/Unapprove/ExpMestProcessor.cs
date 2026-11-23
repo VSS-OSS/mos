@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
 {
@@ -17,25 +18,28 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
                 if (expMest != null)
                 {
-                    string sql = String.Format("DELETE HIS_EXP_MEST WHERE ID = {0}", expMest.ID);
-                    sqls.Add(sql);
+                    if (sqlParams == null)
+                    {
+                        sqlParams = new Dictionary<string, object>();
+                    }
+                    string item = "DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
+                    sqls.Add(item);
                 }
-                result = true;
+                return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
-                result = false;
+                LogSystem.Error(ex);
+                base.param.HasException = true;
+                return false;
             }
-            return result;
         }
     }
 }

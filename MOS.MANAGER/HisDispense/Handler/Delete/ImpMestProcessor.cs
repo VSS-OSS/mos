@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisDispense.Handler.Delete
 {
@@ -27,44 +28,47 @@ namespace MOS.MANAGER.HisDispense.Handler.Delete
 
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
-                List<HIS_IMP_MEST_MEDICINE> impMestMedicines = new HisImpMestMedicineGet().GetByImpMestId(impMest.ID);
-                if (IsNotNullOrEmpty(impMestMedicines))
+                if (sqlParams == null)
                 {
-                    this.ProcessImpMestMedicine(impMest, impMestMedicines, ref sqls);
-                    this.ProcessMedicineBean(impMestMedicines, ref sqls);
-                    this.ProcessMedicine(impMestMedicines, ref sqls);
+                    sqlParams = new Dictionary<string, object>();
                 }
-                sqls.Add(String.Format("DELETE HIS_IMP_MEST WHERE ID = {0}", impMest.ID));
-                result = true;
+                List<HIS_IMP_MEST_MEDICINE> byImpMestId = new HisImpMestMedicineGet().GetByImpMestId(impMest.ID);
+                if (IsNotNullOrEmpty(byImpMestId))
+                {
+                    ProcessImpMestMedicine(impMest, byImpMestId, ref sqls, sqlParams);
+                    ProcessMedicineBean(byImpMestId, ref sqls);
+                    ProcessMedicine(byImpMestId, ref sqls);
+                }
+                sqls.Add("DELETE HIS_IMP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, impMest.ID));
+                return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                result = false;
+                LogSystem.Error(ex);
+                return false;
             }
-            return result;
         }
 
 
-        private void ProcessImpMestMedicine(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls)
+        private void ProcessImpMestMedicine(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            bool valid = true;
-            HisImpMestMedicineCheck checker = new HisImpMestMedicineCheck(param);
-            foreach (var item in impMestMedicines)
+            bool flag = true;
+            HisImpMestMedicineCheck hisImpMestMedicineCheck = new HisImpMestMedicineCheck(base.param);
+            foreach (HIS_IMP_MEST_MEDICINE impMestMedicine in impMestMedicines)
             {
-                valid = valid && checker.IsUnLock(item);
+                flag = flag && hisImpMestMedicineCheck.IsUnLock(impMestMedicine);
             }
-            if (!valid)
+            if (!flag)
             {
                 throw new Exception("HisImpMestMedicineCheck. Ket thuc nghiep vu.");
             }
-            string sqlDelete = String.Format("DELETE HIS_IMP_MEST_MEDICINE WHERE IMP_MEST_ID = {0}", impMest.ID);
-            sqls.Add(sqlDelete);
+            string item = "DELETE HIS_IMP_MEST_MEDICINE WHERE IMP_MEST_ID = :" + SqlBind.AddP(sqlParams, impMest.ID);
+            sqls.Add(item);
         }
 
         private void ProcessMedicineBean(List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls)

@@ -9572,6 +9572,10 @@
           <Property Name="HOSP_SUBS_DIRECTOR_LOGINNAME" Type="varchar2" MaxLength="50" />
           <Property Name="HOSP_SUBS_DIRECTOR_USERNAME" Type="varchar2" MaxLength="100" />
           <Property Name="MUST_BE_APPROVED_SURGERY" Type="number" Precision="2" />
+          <Property Name="ADD_EXAM_ICD_CODES" Type="varchar2" MaxLength="4000" />
+          <Property Name="ADD_EXAM_WARNING_ROOM_IDS" Type="varchar2" MaxLength="4000" />
+          <Property Name="ADD_EXAM_ICD_OPTION" Type="number" Precision="2" />
+          <Property Name="ADD_EXAM_TIMES" Type="varchar2" MaxLength="4000" />
         </EntityType>
                         <EntityType Name="HIS_EXME_REASON_CFG">
           <Key>
@@ -46064,6 +46068,10 @@
           <Property Name="HOSP_SUBS_DIRECTOR_LOGINNAME" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
           <Property Name="HOSP_SUBS_DIRECTOR_USERNAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="MUST_BE_APPROVED_SURGERY" Type="Int16" />
+          <Property Name="ADD_EXAM_ICD_CODES" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="ADD_EXAM_WARNING_ROOM_IDS" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="ADD_EXAM_ICD_OPTION" Type="Int16" />
+          <Property Name="ADD_EXAM_TIMES" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
           <NavigationProperty Name="HIS_ROOM" Relationship="DataModels.HIS_EXECUTE_ROOM_FK1" FromRole="HIS_EXECUTE_ROOM" ToRole="HIS_ROOM" />
           <NavigationProperty Name="HIS_EXRO_ROOM" Relationship="DataModels.HIS_EXRO_ROOM_FK1" FromRole="HIS_EXECUTE_ROOM" ToRole="HIS_EXRO_ROOM" />
           <NavigationProperty Name="HIS_PTTT_TABLE" Relationship="DataModels.HIS_PTTT_TABLE_FK1" FromRole="HIS_EXECUTE_ROOM" ToRole="HIS_PTTT_TABLE" />
@@ -78732,6 +78740,10 @@
                 <ScalarProperty Name="HOSP_SUBS_DIRECTOR_LOGINNAME" ColumnName="HOSP_SUBS_DIRECTOR_LOGINNAME" />
                 <ScalarProperty Name="HOSP_SUBS_DIRECTOR_USERNAME" ColumnName="HOSP_SUBS_DIRECTOR_USERNAME" />
                 <ScalarProperty Name="MUST_BE_APPROVED_SURGERY" ColumnName="MUST_BE_APPROVED_SURGERY" />
+                <ScalarProperty Name="ADD_EXAM_ICD_CODES" ColumnName="ADD_EXAM_ICD_CODES" />
+                <ScalarProperty Name="ADD_EXAM_WARNING_ROOM_IDS" ColumnName="ADD_EXAM_WARNING_ROOM_IDS" />
+                <ScalarProperty Name="ADD_EXAM_ICD_OPTION" ColumnName="ADD_EXAM_ICD_OPTION" />
+                <ScalarProperty Name="ADD_EXAM_TIMES" ColumnName="ADD_EXAM_TIMES" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

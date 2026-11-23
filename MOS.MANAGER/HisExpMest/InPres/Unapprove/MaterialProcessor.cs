@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisExpMest.InPres.Unapprove
 {
@@ -22,17 +23,17 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unapprove
 
         }
 
-        internal bool Run(long expMestId, ref List<string> sqls)
+        internal bool Run(long expMestId, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
-                string sql = string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE EXP_MEST_ID = {0} ", expMestId);
-                sqls.Add(sql);
+                string item = "UPDATE HIS_EXP_MEST_MATERIAL SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMestId);
+                sqls.Add(item);
                 return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
+                LogSystem.Error(ex);
                 return false;
             }
         }

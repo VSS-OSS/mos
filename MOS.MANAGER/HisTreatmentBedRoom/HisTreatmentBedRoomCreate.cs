@@ -9,6 +9,18 @@ using MOS.MANAGER.HisBedLog;
 using MOS.MANAGER.HisTreatment;
 using System;
 using System.Collections.Generic;
+using AutoMapper;
+using Inventec.Token.ResourceSystem;
+using MOS.LibraryBug;
+using MOS.LibraryMessage;
+using MOS.MANAGER.Config;
+using MOS.MANAGER.HisBedLog.HeldBed;
+using MOS.MANAGER.HisCoTreatment;
+using MOS.MANAGER.HisPatientTypeAlter;
+using MOS.MANAGER.HisTreatment.Csdl4750;
+using MOS.SDO;
+using System.Linq;
+using System.Threading;
 
 namespace MOS.MANAGER.HisTreatmentBedRoom
 {
@@ -39,41 +51,29 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
             bool result = false;
             try
             {
-                bool valid = true;
-                HIS_TREATMENT treatment = null;
-
-                data.ADD_LOGINNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
-                data.ADD_USERNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();
-                HisTreatmentBedRoomCheck checker = new HisTreatmentBedRoomCheck(param);
-                HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
-
-                valid = valid && checker.VerifyRequireField(data);
-                valid = valid && checker.ValidTreatmentTypeCode(data);
-                valid = valid && treatmentChecker.VerifyId(data.TREATMENT_ID, ref treatment);
-                valid = valid && checker.IsNotInRoom(data);
-                valid = valid && checker.IsExistsDepartmentTran(data);
-                valid = valid && checker.IsValidTime(data, treatment);
-                if (valid)
+                bool flag = true;
+                HIS_TREATMENT data2 = null;
+                data.ADD_LOGINNAME = ResourceTokenManager.GetLoginName();
+                data.ADD_USERNAME = ResourceTokenManager.GetUserName();
+                HisTreatmentBedRoomCheck hisTreatmentBedRoomCheck = new HisTreatmentBedRoomCheck(base.param);
+                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
+                if (flag && hisTreatmentBedRoomCheck.VerifyRequireField(data) && hisTreatmentBedRoomCheck.ValidTreatmentTypeCode(data) && hisTreatmentCheck.VerifyId(data.TREATMENT_ID, ref data2) && hisTreatmentBedRoomCheck.IsNotInRoom(data) && hisTreatmentBedRoomCheck.IsExistsDepartmentTran(data) && hisTreatmentBedRoomCheck.IsValidTime(data, data2))
                 {
                     if (!DAOWorker.HisTreatmentBedRoomDAO.Create(data))
                     {
-                        MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisTreatmentBedRoom_ThemMoiThatBai);
+                        BugUtil.SetBugCode(base.param, Bug.Enum.HisTreatmentBedRoom_ThemMoiThatBai);
                         throw new Exception("Them moi thong tin HisTreatmentBedRoom that bai." + LogUtil.TraceData("data", data));
                     }
-                    else
-                    {
-                        this.ProcessBedLog(data, treatment, bedServiceTypeId, shareCount, patientTypeId, primaryPatientTypeId);
-                    }
-
-                    this.recentHisTreatmentBedRoom = data;
+                    recentHisTreatmentBedRoom = data;
+                    ProcessBedLog(data, data2, bedServiceTypeId, shareCount, patientTypeId, primaryPatientTypeId);
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                this.RollbackData();
+                RollbackData();
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 result = false;
             }
             return result;
@@ -101,14 +101,30 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
 
         internal void RollbackData()
         {
-            if (this.recentHisTreatmentBedRoom != null)
+            if (recentHisTreatmentBedRoom != null)
             {
-                if (!DAOWorker.HisTreatmentBedRoomDAO.Truncate(this.recentHisTreatmentBedRoom))
+                if (DAOWorker.HisTreatmentBedRoomDAO.Truncate(recentHisTreatmentBedRoom))
                 {
-                    LogSystem.Warn("Rollback du lieu HisTreatmentBedRoom that bai, can kiem tra lai." + LogUtil.TraceData("HisTreatmentBedRoom", this.recentHisTreatmentBedRoom));
+                    recentHisTreatmentBedRoom = null;
+                }
+                else
+                {
+                    LogSystem.Warn("Rollback du lieu HisTreatmentBedRoom that bai, can kiem tra lai." + LogUtil.TraceData("HisTreatmentBedRoom", recentHisTreatmentBedRoom));
                 }
             }
-            this.hisBedLogCreate.RollbackData();
+            hisBedLogCreate.RollbackData();
         }
+        internal bool IsSkipHeldBedCheck
+        {
+            get
+            {
+                return hisBedLogCreate.IsSkipHeldBedCheck;
+            }
+            set
+            {
+                hisBedLogCreate.IsSkipHeldBedCheck = value;
+            }
+        }
+
     }
 }

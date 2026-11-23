@@ -15,6 +15,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MOS.LibraryMessage;
+using Newtonsoft.Json;
 
 namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsCarestream
 {
@@ -42,118 +44,101 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsCarestream
         {
         }
 
-        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls)
+        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
-                CarestreamInfo cfg = PacsCFG.CARESTREAM_INFO;
-                if (cfg == null || !cfg.IsValid())
+                CarestreamInfo cARESTREAM_INFO = PacsCFG.CARESTREAM_INFO;
+                if (cARESTREAM_INFO == null || !cARESTREAM_INFO.IsValid())
                 {
                     LogSystem.Warn("Cau hinh MOS.PACS.CARESTREAM_CONNECT_INFO thieu thong tin ket noi PACS");
-                    IntegrationErrorUtil.SetConfigError(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_ChuaDuocCauHinhTichHopPacs, PARTNER,
-                        "thiếu ApiBaseUrl, UserName hoặc Password trong khóa cấu hình MOS.PACS.CARESTREAM_CONNECT_INFO");
+                    IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisServiceReq_ChuaDuocCauHinhTichHopPacs, PARTNER, "thiếu ApiBaseUrl, UserName hoặc Password trong khóa cấu hình MOS.PACS.CARESTREAM_CONNECT_INFO");
                     return false;
                 }
-
-                V_HIS_ROOM exeRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == data.ServiceReq.EXECUTE_ROOM_ID);
-
-                bool? valid = null;
-                List<long> successIds = new List<long>();
-
-                //Xac dinh danh sach dich vu can gui va trang thai tuong ung.
-                //Inserts rong nhung y lenh co co cap nhat => day la goi CAP NHAT (gui lai ca y lenh).
-                List<HIS_SERE_SERV> listSereServ = null;
-                string trangThai = PacsCarestreamOrderStatus.NEW;
-                bool isAutoResendPacket = false;
-
+                V_HIS_ROOM exeRoom = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == data.ServiceReq.EXECUTE_ROOM_ID);
+                bool? isSuccess = null;
+                List<long> list = new List<long>();
+                List<HIS_SERE_SERV> list2 = null;
+                string trangThai = "NEW";
+                bool flag = false;
                 if (IsNotNullOrEmpty(data.Inserts))
                 {
-                    listSereServ = data.Inserts;
+                    list2 = data.Inserts;
                 }
-                else if (data.ServiceReq.IS_SENT_EXT == Constant.IS_TRUE
-                    && data.ServiceReq.IS_UPDATED_EXT == Constant.IS_TRUE
-                    && IsNotNullOrEmpty(data.Availables))
+                else if (data.ServiceReq.IS_SENT_EXT == 1 && data.ServiceReq.IS_UPDATED_EXT == 1 && IsNotNullOrEmpty(data.Availables))
                 {
-                    listSereServ = data.Availables;
-                    trangThai = PacsCarestreamOrderStatus.UPDATE;
-                    isAutoResendPacket = true;
+                    list2 = data.Availables;
+                    trangThai = "UPDATE";
+                    flag = true;
                 }
-
-                if (IsNotNullOrEmpty(listSereServ))
+                if (IsNotNullOrEmpty(list2))
                 {
-                    List<HIS_SERE_SERV_EXT> sereServExts = ProcessGetSsextBySsId(listSereServ);
-                    foreach (HIS_SERE_SERV sereServ in listSereServ)
+                    List<HIS_SERE_SERV_EXT> list3 = ProcessGetSsextBySsId(list2);
+                    foreach (HIS_SERE_SERV sereServ in list2)
                     {
-                        HIS_SERE_SERV_EXT ext = IsNotNullOrEmpty(sereServExts)
-                            ? sereServExts.FirstOrDefault(o => o.SERE_SERV_ID == sereServ.ID)
-                            : null;
-
-                        //Chan goi cap nhat TU DONG khi dich vu da co ket qua: gui lai se lam PACS ghi de
-                        //thong tin ca chup dang co. Gui tay va cac duong khac van gui binh thuong.
-                        //Van tinh la thanh cong de UpdateStatus xoa co IS_UPDATED_EXT, neu khong job se lap lai moi nhip.
-                        if (isAutoResendPacket && ext != null && !String.IsNullOrWhiteSpace(ext.CONCLUDE))
+                        HIS_SERE_SERV_EXT hIS_SERE_SERV_EXT = (IsNotNullOrEmpty(list3) ? list3.FirstOrDefault((HIS_SERE_SERV_EXT o) => o.SERE_SERV_ID == sereServ.ID) : null);
+                        if (flag && hIS_SERE_SERV_EXT != null && !string.IsNullOrWhiteSpace(hIS_SERE_SERV_EXT.CONCLUDE))
                         {
-                            if (!valid.HasValue) valid = true;
-                            LogSystem.Warn(String.Format("Bo qua goi cap nhat tu dong sang PACS vi dich vu da co ket qua. SERE_SERV_ID: {0}", sereServ.ID));
-                            continue;
+                            if (!isSuccess.HasValue)
+                            {
+                                isSuccess = true;
+                            }
+                            LogSystem.Warn($"Bo qua goi cap nhat tu dong sang PACS vi dich vu da co ket qua. SERE_SERV_ID: {sereServ.ID}");
                         }
-
-                        if (this.SendOrder(data.Treatment, data.ServiceReq, sereServ, exeRoom, trangThai, cfg))
+                        else if (SendOrder(data.Treatment, data.ServiceReq, sereServ, exeRoom, trangThai, cARESTREAM_INFO))
                         {
-                            if (!valid.HasValue) valid = true;
-                            successIds.Add(sereServ.ID);
+                            if (!isSuccess.HasValue)
+                            {
+                                isSuccess = true;
+                            }
+                            list.Add(sereServ.ID);
                         }
-                        else if (isAutoResendPacket)
+                        else if (flag)
                         {
-                            //goi cap nhat that bai: van xoa co de job khong lap lai vo han,
-                            //nguoi dung se gui lai bang tay neu can
-                            valid = true;
-                            this.ReportLastError();
+                            isSuccess = true;
+                            ReportLastError();
                         }
                         else
                         {
-                            valid = false;
-                            this.ReportLastError();
+                            isSuccess = false;
+                            ReportLastError();
                         }
                     }
                 }
-
                 if (IsNotNullOrEmpty(data.Deletes))
                 {
-                    foreach (HIS_SERE_SERV sereServ in data.Deletes)
+                    foreach (HIS_SERE_SERV delete in data.Deletes)
                     {
-                        if (this.SendOrder(data.Treatment, data.ServiceReq, sereServ, exeRoom, PacsCarestreamOrderStatus.CANCEL, cfg))
+                        if (SendOrder(data.Treatment, data.ServiceReq, delete, exeRoom, "CANCEL", cARESTREAM_INFO))
                         {
-                            if (!valid.HasValue) valid = true;
-                            successIds.Add(sereServ.ID);
+                            if (!isSuccess.HasValue)
+                            {
+                                isSuccess = true;
+                            }
+                            list.Add(delete.ID);
                         }
                         else
                         {
-                            valid = false;
-                            this.ReportLastError();
+                            isSuccess = false;
+                            ReportLastError();
                         }
                     }
                 }
-
-                if (IsNotNullOrEmpty(successIds))
+                if (IsNotNullOrEmpty(list))
                 {
-                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
-                    sql = DAOWorker.SqlDAO.AddInClause(successIds, sql, "ID");
-                    sqls.Add(sql);
+                    string query = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
+                    query = DAOWorker.SqlDAO.AddInClause(list, query, "ID");
+                    sqls.Add(query);
                 }
-
-                data.IsSuccess = valid;
+                data.IsSuccess = isSuccess;
                 return true;
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
                 LogAction.Error(ex);
-                IntegrationErrorUtil.Add(param, IntegrationErrorMessage.FromException(ex, PARTNER, null,
-                    "Gửi chỉ định " + (data != null && data.ServiceReq != null ? data.ServiceReq.SERVICE_REQ_CODE + " " : "") + "sang PACS Carestream thất bại"));
-                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, "", "", String.Format(". Kết quả: Thất bại. Nội dung: {0}", ex.ToString()))
-                    .ServiceReqCode(data.ServiceReq != null ? data.ServiceReq.SERVICE_REQ_CODE : "")
-                    .Run();
+                IntegrationErrorUtil.Add(base.param, IntegrationErrorMessage.FromException(ex, PARTNER, null, "Gửi chỉ định " + ((data != null && data.ServiceReq != null) ? (data.ServiceReq.SERVICE_REQ_CODE + " ") : "") + "sang PACS Carestream thất bại"));
+                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, "", "", $". Kết quả: Thất bại. Nội dung: {ex.ToString()}").ServiceReqCode((data.ServiceReq != null) ? data.ServiceReq.SERVICE_REQ_CODE : "").Run();
                 return false;
             }
         }
@@ -270,45 +255,42 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsCarestream
             }
         }
 
-        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls)
+        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
-                List<long> newIds = new List<long>();
-                List<long> updateIds = new List<long>();
-
-                foreach (PacsOrderData item in listData)
+                List<long> list = new List<long>();
+                List<long> list2 = new List<long>();
+                foreach (PacsOrderData listDatum in listData)
                 {
-                    if (!item.IsSuccess.HasValue || !item.IsSuccess.Value) continue;
-
-                    if (!item.ServiceReq.IS_SENT_EXT.HasValue)
+                    if (listDatum.IsSuccess.HasValue && listDatum.IsSuccess.Value)
                     {
-                        newIds.Add(item.ServiceReq.ID);
+                        if (!listDatum.ServiceReq.IS_SENT_EXT.HasValue)
+                        {
+                            list.Add(listDatum.ServiceReq.ID);
+                        }
+                        else if (listDatum.ServiceReq.IS_SENT_EXT == 1 && listDatum.ServiceReq.IS_UPDATED_EXT == 1)
+                        {
+                            list2.Add(listDatum.ServiceReq.ID);
+                        }
                     }
-                    else if (item.ServiceReq.IS_SENT_EXT == Constant.IS_TRUE
-                        && item.ServiceReq.IS_UPDATED_EXT == Constant.IS_TRUE)
-                    {
-                        updateIds.Add(item.ServiceReq.ID);
-                    }
                 }
-
-                if (IsNotNullOrEmpty(newIds))
+                if (IsNotNullOrEmpty(list))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = NULL WHERE %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(newIds, sql, "ID");
-                    sqls.Add(sql);
+                    string query = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = NULL WHERE %IN_CLAUSE% ";
+                    query = DAOWorker.SqlDAO.AddInClause(list, query, "ID");
+                    sqls.Add(query);
                 }
-                if (IsNotNullOrEmpty(updateIds))
+                if (IsNotNullOrEmpty(list2))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(updateIds, sql, "ID");
-                    sqls.Add(sql);
+                    string query2 = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND %IN_CLAUSE% ";
+                    query2 = DAOWorker.SqlDAO.AddInClause(list2, query2, "ID");
+                    sqls.Add(query2);
                 }
-
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
-                    LogSystem.Warn("Update Status Pacs Carestream that bai sql: " + String.Join("\r\n", sqls));
-                    LogAction.Warn("Update Status Pacs Carestream that bai sql: " + String.Join("\r\n", sqls));
+                    LogSystem.Warn("Update Status Pacs Carestream that bai sql: " + string.Join("\r\n", sqls));
+                    LogAction.Warn("Update Status Pacs Carestream that bai sql: " + string.Join("\r\n", sqls));
                 }
             }
             catch (Exception ex)

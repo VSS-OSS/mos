@@ -27,27 +27,14 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
         /// Cap nhat trang thai cua cac don noi tru va service_req tuong ung
         /// </summary>
         /// <param name="expMest"></param>
-        internal bool Run(long parentId, ref List<string> sqls)
+        internal bool Run(long parentId, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
-                //Cap nhat trang thai cua service-req tuong ung voi cac don noi tru
-                string sqlServiceReq = "UPDATE HIS_SERVICE_REQ SR "
-                                        + " SET SR.EXECUTE_LOGINNAME = NULL, SR.EXECUTE_USERNAME = NULL, SR.START_TIME = NULL, SR.SERVICE_REQ_STT_ID = {0} "
-                                        + " WHERE EXISTS (SELECT 1 FROM HIS_EXP_MEST EXP "
-                                        + "              WHERE EXP.AGGR_EXP_MEST_ID = {1} "
-                                        + "                AND EXP.EXP_MEST_TYPE_ID = {2} "
-                                        + "                AND EXP.SERVICE_REQ_ID = SR.ID)";
-
-                sqls.Add(string.Format(sqlServiceReq, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL, parentId, IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DDT));
-
-                //Cap nhat trang thai cua cac don noi tru
-                string sqlExpMest = "UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = {0}, "
-                                    + " LAST_APPROVAL_TIME = NULL, LAST_APPROVAL_LOGINNAME = NULL, LAST_APPROVAL_USERNAME = NULL, LAST_APPROVAL_DATE = NULL  "
-                                    + " WHERE AGGR_EXP_MEST_ID = {1} AND EXP_MEST_TYPE_ID = {2} ";
-
-                sqls.Add(string.Format(sqlExpMest, IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__REQUEST, parentId, IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DDT));
-                
+                string item = "UPDATE HIS_SERVICE_REQ SR  SET SR.EXECUTE_LOGINNAME = NULL, SR.EXECUTE_USERNAME = NULL, SR.START_TIME = NULL, SR.SERVICE_REQ_STT_ID = " + 1L + "  WHERE EXISTS (SELECT 1 FROM HIS_EXP_MEST EXP               WHERE EXP.AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, parentId) + "                 AND EXP.EXP_MEST_TYPE_ID = " + 9L + "                 AND EXP.SERVICE_REQ_ID = SR.ID)";
+                sqls.Add(item);
+                string item2 = "UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = " + 2L + ",  LAST_APPROVAL_TIME = NULL, LAST_APPROVAL_LOGINNAME = NULL, LAST_APPROVAL_USERNAME = NULL, LAST_APPROVAL_DATE = NULL   WHERE AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, parentId) + " AND EXP_MEST_TYPE_ID = " + 9L + " ";
+                sqls.Add(item2);
                 return true;
             }
             catch (Exception ex)

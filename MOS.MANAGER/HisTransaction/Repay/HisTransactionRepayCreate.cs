@@ -21,6 +21,10 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Inventec.Common.DateTime;
+using MOS.LibraryBug;
+using MOS.LibraryEventLog;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisTransaction.Repay
 {
@@ -571,34 +575,29 @@ namespace MOS.MANAGER.HisTransaction.Repay
         /// </summary>
         private void ProcessImpMestRepayId()
         {
-            if (this.recentImpMestForRepay == null || this.recentHisTransaction == null)
+            if (recentImpMestForRepay != null && recentHisTransaction != null)
             {
-                return;
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                string sql = "UPDATE HIS_IMP_MEST SET REPAY_ID = :" + SqlBind.AddP(dictionary, recentHisTransaction.ID) + " WHERE ID = :" + SqlBind.AddP(dictionary, recentImpMestForRepay.ID);
+                if (!DAOWorker.SqlDAO.Execute(sql, dictionary))
+                {
+                    throw new Exception("Cap nhat REPAY_ID vao HIS_IMP_MEST that bai. Rollback du lieu");
+                }
+                repayIdUpdatedOnImpMest = true;
             }
-
-            string sql = string.Format(
-                "UPDATE HIS_IMP_MEST SET REPAY_ID = {0} WHERE ID = {1}",
-                this.recentHisTransaction.ID,
-                this.recentImpMestForRepay.ID);
-            if (!DAOWorker.SqlDAO.Execute(sql))
-            {
-                throw new Exception("Cap nhat REPAY_ID vao HIS_IMP_MEST that bai. Rollback du lieu");
-            }
-            this.repayIdUpdatedOnImpMest = true;
         }
 
         private void RollbackData()
         {
-            if (this.repayIdUpdatedOnImpMest && this.recentImpMestForRepay != null)
+            if (repayIdUpdatedOnImpMest && recentImpMestForRepay != null)
             {
                 try
                 {
-                    string sql = string.Format(
-                        "UPDATE HIS_IMP_MEST SET REPAY_ID = NULL WHERE ID = {0}",
-                        this.recentImpMestForRepay.ID);
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_IMP_MEST SET REPAY_ID = NULL WHERE ID = :" + SqlBind.AddP(dictionary, recentImpMestForRepay.ID);
+                    if (!DAOWorker.SqlDAO.Execute(sql, dictionary))
                     {
-                        LogSystem.Warn("Rollback REPAY_ID tren HIS_IMP_MEST that bai. impMestId=" + this.recentImpMestForRepay.ID);
+                        LogSystem.Warn("Rollback REPAY_ID tren HIS_IMP_MEST that bai. impMestId=" + recentImpMestForRepay.ID);
                     }
                 }
                 catch (Exception ex)
@@ -606,9 +605,9 @@ namespace MOS.MANAGER.HisTransaction.Repay
                     LogSystem.Error(ex);
                 }
             }
-            this.hisSeseBillRepayCreate.RollbackData();
-            this.hisSeseDepoRepayCreate.RollbackData();
-            this.hisTransactionCreate.RollbackData();
+            hisSeseBillRepayCreate.RollbackData();
+            hisSeseDepoRepayCreate.RollbackData();
+            hisTransactionCreate.RollbackData();
         }
     }
 }

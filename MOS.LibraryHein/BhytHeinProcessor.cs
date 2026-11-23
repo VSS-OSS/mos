@@ -14,6 +14,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Inventec.Common.DateTime;
 
 namespace MOS.LibraryHein.Bhyt
 {
@@ -34,7 +35,7 @@ namespace MOS.LibraryHein.Bhyt
 
         //Co ap he so 50% cho KCB NGOAI TRU (KHAM) + TRAI TUYEN hay khong. MAC DINH LA KHONG AP DUNG.
         //Xem mo ta day du tai property IsApplyOutpatientOverRoutePaidRatio.
-        private bool isApplyOutpatientOverRoutePaidRatio = false;
+        private bool isApplyOutpatientOverRoutePaidRatio;
 
         //He so 50% cua KCB NGOAI TRU trai tuyen. De rieng, KHONG dung secondStentPaidRatio vi do la
         //tham so cau hinh danh cho stent thu 2, vien co the thiet lap khac 0.5 -> sai tien cong kham.
@@ -139,12 +140,19 @@ namespace MOS.LibraryHein.Bhyt
         /// <returns>True: hop le; False: neu khong hop le</returns>
         public bool IsValidHeinCardNumber(string heinCardNumber)
         {
-            //Sua de cho phep xu ly voi the BHYT moi (chi in 10 so)
-            //Chap nhan them the 17 ky tu: van doi hoi 3 ky tu dau la ma doi tuong (2) + muc huong (1) hop le
-            return !string.IsNullOrWhiteSpace(heinCardNumber)
-                && (heinCardNumber.Length == 10
-                    || ((heinCardNumber.Length == BhytConstant.HEIN_NUMBER_LENGTH || heinCardNumber.Length == BhytConstant.HEIN_NUMBER_LENGTH_NEW)
-                        && HeinObjectBenefitStore.GetHeinBenefitFromCardNumber(heinCardNumber) != null));
+            if (!string.IsNullOrWhiteSpace(heinCardNumber))
+            {
+                if (heinCardNumber.Length != 10)
+                {
+                    if (heinCardNumber.Length == 15 || heinCardNumber.Length == 17)
+                    {
+                        return HeinObjectBenefitStore.GetHeinBenefitFromCardNumber(heinCardNumber) != null;
+                    }
+                    return false;
+                }
+                return true;
+            }
+            return false;
         }
 
         public decimal? GetDefaultHeinRatio(string treatmentTypeCode, string heinCardNumber, string levelCode, string rightRouteCode, decimal totalPrice)
@@ -268,165 +276,120 @@ namespace MOS.LibraryHein.Bhyt
         /// <returns></returns>
         private static decimal? GetHeinRatio(string treatmentTypeCode, string benefitCode, BhytServiceRequestData service, bool notOverLimit, List<string> acceptedMediOrgCodes)
         {
-
-            //cac thong tin nay bat buoc nhap
             if (string.IsNullOrEmpty(benefitCode) || service == null || service.HeinRatioTypeCode == null || service.PatientTypeData == null)
             {
-                return 0;
+                return 0m;
             }
-
             BhytPatientTypeData patientTypeData = service.PatientTypeData;
-
             string heinRightRouteCode = GetRightRouteCode(patientTypeData, treatmentTypeCode);
-
             decimal? result = null;
-
-            //Neu ko truyen vao thi lay theo ngay dien doi tuong
             if (service.InstructionTime == 0)
             {
-                //Neu dien doi tuong ko co ngay thi lay theo ngay hien tai
                 if (patientTypeData.LOG_TIME == 0)
                 {
-                    patientTypeData.LOG_TIME = Inventec.Common.DateTime.Get.Now().Value;
+                    patientTypeData.LOG_TIME = Get.Now().Value;
                 }
                 service.InstructionTime = patientTypeData.LOG_TIME;
             }
-
-            if (service.InstructionTime >= 20260701000000)
+            if (service.InstructionTime >= 20260701000000L)
             {
-                bool useFacilityClass = !string.IsNullOrEmpty(service.FacilityClassCode) && patientTypeData.RIGHT_ROUTE_TYPE_CODE != HeinRightRouteCode.TRUE;
-
-                // CHAN SOM: NOI KHAM hien tai la tuyen TW (NATIONAL) + ngoai tru (EXAM) + trai tuyen (FALSE) + CO khai hang BV
-                // -> khong huong (0%), khong phu thuoc tuyen truoc. Tra ve truoc khi so khop store de tranh
-                // dong theo FormerLevel (tuyen truoc) bi chon nham do tie-break ThenByDescending(Ratio).
-                if (useFacilityClass
-                    && treatmentTypeCode == HeinTreatmentTypeCode.EXAM
-                    && heinRightRouteCode == HeinRightRouteCode.FALSE
-                    && patientTypeData.LEVEL_CODE == HeinLevelCode.NATIONAL)
+                bool useFacilityClass = !string.IsNullOrEmpty(service.FacilityClassCode) && patientTypeData.RIGHT_ROUTE_TYPE_CODE != "DT";
+                if (useFacilityClass && treatmentTypeCode == "KH" && heinRightRouteCode == "TT" && patientTypeData.LEVEL_CODE == "1")
                 {
-                    return 0;
+                    return 0m;
                 }
-
-                HeinRatioData matched = HeinRatioStoreV3.HEIN_RATIO_STORE
-                    .Where(o =>
-                        (useFacilityClass
-                            ? (!string.IsNullOrEmpty(o.FacilityClassCode) && o.FacilityClassCode.Equals(service.FacilityClassCode))
-                            : string.IsNullOrEmpty(o.FacilityClassCode))
-                            // LUON loc theo cap hien tai (LEVEL_CODE) o CA HAI nhanh; null = wildcard.
-                            // Truoc day chi loc HeinLevel o nhanh KHONG co hang BV, khien nhanh useFacilityClass bo qua cap
-                            // -> noi tru trai tuyen luon nhat dong COMMUNE (ratio 1.0) do tie-break ThenByDescending(Ratio).
-                        && (string.IsNullOrEmpty(o.HeinLevel) || o.HeinLevel.Equals(patientTypeData.LEVEL_CODE))
-                        && (string.IsNullOrEmpty(o.HeinBenefitCode) || o.HeinBenefitCode.Equals(benefitCode))
-                        && (string.IsNullOrEmpty(o.HeinRatioTypeCode) || o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode))
-                        && (string.IsNullOrEmpty(o.TreatmentTypeCode) || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode))
-                        && (string.IsNullOrEmpty(o.UpToStandardCode) || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes))
-                        && (string.IsNullOrEmpty(o.RightRouteCode) || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode)
-                            // MOI: tuyen truoc 01/01/2025, null = wildcard
-                        && (string.IsNullOrEmpty(o.FormerLevelCode) || o.FormerLevelCode.Equals(service.FormerLevelCode))
-                        && (o.NotOverLimit == null || o.NotOverLimit.Value == notOverLimit)
-                        && (o.PointFrom == null || service.Point >= o.PointFrom)
-                        && (o.PointTo == null || service.Point <= o.PointTo))
-                    .OrderByDescending(o => GetSpecificity(o))
-                    .ThenByDescending(o => o.Ratio)
-                    .FirstOrDefault();
-
-                // FALLBACK: co khai bao hang BV nhung bo dong moi chua phu -> lay theo tuyen cu
-                if (matched == null)
+                HeinRatioData heinRatioData = (from o in HeinRatioStoreV3.HEIN_RATIO_STORE.Where(delegate(HeinRatioData o)
+                    {
+                        bool num;
+                        if (!useFacilityClass)
+                        {
+                            num = string.IsNullOrEmpty(o.FacilityClassCode);
+                        }
+                        else
+                        {
+                            if (string.IsNullOrEmpty(o.FacilityClassCode))
+                            {
+                                goto IL_02c0;
+                            }
+                            num = o.FacilityClassCode.Equals(service.FacilityClassCode);
+                        }
+                        if (num && (string.IsNullOrEmpty(o.HeinLevel) || o.HeinLevel.Equals(patientTypeData.LEVEL_CODE)) && (string.IsNullOrEmpty(o.HeinBenefitCode) || o.HeinBenefitCode.Equals(benefitCode)) && (string.IsNullOrEmpty(o.HeinRatioTypeCode) || o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode)) && (string.IsNullOrEmpty(o.TreatmentTypeCode) || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode)) && (string.IsNullOrEmpty(o.UpToStandardCode) || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes)) && (string.IsNullOrEmpty(o.RightRouteCode) || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode) && (string.IsNullOrEmpty(o.FormerLevelCode) || o.FormerLevelCode.Equals(service.FormerLevelCode)) && (!o.NotOverLimit.HasValue || o.NotOverLimit.Value == notOverLimit) && (!o.PointFrom.HasValue || service.Point >= o.PointFrom))
+                        {
+                            if (o.PointTo.HasValue)
+                            {
+                                return service.Point <= o.PointTo;
+                            }
+                            return true;
+                        }
+                        goto IL_02c0;
+                        IL_02c0:
+                        return false;
+                    })
+                    orderby GetSpecificity(o) descending, o.Ratio descending
+                    select o).FirstOrDefault();
+                if (heinRatioData == null)
                 {
-                    matched = HeinRatioStoreV3.HEIN_RATIO_STORE
-                        .Where(o => string.IsNullOrEmpty(o.FacilityClassCode)
-                            && (string.IsNullOrEmpty(o.HeinLevel) || o.HeinLevel.Equals(patientTypeData.LEVEL_CODE))
-                            && (string.IsNullOrEmpty(o.HeinBenefitCode) || o.HeinBenefitCode.Equals(benefitCode))
-                            && (string.IsNullOrEmpty(o.HeinRatioTypeCode) || o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode))
-                            && (string.IsNullOrEmpty(o.TreatmentTypeCode) || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode))
-                            && (string.IsNullOrEmpty(o.UpToStandardCode) || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes))
-                            && (string.IsNullOrEmpty(o.RightRouteCode) || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode)
-                            && (o.NotOverLimit == null || o.NotOverLimit.Value == notOverLimit))
-                        .OrderByDescending(o => GetSpecificity(o))
-                        .ThenByDescending(o => o.Ratio)
-                        .FirstOrDefault();
+                    heinRatioData = (from o in HeinRatioStoreV3.HEIN_RATIO_STORE
+                        where string.IsNullOrEmpty(o.FacilityClassCode) && (string.IsNullOrEmpty(o.HeinLevel) || o.HeinLevel.Equals(patientTypeData.LEVEL_CODE)) && (string.IsNullOrEmpty(o.HeinBenefitCode) || o.HeinBenefitCode.Equals(benefitCode)) && (string.IsNullOrEmpty(o.HeinRatioTypeCode) || o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode)) && (string.IsNullOrEmpty(o.TreatmentTypeCode) || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode)) && (string.IsNullOrEmpty(o.UpToStandardCode) || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes)) && (string.IsNullOrEmpty(o.RightRouteCode) || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode) && (!o.NotOverLimit.HasValue || o.NotOverLimit.Value == notOverLimit)
+                        orderby GetSpecificity(o) descending, o.Ratio descending
+                        select o).FirstOrDefault();
                 }
-
-                return (matched == null) ? (decimal?)null : matched.Ratio;
+                return heinRatioData?.Ratio;
             }
-            else if (service.InstructionTime >= 20250101000000
-                 && service.FacilityClassCode == HeinFacilityClass.HeinFacilityClassCode.BASIC
-                 && (service.FormerLevelCode == HeinLevelCode.DISTRICT || service.FormerLevelCode == HeinLevelCode.COMMUNE)
-                 && service.Point <= 49
-                 && treatmentTypeCode == HeinTreatmentTypeCode.EXAM
-                 && heinRightRouteCode == HeinRightRouteCode.FALSE)
+            if (service.InstructionTime >= 20250101000000L && service.FacilityClassCode == "BASIC" && (service.FormerLevelCode == "3" || service.FormerLevelCode == "4"))
             {
-                bool useFacilityClass = !string.IsNullOrEmpty(service.FacilityClassCode) && patientTypeData.RIGHT_ROUTE_TYPE_CODE != HeinRightRouteCode.TRUE;
-                HeinRatioData matched = HeinRatioStoreV3.HEIN_RATIO_STORE
-                       .Where(o =>
-                           (useFacilityClass
-                               ? (!string.IsNullOrEmpty(o.FacilityClassCode) && o.FacilityClassCode.Equals(service.FacilityClassCode))
-                               : string.IsNullOrEmpty(o.FacilityClassCode))
-                               // LUON loc theo cap hien tai (LEVEL_CODE) o CA HAI nhanh; null = wildcard.
-                               // Truoc day chi loc HeinLevel o nhanh KHONG co hang BV, khien nhanh useFacilityClass bo qua cap
-                               // -> noi tru trai tuyen luon nhat dong COMMUNE (ratio 1.0) do tie-break ThenByDescending(Ratio).
-                           && (string.IsNullOrEmpty(o.HeinLevel) || o.HeinLevel.Equals(patientTypeData.LEVEL_CODE))
-                           && (string.IsNullOrEmpty(o.HeinBenefitCode) || o.HeinBenefitCode.Equals(benefitCode))
-                           && (string.IsNullOrEmpty(o.HeinRatioTypeCode) || o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode))
-                           && (string.IsNullOrEmpty(o.TreatmentTypeCode) || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode))
-                           && (string.IsNullOrEmpty(o.UpToStandardCode) || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes))
-                           && (string.IsNullOrEmpty(o.RightRouteCode) || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode)
-                               // MOI: tuyen truoc 01/01/2025, null = wildcard
-                           && (string.IsNullOrEmpty(o.FormerLevelCode) || o.FormerLevelCode.Equals(service.FormerLevelCode))
-                           && (o.NotOverLimit == null || o.NotOverLimit.Value == notOverLimit)
-                           && (o.PointFrom == null || service.Point >= o.PointFrom)
-                           && (o.PointTo == null || service.Point <= o.PointTo))
-                       .OrderByDescending(o => GetSpecificity(o))
-                       .ThenByDescending(o => o.Ratio)
-                       .FirstOrDefault();
-
-                // FALLBACK: co khai bao hang BV nhung bo dong moi chua phu -> lay theo tuyen cu
-                if (matched == null)
+                long? point = service.Point;
+                if (point.GetValueOrDefault() <= 49 && point.HasValue && treatmentTypeCode == "KH" && heinRightRouteCode == "TT")
                 {
-                    matched = HeinRatioStoreV3.HEIN_RATIO_STORE
-                        .Where(o => string.IsNullOrEmpty(o.FacilityClassCode)
-                            && (string.IsNullOrEmpty(o.HeinLevel) || o.HeinLevel.Equals(patientTypeData.LEVEL_CODE))
-                            && (string.IsNullOrEmpty(o.HeinBenefitCode) || o.HeinBenefitCode.Equals(benefitCode))
-                            && (string.IsNullOrEmpty(o.HeinRatioTypeCode) || o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode))
-                            && (string.IsNullOrEmpty(o.TreatmentTypeCode) || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode))
-                            && (string.IsNullOrEmpty(o.UpToStandardCode) || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes))
-                            && (string.IsNullOrEmpty(o.RightRouteCode) || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode)
-                            && (o.NotOverLimit == null || o.NotOverLimit.Value == notOverLimit))
-                        .OrderByDescending(o => GetSpecificity(o))
-                        .ThenByDescending(o => o.Ratio)
-                        .FirstOrDefault();
+                    bool useFacilityClass2 = !string.IsNullOrEmpty(service.FacilityClassCode) && patientTypeData.RIGHT_ROUTE_TYPE_CODE != "DT";
+                    HeinRatioData heinRatioData2 = (from o in HeinRatioStoreV3.HEIN_RATIO_STORE.Where(delegate(HeinRatioData o)
+                        {
+                            bool num;
+                            if (!useFacilityClass2)
+                            {
+                                num = string.IsNullOrEmpty(o.FacilityClassCode);
+                            }
+                            else
+                            {
+                                if (string.IsNullOrEmpty(o.FacilityClassCode))
+                                {
+                                    goto IL_02c0;
+                                }
+                                num = o.FacilityClassCode.Equals(service.FacilityClassCode);
+                            }
+                            if (num && (string.IsNullOrEmpty(o.HeinLevel) || o.HeinLevel.Equals(patientTypeData.LEVEL_CODE)) && (string.IsNullOrEmpty(o.HeinBenefitCode) || o.HeinBenefitCode.Equals(benefitCode)) && (string.IsNullOrEmpty(o.HeinRatioTypeCode) || o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode)) && (string.IsNullOrEmpty(o.TreatmentTypeCode) || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode)) && (string.IsNullOrEmpty(o.UpToStandardCode) || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes)) && (string.IsNullOrEmpty(o.RightRouteCode) || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode) && (string.IsNullOrEmpty(o.FormerLevelCode) || o.FormerLevelCode.Equals(service.FormerLevelCode)) && (!o.NotOverLimit.HasValue || o.NotOverLimit.Value == notOverLimit) && (!o.PointFrom.HasValue || service.Point >= o.PointFrom))
+                            {
+                                if (o.PointTo.HasValue)
+                                {
+                                    return service.Point <= o.PointTo;
+                                }
+                                return true;
+                            }
+                            goto IL_02c0;
+                            IL_02c0:
+                            return false;
+                        })
+                        orderby GetSpecificity(o) descending, o.Ratio descending
+                        select o).FirstOrDefault();
+                    if (heinRatioData2 == null)
+                    {
+                        heinRatioData2 = (from o in HeinRatioStoreV3.HEIN_RATIO_STORE
+                            where string.IsNullOrEmpty(o.FacilityClassCode) && (string.IsNullOrEmpty(o.HeinLevel) || o.HeinLevel.Equals(patientTypeData.LEVEL_CODE)) && (string.IsNullOrEmpty(o.HeinBenefitCode) || o.HeinBenefitCode.Equals(benefitCode)) && (string.IsNullOrEmpty(o.HeinRatioTypeCode) || o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode)) && (string.IsNullOrEmpty(o.TreatmentTypeCode) || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode)) && (string.IsNullOrEmpty(o.UpToStandardCode) || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes)) && (string.IsNullOrEmpty(o.RightRouteCode) || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode) && (!o.NotOverLimit.HasValue || o.NotOverLimit.Value == notOverLimit)
+                            orderby GetSpecificity(o) descending, o.Ratio descending
+                            select o).FirstOrDefault();
+                    }
+                    return heinRatioData2?.Ratio;
                 }
-
-                return (matched == null) ? (decimal?)null : matched.Ratio;
             }
-            else if (service.InstructionTime >= 20210101000000)//Tu 01/01/2021 ap dung muc huong moi voi BN trai tuyen tuyen tinh
-            {
-                result = HeinRatioStoreNew.HEIN_RATIO_STORE
-                .Where(o => o.HeinBenefitCode.Equals(benefitCode)
-                    && o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode)
-                    && o.HeinLevel.Equals(patientTypeData.LEVEL_CODE)
-                    && (o.TreatmentTypeCode == null || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode))
-                    && (o.UpToStandardCode == null || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes))
-                    && (o.RightRouteCode == null || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode)
-                    && (o.NotOverLimit == null || o.NotOverLimit.Value == notOverLimit))
-                .Select(o => o.Ratio)
-                .OrderByDescending(o => o)
-                .FirstOrDefault();
-            }
-            else
-            {
-                result = HeinRatioStore.HEIN_RATIO_STORE
-                .Where(o => o.HeinBenefitCode.Equals(benefitCode)
-                    && o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode)
-                    && o.HeinLevel.Equals(patientTypeData.LEVEL_CODE)
-                    && (o.TreatmentTypeCode == null || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode))
-                    && (o.UpToStandardCode == null || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes))
-                    && (o.RightRouteCode == null || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode)
-                    && (o.NotOverLimit == null || o.NotOverLimit.Value == notOverLimit))
-                .Select(o => o.Ratio)
-                .OrderByDescending(o => o)
-                .FirstOrDefault();
-            }
+            result = ((service.InstructionTime < 20210101000000L) ? new decimal?((from o in HeinRatioStore.HEIN_RATIO_STORE
+                where o.HeinBenefitCode.Equals(benefitCode) && o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode) && o.HeinLevel.Equals(patientTypeData.LEVEL_CODE) && (o.TreatmentTypeCode == null || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode)) && (o.UpToStandardCode == null || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes)) && (o.RightRouteCode == null || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode) && (!o.NotOverLimit.HasValue || o.NotOverLimit.Value == notOverLimit)
+                select o.Ratio into o
+                orderby o descending
+                select o).FirstOrDefault()) : new decimal?((from o in HeinRatioStoreNew.HEIN_RATIO_STORE
+                where o.HeinBenefitCode.Equals(benefitCode) && o.HeinRatioTypeCode.Equals(service.HeinRatioTypeCode) && o.HeinLevel.Equals(patientTypeData.LEVEL_CODE) && (o.TreatmentTypeCode == null || o.TreatmentTypeCode.Trim().Equals("") || o.TreatmentTypeCode.Equals(treatmentTypeCode)) && (o.UpToStandardCode == null || o.UpToStandardCode.Trim().Equals("") || o.UpToStandardCode == HeinUpToStandardStore.GetHeinUpToStandardCode(patientTypeData.JOIN_5_YEAR, patientTypeData.PAID_6_MONTH, patientTypeData.RIGHT_ROUTE_TYPE_CODE, patientTypeData.HEIN_MEDI_ORG_CODE, acceptedMediOrgCodes)) && (o.RightRouteCode == null || o.RightRouteCode.Trim().Equals("") || o.RightRouteCode == heinRightRouteCode) && (!o.NotOverLimit.HasValue || o.NotOverLimit.Value == notOverLimit)
+                select o.Ratio into o
+                orderby o descending
+                select o).FirstOrDefault()));
             return result;
         }
 
@@ -498,85 +461,57 @@ namespace MOS.LibraryHein.Bhyt
             bool result = true;
             try
             {
-                List<BhytServiceRequestData> heinServiceDatas = requestDatas != null ? requestDatas.Where(o => o.Amount > 0).ToList() : null;
-                //Duyet toan bo dich vu, chi lay ra cac dich vu ma BHYT thanh toan (ratio > 0) de xu ly
-                List<BhytServiceRequestData> acceptedList = new List<BhytServiceRequestData>();
-
-                //Tinh tong tien de so sanh 15% thang luong toi thieu
-                decimal totalPrice = 0;
-                foreach (BhytServiceRequestData data in heinServiceDatas)
+                List<BhytServiceRequestData> list = requestDatas?.Where((BhytServiceRequestData o) => o.Amount > 0m).ToList();
+                List<BhytServiceRequestData> list2 = new List<BhytServiceRequestData>();
+                decimal num = 0m;
+                foreach (BhytServiceRequestData item in list)
                 {
-                    //Lay ra hein_object_id dua vao so the BHYT
-                    string heinCardNumber = data.PatientTypeData != null ? data.PatientTypeData.HEIN_CARD_NUMBER : null;
-                    HeinBenefitData heinBenefitData = HeinObjectBenefitStore.GetHeinBenefitFromCardNumber(heinCardNumber);
-                    if (heinBenefitData == null)
+                    string text = ((item.PatientTypeData != null) ? item.PatientTypeData.HEIN_CARD_NUMBER : null);
+                    HeinBenefitData heinBenefitFromCardNumber = HeinObjectBenefitStore.GetHeinBenefitFromCardNumber(text);
+                    if (heinBenefitFromCardNumber == null)
                     {
-                        LogSystem.Warn("Khong co du lieu HeinBenefitData tuong ung voi so the " + heinCardNumber);
+                        LogSystem.Warn("Khong co du lieu HeinBenefitData tuong ung voi so the " + text);
                         continue;
                     }
-
-                    if (BhytHeinProcessor.GetHeinRatio(treatmentTypeCode, heinBenefitData.HeinBenefitCode, data, true, acceptedMediOrgCodes) > 0)
+                    decimal? heinRatio = GetHeinRatio(treatmentTypeCode, heinBenefitFromCardNumber.HeinBenefitCode, item, notOverLimit: true, acceptedMediOrgCodes);
+                    if (heinRatio.GetValueOrDefault() > 0m && heinRatio.HasValue)
                     {
-                        acceptedList.Add(data);
-                        //Tinh tong chi phi KCB de so sanh 15% luong co so theo "thanh tien BH" (cot 9),
-                        //tuc la phan chi phi nam trong pham vi BHYT xet duyet (da ap ty le thanh toan cua thuoc/vat tu).
-                        //=> Luon lay LimitPrice (gia tran/gia da ap ty le) khi co; thuoc thanh toan 70% se lay 70% x gia,
-                        //   cong kham (ko co tran/ty le => LimitPrice null) van lay du theo Price.
-                        totalPrice += (data.LimitPrice.HasValue ? data.LimitPrice.Value : data.Price) * data.Amount;
+                        list2.Add(item);
+                        num += (item.LimitPrice.HasValue ? item.LimitPrice.Value : item.Price) * item.Amount;
                     }
                 }
-
-                //==>Da vuot so tien duoc cau hinh hay chua
-                bool isNotOverLimit = totalPrice < this.minTotal;
-
-                //Danh sach yeu cau ky thuat cao
-                List<BhytServiceRequestData> highServices = new List<BhytServiceRequestData>();
-
-                //Duyet danh sach acceptedList
-                foreach (BhytServiceRequestData service in acceptedList)
+                bool notOverLimit = num < minTotal;
+                List<BhytServiceRequestData> list3 = new List<BhytServiceRequestData>();
+                foreach (BhytServiceRequestData item2 in list2)
                 {
-                    //Lay ra hein_object_id dua vao so the BHYT
-                    string heinCardNumber = service.PatientTypeData != null ? service.PatientTypeData.HEIN_CARD_NUMBER : null;
-                    HeinBenefitData heinBenefitData = HeinObjectBenefitStore.GetHeinBenefitFromCardNumber(heinCardNumber);
-
-                    decimal? ratio = BhytHeinProcessor.GetHeinRatio(treatmentTypeCode, heinBenefitData.HeinBenefitCode, service, isNotOverLimit, acceptedMediOrgCodes);
-
-                    // Chi ap he so 50% cho: KHAM (ngoai tru) + TRAI TUYEN
-                    // MAC DINH KHONG AP DUNG: chi ap khi bat tham so isApplyOutpatientOverRoutePaidRatio
-                    bool isExamOverRoute = this.isApplyOutpatientOverRoutePaidRatio
-                        && treatmentTypeCode == HeinTreatmentTypeCode.EXAM
-                        && GetRightRouteCode(service.PatientTypeData, treatmentTypeCode) == HeinRightRouteCode.FALSE;
-                    //ap dung cho truong hop huong 50% muc huong the.
-                    if (isExamOverRoute && ratio.HasValue && ratio < 1)
+                    string heinCardNumber = ((item2.PatientTypeData != null) ? item2.PatientTypeData.HEIN_CARD_NUMBER : null);
+                    HeinBenefitData heinBenefitFromCardNumber2 = HeinObjectBenefitStore.GetHeinBenefitFromCardNumber(heinCardNumber);
+                    decimal? heinRatio2 = GetHeinRatio(treatmentTypeCode, heinBenefitFromCardNumber2.HeinBenefitCode, item2, notOverLimit, acceptedMediOrgCodes);
+                    if (isApplyOutpatientOverRoutePaidRatio && treatmentTypeCode == "KH" && GetRightRouteCode(item2.PatientTypeData, treatmentTypeCode) == "TT" && heinRatio2.HasValue)
                     {
-                        // baseRatio = muc huong DUNG TUYEN (80/95/100), KHONG lay ratio trai tuyen
-                        decimal baseRatio = GetBaseRouteRatio(treatmentTypeCode, heinBenefitData.HeinBenefitCode, service, isNotOverLimit);
-                        //So tien giu nguyen nhu cu; ham nay set luon HeinRatio = 50% x muc huong de ti le luu DB
-                        //khop voi so tien BHYT chi tra (truoc day HeinRatio van la ratio cua bang cau hinh => luu sai ti le)
-                        SetOutpatientOverRoutePrice(service, isNotOverLimit, baseRatio, OUTPATIENT_OVER_ROUTE_PAID_RATIO);
+                        decimal? num2 = heinRatio2;
+                        if (num2.GetValueOrDefault() < 1m && num2.HasValue)
+                        {
+                            decimal baseRouteRatio = GetBaseRouteRatio(treatmentTypeCode, heinBenefitFromCardNumber2.HeinBenefitCode, item2, notOverLimit);
+                            SetOutpatientOverRoutePrice(item2, notOverLimit, baseRouteRatio, 0.5m);
+                            goto IL_02a3;
+                        }
                     }
-                    else
+                    item2.HeinRatio = (heinRatio2.HasValue ? heinRatio2.Value : 0m);
+                    item2.HeinPrice = ((item2.LimitPrice.HasValue && item2.LimitPrice.Value < item2.Price) ? new decimal?(item2.LimitPrice.Value * item2.HeinRatio) : ((decimal?)null));
+                    goto IL_02a3;
+                    IL_02a3:
+                    if ((item2.HeinRatioTypeCode != null && item2.HeinRatioTypeCode.Equals(HeinRatioTypeCode.HIGH)) || item2.IsHighService)
                     {
-                        service.HeinRatio = ratio.HasValue ? ratio.Value : 0;   // set 1 lan, dung de hien thi muc huong (40%)
-                        service.HeinPrice = service.LimitPrice.HasValue && service.LimitPrice.Value < service.Price
-                            ? (decimal?)(service.LimitPrice.Value * service.HeinRatio) : null;
-                    }
-
-                    //neu la dich vu ki thuat cao thi them vao danh sach rieng de xu ly tiep sau
-                    if ((service.HeinRatioTypeCode != null && service.HeinRatioTypeCode.Equals(HeinRatioTypeCode.HIGH)) || service.IsHighService)
-                    {
-                        highServices.Add(service);
+                        list3.Add(item2);
                     }
                 }
-
-                //Neu ton tai y/c ky thuat cao va doi tuong bao hiem co gioi han thanh toan BHYT cho dich vu
-                //ky thuat cao thi thuc hien phan bo lai so tien BHYT chi tra cho dich vu ky thuat cao
-                if (highServices != null && highServices.Count > 0)
+                if (list3 != null && list3.Count > 0)
                 {
-                    foreach (BhytServiceRequestData d in highServices)
+                    foreach (BhytServiceRequestData item3 in list3)
                     {
-                        string heinCardNumber = d.PatientTypeData != null ? d.PatientTypeData.HEIN_CARD_NUMBER : null;
-                        this.ProcessHighService(d, treatmentTypeCode, heinCardNumber, heinServiceDatas, acceptedMediOrgCodes);
+                        string heinCardNumber2 = ((item3.PatientTypeData != null) ? item3.PatientTypeData.HEIN_CARD_NUMBER : null);
+                        ProcessHighService(item3, treatmentTypeCode, heinCardNumber2, list, acceptedMediOrgCodes);
                     }
                 }
             }
@@ -590,173 +525,131 @@ namespace MOS.LibraryHein.Bhyt
 
         private void ProcessHighService(BhytServiceRequestData parent, string treatmentTypeCode, string heinCardNumber, List<BhytServiceRequestData> heinServiceDatas, List<string> acceptedMediOrgCodes)
         {
-            List<BhytServiceRequestData> attachments = heinServiceDatas != null ? heinServiceDatas
-                .Where(o => o.ParentId == parent.Id
-                    && o.ServiceType == ServiceTypeEnum.MATERIAL //chi lay vat tu vao goi de tinh
-                    //chi lay cac vat tu do phong xu ly dv chi dinh
-                    && (this.noConstraintRoomWithMaterialPackage || o.RequestRoomId == parent.ExecuteRoomId)
-                    && o.Amount > 0
-                ).ToList() : null;
-            if (attachments != null && attachments.Count > 0)
+            List<BhytServiceRequestData> list = heinServiceDatas?.Where(delegate(BhytServiceRequestData o)
             {
-                //Lay ra danh sach cac vat tu la stent
-                List<BhytServiceRequestData> stents = attachments
-                    .Where(o => o.IsStent && o.Amount > 0)
-                    .OrderBy(o => !o.StentOrder.HasValue)
-                    .ThenBy(o => o.StentOrder)
-                    .ThenBy(o => o.InstructionTime)
-                    .ToList();
-
-                //Lay ra danh sach cac dv dinh kem ko phai la stent
-                List<BhytServiceRequestData> nonStentAttachments = attachments.Where(o => !o.IsStent).ToList();
-
-                List<long> notInId = new List<long>();
-                BhytServiceRequestData firstStent = stents != null && stents.Count > 0 ? stents[0] : null;
-                BhytServiceRequestData secondStent = stents != null && stents.Count > 1 ? stents[1] : null;
-                BhytServiceRequestData thirdStent = null;
-                BhytServiceRequestData fourthStent = null;
-
-                if (firstStent != null)
+                long? parentId = o.ParentId;
+                long id = parent.Id;
+                return parentId.GetValueOrDefault() == id && parentId.HasValue && o.ServiceType == ServiceTypeEnum.MATERIAL && (noConstraintRoomWithMaterialPackage || o.RequestRoomId == parent.ExecuteRoomId) && o.Amount > 0m;
+            }).ToList();
+            if (list == null || list.Count <= 0)
+            {
+                return;
+            }
+            List<BhytServiceRequestData> list2 = (from o in list
+                where o.IsStent && o.Amount > 0m
+                orderby !o.StentOrder.HasValue, o.StentOrder, o.InstructionTime
+                select o).ToList();
+            List<BhytServiceRequestData> list3 = list.Where((BhytServiceRequestData o) => !o.IsStent).ToList();
+            List<long> notInId = new List<long>();
+            BhytServiceRequestData bhytServiceRequestData = ((list2 != null && list2.Count > 0) ? list2[0] : null);
+            BhytServiceRequestData bhytServiceRequestData2 = ((list2 != null && list2.Count > 1) ? list2[1] : null);
+            BhytServiceRequestData bhytServiceRequestData3 = null;
+            BhytServiceRequestData bhytServiceRequestData4 = null;
+            if (bhytServiceRequestData != null)
+            {
+                notInId.Add(bhytServiceRequestData.Id);
+            }
+            if (bhytServiceRequestData2 != null)
+            {
+                notInId.Add(bhytServiceRequestData2.Id);
+            }
+            List<BhytServiceRequestData> list4 = list2.Where((BhytServiceRequestData o) => o.InstructionTime > 20250901000000L && !notInId.Contains(o.Id)).ToList();
+            if (list4 != null && list4.Count > 0)
+            {
+                bhytServiceRequestData3 = list4[0];
+                notInId.Add(list4[0].Id);
+            }
+            if (list4 != null && list4.Count > 1)
+            {
+                bhytServiceRequestData4 = list4[1];
+                notInId.Add(list4[1].Id);
+            }
+            List<BhytServiceRequestData> list5 = ((list2 != null && list2.Count > 2) ? list2.Where((BhytServiceRequestData o) => !notInId.Contains(o.Id)).ToList() : null);
+            List<BhytServiceRequestData> list6 = new List<BhytServiceRequestData>();
+            if (list3 != null && list3.Count > 0)
+            {
+                list6.AddRange(list3);
+            }
+            if (bhytServiceRequestData != null)
+            {
+                list6.Add(bhytServiceRequestData);
+            }
+            foreach (BhytServiceRequestData item in list6)
+            {
+                if (!item.HeinPrice.HasValue && item.LimitPrice.HasValue)
                 {
-                    notInId.Add(firstStent.Id);
+                    item.HeinPrice = item.HeinRatio * item.LimitPrice.Value;
                 }
-                if (secondStent != null)
+            }
+            decimal num = list6.Sum((BhytServiceRequestData o) => o.Amount * (o.HeinPrice.HasValue ? o.HeinPrice.Value : (o.HeinRatio * o.Price)));
+            decimal num2 = list6.Sum((BhytServiceRequestData o) => o.Amount * (o.LimitPrice.HasValue ? o.LimitPrice.Value : o.Price));
+            BhytPatientTypeData patientTypeData = (from o in list
+                where o.PatientTypeData != null
+                select o.PatientTypeData).LastOrDefault();
+            decimal limitHighServicePrice = GetLimitHighServicePrice(parent, treatmentTypeCode, heinCardNumber, patientTypeData, num2, parent.MaxTotalPackage ?? maxTotalPackage);
+            if (num != limitHighServicePrice && !IsNoLimitHighServicePriceTotal(heinCardNumber))
+            {
+                decimal num3 = limitHighServicePrice;
+                decimal num4 = 0m;
+                for (int num5 = 0; num5 < list6.Count - 1; num5++)
                 {
-                    notInId.Add(secondStent.Id);
+                    BhytServiceRequestData bhytServiceRequestData5 = list6[num5];
+                    decimal num6 = bhytServiceRequestData5.Amount * (bhytServiceRequestData5.HeinPrice.HasValue ? bhytServiceRequestData5.HeinPrice.Value : (bhytServiceRequestData5.HeinRatio * bhytServiceRequestData5.Price));
+                    bhytServiceRequestData5.HeinPrice = Math.Round(num6 / (num * bhytServiceRequestData5.Amount) * num3, 4);
+                    num4 += bhytServiceRequestData5.Amount * bhytServiceRequestData5.HeinPrice.Value;
                 }
-
-                //lay danh sach vat tu co thoi gian chi dinh lon hon 01/09/2025
-                //ko can sap xep lai
-                List<BhytServiceRequestData> stentsExt = stents.Where(o => o.InstructionTime > 20250901000000 && !notInId.Contains(o.Id)).ToList();
-                if (stentsExt != null && stentsExt.Count > 0)
+                BhytServiceRequestData bhytServiceRequestData6 = list6[list6.Count - 1];
+                bhytServiceRequestData6.HeinPrice = Math.Round((num3 - num4) / bhytServiceRequestData6.Amount, 4);
+                decimal? heinPrice = bhytServiceRequestData6.HeinPrice;
+                bhytServiceRequestData6.HeinPrice = ((heinPrice.GetValueOrDefault() < 0m && heinPrice.HasValue) ? new decimal?(0m) : bhytServiceRequestData6.HeinPrice);
+            }
+            SetPatientPriceForServiceInPackage(heinCardNumber, list6, num2, parent.MaxTotalPackage ?? maxTotalPackage);
+            if (bhytServiceRequestData2 != null)
+            {
+                decimal? secondStentHeinRatio = GetSecondStentHeinRatio(patientTypeData, bhytServiceRequestData2, treatmentTypeCode);
+                if (secondStentHeinRatio.HasValue)
                 {
-                    thirdStent = stentsExt[0];
-                    notInId.Add(stentsExt[0].Id);
-                }
-                if (stentsExt != null && stentsExt.Count > 1)
-                {
-                    fourthStent = stentsExt[1];
-                    notInId.Add(stentsExt[1].Id);
-                }
-
-                List<BhytServiceRequestData> otherStents = stents != null && stents.Count > 2 ? stents.Where(o => !notInId.Contains(o.Id)).ToList() : null;
-
-                //Luu danh sach dinh kem bao gom ca stent dau tien
-                List<BhytServiceRequestData> attachmentWithFirstStents = new List<BhytServiceRequestData>();
-                if (nonStentAttachments != null && nonStentAttachments.Count > 0)
-                {
-                    attachmentWithFirstStents.AddRange(nonStentAttachments);
-                }
-                if (firstStent != null)
-                {
-                    attachmentWithFirstStents.Add(firstStent);
-                }
-
-                //Trong goi KTC: thanh phan bi UpdateHeinInfo tra ve HeinPrice = null do LimitPrice >= Price
-                //van phai lay suat phan bo LimitPrice lam phan BHYT xet duyet, vi tong LimitPrice chinh la GIA GOI.
-                //Neu de null, cac tong ben duoi se lay Price -> lech gia goi -> khoi phan bo thoi phong cac dong khac vuot LimitPrice.
-                foreach (BhytServiceRequestData attachment in attachmentWithFirstStents)
-                {
-                    if (!attachment.HeinPrice.HasValue && attachment.LimitPrice.HasValue)
+                    if (isNoLimitSecondStentForSpecials && IsNoLimitMaterialMedicinePrice(heinCardNumber))
                     {
-                        attachment.HeinPrice = attachment.HeinRatio * attachment.LimitPrice.Value;
+                        bhytServiceRequestData2.LimitPrice = (bhytServiceRequestData2.LimitPrice.HasValue ? new decimal?(bhytServiceRequestData2.OriginalPrice * (bhytServiceRequestData2.VatRatio + 1m)) : ((decimal?)null));
                     }
-                }
-
-                //Tong chi phi BHYT chi tra cac dv khong tinh stent thu 2
-                decimal totalAttachmentWithFirstStentHeinPrice = attachmentWithFirstStents.Sum(o => o.Amount * (o.HeinPrice.HasValue ? o.HeinPrice.Value : o.HeinRatio * o.Price));
-
-                //Tong chi phi (tong thanh tien) cua dv khong tinh stent thu 2
-                decimal totalAttachmentWithFirstStentPrice = attachmentWithFirstStents.Sum(o => o.Amount * (o.LimitPrice.HasValue ? o.LimitPrice.Value : o.Price));
-
-                //Thuc hien cap nhat de dam bao tong so tien ma BHYT chi tra cho DV KTC (tong cua hein_price)
-                //khong duoc vuot qua so tien toi da duoc quy dinh. Voi danh sach co n phan tu thi, n -1 phan tu
-                //dau se duoc chia ti le thuan voi price (va co lam tron 4 chu so sau phan thap phan), va phan tu
-                //cuoi cung thi se lay tong so tien max - tong so tien da duoc phan bo cho n - 1 phan tu truoc do.
-                //Viec nay nham dam bao sau khi phan bo va lam tron thi tong so tien khong thay doi
-                BhytPatientTypeData patientTypeData = attachments.Where(o => o.PatientTypeData != null).Select(o => o.PatientTypeData).LastOrDefault();
-
-                decimal limit = this.GetLimitHighServicePrice(parent, treatmentTypeCode, heinCardNumber, patientTypeData, totalAttachmentWithFirstStentPrice, parent.MaxTotalPackage ?? this.maxTotalPackage);
-
-                if (totalAttachmentWithFirstStentHeinPrice != limit && !this.IsNoLimitHighServicePriceTotal(heinCardNumber))
-                {
-                    //Inventec.Common.Logging.LogSystem.Warn("attachmentWithFirstStents before. totalAttachmentWithFirstStentHeinPrice:" + totalAttachmentWithFirstStentHeinPrice);
-                    //Inventec.Common.Logging.LogSystem.Warn(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => attachmentWithFirstStents), attachmentWithFirstStents));
-                    decimal max = limit;
-                    decimal sumApportionedPrice = 0;
-                    for (int i = 0; i < attachmentWithFirstStents.Count - 1; i++)
+                    else
                     {
-                        BhytServiceRequestData t = attachmentWithFirstStents[i];
-                        decimal currentHeinPrice = t.Amount * (t.HeinPrice.HasValue ? t.HeinPrice.Value : t.HeinRatio * t.Price);
-
-                        t.HeinPrice = Math.Round((currentHeinPrice / (totalAttachmentWithFirstStentHeinPrice * t.Amount)) * max, BhytConstant.DECIMAL_PRECISION);
-                        sumApportionedPrice += t.Amount * t.HeinPrice.Value;
+                        bhytServiceRequestData2.LimitPrice = secondStentPaidRatio * bhytServiceRequestData2.OriginalPrice * (bhytServiceRequestData2.VatRatio + 1m);
                     }
-                    BhytServiceRequestData last = attachmentWithFirstStents[attachmentWithFirstStents.Count - 1];
-                    last.HeinPrice = Math.Round((max - sumApportionedPrice) / last.Amount, BhytConstant.DECIMAL_PRECISION);
-
-                    //Tranh truong hop do cac tinh toan o tren co su dung lam tron, dan den dv cuoi cung bi am
-                    last.HeinPrice = last.HeinPrice < 0 ? 0 : last.HeinPrice;
-
-                    //Inventec.Common.Logging.LogSystem.Warn("attachmentWithFirstStents after");
-                    //Inventec.Common.Logging.LogSystem.Warn(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => attachmentWithFirstStents), attachmentWithFirstStents));
+                    bhytServiceRequestData2.HeinRatio = secondStentHeinRatio.Value;
+                    bhytServiceRequestData2.HeinPrice = secondStentHeinRatio.Value * (bhytServiceRequestData2.LimitPrice.HasValue ? bhytServiceRequestData2.LimitPrice.Value : bhytServiceRequestData2.Price);
                 }
-
-                this.SetPatientPriceForServiceInPackage(heinCardNumber, attachmentWithFirstStents, totalAttachmentWithFirstStentPrice, parent.MaxTotalPackage ?? this.maxTotalPackage);
-
-                if (secondStent != null)
+            }
+            if (bhytServiceRequestData3 != null)
+            {
+                decimal? secondStentHeinRatio2 = GetSecondStentHeinRatio(patientTypeData, bhytServiceRequestData3, treatmentTypeCode);
+                if (secondStentHeinRatio2.HasValue)
                 {
-                    decimal? ratio = GetSecondStentHeinRatio(patientTypeData, secondStent, treatmentTypeCode);
-                    if (ratio != null)
-                    {
-                        //Gan lai gia theo ti le thanh toan cho stent thu 2 (ap cap tren gia da co VAT)
-                        if (this.isNoLimitSecondStentForSpecials && this.IsNoLimitMaterialMedicinePrice(heinCardNumber))
-                        {
-                            //Neu vat tu co gia tran thi gan lai theo original_price, con ko thi ko gan gia tran
-                            secondStent.LimitPrice = secondStent.LimitPrice.HasValue ? (decimal?)(secondStent.OriginalPrice * (1 + secondStent.VatRatio)) : null;
-                        }
-                        else
-                        {
-                            secondStent.LimitPrice = this.secondStentPaidRatio * secondStent.OriginalPrice * (1 + secondStent.VatRatio);
-                        }
-
-                        secondStent.HeinRatio = ratio.Value;
-                        secondStent.HeinPrice = ratio.Value * (secondStent.LimitPrice.HasValue ? secondStent.LimitPrice.Value : secondStent.Price);
-                    }
+                    bhytServiceRequestData3.LimitPrice = thirdStentPaidRatio * bhytServiceRequestData3.OriginalPrice * (bhytServiceRequestData3.VatRatio + 1m);
+                    bhytServiceRequestData3.HeinRatio = secondStentHeinRatio2.Value;
+                    bhytServiceRequestData3.HeinPrice = secondStentHeinRatio2.Value * (bhytServiceRequestData3.LimitPrice.HasValue ? bhytServiceRequestData3.LimitPrice.Value : bhytServiceRequestData3.Price);
                 }
-
-                if (thirdStent != null)
+            }
+            if (bhytServiceRequestData4 != null)
+            {
+                decimal? secondStentHeinRatio3 = GetSecondStentHeinRatio(patientTypeData, bhytServiceRequestData4, treatmentTypeCode);
+                if (secondStentHeinRatio3.HasValue)
                 {
-                    decimal? ratio = GetSecondStentHeinRatio(patientTypeData, thirdStent, treatmentTypeCode);
-                    if (ratio != null)
-                    {
-                        thirdStent.LimitPrice = this.thirdStentPaidRatio * thirdStent.OriginalPrice * (1 + thirdStent.VatRatio);
-                        thirdStent.HeinRatio = ratio.Value;
-                        thirdStent.HeinPrice = ratio.Value * (thirdStent.LimitPrice.HasValue ? thirdStent.LimitPrice.Value : thirdStent.Price);
-                    }
+                    bhytServiceRequestData4.LimitPrice = fourthStentPaidRatio * bhytServiceRequestData4.OriginalPrice * (bhytServiceRequestData4.VatRatio + 1m);
+                    bhytServiceRequestData4.HeinRatio = secondStentHeinRatio3.Value;
+                    bhytServiceRequestData4.HeinPrice = secondStentHeinRatio3.Value * (bhytServiceRequestData4.LimitPrice.HasValue ? bhytServiceRequestData4.LimitPrice.Value : bhytServiceRequestData4.Price);
                 }
-
-                if (fourthStent != null)
-                {
-                    decimal? ratio = GetSecondStentHeinRatio(patientTypeData, fourthStent, treatmentTypeCode);
-                    if (ratio != null)
-                    {
-                        fourthStent.LimitPrice = this.fourthStentPaidRatio * fourthStent.OriginalPrice * (1 + fourthStent.VatRatio);
-                        fourthStent.HeinRatio = ratio.Value;
-                        fourthStent.HeinPrice = ratio.Value * (fourthStent.LimitPrice.HasValue ? fourthStent.LimitPrice.Value : fourthStent.Price);
-                    }
-                }
-
-                //Cac stent khac ko duoc thanh toan, set lai tien
-                if (otherStents != null)
-                {
-                    foreach (BhytServiceRequestData data in otherStents)
-                    {
-                        data.HeinPrice = 0;
-                        data.HeinRatio = 0;
-                        data.LimitPrice = 0;
-                    }
-                }
+            }
+            if (list5 == null)
+            {
+                return;
+            }
+            foreach (BhytServiceRequestData item2 in list5)
+            {
+                item2.HeinPrice = 0m;
+                item2.HeinRatio = 0m;
+                item2.LimitPrice = 0m;
             }
         }
 
@@ -836,34 +729,26 @@ namespace MOS.LibraryHein.Bhyt
 
         private decimal GetLimitHighServicePrice(BhytServiceRequestData parent, string treatmentTypeCode, string heinCardNumber, BhytPatientTypeData patientTypeData, decimal total, decimal maxTotalPackage)
         {
-            decimal result = 0;
+            decimal result = 0m;
             if (heinCardNumber != null && patientTypeData != null)
             {
-                //decimal? defaultRatio = this.GetDefaultHeinRatio(heinCardNumber);
-                decimal? defaultRatio = this.GetHeinRatio(treatmentTypeCode, heinCardNumber, HeinRatioTypeCode.NORMAL, patientTypeData, false, parent);
-
-                decimal limit = maxTotalPackage < total ? maxTotalPackage : total;
-
-                if (defaultRatio != null)
+                decimal? heinRatio = GetHeinRatio(treatmentTypeCode, heinCardNumber, HeinRatioTypeCode.NORMAL, patientTypeData, notOverLimit: false, parent);
+                decimal num = ((maxTotalPackage < total) ? maxTotalPackage : total);
+                if (heinRatio.HasValue)
                 {
-                    if (patientTypeData.JOIN_5_YEAR == HeinJoin5YearCode.TRUE && patientTypeData.PAID_6_MONTH == HeinPaid6MonthCode.TRUE)
+                    if (patientTypeData.JOIN_5_YEAR == "C" && patientTypeData.PAID_6_MONTH == "C")
                     {
-                        result = limit;
+                        result = num;
                     }
-                    else if (patientTypeData.JOIN_5_YEAR == HeinJoin5YearCode.TRUE
-                        && BhytConstant.DEFAULT_RATIO_FOR_HIGH_HEIN_SERVICE_5_YEAR != null
-                        && BhytConstant.DEFAULT_RATIO_FOR_HIGH_HEIN_SERVICE_5_YEAR.Contains(defaultRatio.Value)
-                        && patientTypeData.RIGHT_ROUTE_CODE == HeinRightRouteCode.TRUE)
-                    //&& total > this.maxTotalPackage) //chi xu ly trong truong hop vuot tran
+                    else if (patientTypeData.JOIN_5_YEAR == "C" && BhytConstant.DEFAULT_RATIO_FOR_HIGH_HEIN_SERVICE_5_YEAR != null && BhytConstant.DEFAULT_RATIO_FOR_HIGH_HEIN_SERVICE_5_YEAR.Contains(heinRatio.Value) && patientTypeData.RIGHT_ROUTE_CODE == "DT")
                     {
-                        // theo thong tu 04/2017/TT-BYT
-                        decimal x = defaultRatio.Value * limit;
-                        decimal y = limit - 6 * this.baseSalary;
-                        result = x > y ? x : y;
+                        decimal num2 = heinRatio.Value * num;
+                        decimal num3 = num - 6m * baseSalary;
+                        result = ((num2 > num3) ? num2 : num3);
                     }
                     else
                     {
-                        result = limit * defaultRatio.Value;
+                        result = num * heinRatio.Value;
                     }
                 }
             }
@@ -874,20 +759,17 @@ namespace MOS.LibraryHein.Bhyt
         {
             if (string.IsNullOrWhiteSpace(patientTypeData.LIVE_AREA_CODE))
             {
-                return patientTypeData.RIGHT_ROUTE_CODE == HeinRightRouteCode.TRUE ? HeinRightRouteCode.TRUE : HeinRightRouteCode.FALSE;
-            }
-            else if (HeinLiveAreaStore.IsValidCode(patientTypeData.LIVE_AREA_CODE))
-            {
-                //Neu tuyen huyen/xa hoac dieu tri noi tru thi coi nhu dung tuyen
-                if (patientTypeData.LEVEL_CODE == HeinLevelCode.COMMUNE
-                    || patientTypeData.LEVEL_CODE == HeinLevelCode.DISTRICT
-                    || treatmentTypeCode == HeinTreatmentTypeCode.TREAT
-                    || patientTypeData.RIGHT_ROUTE_CODE == HeinRightRouteCode.TRUE)
+                if (!(patientTypeData.RIGHT_ROUTE_CODE == "DT"))
                 {
-                    return HeinRightRouteCode.TRUE;
+                    return "TT";
                 }
+                return "DT";
             }
-            return HeinRightRouteCode.FALSE;
+            if (HeinLiveAreaStore.IsValidCode(patientTypeData.LIVE_AREA_CODE) && (patientTypeData.LEVEL_CODE == "4" || patientTypeData.LEVEL_CODE == "3" || treatmentTypeCode == "DT" || patientTypeData.RIGHT_ROUTE_CODE == "DT"))
+            {
+                return "DT";
+            }
+            return "TT";
         }
 
         private static int GetSpecificity(HeinRatioData o)
@@ -931,20 +813,19 @@ namespace MOS.LibraryHein.Bhyt
 
         private decimal GetBaseRouteRatio(string treatmentTypeCode, string benefitCode, BhytServiceRequestData service, bool notOverLimit)
         {
-            var pt = service.PatientTypeData;
-            string savedRoute = pt.RIGHT_ROUTE_CODE;
-            string savedRouteType = pt.RIGHT_ROUTE_TYPE_CODE;
+            BhytPatientTypeData patientTypeData = service.PatientTypeData;
+            string rIGHT_ROUTE_CODE = patientTypeData.RIGHT_ROUTE_CODE;
+            string rIGHT_ROUTE_TYPE_CODE = patientTypeData.RIGHT_ROUTE_TYPE_CODE;
             try
             {
-                pt.RIGHT_ROUTE_CODE = HeinRightRouteCode.TRUE;   // dung tuyen => lay muc huong goc
-                pt.RIGHT_ROUTE_TYPE_CODE = HeinRightRouteCode.TRUE;
-                decimal? r = GetHeinRatio(treatmentTypeCode, benefitCode, service, notOverLimit, acceptedMediOrgCodes);
-                return r ?? 0m;
+                patientTypeData.RIGHT_ROUTE_CODE = "DT";
+                patientTypeData.RIGHT_ROUTE_TYPE_CODE = "DT";
+                return GetHeinRatio(treatmentTypeCode, benefitCode, service, notOverLimit, acceptedMediOrgCodes) ?? 0m;
             }
             finally
             {
-                pt.RIGHT_ROUTE_CODE = savedRoute;
-                pt.RIGHT_ROUTE_TYPE_CODE = savedRouteType;
+                patientTypeData.RIGHT_ROUTE_CODE = rIGHT_ROUTE_CODE;
+                patientTypeData.RIGHT_ROUTE_TYPE_CODE = rIGHT_ROUTE_TYPE_CODE;
             }
         }
     }

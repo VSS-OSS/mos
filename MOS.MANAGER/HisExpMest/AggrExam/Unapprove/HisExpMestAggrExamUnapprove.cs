@@ -21,6 +21,7 @@ using MOS.MANAGER.HisExpMest.Common.Get;
 using MOS.MANAGER.HisExpMest.Common;
 using MOS.MANAGER.EventLogUtil;
 using MOS.LibraryEventLog;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.AggrExam.Unapprove
 {
@@ -68,53 +69,41 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Unapprove
             {
                 List<HIS_EXP_MEST_MEDICINE> medicines = null;
                 List<HIS_EXP_MEST_MATERIAL> materials = null;
-                bool valid = true;
-                HIS_EXP_MEST aggrExpMest = null;
-                HisExpMestAggrExamUnapproveCheck checker = new HisExpMestAggrExamUnapproveCheck(param);
-                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
-                valid = valid && commonChecker.VerifyRequireField(data);
-                valid = valid && checker.IsAllowed(data, ref aggrExpMest);
-                valid = valid && checker.IsExists(data.ExpMestId, ref medicines, ref materials);
-                valid = valid && commonChecker.IsNotBeingApproved(aggrExpMest);
-                if (valid)
+                bool flag = true;
+                HIS_EXP_MEST expMest = null;
+                HisExpMestAggrExamUnapproveCheck hisExpMestAggrExamUnapproveCheck = new HisExpMestAggrExamUnapproveCheck(base.param);
+                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
+                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestAggrExamUnapproveCheck.IsAllowed(data, ref expMest) && hisExpMestAggrExamUnapproveCheck.IsExists(data.ExpMestId, ref medicines, ref materials) && hisExpMestCheck.IsNotBeingApproved(expMest))
                 {
                     List<string> sqls = new List<string>();
-
-                    //Update parent
-                    string sql = string.Format("UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = {0} WHERE ID = {1}", IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__REQUEST, aggrExpMest.ID);
-                    sqls.Add(sql);
-
-                    if (!this.childrenProcessor.Run(aggrExpMest.ID, ref sqls))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    string item = $"UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = {2L} WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
+                    sqls.Add(item);
+                    if (!childrenProcessor.Run(expMest.ID, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Ket thuc nghiep vu");
                     }
-
-                    if (!this.medicineProcessor.Run(aggrExpMest.ID, ref sqls))
+                    if (!medicineProcessor.Run(expMest.ID, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-                    
-                    if (!this.materialProcessor.Run(aggrExpMest.ID, ref sqls))
+                    if (!materialProcessor.Run(expMest.ID, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-
-                    //Thuc hien xu ly xoa du lieu o cuoi de phuc vu rollback du lieu
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-
-                    // Tra lai trang thai phieu sau khi da huy phieu
-                    resultData = new HisExpMestGet().GetById(aggrExpMest.ID);
+                    resultData = new HisExpMestGet().GetById(expMest.ID);
                     result = true;
-                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuXuat).ExpMestCode(aggrExpMest.EXP_MEST_CODE).Run();
+                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuXuat).ExpMestCode(expMest.EXP_MEST_CODE).Run();
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 resultData = null;
                 result = false;
             }
@@ -128,63 +117,51 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Unapprove
             {
                 List<HIS_EXP_MEST_MEDICINE> medicines = null;
                 List<HIS_EXP_MEST_MATERIAL> materials = null;
-                bool valid = true;
-                List<HIS_EXP_MEST> lstAggrExpMests = null;
-                HisExpMestAggrExamUnapproveCheck checker = new HisExpMestAggrExamUnapproveCheck(param);
-                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
-                valid = valid && commonChecker.VerifyRequireField(data);
-                valid = valid && checker.IsAlloweds(data, ref lstAggrExpMests);
-                valid = valid && this.ProcessingLock(lstAggrExpMests);
-                valid = valid && checker.IsExists(data.ExpMestIds, ref medicines, ref materials);
-                valid = valid && commonChecker.IsNotBeingApproved(lstAggrExpMests);
-                if (valid)
+                bool flag = true;
+                List<HIS_EXP_MEST> aggrExpMests = null;
+                HisExpMestAggrExamUnapproveCheck hisExpMestAggrExamUnapproveCheck = new HisExpMestAggrExamUnapproveCheck(base.param);
+                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
+                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestAggrExamUnapproveCheck.IsAlloweds(data, ref aggrExpMests) && ProcessingLock(aggrExpMests) && hisExpMestAggrExamUnapproveCheck.IsExists(data.ExpMestIds, ref medicines, ref materials) && hisExpMestCheck.IsNotBeingApproved(aggrExpMests))
                 {
                     List<string> sqls = new List<string>();
-                    foreach (var aggrExpMest in lstAggrExpMests)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    foreach (HIS_EXP_MEST item2 in aggrExpMests)
                     {
-                        //Update parent
-                        string sql = string.Format("UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = {0} WHERE ID = {1}", IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__REQUEST, aggrExpMest.ID);
-                        sqls.Add(sql);
-
-                        if (!this.childrenProcessor.Run(aggrExpMest.ID, ref sqls))
+                        string item = $"UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = {2L} WHERE ID = :" + SqlBind.AddP(sqlParams, item2.ID);
+                        sqls.Add(item);
+                        if (!childrenProcessor.Run(item2.ID, ref sqls, ref sqlParams))
                         {
                             throw new Exception("Ket thuc nghiep vu");
                         }
-
-                        if (!this.medicineProcessor.Run(aggrExpMest.ID, ref sqls))
+                        if (!medicineProcessor.Run(item2.ID, ref sqls, ref sqlParams))
                         {
                             throw new Exception("Rollback du lieu");
                         }
-
-                        if (!this.materialProcessor.Run(aggrExpMest.ID, ref sqls))
+                        if (!materialProcessor.Run(item2.ID, ref sqls, ref sqlParams))
                         {
                             throw new Exception("Rollback du lieu");
                         }
                     }
-                    
-                    //Thuc hien xu ly xoa du lieu o cuoi de phuc vu rollback du lieu
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-
-                    // Tra lai trang thai phieu sau khi da huy phieu
-                    resultData = new HisExpMestGet().GetViewByIds(lstAggrExpMests.Select(o => o.ID).ToList());
+                    resultData = new HisExpMestGet().GetViewByIds(aggrExpMests.Select((HIS_EXP_MEST o) => o.ID).ToList());
                     result = true;
-                    foreach (var item in lstAggrExpMests)
+                    foreach (HIS_EXP_MEST item3 in aggrExpMests)
                     {
-                        new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuXuat).ExpMestCode(item.EXP_MEST_CODE).Run();
+                        new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuXuat).ExpMestCode(item3.EXP_MEST_CODE).Run();
                     }
                 }
-                this.TruncateProcessLocking();
+                TruncateProcessLocking();
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 resultData = null;
                 result = false;
-                this.TruncateProcessLocking();
+                TruncateProcessLocking();
             }
             return result;
         }

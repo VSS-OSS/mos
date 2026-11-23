@@ -786,6 +786,7 @@
             HisSupplyOrder_GuiThu,
             HisTreatment_DuyetDuDieuKienRaVien,
             HisTreatment_BoDuyetDuDieuKienRaVien,
+            HisBedLog_XacNhanChuyenGiuong,
         }
     }
 }

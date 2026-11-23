@@ -19,25 +19,24 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
         
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql, ref Dictionary<string, object> sqlParams)
         {
-            bool result = false;
+            bool flag = false;
             try
             {
                 if (expMest != null)
                 {
-                    string update = string.Format("UPDATE HIS_SERE_SERV_TEIN SET EXP_MEST_ID = NULL WHERE EXP_MEST_ID = {0} ", expMest.ID);
-                    listSql.Add(update);
+                    string item = "UPDATE HIS_SERE_SERV_TEIN SET EXP_MEST_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
+                    listSql.Add(item);
                 }
-                result = true;
+                return true;
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                param.HasException = true;
-                result = false;
+                LogSystem.Error(ex);
+                base.param.HasException = true;
+                return false;
             }
-            return result;
         }
     }
 }

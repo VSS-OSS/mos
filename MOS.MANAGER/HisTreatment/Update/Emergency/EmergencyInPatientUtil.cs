@@ -159,6 +159,41 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
         }
 
         /// <summary>
+        /// Doi tuong thanh toan ap cho dong cong kham chinh khi chuyen dien, lay theo ma vien khai trong cau hinh.
+        /// Phan mem KHONG hardcode ma nao - danh muc hoan toan do tung vien khai.
+        /// </summary>
+        internal static HIS_PATIENT_TYPE GetExamPatientType()
+        {
+            string code = HisTreatmentCFG.EMERGENCY_EXAM_PATIENT_TYPE_CODE;
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                LogSystem.Warn("Chua khai cau hinh MOS.HIS_TREATMENT.EMERGENCY_EXAM_PATIENT_TYPE_CODE, bo qua xu ly chuyen dien Cap cuu");
+                return null;
+            }
+
+            HIS_PATIENT_TYPE patientType = HisPatientTypeCFG.DATA.FirstOrDefault(o => o.PATIENT_TYPE_CODE == code.Trim());
+            if (patientType == null)
+            {
+                LogSystem.Warn("Khong tim thay doi tuong thanh toan theo ma da khai trong cau hinh. Ma=" + code);
+            }
+            return patientType;
+        }
+
+        /// <summary>
+        /// Doi tuong thanh toan bat buoc cho dong cong kham chinh cua ho so da chuyen dien theo quy tac Cap cuu.
+        /// Tra ve null khi khong ap dung: quy tac dang tat, khong phai cong kham chinh, hoac ho so chua co dong dien do quy tac sinh.
+        /// Truyen san danh sach dong doi tuong dieu tri cua ho so de khong phat sinh them truy van.
+        /// </summary>
+        internal static HIS_PATIENT_TYPE GetForcedExamPatientType(bool isMainExam, List<HIS_PATIENT_TYPE_ALTER> ptas)
+        {
+            if (!IsEnabled || !isMainExam || ptas == null || !ptas.Exists(o => o.IS_CREATED_BY_EMERGENCY == Constant.IS_TRUE))
+            {
+                return null;
+            }
+            return GetExamPatientType();
+        }
+
+        /// <summary>
         /// Ho so con dang mo va chua bi khoa, du dieu kien de chuyen dien
         /// </summary>
         internal static bool IsTreatmentOpen(HIS_TREATMENT treatment)

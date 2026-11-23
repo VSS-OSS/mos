@@ -16,6 +16,8 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Inventec.Common.DateTime;
+using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisServiceReq.Prescription
 {
@@ -202,38 +204,43 @@ namespace MOS.MANAGER.HisServiceReq.Prescription
         {
             try
             {
-                UpdateHisExpMestThreadData threadData = (UpdateHisExpMestThreadData)data;
-                List<HIS_EXP_MEST> expMests = threadData.expMests;
-                List<HIS_EXP_MEST_MEDICINE> expMestMedicines = threadData.expMestMedicines;
-                List<HIS_EXP_MEST_MATERIAL> expMestMaterials = threadData.expMestMaterials;
+                UpdateHisExpMestThreadData updateHisExpMestThreadData = (UpdateHisExpMestThreadData)data;
+                List<HIS_EXP_MEST> expMests = updateHisExpMestThreadData.expMests;
+                List<HIS_EXP_MEST_MEDICINE> expMestMedicines = updateHisExpMestThreadData.expMestMedicines;
+                List<HIS_EXP_MEST_MATERIAL> expMestMaterials = updateHisExpMestThreadData.expMestMaterials;
                 if (expMests == null)
+                {
                     return;
-                List<HIS_EXP_MEST> expMests_Get = new HisExpMestGet().GetByIds(expMests.Select(o => o.ID).ToList()) ?? new List<HIS_EXP_MEST>();
-                List<string> sqls = new List<string>();
+                }
+                List<HIS_EXP_MEST> source = new HisExpMestGet().GetByIds(expMests.Select((HIS_EXP_MEST o) => o.ID).ToList()) ?? new List<HIS_EXP_MEST>();
+                List<string> list = new List<string>();
+                Dictionary<string, object> dictionary = new Dictionary<string, object>();
                 foreach (HIS_EXP_MEST exp in expMests)
                 {
-                    HIS_EXP_MEST exp_get = expMests_Get.Where(o => o.ID == exp.ID).FirstOrDefault();
-                    if (exp_get != null && exp.AGGR_EXP_MEST_ID != exp_get.AGGR_EXP_MEST_ID)
+                    HIS_EXP_MEST hIS_EXP_MEST = source.Where((HIS_EXP_MEST o) => o.ID == exp.ID).FirstOrDefault();
+                    if (hIS_EXP_MEST != null && exp.AGGR_EXP_MEST_ID != hIS_EXP_MEST.AGGR_EXP_MEST_ID)
                     {
-                        List<HIS_EXP_MEST_MEDICINE> lstMedicine = expMestMedicines != null ? expMestMedicines.Where(o => o.EXP_MEST_ID == exp.ID).ToList() : null;
-                        string lstMedicineIds = lstMedicine != null ? String.Join(", ", lstMedicine.Select(o => o.ID)) : null;
-                        List<HIS_EXP_MEST_MATERIAL> lstMaterial = expMestMaterials != null ? expMestMaterials.Where(o => o.EXP_MEST_ID == exp.ID).ToList() : null;
-                        string lstMaterialIds = lstMaterial != null ? String.Join(", ", lstMaterial.Select(o => o.ID)) : null;
-
-                        if (IsNotNullOrEmpty(lstMedicineIds))
-                            sqls.Add(string.Format("UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = {0} WHERE ID IN ({1})", exp_get.AGGR_EXP_MEST_ID, lstMedicineIds));
-                        if (IsNotNullOrEmpty(lstMaterialIds))
-                            sqls.Add(string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = {0} WHERE ID IN ({1})", exp_get.AGGR_EXP_MEST_ID, lstMaterialIds));
+                        List<long> list2 = (expMestMedicines?.Where((HIS_EXP_MEST_MEDICINE o) => o.EXP_MEST_ID == exp.ID).ToList())?.Select((HIS_EXP_MEST_MEDICINE o) => o.ID).ToList();
+                        List<long> list3 = (expMestMaterials?.Where((HIS_EXP_MEST_MATERIAL o) => o.EXP_MEST_ID == exp.ID).ToList())?.Select((HIS_EXP_MEST_MATERIAL o) => o.ID).ToList();
+                        if (IsNotNullOrEmpty(list2))
+                        {
+                            list.Add(DAOWorker.SqlDAO.AddInClause(list2, "UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(dictionary, hIS_EXP_MEST.AGGR_EXP_MEST_ID) + " WHERE %IN_CLAUSE% ", "ID"));
+                        }
+                        if (IsNotNullOrEmpty(list3))
+                        {
+                            list.Add(DAOWorker.SqlDAO.AddInClause(list3, "UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(dictionary, hIS_EXP_MEST.AGGR_EXP_MEST_ID) + " WHERE %IN_CLAUSE% ", "ID"));
+                        }
                     }
                 }
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (!IsNotNullOrEmpty(list) || DAOWorker.SqlDAO.Execute(list, dictionary))
                 {
-                    throw new Exception("sql update failed!");
+                    return;
                 }
+                throw new Exception("sql update failed!");
             }
             catch (Exception ex)
             {
-                Inventec.Common.Logging.LogSystem.Error("Khoi tao tien trinh cap nhat thong tin du thua du lieu phieu linh(TDL_AGGR_EXP_MEST_ID)", ex);
+                LogSystem.Error("Khoi tao tien trinh cap nhat thong tin du thua du lieu phieu linh(TDL_AGGR_EXP_MEST_ID)", ex);
             }
         }
     }

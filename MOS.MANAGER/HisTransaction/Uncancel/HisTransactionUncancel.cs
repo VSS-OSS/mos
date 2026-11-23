@@ -22,6 +22,7 @@ using MOS.MANAGER.Config;
 using MOS.MANAGER.EventLogUtil;
 using MOS.LibraryEventLog;
 using MOS.MANAGER.HisVaccination;
+using MOS.MANAGER.HisFundAllocation;
 
 namespace MOS.MANAGER.HisTransaction.Uncancel
 {
@@ -63,89 +64,65 @@ namespace MOS.MANAGER.HisTransaction.Uncancel
             bool result = false;
             try
             {
-                bool valid = true;
+                bool flag = true;
                 V_HIS_CASHIER_ROOM cashierRoom = null;
-                HIS_TRANSACTION raw = null;
+                HIS_TRANSACTION transaction = null;
                 List<HIS_TRANSACTION> replaceTransactions = null;
-                HIS_TREATMENT hisTreatment = null;
-                V_HIS_ACCOUNT_BOOK hisAccountBook = null;
-                List<HIS_SERE_SERV_DEPOSIT> hisSereServDeposits = null;
-                List<HIS_SERE_SERV_BILL> hisSereServBills = null;
-                List<HIS_SESE_DEPO_REPAY> hisSeseDepoRepays = null;
-                List<HIS_EXP_MEST> hisExpMests = null;
-                List<HIS_SERE_SERV> hisSereServs = null;
-
-                HisTransactionCheck checker = new HisTransactionCheck(param);
-                HisTransactionUncancelCheck unCancelChecker = new HisTransactionUncancelCheck(param);
-
-                HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
-
-                valid = valid && checker.HasPermission(data.RequestRoomId, ref cashierRoom);
-                valid = valid && unCancelChecker.IsAllow(data, cashierRoom, ref raw);
-                valid = valid && checker.HasNoReplaceTransaction(raw.ID, ref replaceTransactions); // Check da co thanh toan thay the chua
-                valid = valid && unCancelChecker.IsValidBill(raw, ref hisSereServBills, ref hisSereServs);
-                valid = valid && unCancelChecker.IsValidDeposit(raw, ref hisSereServDeposits, ref hisSereServs);
-                valid = valid && unCancelChecker.IsValidRepay(raw, ref hisSeseDepoRepays);
-                valid = valid && unCancelChecker.IsNotSeseBillRepay(raw);
-                valid = valid && unCancelChecker.IsValidExpMest(raw, ref hisExpMests);
-
-                valid = valid && checker.IsNotCollect(raw);
-                //Neu cau hinh DELETE_TRANSACTION_ON_QR_CANCEL = 1 hoac 2 va giao dich co thong tin yeu cau giao dich (TRANS_REQ_ID khac null) thi khong kiem tra trang thai khoa
-                int deleteTransOnQrCancel = HisTransReqCFG.DELETE_TRANSACTION_ON_QR_CANCEL;
-                bool skipUnLockCheck = (deleteTransOnQrCancel == 1 || deleteTransOnQrCancel == 2) && raw.TRANS_REQ_ID.HasValue;
-                if (!skipUnLockCheck)
+                HIS_TREATMENT data2 = null;
+                V_HIS_ACCOUNT_BOOK accountBook = null;
+                List<HIS_SERE_SERV_DEPOSIT> sereServDeposits = null;
+                List<HIS_SERE_SERV_BILL> sereServBills = null;
+                List<HIS_SESE_DEPO_REPAY> seseDepoRepays = null;
+                List<HIS_EXP_MEST> expMests = null;
+                List<HIS_SERE_SERV> sereServs = null;
+                HisTransactionCheck hisTransactionCheck = new HisTransactionCheck(base.param);
+                HisTransactionUncancelCheck hisTransactionUncancelCheck = new HisTransactionUncancelCheck(base.param);
+                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
+                flag = flag && hisTransactionCheck.HasPermission(data.RequestRoomId, ref cashierRoom) && hisTransactionUncancelCheck.IsAllow(data, cashierRoom, ref transaction) && hisTransactionCheck.HasNoReplaceTransaction(transaction.ID, ref replaceTransactions) && hisTransactionUncancelCheck.IsValidBill(transaction, ref sereServBills, ref sereServs) && hisTransactionUncancelCheck.IsValidDeposit(transaction, ref sereServDeposits, ref sereServs) && hisTransactionUncancelCheck.IsValidRepay(transaction, ref seseDepoRepays) && hisTransactionUncancelCheck.IsNotSeseBillRepay(transaction) && hisTransactionUncancelCheck.IsValidExpMest(transaction, ref expMests) && hisTransactionCheck.IsNotCollect(transaction);
+                int dELETE_TRANSACTION_ON_QR_CANCEL = HisTransReqCFG.DELETE_TRANSACTION_ON_QR_CANCEL;
+                if ((dELETE_TRANSACTION_ON_QR_CANCEL != 1 && dELETE_TRANSACTION_ON_QR_CANCEL != 2) || !transaction.TRANS_REQ_ID.HasValue)
                 {
-                    valid = valid && checker.IsUnLock(raw);
+                    flag = flag && hisTransactionCheck.IsUnLock(transaction);
                 }
-                valid = valid && checker.HasNotFinancePeriod(raw);
-                valid = valid && checker.HasNoNationalCode(raw);
-                valid = valid && checker.IsUnlockAccountBook(raw.ACCOUNT_BOOK_ID, ref hisAccountBook);
-
-                //check ho so dieu tri voi cac giao dich gan lien voi ho so dieu tri
-                if (raw.TREATMENT_ID.HasValue && !raw.SALE_TYPE_ID.HasValue)
+                flag = flag && hisTransactionCheck.HasNotFinancePeriod(transaction) && hisTransactionCheck.HasNoNationalCode(transaction) && hisTransactionCheck.IsUnlockAccountBook(transaction.ACCOUNT_BOOK_ID, ref accountBook);
+                if (transaction.TREATMENT_ID.HasValue && !transaction.SALE_TYPE_ID.HasValue)
                 {
-                    if (raw.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__NO)
+                    if (transaction.TRANSACTION_TYPE_ID != 4)
                     {
-                        valid = valid && treatmentChecker.IsUnLock(raw.TREATMENT_ID.Value, ref hisTreatment);//chi cho cap nhat khi chua duyet khoa tai chinh
-                        valid = valid && treatmentChecker.IsUnTemporaryLock(hisTreatment);
-                        valid = valid && treatmentChecker.HasNoHeinApproval(raw.TREATMENT_ID.Value);//chi cho cap nhat khi chua duyet bhyt
-                        valid = valid && treatmentChecker.IsUnLockHein(hisTreatment);//chi cho cap nhat khi chua duyet khoa BH
+                        flag = flag && hisTreatmentCheck.IsUnLock(transaction.TREATMENT_ID.Value, ref data2) && hisTreatmentCheck.IsUnTemporaryLock(data2) && hisTreatmentCheck.HasNoHeinApproval(transaction.TREATMENT_ID.Value) && hisTreatmentCheck.IsUnLockHein(data2);
                     }
-                    //Ho so co phan bo chi phi bao hiem bao lanh: chi khoi phuc giao dich thanh toan theo dung phan bo hien hanh
-                    if (raw.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT)
+                    if (transaction.TRANSACTION_TYPE_ID == 3)
                     {
-                        valid = valid && new MOS.MANAGER.HisFundAllocation.HisFundAllocationBillCheck(param).IsAllowUncancel(raw);
+                        flag = flag && new HisFundAllocationBillCheck(base.param).IsAllowUncancel(transaction);
                     }
                 }
-
-                if (valid)
+                if (flag)
                 {
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    this.ProcessTransaction(raw, ref sqls);
-                    this.ProcessSereServBill(hisSereServBills, ref sqls);
-                    this.ProcessSereServDeposit(hisSereServDeposits, ref sqls);
-                    this.ProcessSeseDepoRepay(hisSeseDepoRepays, ref sqls);
-                    this.ProcessExpMest(raw, hisExpMests, ref sqls, ref sqlParams);
-
+                    ProcessTransaction(transaction, ref sqls, ref sqlParams);
+                    ProcessSereServBill(sereServBills, ref sqls);
+                    ProcessSereServDeposit(sereServDeposits, ref sqls);
+                    ProcessSeseDepoRepay(seseDepoRepays, ref sqls);
+                    ProcessExpMest(transaction, expMests, ref sqls, ref sqlParams);
                     if (IsNotNullOrEmpty(sqls) && DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
-                        raw.IS_CANCEL = null;
-                        raw.CANCEL_REASON = null; 
-                        raw.CANCEL_CASHIER_ROOM_ID = null;
-                        raw.CANCEL_LOGINNAME = null;
-                        raw.CANCEL_USERNAME = null;
-                        raw.CANCEL_TIME = null;
-                        resultData = raw;
+                        transaction.IS_CANCEL = null;
+                        transaction.CANCEL_REASON = null;
+                        transaction.CANCEL_CASHIER_ROOM_ID = null;
+                        transaction.CANCEL_LOGINNAME = null;
+                        transaction.CANCEL_USERNAME = null;
+                        transaction.CANCEL_TIME = null;
+                        resultData = transaction;
                         result = true;
-                        new EventLogGenerator(EventLog.Enum.HisTransaction_KhoiPhucGiaoDich).TransactionCode(raw.TRANSACTION_CODE).Run();
+                        new EventLogGenerator(EventLog.Enum.HisTransaction_KhoiPhucGiaoDich).TransactionCode(transaction.TRANSACTION_CODE).Run();
                     }
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                param.HasException = true;
+                base.param.HasException = true;
                 result = false;
             }
             return result;
@@ -195,10 +172,10 @@ namespace MOS.MANAGER.HisTransaction.Uncancel
             }
         }
 
-        private void ProcessTransaction(HIS_TRANSACTION transaction, ref List<string> sqls)
+        private void ProcessTransaction(HIS_TRANSACTION transaction, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            string sql = string.Format("UPDATE HIS_TRANSACTION SET IS_CANCEL = NULL, CANCEL_REASON = NULL, CANCEL_CASHIER_ROOM_ID = NULL, CANCEL_LOGINNAME = NULL, CANCEL_USERNAME = NULL, CANCEL_TIME = NULL WHERE ID = {0} ", transaction.ID);
-            sqls.Add(sql);
+            string item = "UPDATE HIS_TRANSACTION SET IS_CANCEL = NULL, CANCEL_REASON = NULL, CANCEL_CASHIER_ROOM_ID = NULL, CANCEL_LOGINNAME = NULL, CANCEL_USERNAME = NULL, CANCEL_TIME = NULL WHERE ID = :" + SqlBind.AddP(sqlParams, transaction.ID) + " ";
+            sqls.Add(item);
         }
     }
 }
