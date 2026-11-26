@@ -14533,6 +14533,7 @@
           <Property Name="MATERIAL_TYPE_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="INTERNAL_PRICE" Type="number" Precision="19" Scale="4" />
           <Property Name="EXPIRED_DATE" Type="number" Precision="14" />
+          <Property Name="IS_NO_EXPIRED_DATE" Type="number" Precision="2" />
           <Property Name="PACKAGE_NUMBER" Type="varchar2" MaxLength="100" />
           <Property Name="SUPPLIER_ID" Type="number" Precision="19" />
           <Property Name="MATERIAL_REGISTER_NUMBER" Type="varchar2" MaxLength="500" />
@@ -48862,6 +48863,7 @@
           <Property Name="MATERIAL_TYPE_ID" Type="Int64" Nullable="false" />
           <Property Name="INTERNAL_PRICE" Type="Decimal" Precision="19" Scale="4" />
           <Property Name="EXPIRED_DATE" Type="Int64" />
+          <Property Name="IS_NO_EXPIRED_DATE" Type="Int16" />
           <Property Name="PACKAGE_NUMBER" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="SUPPLIER_ID" Type="Int64" />
           <Property Name="MATERIAL_REGISTER_NUMBER" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
@@ -82650,6 +82652,7 @@
                 <ScalarProperty Name="MATERIAL_TYPE_ID" ColumnName="MATERIAL_TYPE_ID" />
                 <ScalarProperty Name="INTERNAL_PRICE" ColumnName="INTERNAL_PRICE" />
                 <ScalarProperty Name="EXPIRED_DATE" ColumnName="EXPIRED_DATE" />
+                <ScalarProperty Name="IS_NO_EXPIRED_DATE" ColumnName="IS_NO_EXPIRED_DATE" />
                 <ScalarProperty Name="PACKAGE_NUMBER" ColumnName="PACKAGE_NUMBER" />
                 <ScalarProperty Name="SUPPLIER_ID" ColumnName="SUPPLIER_ID" />
                 <ScalarProperty Name="MATERIAL_REGISTER_NUMBER" ColumnName="MATERIAL_REGISTER_NUMBER" />

@@ -58,6 +58,7 @@ namespace MOS.MANAGER.HisMaterial
                     || newMaterial.IMP_UNIT_AMOUNT != oldMaterial.IMP_UNIT_AMOUNT
                     || newMaterial.IMP_UNIT_PRICE != oldMaterial.IMP_UNIT_PRICE
                     || newMaterial.TDL_IMP_UNIT_CONVERT_RATIO != oldMaterial.TDL_IMP_UNIT_CONVERT_RATIO
+                    || newMaterial.IS_NO_EXPIRED_DATE != oldMaterial.IS_NO_EXPIRED_DATE
                     );
             }
             else

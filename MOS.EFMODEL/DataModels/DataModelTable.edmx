@@ -13771,6 +13771,7 @@
           <Property Name="HEIN_LIMIT_PRICE" Type="number" Precision="19" Scale="4" />
           <Property Name="TDL_DOCUMENT_NUMBER" Type="varchar2" MaxLength="50" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="varchar2" MaxLength="20" />
+          <Property Name="IS_NO_EXPIRED_DATE" Type="number" Precision="2" />
         </EntityType>
                         <EntityType Name="HIS_MATERIAL_BEAN">
           <Key>
@@ -50602,6 +50603,7 @@
           <Property Name="HEIN_LIMIT_PRICE" Type="Decimal" Precision="19" Scale="4" />
           <Property Name="TDL_DOCUMENT_NUMBER" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
+          <Property Name="IS_NO_EXPIRED_DATE" Type="Int16" />
           <NavigationProperty Name="HIS_BID" Relationship="DataModels.HIS_MATERIAL_FK3" FromRole="HIS_MATERIAL" ToRole="HIS_BID" />
           <NavigationProperty Name="HIS_EXP_MEST_MATERIAL" Relationship="DataModels.HIS_EXP_MEST_MATERIAL_FK2" FromRole="HIS_MATERIAL" ToRole="HIS_EXP_MEST_MATERIAL" />
           <NavigationProperty Name="HIS_IMP_MEST_MATERIAL" Relationship="DataModels.HIS_IMP_MEST_MATERIAL_FK2" FromRole="HIS_MATERIAL" ToRole="HIS_IMP_MEST_MATERIAL" />
@@ -83026,6 +83028,7 @@
                 <ScalarProperty Name="HEIN_LIMIT_PRICE" ColumnName="HEIN_LIMIT_PRICE" />
                 <ScalarProperty Name="TDL_DOCUMENT_NUMBER" ColumnName="TDL_DOCUMENT_NUMBER" />
                 <ScalarProperty Name="TRANSFER_MEDI_ORG_CODE" ColumnName="TRANSFER_MEDI_ORG_CODE" />
+                <ScalarProperty Name="IS_NO_EXPIRED_DATE" ColumnName="IS_NO_EXPIRED_DATE" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

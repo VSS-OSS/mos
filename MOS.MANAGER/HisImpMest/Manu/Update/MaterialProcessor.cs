@@ -94,6 +94,11 @@ namespace MOS.MANAGER.HisImpMest.Manu.Update
                 material.SUPPLIER_ID = impMest.SUPPLIER_ID;
                 material.IS_PREGNANT = MOS.UTILITY.Constant.IS_TRUE;
                 material.MAX_REUSE_COUNT = null;
+                //TK-161: lo vat tu vo thoi han thi khong luu han dung
+                if (material.IS_NO_EXPIRED_DATE == MOS.UTILITY.Constant.IS_TRUE)
+                    material.EXPIRED_DATE = null;
+                else
+                    material.IS_NO_EXPIRED_DATE = null;
 
                 if (materialType.IMP_UNIT_ID.HasValue && (!materialType.IMP_UNIT_CONVERT_RATIO.HasValue || materialType.IMP_UNIT_CONVERT_RATIO.Value <= 0))
                 {
