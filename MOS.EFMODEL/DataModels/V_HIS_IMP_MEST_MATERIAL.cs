@@ -65,6 +65,7 @@ namespace MOS.EFMODEL.DataModels
         public long MATERIAL_TYPE_ID { get; set; }
         public Nullable<decimal> INTERNAL_PRICE { get; set; }
         public Nullable<long> EXPIRED_DATE { get; set; }
+        public Nullable<short> IS_NO_EXPIRED_DATE { get; set; }
         public string PACKAGE_NUMBER { get; set; }
         public Nullable<long> SUPPLIER_ID { get; set; }
         public string MATERIAL_REGISTER_NUMBER { get; set; }

@@ -84,6 +84,7 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<decimal> HEIN_LIMIT_PRICE { get; set; }
         public string TDL_DOCUMENT_NUMBER { get; set; }
         public string TRANSFER_MEDI_ORG_CODE { get; set; }
+        public Nullable<short> IS_NO_EXPIRED_DATE { get; set; }
     
         public virtual HIS_BID HIS_BID { get; set; }
         public virtual ICollection<HIS_EXP_MEST_MATERIAL> HIS_EXP_MEST_MATERIAL { get; set; }
