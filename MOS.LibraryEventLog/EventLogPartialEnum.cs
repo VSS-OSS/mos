@@ -787,6 +787,8 @@
             HisTreatment_DuyetDuDieuKienRaVien,
             HisTreatment_BoDuyetDuDieuKienRaVien,
             HisBedLog_XacNhanChuyenGiuong,
+            HisTreatment_SuaGiayRaVien,
+            HisTreatment_GiaiPhauBenh,
         }
     }
 }

@@ -3078,4 +3078,10 @@
   <data name="HisKskSytHcmM2_CapNhatThatBai" xml:space="preserve">
     <value>MOS1099</value>
   </data>
+  <data name="HisTreatmentOutPaper_CapNhatThatBai" xml:space="preserve">
+    <value>MOS1101</value>
+  </data>
+  <data name="HisTreatmentOutPaper_ThemMoiThatBai" xml:space="preserve">
+    <value>MOS1100</value>
+  </data>
 </root>

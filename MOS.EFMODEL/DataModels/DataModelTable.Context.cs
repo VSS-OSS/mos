@@ -573,6 +573,7 @@ namespace MOS.EFMODEL.DataModels
         public DbSet<HIS_TREATMENT_END_TYPE> HIS_TREATMENT_END_TYPE { get; set; }
         public DbSet<HIS_TREATMENT_END_TYPE_EXT> HIS_TREATMENT_END_TYPE_EXT { get; set; }
         public DbSet<HIS_TREATMENT_EXT> HIS_TREATMENT_EXT { get; set; }
+        public DbSet<HIS_TREATMENT_OUT_PAPER> HIS_TREATMENT_OUT_PAPER { get; set; }
         public DbSet<HIS_TREATMENT_FILE> HIS_TREATMENT_FILE { get; set; }
         public DbSet<HIS_TREATMENT_LOG_TYPE> HIS_TREATMENT_LOG_TYPE { get; set; }
         public DbSet<HIS_TREATMENT_LOGGING> HIS_TREATMENT_LOGGING { get; set; }

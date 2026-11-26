@@ -5640,6 +5640,13 @@
     <Compile Include="HisTreatmentExt\HisTreatmentExtGet.cs" />
     <Compile Include="HisTreatmentExt\HisTreatmentExtTruncate.cs" />
     <Compile Include="HisTreatmentExt\HisTreatmentExtUpdate.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperCheck.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperCreate.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperDAO.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperDelete.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperGet.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperTruncate.cs" />
+    <Compile Include="HisTreatmentOutPaper\HisTreatmentOutPaperUpdate.cs" />
     <Compile Include="HisTreatmentFile\HisTreatmentFileCheck.cs" />
     <Compile Include="HisTreatmentFile\HisTreatmentFileCreate.cs" />
     <Compile Include="HisTreatmentFile\HisTreatmentFileDAO.cs" />
@@ -6787,6 +6794,7 @@
     <Compile Include="StagingObject\HisTreatmentEndTypeExtSO.cs" />
     <Compile Include="StagingObject\HisTreatmentEndTypeSO.cs" />
     <Compile Include="StagingObject\HisTreatmentExtSO.cs" />
+    <Compile Include="StagingObject\HisTreatmentOutPaperSO.cs" />
     <Compile Include="StagingObject\HisTreatmentFileSO.cs" />
     <Compile Include="StagingObject\HisTreatmentLoggingSO_Full.cs" />
     <Compile Include="StagingObject\HisTreatmentLogTypeSO.cs" />

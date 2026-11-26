@@ -1131,6 +1131,8 @@ namespace MOS.LibraryBug
             HisSurgQuotaDetail_CapNhatThatBai,
             HisTreatmentExt_ThemMoiThatBai,
             HisTreatmentExt_CapNhatThatBai,
+            HisTreatmentOutPaper_ThemMoiThatBai,
+            HisTreatmentOutPaper_CapNhatThatBai,
             HisHivGroupPatient_ThemMoiThatBai,
             HisHivGroupPatient_CapNhatThatBai,
             HisStockDataError_ThemMoiThatBai,

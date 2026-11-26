@@ -7128,5 +7128,23 @@ namespace MOS.LibraryEventLog {
             }
         }
 
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Giải phẫu bệnh.
+        /// </summary>
+        internal static string HisTreatment_GiaiPhauBenh {
+            get {
+                return ResourceManager.GetString("HisTreatment_GiaiPhauBenh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sửa giấy ra viện (không ảnh hưởng XML): %TREATMENT_CODE%. {0}.
+        /// </summary>
+        internal static string HisTreatment_SuaGiayRaVien {
+            get {
+                return ResourceManager.GetString("HisTreatment_SuaGiayRaVien", resourceCulture);
+            }
+        }
     }
 }
