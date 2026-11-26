@@ -841,6 +841,31 @@ namespace MOS.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Viec 61363: lay so phieu bang ke cua ho so dieu tri, chua co thi cap.
+        /// Goi khi in bang ke tong hop 697 (Mps000512). Tra null neu ho so khong duoc cap so.
+        /// </summary>
+        [HttpPost]
+        [ActionName("IssueExamOrder")]
+        public ApiResult IssueExamOrder(ApiParam<long> param)
+        {
+            try
+            {
+                ApiResultObject<long?> result = new ApiResultObject<long?>(null);
+                if (param != null)
+                {
+                    HisTreatmentManager mng = new HisTreatmentManager(param.CommonParam);
+                    result = mng.IssueExamOrder(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
         [HttpPost]
         [ActionName("CheckExistsTreatmentOrder")]
         public ApiResult CheckExistsTreatmentOrder(ApiParam<HisTreatmentOrderSDO> param)

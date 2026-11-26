@@ -16,6 +16,7 @@ using MOS.MANAGER.HisServiceReq.Prescription.Subclinical.Update;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MOS.MANAGER.HisServiceReq
 {
@@ -53,6 +54,16 @@ namespace MOS.MANAGER.HisServiceReq
                 if (valid)
                 {
                     new HisServiceReqOutPatientPresCreateList(param).Run(listData, ref resultData);
+                }
+                if (resultData != null && listData != null)
+                {
+                    //Viec 61363: cap so phieu bang ke cho ho so BHYT khi bac si ke don ngoai tru lan dau.
+                    //Mot lan goi co the ke don cho nhieu ho so: cap cho tung ho so khac nhau.
+                    //Cap so that bai khong anh huong ket qua ke don
+                    foreach (long treatmentId in listData.Where(o => o != null).Select(o => o.TreatmentId).Distinct())
+                    {
+                        new MOS.MANAGER.HisTreatment.ExamOrder.HisTreatmentExamOrderIssue(param).Run(treatmentId, true);
+                    }
                 }
                 result = this.PackSingleResult(resultData);
             }

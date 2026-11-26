@@ -766,6 +766,12 @@ namespace MOS.MANAGER.Config
         private const string IS_ISSUE_RECEPTION_NUM_ORDER_CFG = "MOS.HIS_TREATMENT.IS_ISSUE_RECEPTION_NUM_ORDER";
 
         /// <summary>
+        /// Cap so phieu bang ke (HIS_TREATMENT.SOPHIEUMAU38) chay tu 1 theo ngay, moi dien dieu tri mot day
+        /// (1 = cap, khac 1 = khong cap)
+        /// </summary>
+        private const string IS_ISSUE_EXAM_ORDER_CFG = "MOS.HIS_TREATMENT.IS_ISSUE_EXAM_ORDER";
+
+        /// <summary>
         /// Khong cho phep tao, sua, xoa to dieu tri neu ho so dieu tri da ket thuc
         /// </summary>
         private const string CONFIG_KEY__DOT_NOT_ALLOW_CREATE_OR_EDIT_TRACKING = "MOS.HIS_TRACKING.DO_NOT_ALLOW_CREATING_OR_MODIFYING_AFTER_FINISHING";
@@ -955,6 +961,24 @@ namespace MOS.MANAGER.Config
                     isIssueReceptionNumOrder = ConfigUtil.GetIntConfig(IS_ISSUE_RECEPTION_NUM_ORDER_CFG) == 1;
                 }
                 return isIssueReceptionNumOrder.Value;
+            }
+        }
+
+        private static bool? isIssueExamOrder;
+        /// <summary>
+        /// Cap so phieu bang ke chay tu 1 theo ngay, moi dien dieu tri mot day.
+        /// Dien Kham chi cap cho ho so BHYT, cac dien khac cap cho moi doi tuong.
+        /// Mac dinh TAT, chi bat tai vien co nhu cau.
+        /// </summary>
+        public static bool IS_ISSUE_EXAM_ORDER
+        {
+            get
+            {
+                if (!isIssueExamOrder.HasValue)
+                {
+                    isIssueExamOrder = ConfigUtil.GetIntConfig(IS_ISSUE_EXAM_ORDER_CFG) == 1;
+                }
+                return isIssueExamOrder.Value;
             }
         }
 
@@ -2457,6 +2481,7 @@ namespace MOS.MANAGER.Config
             mustFinishAllExamForHospitalize = ConfigUtil.GetIntConfig(CONFIG_KEY__MUST_FINISH_ALL_EXAM_FOR_HOSPITALIZE) == 1;
             mustFinishServiceForHospitalize = ConfigUtil.GetIntConfig(MUST_FINISH_SERVICE_FOR_HOSPITALIZE_CFG) == 1;
             isIssueReceptionNumOrder = ConfigUtil.GetIntConfig(IS_ISSUE_RECEPTION_NUM_ORDER_CFG) == 1;
+            isIssueExamOrder = ConfigUtil.GetIntConfig(IS_ISSUE_EXAM_ORDER_CFG) == 1;
             doNotAllowCreateOrEditTracking = ConfigUtil.GetIntConfig(CONFIG_KEY__DOT_NOT_ALLOW_CREATE_OR_EDIT_TRACKING) == 1;
             notifyApproveMediRecordWhenTreatmentFinish = ConfigUtil.GetIntConfig(CONFIG_KEY__NOTIFY_APPROVE_MEDI_REOCORD_WHEN_FINISH_TREATMENT) == 1;
             autoStoreMediRecordByProgram = ConfigUtil.GetIntConfig(AUTO_STORE_MEDI_RECORD_BY_PROGRAM_CFG) == 1;

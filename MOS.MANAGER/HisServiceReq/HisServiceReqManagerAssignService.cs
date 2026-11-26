@@ -69,6 +69,12 @@ namespace MOS.MANAGER.HisServiceReq
                 {
                     rs = new HisServiceReqAssignServiceCreate(param).Create(data, true, ref resultData);
                 }
+                if (rs)
+                {
+                    //Viec 61363: cap so phieu bang ke cho ho so BHYT khi bac si luu chi dinh lan dau.
+                    //Cap so that bai khong anh huong ket qua luu chi dinh
+                    new MOS.MANAGER.HisTreatment.ExamOrder.HisTreatmentExamOrderIssue(param).Run(data.TreatmentId, true);
+                }
                 result = this.PackResult(resultData, rs);
             }
             catch (Exception ex)
@@ -111,6 +117,12 @@ namespace MOS.MANAGER.HisServiceReq
                 if (valid)
                 {
                     rs = new HisServiceReqAssignServiceCreate(param).Create(data, true, ref resultData);
+                }
+                if (rs)
+                {
+                    //Viec 61363: cap so phieu bang ke cho ho so BHYT khi bac si luu chi dinh lan dau.
+                    //Cap so that bai khong anh huong ket qua luu chi dinh
+                    new MOS.MANAGER.HisTreatment.ExamOrder.HisTreatmentExamOrderIssue(param).Run(data.TreatmentId, true);
                 }
                 result = this.PackResult(resultData, rs);
             }
