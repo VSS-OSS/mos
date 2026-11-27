@@ -1409,6 +1409,7 @@
             HisServiceTest_MaPhuongPhapKhongHopLe,
             HisSevereIllnessInfo_DangNhapThatBai,
             HisTreatment_HoSoCanBoPhanDuocXacNhanMoKhoa,
+            HisServiceReq_DonDaChuyenKhoCanDuocXacNhan,
             HisExpMestAggr_KetThucDieuTriThatBaiDoKhongCapDuocSTTLayThuoc,
             HisTracking_KhongChoPhepSuaThongTinSoPhieu,
             HisTreatment_HoSoCoCCCDCMNDHCHayChua,
