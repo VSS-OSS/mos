@@ -4998,6 +4998,7 @@
     <Compile Include="HisExpMest\Common\Get\HisExpMestChmsViewFilterQuery.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestFilterQuery.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestGet.cs" />
+    <Compile Include="HisExpMest\Common\GetNumOrder\HisExpMestPresNumOrder.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestGetChmsView.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestGetChmsView1.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestGetChmsView2.cs" />
