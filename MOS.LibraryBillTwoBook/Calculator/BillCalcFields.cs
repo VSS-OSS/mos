@@ -19,6 +19,10 @@ namespace MOS.LibraryBillTwoBook.Calculator
         internal long? PrimaryPatientTypeId;
         internal short? BillOption;
         internal bool IsGoods;
+
+        /// <summary>Chi thuoc va vat tu y te - KHONG gom mau, khac <see cref="IsGoods"/>.</summary>
+        internal bool IsMedicineOrMaterial;
+
         internal decimal Amount;
         internal decimal VatRatio;
         internal decimal? LimitPrice;
@@ -57,6 +61,7 @@ namespace MOS.LibraryBillTwoBook.Calculator
                     PrimaryPatientTypeId = s.PRIMARY_PATIENT_TYPE_ID,
                     BillOption = s.TDL_BILL_OPTION,
                     IsGoods = s.MEDICINE_ID.HasValue || s.MATERIAL_ID.HasValue || s.BLOOD_ID.HasValue,
+                    IsMedicineOrMaterial = s.MEDICINE_ID.HasValue || s.MATERIAL_ID.HasValue,
                     Amount = s.AMOUNT,
                     VatRatio = s.VAT_RATIO,
                     LimitPrice = s.LIMIT_PRICE,
@@ -74,6 +79,7 @@ namespace MOS.LibraryBillTwoBook.Calculator
                     PrimaryPatientTypeId = s.PRIMARY_PATIENT_TYPE_ID,
                     BillOption = s.TDL_BILL_OPTION,
                     IsGoods = s.MEDICINE_ID.HasValue || s.MATERIAL_ID.HasValue || s.BLOOD_ID.HasValue,
+                    IsMedicineOrMaterial = s.MEDICINE_ID.HasValue || s.MATERIAL_ID.HasValue,
                     Amount = s.AMOUNT,
                     VatRatio = s.VAT_RATIO,
                     LimitPrice = s.LIMIT_PRICE,
