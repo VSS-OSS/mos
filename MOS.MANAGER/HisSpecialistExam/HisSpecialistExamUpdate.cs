@@ -133,8 +133,9 @@ namespace MOS.MANAGER.HisSpecialistExam
                 }
 
                 //Hoi chan (INVITE_TYPE = 2): khong tu tao to moi khi phieu chua co to, tru khi client gui dien bien/y lenh khac ban ghi cu
-                if (!raw.TRACKING_ID.HasValue && data.INVITE_TYPE == INVITE_TYPE__HOI_CHAN
-                    && string.Equals(raw.CONTENT, data.CONTENT) && string.Equals(raw.MEDICAL_INSTRUCTION, data.MEDICAL_INSTRUCTION))
+                bool isContentChanged = (!string.Equals(raw.CONTENT, data.CONTENT) || !string.Equals(raw.MEDICAL_INSTRUCTION, data.MEDICAL_INSTRUCTION))
+                    && (data.INVITE_TYPE != INVITE_TYPE__HOI_CHAN || !HisTrackingCFG.IS_DEBATE_CONTENT_EXAM_ONLY);
+                if (!raw.TRACKING_ID.HasValue && data.INVITE_TYPE == INVITE_TYPE__HOI_CHAN && !isContentChanged)
                 {
                     result = true;
                 }
@@ -191,7 +192,7 @@ namespace MOS.MANAGER.HisSpecialistExam
                 {
                     bool isUpdate = false;
                     HIS_TRACKING trackingUpdate = new HIS_TRACKING();
-                    if (!string.Equals(raw.CONTENT, data.CONTENT) || !string.Equals(raw.MEDICAL_INSTRUCTION, data.MEDICAL_INSTRUCTION))
+                    if (isContentChanged)
                     {
                         isUpdate = true;
                         beforeUpdateHisTrackings.Add(trackingBeforeUpdate);

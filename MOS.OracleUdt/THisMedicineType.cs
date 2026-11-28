@@ -230,6 +230,9 @@ namespace MOS.OracleUDT
         [OracleObjectMappingAttribute("IS_NUTRITION_FOOD")]
         public Nullable<short> IS_NUTRITION_FOOD { get; set; }
 
+        [OracleObjectMappingAttribute("VEN_CODE")]
+        public string VEN_CODE { get; set; }
+
         public static THisMedicineType Null
         {
             get
@@ -356,6 +359,7 @@ namespace MOS.OracleUDT
             OracleUdt.SetValue(con, pUdt, "TT_THAU", TT_THAU);
             OracleUdt.SetValue(con, pUdt, "NO_EXP_MEST_TYPE_IDS", NO_EXP_MEST_TYPE_IDS);
             OracleUdt.SetValue(con, pUdt, "IS_NUTRITION_FOOD", IS_NUTRITION_FOOD);
+            OracleUdt.SetValue(con, pUdt, "VEN_CODE", VEN_CODE);
         }
 
         public void ToCustomObject(Oracle.DataAccess.Client.OracleConnection con, IntPtr pUdt)
@@ -469,6 +473,7 @@ namespace MOS.OracleUDT
             TT_THAU = (string)OracleUdt.GetValue(con, pUdt, "TT_THAU");
             NO_EXP_MEST_TYPE_IDS = (string)OracleUdt.GetValue(con, pUdt, "NO_EXP_MEST_TYPE_IDS");
             IS_NUTRITION_FOOD = (Nullable<short>)OracleUdt.GetValue(con, pUdt, "IS_NUTRITION_FOOD");
+            VEN_CODE = (string)OracleUdt.GetValue(con, pUdt, "VEN_CODE");
         }
     }
 }

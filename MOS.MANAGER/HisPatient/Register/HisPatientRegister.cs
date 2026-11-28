@@ -107,6 +107,7 @@ namespace MOS.MANAGER.HisPatient.Register
                 //valid = valid && this.HasWorkPlaceInfo(data.RequestRoomId, ref workPlace);
                 valid = valid && registerChecker.CheckWorkPlaceInfo(setWorkPlaceInfo, data.RequestRoomId, ref workPlace);
                 valid = valid && checker.VerifyRequireField(data);
+                valid = valid && checker.IsValidNameLength(data.HisPatient);
 
                 //Neu dang ky kham, thi viec check nay da check o ham xu ly kham
                 valid = valid && (hasExam || registerChecker.IsValidCardInfo(data, ref hisCard));
@@ -148,6 +149,10 @@ namespace MOS.MANAGER.HisPatient.Register
                     {
                         this.InitThreadSyncCsdl4750CheckIn(data.HisTreatment);
                     }
+                }
+                else
+                {
+                    result = false;
                 }
             }
             catch (Exception ex)

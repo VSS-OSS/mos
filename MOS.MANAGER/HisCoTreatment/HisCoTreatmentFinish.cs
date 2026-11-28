@@ -108,6 +108,12 @@ namespace MOS.MANAGER.HisCoTreatment
                 return false;
             }
 
+            if (coTreat.FINISH_TIME.HasValue)
+            {
+                MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisCoTreatment_DieuTriKetHopDaKetThuc, Inventec.Common.DateTime.Convert.TimeNumberToTimeString(coTreat.FINISH_TIME.Value));
+                return false;
+            }
+
             if (coTreat.START_TIME.Value > data.FinishTime)
             {
                 MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisServiceReq_ThoiGianKetThucKhongDuocBeHonThoiGianBatDau, Inventec.Common.DateTime.Convert.TimeNumberToTimeString(coTreat.START_TIME.Value));

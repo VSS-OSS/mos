@@ -14869,6 +14869,7 @@
           <Property Name="IS_NUTRITION_FOOD" Type="number" Precision="2" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="varchar2" MaxLength="10" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="number" Precision="2" />
+          <Property Name="VEN_CODE" Type="varchar2" MaxLength="1" />
         </EntityType>
                         <EntityType Name="HIS_MEDICINE_TYPE_ACIN">
           <Key>
@@ -51919,6 +51920,7 @@
           <Property Name="IS_NUTRITION_FOOD" Type="Int16" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="String" MaxLength="10" Unicode="false" FixedLength="false" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="Int16" />
+          <Property Name="VEN_CODE" Type="String" MaxLength="1" Unicode="false" FixedLength="false" />
           <NavigationProperty Name="HIS_ADR_MEDICINE_TYPE" Relationship="DataModels.HIS_ADR_MEDICINE_TYPE_FK1" FromRole="HIS_MEDICINE_TYPE" ToRole="HIS_ADR_MEDICINE_TYPE" />
           <NavigationProperty Name="HIS_ALLERGENIC" Relationship="DataModels.HIS_ALLERGENIC_FK2" FromRole="HIS_MEDICINE_TYPE" ToRole="HIS_ALLERGENIC" />
           <NavigationProperty Name="HIS_ANTICIPATE_METY" Relationship="DataModels.HIS_ANTICIPATE_METY_FK2" FromRole="HIS_MEDICINE_TYPE" ToRole="HIS_ANTICIPATE_METY" />
@@ -84203,6 +84205,7 @@
                 <ScalarProperty Name="IS_NUTRITION_FOOD" ColumnName="IS_NUTRITION_FOOD" />
                 <ScalarProperty Name="TRANSFER_MEDI_ORG_CODE" ColumnName="TRANSFER_MEDI_ORG_CODE" />
                 <ScalarProperty Name="IS_HOME_PRES_MEDICINE" ColumnName="IS_HOME_PRES_MEDICINE" />
+                <ScalarProperty Name="VEN_CODE" ColumnName="VEN_CODE" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

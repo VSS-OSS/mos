@@ -414,7 +414,7 @@ namespace MOS.MANAGER.HisTransaction.Repay
 
                 if (IsNotNullOrEmpty(sereServIds))
                 {
-                    HisSereServCheck checker = new HisSereServCheck();
+                    HisSereServCheck checker = new HisSereServCheck(param);
                     HisTreatmentCheck treatmentCheck = new HisTreatmentCheck(param);
                     bool valid = true;
                     valid = valid && treatmentCheck.IsUnLock(treatment);

@@ -65,6 +65,7 @@ namespace MOS.MANAGER.Config
             public string ChannelUser { get; set; }
             public string ChannelUserBranch { get; set; }
             public string ExpDate { get; set; }
+            public string TransContent { get; set; }
         }
 
         public class VCBConfigInfo
@@ -136,6 +137,7 @@ namespace MOS.MANAGER.Config
             public string PostalCode { get; set; }
             public string Channel { get; set; }
             public string GenQrMethod { get; set; }//LOCAL or OPEN_API
+            public string TransContent { get; set; }
         }
 
         public class ConfigPVcombank
@@ -194,6 +196,7 @@ namespace MOS.MANAGER.Config
             public string ServiceCode { get; set; }     //Mac dinh TQR
             public string OrderDuration { get; set; }   //Thoi gian hieu luc QR (phut). Rong => TCB ap 4320
             public string Source { get; set; }          //Tuy chon: TCB | VINID
+            public string TransContent { get; set; }
         }
 
         public class ConfigDLTWInfo

@@ -17793,6 +17793,7 @@
           <Property Name="IS_NUTRITION_FOOD" Type="number" Precision="2" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="varchar2" MaxLength="10" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="number" Precision="2" />
+          <Property Name="VEN_CODE" Type="varchar2" MaxLength="1" />
           <Property Name="SERVICE_UNIT_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="SERVICE_TYPE_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="HEIN_SERVICE_TYPE_ID" Type="number" Precision="19" />
@@ -52111,6 +52112,7 @@
           <Property Name="IS_NUTRITION_FOOD" Type="Int16" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="String" MaxLength="10" Unicode="false" FixedLength="false" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="Int16" />
+          <Property Name="VEN_CODE" Type="String" MaxLength="1" Unicode="false" FixedLength="false" />
           <Property Name="SERVICE_UNIT_ID" Type="Int64" Nullable="false" />
           <Property Name="SERVICE_TYPE_ID" Type="Int64" Nullable="false" />
           <Property Name="HEIN_SERVICE_TYPE_ID" Type="Int64" />
@@ -85949,6 +85951,7 @@
                 <ScalarProperty Name="IS_NUTRITION_FOOD" ColumnName="IS_NUTRITION_FOOD" />
                 <ScalarProperty Name="TRANSFER_MEDI_ORG_CODE" ColumnName="TRANSFER_MEDI_ORG_CODE" />
                 <ScalarProperty Name="IS_HOME_PRES_MEDICINE" ColumnName="IS_HOME_PRES_MEDICINE" />
+                <ScalarProperty Name="VEN_CODE" ColumnName="VEN_CODE" />
                 <ScalarProperty Name="SERVICE_UNIT_ID" ColumnName="SERVICE_UNIT_ID" />
                 <ScalarProperty Name="SERVICE_TYPE_ID" ColumnName="SERVICE_TYPE_ID" />
                 <ScalarProperty Name="HEIN_SERVICE_TYPE_ID" ColumnName="HEIN_SERVICE_TYPE_ID" />

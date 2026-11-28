@@ -119,7 +119,8 @@ namespace MOS.MANAGER.HisTransaction.Update
                         return false;
                     }
                     result = true;
-                    resultData = raw;
+                    HIS_TRANSACTION reloaded = new HisTransactionGet().GetById(raw.ID);
+                    resultData = reloaded != null ? reloaded : raw;
 
                     new EventLogGenerator(EventLog.Enum.HisTransaction_CapNhatThongTin, this.LogInfo(before), this.LogInfo(resultData)).TransactionCode(raw.TRANSACTION_CODE).Run();
                 }
