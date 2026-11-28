@@ -37,6 +37,8 @@ namespace MOS.Filter
 
         public string TRANSACTION_CODE__EXACT { get; set; }
         public string TREATMENT_CODE__EXACT { get; set; }
+        /// <summary>E-invoice number: EINVOICE_NUM_ORDER ends with this value (symbol + number, e.g. 73109 or 2C26MAC73109)</summary>
+        public string EINVOICE_NUM_ORDER__ENDS_WITH { get; set; }
         public string ACCOUNT_BOOK_CODE__EXACT { get; set; }
         public string NATIONAL_TRANSACTION_CODE__EXACT { get; set; }
         public string SYMBOL_CODE__EXACT { get; set; }
