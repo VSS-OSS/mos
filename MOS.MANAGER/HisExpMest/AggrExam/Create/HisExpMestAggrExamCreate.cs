@@ -123,6 +123,8 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Create
                 expMest.TDL_PATIENT_TYPE_ID = g.FirstOrDefault().TDL_PATIENT_TYPE_ID;
                 expMest.TDL_HEIN_CARD_NUMBER = g.FirstOrDefault().TDL_HEIN_CARD_NUMBER;
                 expMest.EXP_MEST_REASON_ID = g.OrderBy(o => o.ID).FirstOrDefault().EXP_MEST_REASON_ID;
+                //Viec 57983: dung lai STT phat thuoc cua don con, khong cap so moi
+                expMest.NUM_ORDER = g.Where(o => o.NUM_ORDER.HasValue).Select(o => o.NUM_ORDER).Min();
                 // Lay thong tin uu tien
                 HIS_EXP_MEST priority = IsNotNullOrEmpty(g.ToList()) ? g.ToList().FirstOrDefault(o => o.PRIORITY.HasValue) : null;
                 if (priority != null)

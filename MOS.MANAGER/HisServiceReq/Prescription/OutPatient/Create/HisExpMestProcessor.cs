@@ -5,6 +5,7 @@ using MOS.MANAGER.Base;
 using MOS.MANAGER.Config;
 using MOS.MANAGER.HisExpMest.Common;
 using MOS.MANAGER.HisExpMest.Common.Create;
+using MOS.MANAGER.HisExpMest.Common.GetNumOrder;
 using MOS.MANAGER.HisMaterialBean;
 using MOS.MANAGER.HisMedicineBean.Handle;
 using MOS.MANAGER.Token;
@@ -65,6 +66,9 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.OutPatient.Create
                     //Dic de luu so da cap
                     Dictionary<string, long> specialMedicineNumOrder = new Dictionary<string, long>();
 
+                    //Viec 57983: dung chung mot doi tuong de cac phieu cung khu vuc nhan cung so
+                    HisExpMestPresNumOrder presNumOrder = new HisExpMestPresNumOrder(param);
+
                     //Tao thong tin exp_mest tu thong tin service_req
                     //Do don phong kham se truc tiep tao lenh chua khong tao y/c
                     //==> lay luon thong tin duyet phieu xuat theo thong tin tao y/c
@@ -92,6 +96,12 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.OutPatient.Create
                         expMest.EXP_MEST_REASON_ID = expMestReasonId;
                         expMest.REMEDY_COUNT = data.RemedyCount;
                         expMest.ANTIBIOTIC_REQUEST_ID = antibioticRequestId;
+
+                        //Viec 57983: cap STT phat thuoc cho don phong kham
+                        if (expMest.EXP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK)
+                        {
+                            expMest.NUM_ORDER = presNumOrder.GetOrIssue(sr.TREATMENT_ID, expMest.MEDI_STOCK_ID);
+                        }
 
                         //Neu la don phong kham va co cau hinh cap STT cho loai thuoc dac biet (gay nghien, huong than, thuoc doc)
                         //thi can xu ly de cap STT

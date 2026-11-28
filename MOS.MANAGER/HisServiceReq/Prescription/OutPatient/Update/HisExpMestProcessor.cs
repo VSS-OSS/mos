@@ -9,6 +9,7 @@ using MOS.MANAGER.HisExpMest.Common;
 using MOS.MANAGER.HisExpMest.Common.Create;
 using MOS.MANAGER.HisExpMest.Common.Delete;
 using MOS.MANAGER.HisExpMest.Common.Get;
+using MOS.MANAGER.HisExpMest.Common.GetNumOrder;
 using MOS.MANAGER.HisExpMest.Common.Update;
 using MOS.MANAGER.HisIcd;
 using MOS.MANAGER.HisMaterialBean;
@@ -80,6 +81,13 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.OutPatient.Update
                     expMest.ICD_TEXT = serviceReq.ICD_TEXT;
                     expMest.EXP_MEST_REASON_ID = expMestReasonId;
                     expMest.REMEDY_COUNT = data.RemedyCount;
+
+                    //Viec 57983: phieu xuat moi tao nen cap STT phat thuoc nhu luc tao don
+                    if (expMest.EXP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK)
+                    {
+                        expMest.NUM_ORDER = new HisExpMestPresNumOrder(param)
+                            .GetOrIssue(serviceReq.TREATMENT_ID, expMest.MEDI_STOCK_ID);
+                    }
 
                     if (!this.hisExpMestCreate.Create(expMest, serviceReq))
                     {
