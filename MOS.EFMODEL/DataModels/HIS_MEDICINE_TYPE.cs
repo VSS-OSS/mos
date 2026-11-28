@@ -166,6 +166,7 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<short> IS_NUTRITION_FOOD { get; set; }
         public string TRANSFER_MEDI_ORG_CODE { get; set; }
         public Nullable<short> IS_HOME_PRES_MEDICINE { get; set; }
+        public string VEN_CODE { get; set; }
     
         public virtual ICollection<HIS_ADR_MEDICINE_TYPE> HIS_ADR_MEDICINE_TYPE { get; set; }
         public virtual ICollection<HIS_ALLERGENIC> HIS_ALLERGENIC { get; set; }

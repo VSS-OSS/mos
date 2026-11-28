@@ -50,7 +50,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         {
         }
 
-        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, HisTransReqCFG.ConfigBIDVInfo bidvBankConfig, ref HIS_TRANS_REQ updateTransReq)
+        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, HisTransReqCFG.ConfigBIDVInfo bidvBankConfig, HIS_BRANCH branch, ref HIS_TRANS_REQ updateTransReq)
         {
             bool result = true;
             BIDVGenQRModel createOrderTdo = null;
@@ -58,6 +58,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             try
             {
                 string requestId = Guid.NewGuid().ToString();
+                string purpose = this.ResolvePurpose(hisTransReq, bidvBankConfig, branch);
                 if (!string.IsNullOrWhiteSpace(BIDVUtil.BIDV_ClientId)
                 && !string.IsNullOrWhiteSpace(BIDVUtil.BIDV_ClientSecret)
                 && !string.IsNullOrWhiteSpace(BIDVUtil.BIDV_GenQRUrl)
@@ -69,7 +70,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                 && !string.IsNullOrWhiteSpace(BIDVUtil.BIDV_CERTIFICATE))
                 {
                     Inventec.Common.Logging.LogSystem.Info("GenQR BIDV moi, goi api");
-                    createOrderTdo = MakeData(hisTransReq, bidvBankConfig);
+                    createOrderTdo = MakeData(hisTransReq, bidvBankConfig, purpose);
 
                     if (!this.CreateOrder(createOrderTdo, hisTransReq, bidvBankConfig, requestId, ref orderResult))
                     {
@@ -96,7 +97,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                     qrConfig.BANK = tdo.Bank;
                     qrConfig.VALUE = tdo.BankConfig;
                     string qrCode = "";
-                    this.QrGenerateBIDV(hisTransReq, qrConfig, ref qrCode);
+                    this.QrGenerateBIDV(hisTransReq, qrConfig, purpose, ref qrCode);
                     if (string.IsNullOrWhiteSpace(qrCode))
                     {
                         this.SetLocalError(this.localError);
@@ -236,14 +237,28 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             }
         }
 
-        private BIDVGenQRModel MakeData(HIS_TRANS_REQ transReq, HisTransReqCFG.ConfigBIDVInfo config)
+        private string ResolvePurpose(HIS_TRANS_REQ transReq, HisTransReqCFG.ConfigBIDVInfo config, HIS_BRANCH branch)
+        {
+            string purpose = transReq.TDL_TREATMENT_CODE;
+            if (config != null && !string.IsNullOrWhiteSpace(config.TransContent))
+            {
+                string text = TransContentUtil.Build(config.TransContent, transReq, branch, BankUtil.BIDV_PURPOSE_MAX_LENGTH);
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    purpose = text;
+                }
+            }
+            return purpose;
+        }
+
+        private BIDVGenQRModel MakeData(HIS_TRANS_REQ transReq, HisTransReqCFG.ConfigBIDVInfo config, string purpose)
         {
             BIDVGenQRModel tdo = new BIDVGenQRModel();
             tdo.amount = transReq.AMOUNT.ToString();
             tdo.billNumber = transReq.TRANS_REQ_CODE;
             tdo.merchantCity = config.MerchantCity;
             tdo.merchantName = config.MerchantName;
-            tdo.purpose = transReq.TDL_TREATMENT_CODE;
+            tdo.purpose = purpose;
             tdo.storeId = config.StoreLabel;
             tdo.terminalId = config.TerminalLabel;
             tdo.merchantCC = config.MCC;
@@ -301,7 +316,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             return imgBase64;
         }
 
-        private void QrGenerateBIDV(HIS_TRANS_REQ data, QR_CONFIG_SDO qrConfig, ref string qrCode)
+        private void QrGenerateBIDV(HIS_TRANS_REQ data, QR_CONFIG_SDO qrConfig, string purpose, ref string qrCode)
         {
             try
             {
@@ -309,7 +324,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                 inputData.Amount = data.AMOUNT;
                 inputData.TransactionCode = data.TRANS_REQ_CODE;
                 inputData.SystemConfig = qrConfig.VALUE;
-                inputData.Purpose = data.TDL_TREATMENT_CODE;
+                inputData.Purpose = purpose;
                 BankQrCodeProcessor bankQrCode = new BankQrCodeProcessor(inputData);
                 ProvinceType bankType = ProvinceType.BIDV;
                 ResultQrCode qrData = bankQrCode.GetQrCode(bankType);

@@ -39,10 +39,34 @@ namespace MOS.MANAGER.HisTreatment
                     raw.DEATH_STATUS = data.DEATH_STATUS;
                     raw.DEATH_DOCUMENT_TYPE_CODE = data.DEATH_DOCUMENT_TYPE_CODE;
                     raw.DEATH_ISSUED_DATE = data.DEATH_ISSUED_DATE;
+                    raw.DEATH_IDENTITY_NUMBER = data.DEATH_IDENTITY_NUMBER;
+                    raw.DEATH_CERT_BOOK_ID = data.DEATH_CERT_BOOK_ID;
+                    raw.DEATH_CERT_BOOK_FIRST_ID = data.DEATH_CERT_BOOK_FIRST_ID;
+                    raw.DEATH_CERT_NUM_FIRST = data.DEATH_CERT_NUM_FIRST;
+                    raw.DEATH_CERT_ISSUER_LOGINNAME = data.DEATH_CERT_ISSUER_LOGINNAME;
+                    raw.DEATH_CERT_ISSUER_USERNAME = data.DEATH_CERT_ISSUER_USERNAME;
+                    if (!string.IsNullOrEmpty(raw.TDL_PATIENT_CCCD_NUMBER))
+                    {
+                        raw.TDL_PATIENT_CCCD_NUMBER = data.TDL_PATIENT_CCCD_NUMBER;
+                        raw.TDL_PATIENT_CCCD_PLACE = data.TDL_PATIENT_CCCD_PLACE;
+                        raw.TDL_PATIENT_CCCD_DATE = data.TDL_PATIENT_CCCD_DATE;
+                    }
+                    else if (!string.IsNullOrEmpty(raw.TDL_PATIENT_CMND_NUMBER))
+                    {
+                        raw.TDL_PATIENT_CMND_NUMBER = data.TDL_PATIENT_CMND_NUMBER;
+                        raw.TDL_PATIENT_CMND_PLACE = data.TDL_PATIENT_CMND_PLACE;
+                        raw.TDL_PATIENT_CMND_DATE = data.TDL_PATIENT_CMND_DATE;
+                    }
+                    else if (!string.IsNullOrEmpty(raw.TDL_PATIENT_PASSPORT_NUMBER))
+                    {
+                        raw.TDL_PATIENT_PASSPORT_NUMBER = data.TDL_PATIENT_PASSPORT_NUMBER;
+                        raw.TDL_PATIENT_PASSPORT_PLACE = data.TDL_PATIENT_PASSPORT_PLACE;
+                        raw.TDL_PATIENT_PASSPORT_DATE = data.TDL_PATIENT_PASSPORT_DATE;
+                    }
 
                     if (checker.CheckDeathInfo(raw))
                     {
-                        if (!this.Update(data, beforeUpdate))
+                        if (!this.Update(raw, beforeUpdate))
                         {
                             MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisTreatment_CapNhatThatBai);
                             throw new Exception("Cap nhat thong tin HisTreatment that bai." + LogUtil.TraceData("data", data));

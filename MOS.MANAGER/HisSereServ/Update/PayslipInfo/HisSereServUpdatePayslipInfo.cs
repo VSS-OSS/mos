@@ -208,6 +208,10 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
                             }
                             flag = true;
                             SyncGpblToPacs(changeRecords, oldOfChangeRecords, treatment);
+                            if (data.Field == UpdateField.IS_NO_EXECUTE && HisServiceReqCFG.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE)
+                            {
+                                new HisServiceReq.Test.HisServiceReqTestAutoFinishByNoExecute().Run(changeRecords, oldOfChangeRecords);
+                            }
                         }
                     }
                     else

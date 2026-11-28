@@ -44,17 +44,35 @@ namespace MOS.MANAGER.HisTreatment
                 {
                     List<string> errorTreatments = new List<string>();
                     List<string> errorMessages = new List<string>();
+                    List<string> notBhytTreatments = new List<string>();
                     foreach (var treatment in listData)
                     {
-                        if (!sendData.Run(treatment))
+                        if (sendData.Run(treatment))
                         {
-                            errorTreatments.Add(treatment.TREATMENT_CODE);
-                            //vCong 62522: ly do loi da phan loai nguon (cau hinh/dang nhap, ket noi, he thong nhan tra loi)
-                            if (!String.IsNullOrWhiteSpace(sendData.LastErrorMessage) && !errorMessages.Contains(sendData.LastErrorMessage))
+                            continue;
+                        }
+                        errorTreatments.Add(treatment.TREATMENT_CODE);
+                        //vCong 62522: ly do loi da phan loai nguon (cau hinh/dang nhap, ket noi, he thong nhan tra loi)
+                        string errorMessage = sendData.LastErrorMessage;
+                        if (String.IsNullOrWhiteSpace(errorMessage))
+                        {
+                            if (String.IsNullOrWhiteSpace(Config.HisHeinApprovalCFG.SYNC_XML_FPT_OPTION))
                             {
-                                errorMessages.Add(sendData.LastErrorMessage);
+                                errorMessage = "Chưa khai báo cấu hình MOS.HIS_HEIN_APPROVAL.SYNC_XML_FPT_OPTION (thông tin kết nối hệ thống dữ liệu XML)";
+                            }
+                            else if (treatment.TDL_PATIENT_TYPE_ID != Config.HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
+                            {
+                                notBhytTreatments.Add(treatment.TREATMENT_CODE);
                             }
                         }
+                        if (!String.IsNullOrWhiteSpace(errorMessage) && !errorMessages.Contains(errorMessage))
+                        {
+                            errorMessages.Add(errorMessage);
+                        }
+                    }
+                    if (IsNotNullOrEmpty(notBhytTreatments))
+                    {
+                        errorMessages.Add(string.Format("Các hồ sơ không phải đối tượng BHYT, không thuộc diện đồng bộ dữ liệu XML: {0}", string.Join(", ", notBhytTreatments)));
                     }
 
                     if (IsNotNullOrEmpty(errorTreatments))

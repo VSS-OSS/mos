@@ -35,7 +35,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         {
         }
 
-        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.MBBConfigInfo mbbBankConfig, ref HIS_TRANS_REQ updateTransReq)
+        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.MBBConfigInfo mbbBankConfig, HIS_BRANCH branch, ref HIS_TRANS_REQ updateTransReq)
         {
             bool result = true;
             MBBCreateOrderTDO createOrderTdo = null;
@@ -44,7 +44,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             {
                 if (tdo.Bank == BankUtil.BANK_MBB_STR)
                 {
-                    createOrderTdo = MakeData(hisTransReq, mbbBankConfig);
+                    createOrderTdo = MakeData(hisTransReq, mbbBankConfig, branch);
                     if (!this.CreateOrder(createOrderTdo, ref orderResult))
                     {
                         throw new Exception("Gọi ngân hàng sinh mã qr thất bại.");
@@ -84,14 +84,23 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         }
 
 
-        private MBBCreateOrderTDO MakeData(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.MBBConfigInfo mbbBankConfig)
+        private MBBCreateOrderTDO MakeData(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.MBBConfigInfo mbbBankConfig, HIS_BRANCH branch)
         {
+            string orderInfo = !string.IsNullOrWhiteSpace(hisTransReq.TDL_TREATMENT_CODE) ? hisTransReq.TDL_TREATMENT_CODE : BankUtil.MBB_ORDER_INFO;
+            if (!string.IsNullOrWhiteSpace(mbbBankConfig.TransContent))
+            {
+                string text = TransContentUtil.Build(mbbBankConfig.TransContent, hisTransReq, branch, BankUtil.MBB_ORDER_INFO_MAX_LENGTH);
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    orderInfo = text;
+                }
+            }
             MBBCreateOrderTDO tdo = new MBBCreateOrderTDO();
             tdo.amount = hisTransReq.AMOUNT.ToString();
             tdo.currency = BankUtil.CURRENCY;
             tdo.access_code = BankUtil.MBBAccessCode;
             tdo.merchant_id = mbbBankConfig.MerchantCode;
-            tdo.order_info = !string.IsNullOrWhiteSpace(hisTransReq.TDL_TREATMENT_CODE) ? hisTransReq.TDL_TREATMENT_CODE : BankUtil.MBB_ORDER_INFO;
+            tdo.order_info = orderInfo;
             tdo.order_reference = String.Format(BankUtil.MBB_ORDER_REFERENCE, mbbBankConfig.Channel, hisTransReq.TRANS_REQ_CODE);
             tdo.ipn_url = BankUtil.MBBLinkIPN;
             tdo.pay_type = BankUtil.MBB_PAY_TYPE;

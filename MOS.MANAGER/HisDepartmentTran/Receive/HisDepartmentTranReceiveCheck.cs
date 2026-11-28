@@ -35,16 +35,28 @@ namespace MOS.MANAGER.HisDepartmentTran.Receive
             {
                 HIS_DEPARTMENT_TRAN dt = new HisDepartmentTranGet().GetById(data.DepartmentTranId);
                 HIS_DEPARTMENT department = HisDepartmentCFG.DATA != null ? HisDepartmentCFG.DATA.Where(o => o.ID == data.DepartmentId).FirstOrDefault() : null;
+                if (dt == null || department == null)
+                {
+                    BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
+                    LogSystem.Warn("DepartmentTranId hoac DepartmentId khong hop le." + LogUtil.TraceData("data", data));
+                    return false;
+                }
                 if (dt.DEPARTMENT_IN_TIME.HasValue)
                 {
                     string departmentName = department != null ? department.DEPARTMENT_NAME : "";
                     MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisDepartmentTran_BenhNhanDangThuocKhoa, departmentName);
                     return false;
                 }
-                if (department.ALLOW_TREATMENT_TYPE_IDS == null || !("," + department.ALLOW_TREATMENT_TYPE_IDS + ",").Contains("," + data.TreatmentTypeId + ","))
+                long? checkTreatmentTypeId = data.TreatmentTypeId;
+                if (!checkTreatmentTypeId.HasValue)
                 {
-                    HIS_TREATMENT_TYPE treatmentType = HisTreatmentTypeCFG.DATA.Where(o => o.ID == data.TreatmentTypeId).FirstOrDefault();
-                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisDepartmentTran_KhoaKhongChoPhepDienDieuTri, department.DEPARTMENT_NAME, treatmentType.TREATMENT_TYPE_NAME);
+                    HIS_TREATMENT treatment = new HisTreatmentGet().GetById(dt.TREATMENT_ID);
+                    checkTreatmentTypeId = treatment != null ? treatment.TDL_TREATMENT_TYPE_ID : null;
+                }
+                if (checkTreatmentTypeId.HasValue && (department.ALLOW_TREATMENT_TYPE_IDS == null || !("," + department.ALLOW_TREATMENT_TYPE_IDS + ",").Contains("," + checkTreatmentTypeId.Value + ",")))
+                {
+                    HIS_TREATMENT_TYPE treatmentType = HisTreatmentTypeCFG.DATA != null ? HisTreatmentTypeCFG.DATA.Where(o => o.ID == checkTreatmentTypeId.Value).FirstOrDefault() : null;
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisDepartmentTran_KhoaKhongChoPhepDienDieuTri, department.DEPARTMENT_NAME, treatmentType != null ? treatmentType.TREATMENT_TYPE_NAME : checkTreatmentTypeId.Value.ToString());
                     return false;
                 }
 

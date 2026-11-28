@@ -503,6 +503,20 @@ namespace MOS.MANAGER.Config
             }
         }
 
+        private const string AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE_CFG = "MOS.HIS_SERVICE_REQ.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE";
+        private static bool? autoFinishTestServiceReqIgnoringNoExecute;
+        public static bool AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE
+        {
+            get
+            {
+                if (!autoFinishTestServiceReqIgnoringNoExecute.HasValue)
+                {
+                    autoFinishTestServiceReqIgnoringNoExecute = ConfigUtil.GetIntConfig(AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE_CFG) == 1;
+                }
+                return autoFinishTestServiceReqIgnoringNoExecute.Value;
+            }
+        }
+
         private static ManyDaysPrescriptionOption manyDaysPrescriptionOption;
         public static ManyDaysPrescriptionOption MANY_DAYS_PRESCRIPTION_OPTION
         {
@@ -1787,6 +1801,7 @@ namespace MOS.MANAGER.Config
             assignRoomByPatientType = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ASSIGN_ROOM_BY_PATIENT_TYPE") == 1;
             mustFinishAllServiceBeforeExamAddition = (MustFinishAllServicesBeforeExamAddition)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.MUST_FINISH_ALL_SERVICES_BEFORE_EXAM_ADDITION");
             isUpdateResultAfterFinish = ConfigUtil.GetIntConfig("MOS.INTEGRATED_SYSTEM.UPDATE_RESULT_AFTER_FINISH") == 1;
+            autoFinishTestServiceReqIgnoringNoExecute = ConfigUtil.GetIntConfig(AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE_CFG) == 1;
             autoApprovedWhenAssignInProcessSugery = ConfigUtil.GetIntConfig("MOS.AUTO_APPROVED_WHEN_ASSIGN_IN_PROCESS_SURGERY");
             NotUpdateExecuteLoginnameWhenFinishExam = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_FINISH_EXAM");
             notUpdateExecuteLoginnameWhenResultingSubclinical = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_RESULTING_SUBCLINICAL") == 1;

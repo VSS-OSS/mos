@@ -18714,6 +18714,50 @@ namespace MOS.LibraryMessage
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Điều trị kết hợp đã kết thúc lúc {0}, không cho phép kết thúc lại.
+        /// </summary>
+        internal static string HisCoTreatment_DieuTriKetHopDaKetThuc
+        {
+            get
+            {
+                return ResourceManager.GetString("HisCoTreatment_DieuTriKetHopDaKetThuc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loại vỏ bệnh án không tồn tại.
+        /// </summary>
+        internal static string HisTreatment_LoaiVoBenhAnKhongTonTai
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_LoaiVoBenhAnKhongTonTai", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loại vỏ bệnh án {0} đang bị khóa.
+        /// </summary>
+        internal static string HisTreatment_LoaiVoBenhAnDangBiKhoa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_LoaiVoBenhAnDangBiKhoa", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Kết thúc chuyển viện bắt buộc nhập: {0}.
+        /// </summary>
+        internal static string HisTreatment_KetThucChuyenVienBatBuocNhap
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_KetThucChuyenVienBatBuocNhap", resourceCulture);
+            }
+        }
+
     }
 }
 

@@ -244,7 +244,7 @@ namespace MOS.MANAGER.HisServiceReq.Update.Status
                 }
                 serviceReq.EXE_WORKING_SHIFT_ID = TokenManager.GetWorkingShift();
 
-                if (serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL && serviceReq.START_TIME != startTime)
+                if (serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL && !startTime.HasValue && before != null && !before.START_TIME.HasValue)
                 {
                     valid = true;
                 }

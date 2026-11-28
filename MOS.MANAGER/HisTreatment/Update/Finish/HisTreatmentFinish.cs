@@ -1256,6 +1256,20 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                     string.IsNullOrWhiteSpace(data.TransferOutMediOrgCode) || string.IsNullOrWhiteSpace(data.TransferOutMediOrgName))
                 {
                     MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.ThieuThongTinBatBuoc);
+                    List<string> missingFields = new List<string>();
+                    if (string.IsNullOrWhiteSpace(data.TransferOutMediOrgCode) || string.IsNullOrWhiteSpace(data.TransferOutMediOrgName))
+                    {
+                        missingFields.Add("nơi chuyển đến");
+                    }
+                    if (!data.TranPatiFormId.HasValue)
+                    {
+                        missingFields.Add("hình thức chuyển");
+                    }
+                    if (!data.TranPatiReasonId.HasValue)
+                    {
+                        missingFields.Add("lý do chuyển");
+                    }
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisTreatment_KetThucChuyenVienBatBuocNhap, string.Join(", ", missingFields));
                     throw new Exception("Chuyen vien bat buoc nhap noi chuyen den, hinh thuc chuyen, ly do chuyen");
                 }
                 //cap nhat thong tin chuyen di vao treatment

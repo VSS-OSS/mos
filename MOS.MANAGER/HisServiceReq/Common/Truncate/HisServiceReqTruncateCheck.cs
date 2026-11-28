@@ -45,7 +45,7 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                     bool valid = true;
                     valid = valid && sereServCheck.IsUnLock(deleteSereServs);
                     valid = valid && sereServCheck.HasNoInvoice(deleteSereServs);//Chi cho phep xoa doi voi cac sere_serv chua co invoice
-                    valid = valid && sereServCheck.HasNoBill(deleteSereServs);//Chi cho phep xoa doi voi cac sere_serv chua co invoice
+                    valid = valid && this.IsNotBilledSereServ(deleteSereServs);//Chi cho phep xoa doi voi cac sere_serv chua co invoice
                     valid = valid && sereServCheck.HasNoHeinApproval(deleteSereServs); //da duyet ho so Bao hiem thi ko cho phep sua
                     valid = valid && sereServCheck.HasNoDeposit(deleteSereServIds, false);
                     valid = valid && sereServCheck.HasNoDebt(deleteSereServIds);
@@ -59,6 +59,33 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                     return false;
                 }
 
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return false;
+            }
+        }
+
+        private bool IsNotBilledSereServ(List<HIS_SERE_SERV> sereServs)
+        {
+            try
+            {
+                if (IsNotNullOrEmpty(sereServs))
+                {
+                    List<HIS_SERE_SERV_BILL> hasBills = new HisSereServBill.HisSereServBillGet().GetNoCancelBySereServIds(sereServs.Select(o => o.ID).ToList());
+                    if (IsNotNullOrEmpty(hasBills))
+                    {
+                        string serviceNames = string.Join(",", sereServs
+                            .Where(o => hasBills.Exists(t => t.SERE_SERV_ID == o.ID))
+                            .Select(o => o.TDL_SERVICE_NAME)
+                            .Distinct()
+                            .ToList());
+                        MOS.MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSereServ_DichVuDaThanhToan___PhaiHuyHoaDonTruoc, serviceNames);
+                        return false;
+                    }
+                }
                 return true;
             }
             catch (Exception ex)

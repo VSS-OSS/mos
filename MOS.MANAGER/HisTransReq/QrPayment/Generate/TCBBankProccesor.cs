@@ -28,7 +28,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         }
 
         internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq,
-            MOS.MANAGER.Config.HisTransReqCFG.ConfigTCBInfo tcbConfig, ref HIS_TRANS_REQ updateTransReq)
+            MOS.MANAGER.Config.HisTransReqCFG.ConfigTCBInfo tcbConfig, HIS_BRANCH branch, ref HIS_TRANS_REQ updateTransReq)
         {
             bool result = true;
             try
@@ -77,7 +77,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                     return false;
                 }
 
-                TCBInitRequestTDO request = MakeData(hisTransReq, tcbConfig);
+                TCBInitRequestTDO request = MakeData(hisTransReq, tcbConfig, branch);
                 Inventec.Common.Logging.LogSystem.Info("TCB Call GENQR Request TCBInitRequestTDO" + Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => request), request));
 
                 TCBInitResultTDO orderResult = null;
@@ -152,9 +152,9 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             return true;
         }
 
-        private TCBInitRequestTDO MakeData(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.ConfigTCBInfo cfg)
+        private TCBInitRequestTDO MakeData(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.ConfigTCBInfo cfg, HIS_BRANCH branch)
         {
-            string description = BuildOrderDescription(hisTransReq);
+            string description = BuildOrderDescription(hisTransReq, cfg, branch);
 
             TCBInitRequestTDO tdo = new TCBInitRequestTDO();
             tdo.merchant_information = new TCBMerchantInfoTDO
@@ -192,8 +192,17 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         /// se di qua he thong ngan hang va hien tren sao ke - ky tu co dau de bi loi font.
         /// Cat toi da 200 ky tu theo gioi han cua TCB.
         /// </summary>
-        private string BuildOrderDescription(HIS_TRANS_REQ hisTransReq)
+        private string BuildOrderDescription(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.ConfigTCBInfo cfg, HIS_BRANCH branch)
         {
+            if (cfg != null && !string.IsNullOrWhiteSpace(cfg.TransContent))
+            {
+                string text = TransContentUtil.Build(cfg.TransContent, hisTransReq, branch, BankUtil.TCB_ORDER_DESCRIPTION_MAX_LENGTH);
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    return text;
+                }
+            }
+
             StringBuilder sb = new StringBuilder();
 
             if (!string.IsNullOrWhiteSpace(hisTransReq.TDL_PATIENT_NAME))

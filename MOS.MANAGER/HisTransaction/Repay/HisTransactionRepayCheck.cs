@@ -228,9 +228,10 @@ namespace MOS.MANAGER.HisTransaction.Repay
                     List<HIS_SERE_SERV> sereServs = new HisSereServGet().GetByTreatmentId(treatmentId.Value);
                     List<HIS_SERE_SERV> toChanges = sereServs.Where(o => sereServIds.Contains(o.ID)).ToList();
 
-                    if (!checker.HasNoInvoice(toChanges)
-                        || !checker.HasNoHeinApproval(toChanges)
-                        || !checker.HasNoBill(toChanges))
+                    HisSereServCheck paramChecker = new HisSereServCheck(param);
+                    if (!paramChecker.HasNoInvoice(toChanges)
+                        || !paramChecker.HasNoHeinApproval(toChanges)
+                        || !paramChecker.HasNoBill(toChanges))
                     {
                         return false;
                     }

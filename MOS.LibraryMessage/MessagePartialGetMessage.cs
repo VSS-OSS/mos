@@ -1708,6 +1708,10 @@
                     case Enum.HisKskSytHcmM2_KhongTimThayHoSoKskDuoi18Tuoi: message = MessageViResource.HisKskSytHcmM2_KhongTimThayHoSoKskDuoi18Tuoi; break;
                     case Enum.HisKskSytHcmM2_HoSoDaCoDuLieuMau02: message = MessageViResource.HisKskSytHcmM2_HoSoDaCoDuLieuMau02; break;
                     case Enum.HisKskSytHcmM2_KhongChoPhepDoiHoSoKsk: message = MessageViResource.HisKskSytHcmM2_KhongChoPhepDoiHoSoKsk; break;
+                    case Enum.HisCoTreatment_DieuTriKetHopDaKetThuc: message = MessageViResource.HisCoTreatment_DieuTriKetHopDaKetThuc; break;
+                    case Enum.HisTreatment_LoaiVoBenhAnKhongTonTai: message = MessageViResource.HisTreatment_LoaiVoBenhAnKhongTonTai; break;
+                    case Enum.HisTreatment_LoaiVoBenhAnDangBiKhoa: message = MessageViResource.HisTreatment_LoaiVoBenhAnDangBiKhoa; break;
+                    case Enum.HisTreatment_KetThucChuyenVienBatBuocNhap: message = MessageViResource.HisTreatment_KetThucChuyenVienBatBuocNhap; break;
                     default: message = defaultViMessage; break;
                 }
             }

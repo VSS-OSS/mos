@@ -238,6 +238,13 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
                         return false;
                     }
+                    string mbbError = null;
+                    if (!TransContentUtil.IsValidTemplate(mbbBankConfig.TransContent, out mbbError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank), "Cấu hình QR của phòng (QR_CONFIG_JSON): " + mbbError);
+                        LogSystem.Error("Cấu hình MBB TransContent không hợp lệ: " + mbbBankConfig.TransContent);
+                        return false;
+                    }
                 }
                 else if (data.Bank == "VCB")
                 {
@@ -322,6 +329,13 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
                         return false;
                     }
+                    string ctgError = null;
+                    if (!TransContentUtil.IsValidTemplate(ctgBankConfig.TransContent, out ctgError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank), "Cấu hình QR của phòng (QR_CONFIG_JSON): " + ctgError);
+                        LogSystem.Error("Cấu hình CTG TransContent không hợp lệ: " + ctgBankConfig.TransContent);
+                        return false;
+                    }
                 }
                 else if (data.Bank == "SHB")
                 {
@@ -392,6 +406,13 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng BIDV");
                         return false;
                     }
+                    string bidvError = null;
+                    if (!TransContentUtil.IsValidTemplate(bidvBankConfig.TransContent, out bidvError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank), "Cấu hình QR của phòng (QR_CONFIG_JSON): " + bidvError);
+                        LogSystem.Error("Cấu hình BIDV TransContent không hợp lệ: " + bidvBankConfig.TransContent);
+                        return false;
+                    }
                 }
                 else if (data.Bank == "PVCB")
                 {
@@ -443,6 +464,13 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         }
                         SetAccountConfigError(data.Bank, list10);
                         LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng Techcombank (MerchantCode/MerchantId/TerminalId)");
+                        return false;
+                    }
+                    string tcbError = null;
+                    if (!TransContentUtil.IsValidTemplate(tcbBankConfig.TransContent, out tcbError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(base.param, Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank), "Cấu hình QR của phòng (QR_CONFIG_JSON): " + tcbError);
+                        LogSystem.Error("Cấu hình TCB TransContent không hợp lệ: " + tcbBankConfig.TransContent);
                         return false;
                     }
                 }

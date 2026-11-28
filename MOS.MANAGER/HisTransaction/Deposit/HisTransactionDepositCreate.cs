@@ -69,6 +69,7 @@ namespace MOS.MANAGER.HisTransaction.Deposit
                 valid = valid && checker.IsValidNumOrder(data.Transaction, hisAccountBook);
                 valid = valid && (!data.Transaction.TREATMENT_ID.HasValue || treatmentChecker.VerifyId(data.Transaction.TREATMENT_ID.Value, ref treatment));
                 valid = valid && depositChecker.VerifyTransactionReason(data.Transaction.TRANSACTION_REASON_ID);
+                valid = valid && this.HasNoBillSereServDeposit(data);
                 valid = valid && epaymentChecker.Run(data, treatment, ref epaymentAmount, ref theBranchCode, ref hisCard);
                 valid = valid && this.IsValidPayformDetails(data);
                 if (valid)
@@ -271,6 +272,16 @@ namespace MOS.MANAGER.HisTransaction.Deposit
             if (this.hisDepositReqUpdate != null) this.hisDepositReqUpdate.RollbackData();
             if (this.hisTransactionPayformCreate != null) this.hisTransactionPayformCreate.RollbackData();
             if (this.hisTransactionCreate != null) this.hisTransactionCreate.RollbackData();
+        }
+
+        private bool HasNoBillSereServDeposit(HisTransactionDepositSDO data)
+        {
+            if (!IsNotNullOrEmpty(data.SereServDeposits))
+            {
+                return true;
+            }
+            List<HIS_SERE_SERV> sereServs = new HisSereServGet().GetByIds(data.SereServDeposits.Select(o => o.SERE_SERV_ID).ToList());
+            return new HisSereServCheck(param).HasNoBill(sereServs);
         }
 
         /// <summary>
