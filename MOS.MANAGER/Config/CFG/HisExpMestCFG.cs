@@ -77,6 +77,11 @@ namespace MOS.MANAGER.Config
         private const string CONFIG_KEY_EXP_MEST_REASON__INVEN_CODE = "MOS.HIS_EXP_MEST_REASON.EXP_MEST_REASON_CODE.INVENTORY";
         private const string CONFIG_KEY_EXP_MEST__SPLIT_STAR_MARK = "MOS.HIS_SERVICE_REQ.SPLIT_STAR_MARK_PRESCRIPTION";
         /// <summary>
+        /// Viec 57983: 1 = cap STT phat thuoc ngay khi luu don ngoai tru (ke don phong kham).
+        /// Trong/0 = nhu hien tai, so chi duoc cap o man Tong hop don va cap so thu tu.
+        /// </summary>
+        private const string CONFIG_KEY_EXP_MEST__ISSUE_NUM_ORDER_ON_OUT_PATIENT_PRES = "MOS.HIS_EXP_MEST.ISSUE_NUM_ORDER_ON_OUT_PATIENT_PRES";
+        /// <summary>
         /// Tai lieu 3523: 1 = khi tong hop phieu linh thi tach don mang ve (IS_HOME_PRES) ra phieu linh rieng theo ho so dieu tri; trong/0 = gom nhu cu
         /// </summary>
         private const string CONFIG_KEY_EXP_MEST__AGGR_SPLIT_HOME_PRES = "MOS.HIS_EXP_MEST.AGGR_SPLIT_HOME_PRES";
@@ -271,6 +276,22 @@ namespace MOS.MANAGER.Config
                     autoCreateAggrExamExpMest = (AutoCreateAggrExamExpMestOption)ConfigUtil.GetIntConfig(CONFIG_KEY_AUTO_CREATE_AGGR_EXAM_EXP_MEST);
                 }
                 return autoCreateAggrExamExpMest.Value;
+            }
+        }
+
+        private static bool? issueNumOrderOnOutPatientPres;
+        /// <summary>
+        /// Viec 57983: cap STT phat thuoc ngay khi luu don ngoai tru.
+        /// </summary>
+        public static bool ISSUE_NUM_ORDER_ON_OUT_PATIENT_PRES
+        {
+            get
+            {
+                if (!issueNumOrderOnOutPatientPres.HasValue)
+                {
+                    issueNumOrderOnOutPatientPres = ConfigUtil.GetIntConfig(CONFIG_KEY_EXP_MEST__ISSUE_NUM_ORDER_ON_OUT_PATIENT_PRES) == 1;
+                }
+                return issueNumOrderOnOutPatientPres.Value;
             }
         }
 
@@ -585,6 +606,7 @@ namespace MOS.MANAGER.Config
             isAutoExportExpMestSale = ConfigUtil.GetIntConfig(CONFIG_KEY_EXP_MEST_SALE__AUTO_EXPORT) == 1;
             expMestReasonInveId = GetReasonId(ConfigUtil.GetStrConfig(CONFIG_KEY_EXP_MEST_REASON__INVEN_CODE));
             isSplitStarMark = ConfigUtil.GetIntConfig(CONFIG_KEY_EXP_MEST__SPLIT_STAR_MARK) == 1;
+            issueNumOrderOnOutPatientPres = ConfigUtil.GetIntConfig(CONFIG_KEY_EXP_MEST__ISSUE_NUM_ORDER_ON_OUT_PATIENT_PRES) == 1;
             isAggrSplitHomePres = ConfigUtil.GetIntConfig(CONFIG_KEY_EXP_MEST__AGGR_SPLIT_HOME_PRES) == 1;
             doNotAllowUnexportAfterTreatmentFinishingInCaseOfInPatient = ConfigUtil.GetIntConfig(CONFIG_KEY_EXP_MEST__DONOT_ALLOW_UNEXPORT_AFTER_TREATMENT_FINISHING_IN_CASE_OF_INPATIENT) == 1;
             doNotAllowMobaHasTransactionSaleExpMest = ConfigUtil.GetIntConfig(CONFIG_KEY_EXP_MEST__DO_NOT_ALLOW_MOBA_HAS_TRANSACTION_SALE_EXP_MEST) == 1;

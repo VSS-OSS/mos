@@ -301,6 +301,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
         internal static string PVCBankDescriptionTUVP = "TUVP";
         internal static string PVCBankDescriptionTTVP = "TTVP";
         internal static string PVCBankDescriptionTNB = "TNB";
+        internal static string PVCBankDescriptionPrefix = "PVCB ";
 
         internal static string PVCBankPaymentMethodType = "viet_qr";
         internal static string PVCBankStatusCodeSuccess = "00";
@@ -442,6 +443,9 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
             return result.ToString().PadLeft(12, '0');
         }
         internal const int VPBANK_PURPOSE_MAX_LENGTH = 25;
+        internal const int MBB_ORDER_INFO_MAX_LENGTH = 25;
+        internal const int CTG_PURPOSE_MAX_LENGTH = 25;
+        internal const int BIDV_PURPOSE_MAX_LENGTH = 25;
 
     }
 
@@ -454,6 +458,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
         public string VACCode { get; set; }
         public string TeriminalId { get; set; }
         public string StoreId { get; set; }
+        public string TransContent { get; set; }
     }
 
     public enum VCBTransactionStatus

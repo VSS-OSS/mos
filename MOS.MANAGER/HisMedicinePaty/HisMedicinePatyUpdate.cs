@@ -115,7 +115,7 @@ namespace MOS.MANAGER.HisMedicinePaty
         }
         private static bool IsDiffDecimal(decimal? oldValue, decimal? newValue)
         {
-            return oldValue.GetValueOrDefault(-1m) != newValue.GetValueOrDefault(-1m);
+            return (oldValue ?? -1m) != (newValue ?? -1m);
         }
         private static bool IsDiffString(string oldValue, string newValue)
         {

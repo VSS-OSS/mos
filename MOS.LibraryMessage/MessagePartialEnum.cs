@@ -1409,6 +1409,7 @@
             HisServiceTest_MaPhuongPhapKhongHopLe,
             HisSevereIllnessInfo_DangNhapThatBai,
             HisTreatment_HoSoCanBoPhanDuocXacNhanMoKhoa,
+            HisServiceReq_DonDaChuyenKhoCanDuocXacNhan,
             HisExpMestAggr_KetThucDieuTriThatBaiDoKhongCapDuocSTTLayThuoc,
             HisTracking_KhongChoPhepSuaThongTinSoPhieu,
             HisTreatment_HoSoCoCCCDCMNDHCHayChua,
@@ -1718,6 +1719,10 @@
             HisKskSytHcmM2_KhongTimThayHoSoKskDuoi18Tuoi,
             HisKskSytHcmM2_HoSoDaCoDuLieuMau02,
             HisKskSytHcmM2_KhongChoPhepDoiHoSoKsk,
+            HisCoTreatment_DieuTriKetHopDaKetThuc,
+            HisTreatment_LoaiVoBenhAnKhongTonTai,
+            HisTreatment_LoaiVoBenhAnDangBiKhoa,
+            HisTreatment_KetThucChuyenVienBatBuocNhap,
 
         }
     }

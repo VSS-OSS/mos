@@ -579,7 +579,7 @@ namespace MOS.MANAGER.EventLogUtil
         }
         private static bool IsDiffDecimal(decimal? oldValue, decimal? newValue)
         {
-            return oldValue.GetValueOrDefault(-1m) != newValue.GetValueOrDefault(-1m);
+            return (oldValue ?? -1m) != (newValue ?? -1m);
         }
         private static bool IsDiffShort(short? oldValue, short? newValue)
         {

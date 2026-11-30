@@ -264,8 +264,13 @@ namespace MOS.MANAGER.HisImpMest.Aggr
                     impMestNew.IMP_MEST_TYPE_ID = IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_TYPE.ID__DNTTL;
                     var oldImpMest = childImpMests.FirstOrDefault(o => o.MOBA_EXP_MEST_ID == dic.Key);
                     HisImpMestUtil.SetTdl(impMestNew, oldImpMest);
+                    if (oldImpMest != null)
+                    {
+                        impMestNew.REQ_LOGINNAME = oldImpMest.REQ_LOGINNAME;
+                        impMestNew.REQ_USERNAME = oldImpMest.REQ_USERNAME;
+                    }
                     HisImpMestCreate create = new HisImpMestCreate(param);
-                    if (!create.Create(impMestNew))
+                    if (!create.Create(impMestNew, true))
                     {
                         throw new Exception("Tao ImpMest thu hoi le that bai");
                     }

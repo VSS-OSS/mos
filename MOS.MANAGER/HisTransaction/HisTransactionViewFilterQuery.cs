@@ -98,6 +98,11 @@ namespace MOS.MANAGER.HisTransaction
                 {
                     search.listVHisTransactionExpression.Add(o => o.TREATMENT_CODE == this.TREATMENT_CODE__EXACT);
                 }
+                if (!String.IsNullOrWhiteSpace(this.EINVOICE_NUM_ORDER__ENDS_WITH))
+                {
+                    string einvoiceNumber = this.EINVOICE_NUM_ORDER__ENDS_WITH.Trim();
+                    search.listVHisTransactionExpression.Add(o => o.EINVOICE_NUM_ORDER != null && o.EINVOICE_NUM_ORDER.EndsWith(einvoiceNumber));
+                }
                 if (!String.IsNullOrEmpty(this.ACCOUNT_BOOK_CODE__EXACT))
                 {
                     search.listVHisTransactionExpression.Add(o => o.ACCOUNT_BOOK_CODE == this.ACCOUNT_BOOK_CODE__EXACT);

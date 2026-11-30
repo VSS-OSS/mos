@@ -14358,6 +14358,17 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Đơn {0} đã chuyển xuống {1}, cần bộ phận Dược xác nhận mới được sửa, xóa. Vui lòng kết thúc điều trị rồi tạo yêu cầu mở hồ sơ..
+        /// </summary>
+        internal static string HisServiceReq_DonDaChuyenKhoCanDuocXacNhan
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_DonDaChuyenKhoCanDuocXacNhan", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Hồ sơ {0} chưa bị từ chối duyệt giám định.
         /// </summary>
         internal static string HisTreatment_HoSoChuaBiTuChoiDuyetGiamDinh
@@ -18700,6 +18711,50 @@ namespace MOS.LibraryMessage
             get
             {
                 return ResourceManager.GetString("HisKskSytHcmM2_KhongChoPhepDoiHoSoKsk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Điều trị kết hợp đã kết thúc lúc {0}, không cho phép kết thúc lại.
+        /// </summary>
+        internal static string HisCoTreatment_DieuTriKetHopDaKetThuc
+        {
+            get
+            {
+                return ResourceManager.GetString("HisCoTreatment_DieuTriKetHopDaKetThuc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loại vỏ bệnh án không tồn tại.
+        /// </summary>
+        internal static string HisTreatment_LoaiVoBenhAnKhongTonTai
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_LoaiVoBenhAnKhongTonTai", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loại vỏ bệnh án {0} đang bị khóa.
+        /// </summary>
+        internal static string HisTreatment_LoaiVoBenhAnDangBiKhoa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_LoaiVoBenhAnDangBiKhoa", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Kết thúc chuyển viện bắt buộc nhập: {0}.
+        /// </summary>
+        internal static string HisTreatment_KetThucChuyenVienBatBuocNhap
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_KetThucChuyenVienBatBuocNhap", resourceCulture);
             }
         }
 

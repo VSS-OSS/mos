@@ -108,6 +108,11 @@ namespace MOS.MANAGER.HisTransaction.Deposit
                             return false;
                         }
 
+                        if (!new HisSereServCheck(param).HasNoBill(sereServs))
+                        {
+                            return false;
+                        }
+
                         decimal totalAmount = data.SereServDeposits.Sum(s => s.AMOUNT);
 
                         if (totalAmount != data.Transaction.AMOUNT)

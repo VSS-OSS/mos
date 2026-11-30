@@ -327,7 +327,14 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.ByTreatAndStock
                                 var existKey = dicArea.Keys.FirstOrDefault(k => k.AreaId == areaId);
                                 if (existKey == null)
                                 {
-                                    long? numOrder = new HisExpMestGetNumOrder().GetNumOrder(new ExpMestGetNumOrderSDO(long.Parse(date), areaId));
+                                    //Viec 57983: dung lai STT cua don con neu co, chua co thi cap moi nhu truoc
+                                    long? numOrder = IsNotNullOrEmpty(children)
+                                        ? children.Where(o => o.NUM_ORDER.HasValue).Select(o => o.NUM_ORDER).Min()
+                                        : null;
+                                    if (!numOrder.HasValue)
+                                    {
+                                        numOrder = new HisExpMestGetNumOrder().GetNumOrder(new ExpMestGetNumOrderSDO(long.Parse(date), areaId));
+                                    }
                                     if (numOrder.HasValue)
                                     {
                                         var newKey = new AreaOrderInfo

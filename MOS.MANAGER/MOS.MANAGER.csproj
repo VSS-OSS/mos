@@ -2730,6 +2730,7 @@
     <Compile Include="HisServiceReq\Surg\SurgAssignAndCopy\SereServChildrenData.cs" />
     <Compile Include="HisServiceReq\Surg\SurgAssignAndCopy\SurgAssignAndCopyProcessor.cs" />
     <Compile Include="HisServiceReq\Surg\SurgAssignAndCopy\SurgAssignAndCopyProcessorCheck.cs" />
+    <Compile Include="HisServiceReq\Test\HisServiceReqTestAutoFinishByNoExecute.cs" />
     <Compile Include="HisServiceReq\Test\HisServiceReqTestUpdate.cs" />
     <Compile Include="HisServiceReq\Test\LisIntegreateProcessor\LisLabconn\LisLabconnProcessor.cs" />
     <Compile Include="HisServiceReq\Test\SendResultToLabconn\LisLabconnProcessor.cs" />
@@ -4998,6 +4999,7 @@
     <Compile Include="HisExpMest\Common\Get\HisExpMestChmsViewFilterQuery.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestFilterQuery.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestGet.cs" />
+    <Compile Include="HisExpMest\Common\GetNumOrder\HisExpMestPresNumOrder.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestGetChmsView.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestGetChmsView1.cs" />
     <Compile Include="HisExpMest\Common\Get\HisExpMestGetChmsView2.cs" />
