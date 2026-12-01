@@ -1141,6 +1141,7 @@
     <Compile Include="Controllers\HisPatientTypeController.cs" />
     <Compile Include="Controllers\HisPayFormController.cs" />
     <Compile Include="Controllers\HisRoomController.cs" />
+    <Compile Include="Controllers\HisRoomControllerIntegrate.cs" />
     <Compile Include="Controllers\HisSereServController.cs" />
     <Compile Include="Controllers\HisSereServTeinController.cs" />
     <Compile Include="Controllers\HisServiceController.cs" />

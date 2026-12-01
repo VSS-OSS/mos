@@ -6,6 +6,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using MOS.UTILITY;
+using MOS.TDO;
 
 namespace MOS.MANAGER.HisRoom
 {
@@ -56,6 +57,40 @@ namespace MOS.MANAGER.HisRoom
             try
             {
                 return DAOWorker.HisRoomDAO.GetView(filter.Query(), param);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// TK-270: room catalog for LABCONN. Every room is returned (with IsActive) so LABCONN can map
+        /// request rooms (exam rooms, bed rooms, test rooms...). Codes carry the same prefixes as
+        /// RequestRoomCode / RequestDepartmentCode in the test service request data.
+        /// </summary>
+        internal List<HisRoomTDO> GetTdo()
+        {
+            try
+            {
+                List<V_HIS_ROOM> rooms = this.GetView(new HisRoomViewFilterQuery());
+
+                string reqRoomCodePrefix = LisLabconnCFG.REQUEST_ROOM_CODE_PREFIX != null ? LisLabconnCFG.REQUEST_ROOM_CODE_PREFIX : "";
+                string reqDepartmentCodePrefix = LisLabconnCFG.REQUEST_DEPRTMENT_CODE_PREFIX != null ? LisLabconnCFG.REQUEST_DEPRTMENT_CODE_PREFIX : "";
+
+                if (IsNotNullOrEmpty(rooms))
+                {
+                    return rooms.Select(o => new HisRoomTDO
+                    {
+                        RoomCode = reqRoomCodePrefix + o.ROOM_CODE,
+                        RoomName = o.ROOM_NAME,
+                        DepartmentCode = reqDepartmentCodePrefix + o.DEPARTMENT_CODE,
+                        IsActive = o.IS_ACTIVE
+                    }).ToList();
+                }
+                return null;
             }
             catch (Exception ex)
             {
