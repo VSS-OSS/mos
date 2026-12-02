@@ -5226,4 +5226,7 @@ Mã điều trị: {1}</value>
   <data name="HisTreatment_KetThucChuyenVienBatBuocNhap" xml:space="preserve">
     <value>Kết thúc chuyển viện bắt buộc nhập: {0}</value>
   </data>
+  <data name="HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc" xml:space="preserve">
+    <value>Mã máy [{0}] không tồn tại trong danh mục máy HISPRO</value>
+  </data>
 </root>

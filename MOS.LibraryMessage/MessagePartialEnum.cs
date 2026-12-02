@@ -1723,6 +1723,7 @@
             HisTreatment_LoaiVoBenhAnKhongTonTai,
             HisTreatment_LoaiVoBenhAnDangBiKhoa,
             HisTreatment_KetThucChuyenVienBatBuocNhap,
+            HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc,
 
         }
     }

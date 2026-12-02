@@ -1712,6 +1712,7 @@
                     case Enum.HisTreatment_LoaiVoBenhAnKhongTonTai: message = MessageViResource.HisTreatment_LoaiVoBenhAnKhongTonTai; break;
                     case Enum.HisTreatment_LoaiVoBenhAnDangBiKhoa: message = MessageViResource.HisTreatment_LoaiVoBenhAnDangBiKhoa; break;
                     case Enum.HisTreatment_KetThucChuyenVienBatBuocNhap: message = MessageViResource.HisTreatment_KetThucChuyenVienBatBuocNhap; break;
+                    case Enum.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc: message = MessageViResource.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc; break;
                     default: message = defaultViMessage; break;
                 }
             }
@@ -1754,6 +1755,7 @@
                     case Enum.HisImpMest_PhieuNhapNccNhieuQuyetDinhHopDong: message = MessageEnResource.HisImpMest_PhieuNhapNccNhieuQuyetDinhHopDong; break;
                     case Enum.HisServiceReq_YLenhDaKySoKhongChoPhepXoa: message = MessageEnResource.HisServiceReq_YLenhDaKySoKhongChoPhepXoa; break;
                     case Enum.HisServiceReq_KhongKiemTraDuocVanBanKySo: message = MessageEnResource.HisServiceReq_KhongKiemTraDuocVanBanKySo; break;
+                    case Enum.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc: message = MessageEnResource.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc; break;
                     default: message = defaultEnMessage; break;
                 }
             }
