@@ -216,4 +216,7 @@
   <data name="HisServiceReq_KhongKiemTraDuocVanBanKySo" xml:space="preserve">
     <value>Could not check the digitally signed documents of service request {0} in the electronic medical record, please try again</value>
   </data>
+  <data name="HisPatient_HoTenCoKyTuLaHoacSaiBangMa" xml:space="preserve">
+    <value>Patient name [{0}] has invalid characters or a wrong encoding, please re-enter it</value>
+  </data>
 </root>

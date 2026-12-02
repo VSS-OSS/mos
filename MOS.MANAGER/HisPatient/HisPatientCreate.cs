@@ -35,6 +35,7 @@ namespace MOS.MANAGER.HisPatient
                 HisPatientCheck checker = new HisPatientCheck(param);
                 HisPatientTypeAlterCheck patientTypeChecker = new HisPatientTypeAlterCheck(param);
                 valid = valid && checker.VerifyRequireField(data);
+                valid = valid && checker.IsValidName(data, null);
                 valid = valid && checker.ExistsStoreCode(data.PATIENT_STORE_CODE, null);
                 if (valid)
                 {
@@ -72,6 +73,7 @@ namespace MOS.MANAGER.HisPatient
                 foreach (var data in listData)
                 {
                     valid = valid && checker.VerifyRequireField(data);
+                    valid = valid && checker.IsValidName(data, null);
                     valid = valid && checker.ExistsStoreCode(data.PATIENT_STORE_CODE, null);
                     valid = valid && checker.ValidCccdNumber(data);
                 }

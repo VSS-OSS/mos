@@ -384,5 +384,16 @@ namespace MOS.LibraryMessage {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Patient name [{0}] has invalid characters or a wrong encoding, please re-enter it.
+        /// </summary>
+        internal static string HisPatient_HoTenCoKyTuLaHoacSaiBangMa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisPatient_HoTenCoKyTuLaHoacSaiBangMa", resourceCulture);
+            }
+        }
+
     }
 }
