@@ -360,6 +360,7 @@ namespace MOS.MANAGER.HisTransaction.Bill.BillTwoBook
             dataInput.PatientTypeIdFee = HisPatientTypeCFG.PATIENT_TYPE_ID__HOSPITAL_FEE;
             dataInput.PatientTypeIdService = HisPatientTypeCFG.PATIENT_TYPE_ID__SERVICE;
             dataInput.LstPatientType = HisPatientTypeCFG.DATA;
+            dataInput.IsMedicineMaterialAlwaysReciept = HisTransactionCFG.MEDICINE_MATERIAL_ALWAYS_RECIEPT;
 
             //Chi thu phan dong chi tra BHYT khi ho so dieu tri da ket thuc.
             //Ho so chua ket thuc => tru phan dong chi tra ra khoi so tien can thu,
@@ -396,20 +397,26 @@ namespace MOS.MANAGER.HisTransaction.Bill.BillTwoBook
                     throw new Exception("ProcessCalcPriceByAccountBook no result");
                 }
 
+                //Dong thuoc / vat tu da lo thu o so hoa don TRUOC khi bat khoa TK-162: khoan do
+                //nay thuoc so bien lai, phai tru luon vao so bien lai de khong doi thu lan hai.
+                bool goodsToReciept = HisTransactionCFG.MEDICINE_MATERIAL_ALWAYS_RECIEPT
+                    && (item.MEDICINE_ID.HasValue || item.MATERIAL_ID.HasValue);
+                decimal paidForReciept = goodsToReciept ? paidReceipt + paidInvoice : paidReceipt;
+
                 //Bat cong tac: chi con phai thu phan chenh giua so tien cua so va so tien da thu tren so do.
                 //Tat cong tac: giu hanh vi cu - da co chung tu tren so nao thi bo qua toan bo so tien cua so do.
                 decimal recieptToCollect;
                 decimal invoiceToCollect;
                 if (HisTransactionCFG.ALLOW_COLLECT_SHORTFALL)
                 {
-                    recieptToCollect = result.RecieptAmount - paidReceipt;
+                    recieptToCollect = result.RecieptAmount - paidForReciept;
                     if (recieptToCollect < 0) recieptToCollect = 0;
                     invoiceToCollect = result.InvoiceAmount - paidInvoice;
                     if (invoiceToCollect < 0) invoiceToCollect = 0;
                 }
                 else
                 {
-                    recieptToCollect = existReceipt ? 0 : result.RecieptAmount;
+                    recieptToCollect = (existReceipt || (goodsToReciept && existInvoice)) ? 0 : result.RecieptAmount;
                     invoiceToCollect = existInvoice ? 0 : result.InvoiceAmount;
                 }
 

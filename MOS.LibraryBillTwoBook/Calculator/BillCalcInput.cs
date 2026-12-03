@@ -17,5 +17,12 @@ namespace MOS.LibraryBillTwoBook.Calculator
         public long PatientTypeIdFee { get; set; }
         public long PatientTypeIdService { get; set; }
         public List<HIS_PATIENT_TYPE> LstPatientType { get; set; }
+
+        /// <summary>
+        /// Khoa MOS.HIS_TRANSACTION.BILL_TWO_BOOK.MEDICINE_MATERIAL_ALWAYS_RECIEPT.
+        /// Bat = dong thuoc / vat tu luon vao so bien lai, moi doi tuong thanh toan.
+        /// Mau (BLOOD_ID) va cac dich vu khac giu nguyen cach chia cua option dang dung.
+        /// </summary>
+        public bool IsMedicineMaterialAlwaysReciept { get; set; }
     }
 }
