@@ -5229,4 +5229,7 @@ Mã điều trị: {1}</value>
   <data name="HisPatient_HoTenCoKyTuLaHoacSaiBangMa" xml:space="preserve">
     <value>Họ tên bệnh nhân [{0}] có ký tự lạ hoặc sai bảng mã, vui lòng nhập lại</value>
   </data>
+  <data name="HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc" xml:space="preserve">
+    <value>Mã máy [{0}] không tồn tại trong danh mục máy HISPRO</value>
+  </data>
 </root>

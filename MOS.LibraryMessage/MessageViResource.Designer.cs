@@ -18769,6 +18769,17 @@ namespace MOS.LibraryMessage
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Mã máy [{0}] không tồn tại trong danh mục máy HISPRO.
+        /// </summary>
+        internal static string HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc", resourceCulture);
+            }
+        }
+
     }
 }
 

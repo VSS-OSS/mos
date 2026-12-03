@@ -8,7 +8,19 @@ namespace MOS.LibraryBillTwoBook.Calculator
 {
     public static class BillCalculatorFactory
     {
+        /// <summary>
+        /// Cach tach cua tung mo hinh benh vien, luon boc them
+        /// <see cref="MedicineMaterialRecieptCalculator"/>: lop boc chi lam gi do khi
+        /// BillCalcInput.IsMedicineMaterialAlwaysReciept = true, nguoc lai goi thang
+        /// calculator cu nen cac option khong doi hanh vi.
+        /// </summary>
         public static IBillTwoBookCalculator Create(
+            int billOption)
+        {
+            return new MedicineMaterialRecieptCalculator(CreateInner(billOption));
+        }
+
+        private static IBillTwoBookCalculator CreateInner(
             int billOption)
         {
             switch (billOption)
