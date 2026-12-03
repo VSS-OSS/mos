@@ -4,6 +4,7 @@ using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.HisRoom.UpdateResponsibleUser;
 using MOS.SDO;
+using MOS.TDO;
 using System;
 using System.Collections.Generic;
 
@@ -62,6 +63,28 @@ namespace MOS.MANAGER.HisRoom
                 {
                     resultData = new HisRoomGet(param).GetView(filter);
                 }
+                result = this.PackSuccess(resultData);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                result = null;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// TK-270: room catalog for LABCONN (api/HisRoom/List)
+        /// </summary>
+        [Logger]
+        public ApiResultObject<List<HisRoomTDO>> GetTdo()
+        {
+            ApiResultObject<List<HisRoomTDO>> result = null;
+            try
+            {
+                List<HisRoomTDO> resultData = new HisRoomGet(param).GetTdo();
                 result = this.PackSuccess(resultData);
             }
             catch (Exception ex)

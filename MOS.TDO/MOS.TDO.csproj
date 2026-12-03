@@ -83,6 +83,7 @@
     <Compile Include="HisTestServiceTypeTDO.cs" />
     <Compile Include="HisPatientTypeTDO.cs" />
     <Compile Include="HisDeparmentTDO.cs" />
+    <Compile Include="HisRoomTDO.cs" />
     <Compile Include="HisSuimIndexTDO.cs" />
     <Compile Include="HisTestIndexTDO.cs" />
     <Compile Include="HisTestIndexResultTDO.cs" />
