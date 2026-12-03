@@ -338,6 +338,7 @@ namespace MOS.MANAGER.HisServiceReq.Test
                 valid = valid && this.IsAllowCancelTreatment(data, serviceReq);
                 valid = valid && this.VerifyEkipDatas(data.EkipDatas);
                 valid = valid && this.VerifyPtttMethod(data.TestIndexDatas, ref lstPtttMethod);
+                valid = valid && this.VerifyMachine(data, serviceReq);
                 if (valid)
                 {
                     Inventec.Common.Logging.LogTime.Info("HisServiceReqTestUpdate UpdateResult valid");
@@ -1574,6 +1575,64 @@ namespace MOS.MANAGER.HisServiceReq.Test
             }
             return result;
 
+        }
+
+        /// <summary>
+        /// TK-271: chi ap dung cho api UpdateResult (LABCONN, isFromUpdateResultApi = true) khi bat khoa
+        /// MOS.LIS.LABCONN.IS_REJECT_INVALID_MACHINE = 1. Moi chi so phai co may hop le:
+        /// - Co MachineId: phai co trong danh muc may (HisMachineCFG.DATA) theo ID.
+        /// - Khong co MachineId: MayXetNghiemID phai khac rong va co trong danh muc may theo MACHINE_CODE.
+        /// Sai mot chi so la tu choi ca lan gui (chua luu gi), tra thong bao neu ro ma may sai va ghi log.
+        /// </summary>
+        private bool VerifyMachine(HisTestResultTDO data, HIS_SERVICE_REQ serviceReq)
+        {
+            bool result = true;
+            try
+            {
+                if (!this.isFromUpdateResultApi || !LisLabconnCFG.IS_REJECT_INVALID_MACHINE
+                    || data == null || !IsNotNullOrEmpty(data.TestIndexDatas))
+                {
+                    return true;
+                }
+
+                List<HIS_MACHINE> machines = HisMachineCFG.DATA ?? new List<HIS_MACHINE>();
+                HashSet<long> machineIds = new HashSet<long>(machines.Select(o => o.ID));
+                HashSet<string> machineCodes = new HashSet<string>(machines.Where(o => !String.IsNullOrWhiteSpace(o.MACHINE_CODE)).Select(o => o.MACHINE_CODE));
+
+                List<HisTestIndexResultTDO> invalids = data.TestIndexDatas
+                    .Where(o => o != null && (o.MachineId.HasValue
+                        ? !machineIds.Contains(o.MachineId.Value)
+                        : (String.IsNullOrWhiteSpace(o.MayXetNghiemID) || !machineCodes.Contains(o.MayXetNghiemID))))
+                    .ToList();
+
+                if (invalids.Count > 0)
+                {
+                    string wrongMachines = String.Join(", ", invalids.Select(o => this.GetMachineDisplay(o)).Distinct());
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc, wrongMachines);
+
+                    string serviceReqCode = !String.IsNullOrWhiteSpace(data.ServiceReqCode) ? data.ServiceReqCode
+                        : (serviceReq != null ? serviceReq.SERVICE_REQ_CODE : (data.ServiceReqId.HasValue ? data.ServiceReqId.Value.ToString() : ""));
+                    string details = String.Join("; ", invalids.Select(o => "ServiceCode=" + o.ServiceCode + ",TestIndexCode=" + o.TestIndexCode + ",May=" + this.GetMachineDisplay(o)));
+                    LogSystem.Warn("TK-271 Tu choi ket qua xet nghiem do ma may khong hop le. ServiceReqCode=" + serviceReqCode
+                        + ". Ma may sai: " + wrongMachines + ". Chi so: " + details);
+                    result = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                result = false;
+            }
+            return result;
+        }
+
+        private string GetMachineDisplay(HisTestIndexResultTDO tdo)
+        {
+            if (tdo.MachineId.HasValue)
+            {
+                return "ID " + tdo.MachineId.Value;
+            }
+            return String.IsNullOrWhiteSpace(tdo.MayXetNghiemID) ? "rỗng" : tdo.MayXetNghiemID;
         }
 
         private bool VerifyPtttMethod(List<HisTestIndexResultTDO> TestIndexDatas, ref List<HIS_PTTT_METHOD> lstPtttMethod)

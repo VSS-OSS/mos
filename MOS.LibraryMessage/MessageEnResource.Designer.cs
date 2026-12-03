@@ -384,5 +384,16 @@ namespace MOS.LibraryMessage {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Machine code [{0}] does not exist in the HISPRO machine list.
+        /// </summary>
+        internal static string HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc", resourceCulture);
+            }
+        }
+
     }
 }

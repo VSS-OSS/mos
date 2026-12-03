@@ -13,6 +13,7 @@ namespace MOS.MANAGER.Config
         private const string IS_USING_SID_INSTEAD_OF_SERVICE_REQ_CODE_CFG = "MOS.LIS.LABCONN.IS_USING_SID_INSTEAD_OF_SERVICE_REQ_CODE";
         private const string REQUEST_ROOM_CODE_PREFIX_CFG = "MOS.LIS.LABCONN.REQUEST_ROOM_CODE_PREFIX";
         private const string REQUEST_DEPRTMENT_CODE_PREFIX_CFG = "MOS.LIS.LABCONN.REQUEST_DEPRTMENT_CODE_PREFIX";
+        private const string IS_REJECT_INVALID_MACHINE_CFG = "MOS.LIS.LABCONN.IS_REJECT_INVALID_MACHINE";
 
         private static bool? isUsingSidInsteadOfServiceReqCode;
         public static bool IS_USING_SID_INSTEAD_OF_SERVICE_REQ_CODE
@@ -61,9 +62,24 @@ namespace MOS.MANAGER.Config
             }
         }
 
+        //TK-271: 1 = api UpdateResult (LABCONN) tu choi ket qua co ma may rong/khong co trong danh muc may; khac 1 = nhu cu
+        private static bool? isRejectInvalidMachine;
+        public static bool IS_REJECT_INVALID_MACHINE
+        {
+            get
+            {
+                if (!isRejectInvalidMachine.HasValue)
+                {
+                    isRejectInvalidMachine = ConfigUtil.GetIntConfig(IS_REJECT_INVALID_MACHINE_CFG) == 1;
+                }
+                return isRejectInvalidMachine.Value;
+            }
+        }
+
         public static void Reload()
         {
             isUsingSidInsteadOfServiceReqCode = ConfigUtil.GetIntConfig(IS_USING_SID_INSTEAD_OF_SERVICE_REQ_CODE_CFG) == 1;
+            isRejectInvalidMachine = ConfigUtil.GetIntConfig(IS_REJECT_INVALID_MACHINE_CFG) == 1;
             requestDepartmentCodePrefix = ConfigUtil.GetStrConfig(REQUEST_DEPRTMENT_CODE_PREFIX_CFG);
             requestRoomCodePrefix = ConfigUtil.GetStrConfig(REQUEST_ROOM_CODE_PREFIX_CFG);
         }
