@@ -117,6 +117,44 @@ namespace MOS.MANAGER.HisPatient
             return valid;
         }
 
+        /// <summary>
+        /// TK-272: ho ten benh nhan co dau to hop, ky tu an, khoang trang dac biet... (khac ban chuan hoa) thi khong cho luu.
+        /// before khac null (cap nhat): chi kiem khi ho hoac ten bi doi so voi ban dang luu, de ten cu chua sua du lieu
+        /// khong chan cac nghiep vu khac cap nhat benh nhan.
+        /// </summary>
+        internal bool IsValidName(HIS_PATIENT data, HIS_PATIENT before)
+        {
+            bool valid = true;
+            try
+            {
+                if (data != null)
+                {
+                    bool isChanged = before == null || data.LAST_NAME != before.LAST_NAME || data.FIRST_NAME != before.FIRST_NAME;
+                    if (isChanged && (!this.IsNormalizedName(data.LAST_NAME) || !this.IsNormalizedName(data.FIRST_NAME)))
+                    {
+                        string name = ((data.LAST_NAME ?? "") + " " + (data.FIRST_NAME ?? "")).Trim();
+                        MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisPatient_HoTenCoKyTuLaHoacSaiBangMa, name);
+                        Logging("Ho ten benh nhan co ky tu la hoac sai bang ma. PATIENT_CODE=" + data.PATIENT_CODE, LogType.Error);
+                        valid = false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
+        private bool IsNormalizedName(string name)
+        {
+            if (String.IsNullOrEmpty(name)) return true;
+            string normalized = HisPatientUtil.NormalizeName(name);
+            return String.Equals((normalized ?? "").ToUpper(), name.Trim().ToUpper());
+        }
+
         internal bool VerifyRequireField(HisPatientUpdateCardSDO data)
         {
             bool valid = true;

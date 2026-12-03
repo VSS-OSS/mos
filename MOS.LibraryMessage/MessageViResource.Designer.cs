@@ -18759,6 +18759,17 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Họ tên bệnh nhân [{0}] có ký tự lạ hoặc sai bảng mã, vui lòng nhập lại.
+        /// </summary>
+        internal static string HisPatient_HoTenCoKyTuLaHoacSaiBangMa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisPatient_HoTenCoKyTuLaHoacSaiBangMa", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Mã máy [{0}] không tồn tại trong danh mục máy HISPRO.
         /// </summary>
         internal static string HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc

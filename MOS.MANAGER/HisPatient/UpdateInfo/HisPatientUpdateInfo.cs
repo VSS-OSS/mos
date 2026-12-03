@@ -74,6 +74,7 @@ namespace MOS.MANAGER.HisPatient.UpdateInfo
                 this.oldTreatmentChronic = null;
                 this.newTreatmentChronic = null;
                 valid = valid && checker.VerifyId(data.HisPatient.ID, ref raw);
+                valid = valid && checker.IsValidName(data.HisPatient, raw);
                 if (valid)
                 {
                     //Xac dinh ho so di kem va kiem tra co man tinh cua ho so TRUOC moi thao tac ghi
