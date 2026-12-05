@@ -59,6 +59,7 @@
     <Compile Include="Calculator\Hcm115Calculator.cs" />
     <Compile Include="Calculator\Hcm115Nq399Calculator.cs" />
     <Compile Include="Calculator\IBillTwoBookCalculator.cs" />
+    <Compile Include="Calculator\MedicineMaterialRecieptCalculator.cs" />
     <Compile Include="Calculator\NtpCalculator.cs" />
     <Compile Include="Calculator\QbhCubaCalculator.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -384,5 +384,27 @@ namespace MOS.LibraryMessage {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Patient name [{0}] has invalid characters or a wrong encoding, please re-enter it.
+        /// </summary>
+        internal static string HisPatient_HoTenCoKyTuLaHoacSaiBangMa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisPatient_HoTenCoKyTuLaHoacSaiBangMa", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Machine code [{0}] does not exist in the HISPRO machine list.
+        /// </summary>
+        internal static string HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc", resourceCulture);
+            }
+        }
+
     }
 }

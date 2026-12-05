@@ -11,7 +11,7 @@ using System.Web.Http;
 namespace MOS.API.Controllers
 {
     [System.Web.Http.Description.ApiExplorerSettings(IgnoreApi = true)]
-    public class HisRoomController : BaseApiController
+    public partial class HisRoomController : BaseApiController
     {
         [HttpGet]
         [ApiParamFilter(typeof(ApiParam<HisRoomFilterQuery>), "param")]

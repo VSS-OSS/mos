@@ -19,6 +19,8 @@ namespace MOS.MANAGER.Config
         private const string CFG_BILL_TWO_BOOK__COPAY_AFTER_TREATMENT_FINISH = "MOS.HIS_TRANSACTION.BILL_TWO_BOOK.COPAY_AFTER_TREATMENT_FINISH";
         //Cho phep thu phan con thieu sau khi tinh lai gia (vuot nguong 15% luong co so)
         private const string CFG_BILL_TWO_BOOK__ALLOW_COLLECT_SHORTFALL = "MOS.HIS_TRANSACTION.BILL_TWO_BOOK.ALLOW_COLLECT_SHORTFALL";
+        //Thuoc, vat tu y te luon vao so bien lai, moi doi tuong thanh toan (viec TK-162)
+        private const string CFG_BILL_TWO_BOOK__MEDICINE_MATERIAL_ALWAYS_RECIEPT = "MOS.HIS_TRANSACTION.BILL_TWO_BOOK.MEDICINE_MATERIAL_ALWAYS_RECIEPT";
         //Che do thanh toan: 2 = thanh toan hai so (bien lai + hoa don), khac 2 = thanh toan mot so
         private const string CFG_TRANSACTION_BILL_SELECT = "HIS.Desktop.TransactionBillSelect";
         private const int BILL_SELECT__TWO_BOOK = 2;
@@ -103,6 +105,7 @@ namespace MOS.MANAGER.Config
         private static int? transactionBillSelect;
         private static bool? allowCollectShortfall;
         private static bool? copayAfterTreatmentFinish;
+        private static bool? medicineMaterialAlwaysReciept;
         /// <summary>
         /// Benh vien co dang dung che do THANH TOAN HAI SO hay khong.
         /// Cac nghiep vu thu bo sung / hoan thu dong chi tra chi ap dung cho che do nay.
@@ -204,6 +207,32 @@ namespace MOS.MANAGER.Config
             set
             {
                 allowCollectShortfall = value;
+            }
+        }
+
+        /// <summary>
+        /// BAT (= 1): dong thuoc / vat tu y te LUON vao so bien lai, moi doi tuong thanh toan,
+        /// ke ca doi tuong khac BHYT / thu phi va dong co phu thu (viec TK-162, BV Nguyen Tri Phuong).
+        /// Mau, kham, ky thuat, giuong... chia so theo BILL_TWO_BOOK.OPTION nhu cu.
+        /// TAT (mac dinh): giu nguyen hanh vi cu, vien khac khong bi anh huong.
+        ///
+        /// LUU Y: gia tri nay phai luon khop voi cau hinh cung ten ben frontend,
+        /// lech la giao dich bi tu choi ("khong giong voi MOS").
+        /// </summary>
+        public static bool MEDICINE_MATERIAL_ALWAYS_RECIEPT
+        {
+            get
+            {
+                if (!medicineMaterialAlwaysReciept.HasValue)
+                {
+                    medicineMaterialAlwaysReciept = ConfigUtil.GetIntConfig(CFG_BILL_TWO_BOOK__MEDICINE_MATERIAL_ALWAYS_RECIEPT) == 1;
+                }
+                //Chi ap dung cho che do thanh toan hai so
+                return medicineMaterialAlwaysReciept.Value && IS_TWO_BOOK_MODE;
+            }
+            set
+            {
+                medicineMaterialAlwaysReciept = value;
             }
         }
 
@@ -441,6 +470,7 @@ namespace MOS.MANAGER.Config
             billTwoBookOption = ConfigUtil.GetIntConfig(CFG_TRANSACTION_BILL_TWO_BOOK__OPTION);
             copayAfterTreatmentFinish = ConfigUtil.GetIntConfig(CFG_BILL_TWO_BOOK__COPAY_AFTER_TREATMENT_FINISH) == 1;
             allowCollectShortfall = ConfigUtil.GetIntConfig(CFG_BILL_TWO_BOOK__ALLOW_COLLECT_SHORTFALL) == 1;
+            medicineMaterialAlwaysReciept = ConfigUtil.GetIntConfig(CFG_BILL_TWO_BOOK__MEDICINE_MATERIAL_ALWAYS_RECIEPT) == 1;
             mustFinishTreatmentForBill = ConfigUtil.GetIntConfig(CFG_MUST_FINISH_TREATMENT);
             isAllowEditNumOrder = ConfigUtil.GetIntConfig(CFG_IS_ALLOW_EDIT_NUM_ORDER) == 1;
             allowUpdateAccountBook = ConfigUtil.GetIntConfig(CFG_ALLOW_UPDATE_ACCOUNT_BOOK) == 1;

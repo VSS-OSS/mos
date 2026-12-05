@@ -3,6 +3,7 @@ using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Config;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -11,6 +12,55 @@ namespace MOS.MANAGER.HisPatient
 {
     class HisPatientUtil
     {
+        /// <summary>
+        /// TK-272: Normalize a patient name before saving:
+        /// 1. compose combining marks into precomposed letters (NFC),
+        /// 2. turn special spaces, tabs and line breaks into a plain space,
+        /// 3. remove hidden and control characters, and combining marks left after step 1,
+        /// 4. collapse repeated spaces and trim.
+        /// Letters, digits and visible punctuation are kept. Does not change case.
+        /// Phai giong het ban frontend HIS.UC.UCPatientRaw.Base.PatientNameUtil.NormalizeName.
+        /// </summary>
+        internal static string NormalizeName(string name)
+        {
+            try
+            {
+                if (String.IsNullOrEmpty(name)) return name;
+                string composed = name.Normalize(NormalizationForm.FormC);
+                StringBuilder sb = new StringBuilder(composed.Length);
+                bool lastIsSpace = true;
+                foreach (char c in composed)
+                {
+                    UnicodeCategory category = CharUnicodeInfo.GetUnicodeCategory(c);
+                    bool isSpace = c == ' ' || c == '\t' || c == '\r' || c == '\n'
+                        || category == UnicodeCategory.SpaceSeparator
+                        || category == UnicodeCategory.LineSeparator
+                        || category == UnicodeCategory.ParagraphSeparator;
+                    if (isSpace)
+                    {
+                        if (!lastIsSpace) sb.Append(' ');
+                        lastIsSpace = true;
+                        continue;
+                    }
+                    if (Char.IsControl(c)
+                        || category == UnicodeCategory.Format
+                        || category == UnicodeCategory.NonSpacingMark
+                        || category == UnicodeCategory.EnclosingMark)
+                    {
+                        continue;
+                    }
+                    sb.Append(c);
+                    lastIsSpace = false;
+                }
+                return sb.ToString().Trim();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return name;
+        }
+
         internal static void SetInfoHid(HID_PERSON person, HIS_PATIENT patient)
         {
             if (person != null && patient != null)

@@ -84,6 +84,7 @@ namespace MOS.MANAGER.HisPatient
                 HisPatientCheck checker = new HisPatientCheck(param);
                 valid = valid && checker.VerifyRequireField(data);
                 valid = valid && checker.IsValidPtMedicalNote(data);
+                valid = valid && checker.IsValidName(data, before);
                 valid = valid && checker.IsUnLock(before);
                 valid = valid && checker.ExistsStoreCode(data.PATIENT_STORE_CODE, data.ID);
                 if (valid)
@@ -167,6 +168,7 @@ namespace MOS.MANAGER.HisPatient
                 {
                     valid = valid && checker.VerifyRequireField(data);
                     valid = valid && checker.IsValidPtMedicalNote(data);
+                    valid = valid && checker.IsValidName(data, listRaw.FirstOrDefault(o => o.ID == data.ID));
                 }
                 if (valid)
                 {
