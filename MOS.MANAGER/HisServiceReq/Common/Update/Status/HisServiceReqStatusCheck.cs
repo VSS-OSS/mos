@@ -59,8 +59,8 @@ namespace MOS.MANAGER.HisServiceReq.Common.Update.Status
         }
 
         /// <summary>
-        /// Kiem tra quyen huy ket thuc / huy bat dau y lenh tai phong CLS.
-        /// - Chi ap dung voi y lenh thuoc loai CLS.
+        /// Kiem tra quyen huy ket thuc / huy bat dau y lenh tai phong CLS va PTTT.
+        /// - Chi ap dung voi y lenh thuoc loai CLS hoac PTTT (phau thuat, thu thuat).
         /// - Chi chan khi cau hinh = 2 (ONLY_PERMITTED). Khong khai key (=0) hoac = 1 thi giu nguyen hanh vi cu.
         /// - Tai khoan quan tri van duoc huy.
         /// </summary>
@@ -78,7 +78,10 @@ namespace MOS.MANAGER.HisServiceReq.Common.Update.Status
                 {
                     return true;
                 }
-                if (!HisServiceReqTypeCFG.SUBCLINICAL_TYPE_IDs.Contains(serviceReq.SERVICE_REQ_TYPE_ID))
+                //52744: ngoai CLS, y lenh PTTT (phau thuat, thu thuat) cung phai co quyen moi duoc huy ket thuc / huy bat dau
+                bool isPttt = serviceReq.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__PT
+                    || serviceReq.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__TT;
+                if (!HisServiceReqTypeCFG.SUBCLINICAL_TYPE_IDs.Contains(serviceReq.SERVICE_REQ_TYPE_ID) && !isPttt)
                 {
                     return true;
                 }
