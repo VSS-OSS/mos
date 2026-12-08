@@ -173,6 +173,8 @@ namespace MOS.MANAGER.HisServiceReq
                     ? " AND NVL(P.PRIORITY, 0) = NVL(R.PRIORITY, 0) "
                     : "";
 
+                //bind ca cau theo Dictionary (thu tu AddP/AddIn = thu tu placeholder): SERVICE_REQ_IDs tu request
+                Dictionary<string, object> ps = new Dictionary<string, object>();
                 StringBuilder query = new StringBuilder();
                 query.Append(" SELECT R.ID AS SERVICE_REQ_ID, ");
                 query.Append("        R.EXECUTE_ROOM_ID AS EXECUTE_ROOM_ID, ");
@@ -181,7 +183,7 @@ namespace MOS.MANAGER.HisServiceReq
                 query.Append("          WHERE P.SERVICE_REQ_TYPE_ID = R.SERVICE_REQ_TYPE_ID ");
                 query.Append("            AND P.EXECUTE_ROOM_ID = R.EXECUTE_ROOM_ID ");
                 query.Append("            AND P.INTRUCTION_DATE = R.INTRUCTION_DATE ");
-                query.Append("            AND P.SERVICE_REQ_STT_ID = :param1 ");
+                query.Append("            AND P.SERVICE_REQ_STT_ID = :" + SqlBind.AddP(ps, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL) + " ");
                 query.Append("            AND NVL(P.IS_DELETE, 0) = 0 ");
                 query.Append("            AND P.NUM_ORDER IS NOT NULL ");
                 query.Append("            AND P.NUM_ORDER < R.NUM_ORDER ");
@@ -196,17 +198,12 @@ namespace MOS.MANAGER.HisServiceReq
                 query.Append("          FETCH FIRST 1 ROW ONLY ");
                 query.Append("        ) AS ESTIMATE_DURATION ");
                 query.Append("   FROM HIS_SERVICE_REQ R ");
-                query.Append("  WHERE R.SERVICE_REQ_TYPE_ID = :param2 ");
+                query.Append("  WHERE R.SERVICE_REQ_TYPE_ID = :" + SqlBind.AddP(ps, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH) + " ");
                 query.Append("    AND NVL(R.IS_DELETE, 0) = 0 ");
                 query.Append("    AND R.NUM_ORDER IS NOT NULL ");
-                query.Append("    AND %IN_CLAUSE% ");
+                query.Append("    AND " + SqlBind.AddIn(ps, "R.ID", filter.SERVICE_REQ_IDs) + " ");
 
-                string queryWithIds = DAOWorker.SqlDAO.AddInClause(filter.SERVICE_REQ_IDs, query.ToString(), "R.ID");
-
-                return DAOWorker.SqlDAO.GetSql<HisServiceReqEstimateWaitingSDO>(
-                    queryWithIds,
-                    IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL,
-                    IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH);
+                return DAOWorker.SqlDAO.GetSql<HisServiceReqEstimateWaitingSDO>(query.ToString(), ps);
             }
             catch (Exception ex)
             {

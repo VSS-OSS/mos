@@ -87,10 +87,10 @@ namespace MOS.MANAGER.HisMaterialBean.Handle
             if (IsNotNullOrEmpty(beans))
             {
                 //cap nhat session_key thi trigger tu dong cap nhat is_active = 0
-                string sql = "UPDATE HIS_MATERIAL_BEAN SET IS_USE = 1, IS_ACTIVE = 0 WHERE %IN_CLAUSE%";
                 List<long> ids = beans.Select(o => o.ID).ToList();
-                sql = DAOWorker.SqlDAO.AddInClause(ids, sql, "ID");
-                return DAOWorker.SqlDAO.Execute(sql);
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string sql = "UPDATE HIS_MATERIAL_BEAN SET IS_USE = 1, IS_ACTIVE = 0 WHERE " + SqlBind.AddIn(ps, "ID", ids);
+                return DAOWorker.SqlDAO.Execute(sql, ps);
             }
             return true;
         }
@@ -117,10 +117,10 @@ namespace MOS.MANAGER.HisMaterialBean.Handle
                 if (IsNotNullOrEmpty(this.recentMaterialBeans))
                 {
                     //cap nhat session_key thi trigger tu dong cap nhat is_active = 0
-                    string sql = "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1 WHERE %IN_CLAUSE%";
                     List<long> ids = this.recentMaterialBeans.Select(o => o.ID).ToList();
-                    sql = DAOWorker.SqlDAO.AddInClause(ids, sql, "ID");
-                    if (DAOWorker.SqlDAO.Execute(sql))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(ps, "ID", ids);
+                    if (DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         this.recentMaterialBeans = null;
                     }

@@ -10,8 +10,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using MOS.LibraryEventLog;
 
 namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
 {
@@ -45,58 +43,73 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
             bool result = false;
             try
             {
-                bool flag = true;
-                HIS_MEDICAL_CONTRACT data2 = null;
-                List<HIS_BID_MATERIAL_TYPE> bidMaterialTypes = null;
-                List<HIS_BID_MEDICINE_TYPE> bidMedicineTypes = null;
-                List<HIS_MATERIAL_TYPE> materialTypes = null;
-                List<HIS_MEDICINE_TYPE> medicineTypes = null;
-                List<HIS_MEDI_CONTRACT_MATY> oldMatys = null;
-                List<HIS_MEDI_CONTRACT_METY> oldMetys = null;
+                bool valid = true;
+                HIS_MEDICAL_CONTRACT raw = null;
+                List<HIS_BID_MATERIAL_TYPE> lstBidMaterialType = null;
+                List<HIS_BID_MEDICINE_TYPE> lstBidMedicineType = null;
+                List<HIS_MATERIAL_TYPE> lstMaterialType = null;
+                List<HIS_MEDICINE_TYPE> lstMedicineType = null;
+                List<HIS_MEDI_CONTRACT_MATY> lstOldMaty = null;
+                List<HIS_MEDI_CONTRACT_METY> lstOldMety = null;
                 List<HIS_MEDICINE> medicines = null;
                 List<HIS_MATERIAL> materials = null;
-                HisMedicalContractCheck hisMedicalContractCheck = new HisMedicalContractCheck(base.param);
-                if (flag && hisMedicalContractCheck.VerifyRequireField(data, isUpdate: true) && hisMedicalContractCheck.ValidData(data) && hisMedicalContractCheck.IsDuplicateData(data.MaterialTypes, data.MedicineTypes) && hisMedicalContractCheck.VerifyId(data.Id.Value, ref data2) && hisMedicalContractCheck.IsUnLock(data2) && hisMedicalContractCheck.VerifyChangeInfo(data, data2, ref oldMatys, ref oldMetys, ref medicines, ref materials) && hisMedicalContractCheck.VerifyBidUpdate(data, ref bidMaterialTypes, ref bidMedicineTypes, oldMatys, oldMetys) && hisMedicalContractCheck.VerifyType(data, ref materialTypes, ref medicineTypes))
+
+                HisMedicalContractCheck checker = new HisMedicalContractCheck(param);
+                valid = valid && checker.VerifyRequireField(data, true);
+                valid = valid && checker.ValidData(data);
+                valid = valid && checker.IsDuplicateData(data.MaterialTypes, data.MedicineTypes);
+                valid = valid && checker.VerifyId(data.Id.Value, ref raw);
+                valid = valid && checker.IsUnLock(raw);
+                valid = valid && checker.VerifyChangeInfo(data, raw, ref lstOldMaty, ref lstOldMety, ref medicines, ref materials);
+                valid = valid && checker.VerifyBidUpdate(data, ref lstBidMaterialType, ref lstBidMedicineType, lstOldMaty, lstOldMety);
+                valid = valid && checker.VerifyType(data, ref lstMaterialType, ref lstMedicineType);
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<string> changePriceLogs = new List<string>();
                     List<HIS_SALE_PROFIT_CFG> saleProfitCfgs = null;
-                    if (!medicalContractProcessor.Run(data, data2))
+
+                    if (!this.medicalContractProcessor.Run(data, raw))
                     {
                         throw new Exception("medicalContractProcessor. Rollback du lieu");
                     }
-                    if (!materialProcessor.Run(data2, data.MaterialTypes, materialTypes, materials, oldMatys, ref sqls, ref sqlParams, ref changePriceLogs, ref saleProfitCfgs))
+
+                    if (!this.materialProcessor.Run(raw, data.MaterialTypes, lstMaterialType, materials, lstOldMaty, ref sqls, ref sqlParams, ref changePriceLogs, ref saleProfitCfgs))
                     {
                         throw new Exception("materialProcessor. Rollback du lieu");
                     }
-                    if (!medicineProcessor.Run(data2, data.MedicineTypes, medicineTypes, medicines, oldMetys, ref sqls, ref sqlParams, ref changePriceLogs, ref saleProfitCfgs))
+
+                    if (!this.medicineProcessor.Run(raw, data.MedicineTypes, lstMedicineType, medicines, lstOldMety, ref sqls, ref sqlParams, ref changePriceLogs, ref saleProfitCfgs))
                     {
                         throw new Exception("medicineProcessor. Rollback du lieu");
                     }
+
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls: " + sqls.ToString());
                     }
+
                     if (!IsNotNullOrEmpty(changePriceLogs))
                     {
-                        new EventLogGenerator(EventLog.Enum.HisMedicalContract_Sua, data2.MEDICAL_CONTRACT_CODE, data2.MEDICAL_CONTRACT_NAME).Run();
+                        new EventLogGenerator(LibraryEventLog.EventLog.Enum.HisMedicalContract_Sua, raw.MEDICAL_CONTRACT_CODE, raw.MEDICAL_CONTRACT_NAME).Run();
                     }
                     else
                     {
-                        string text = string.Join("; ", changePriceLogs);
-                        new EventLogGenerator(EventLog.Enum.HisMedicalContract_SuaCoSuaGia, data2.MEDICAL_CONTRACT_CODE, data2.MEDICAL_CONTRACT_NAME, text).Run();
+                        string changePriceLogStr = string.Join("; ", changePriceLogs);
+                        new EventLogGenerator(LibraryEventLog.EventLog.Enum.HisMedicalContract_SuaCoSuaGia, raw.MEDICAL_CONTRACT_CODE, raw.MEDICAL_CONTRACT_NAME, changePriceLogStr).Run();
                     }
+                    
                     result = true;
-                    resultData = data2;
+                    resultData = raw;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 result = false;
-                base.param.HasException = true;
-                Rollback();
+                param.HasException = true;
+                this.Rollback();
             }
             return result;
         }

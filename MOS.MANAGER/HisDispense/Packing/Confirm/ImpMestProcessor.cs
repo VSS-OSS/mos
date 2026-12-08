@@ -11,8 +11,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisDispense.Packing.Confirm
 {
@@ -44,25 +42,23 @@ namespace MOS.MANAGER.HisDispense.Packing.Confirm
 
         internal bool Run(HIS_DISPENSE dispense, HIS_IMP_MEST impMest, string loginname, string username, ref HIS_MATERIAL material, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
-                if (sqlParams == null)
-                {
-                    sqlParams = new Dictionary<string, object>();
-                }
-                HIS_MATERIAL material2 = null;
-                ProcessHisImpMest(dispense, impMest, loginname, username);
-                ProcessMaterial(impMest, ref material2);
-                ProcessMaterialBean(impMest, material2, ref sqls, sqlParams);
-                material = material2;
-                return true;
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
+                HIS_MATERIAL hisMaterial = null;
+                this.ProcessHisImpMest(dispense, impMest, loginname, username);
+                this.ProcessMaterial(impMest, ref hisMaterial);
+                this.ProcessMaterialBean(impMest, hisMaterial, ref sqls, sqlParams);
+                material = hisMaterial;
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                return false;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = false;
             }
+            return result;
         }
 
         private void ProcessHisImpMest(HIS_DISPENSE dispense, HIS_IMP_MEST impMest, string loginname, string username)
@@ -105,21 +101,19 @@ namespace MOS.MANAGER.HisDispense.Packing.Confirm
 
         private void ProcessMaterialBean(HIS_IMP_MEST impMest, HIS_MATERIAL material, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            HIS_MATERIAL_BEAN hIS_MATERIAL_BEAN = new HIS_MATERIAL_BEAN();
-            hIS_MATERIAL_BEAN.MATERIAL_ID = material.ID;
-            hIS_MATERIAL_BEAN.MEDI_STOCK_ID = impMest.MEDI_STOCK_ID;
-            hIS_MATERIAL_BEAN.AMOUNT = material.AMOUNT;
-            hIS_MATERIAL_BEAN.IS_ACTIVE = 0;
-            HisMaterialBeanUtil.SetTdl(hIS_MATERIAL_BEAN, material);
-            if (!hisMaterialBeanCreate.Create(hIS_MATERIAL_BEAN))
+            HIS_MATERIAL_BEAN bean = new HIS_MATERIAL_BEAN();
+            bean.MATERIAL_ID = material.ID;
+            bean.MEDI_STOCK_ID = impMest.MEDI_STOCK_ID;
+            bean.AMOUNT = material.AMOUNT;
+            bean.IS_ACTIVE = IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__FALSE;
+            HisMaterialBeanUtil.SetTdl(bean, material );
+            if (!this.hisMaterialBeanCreate.Create(bean))
             {
                 throw new Exception("hisMaterialBeanCreate. Ket thuc nghiep vu");
             }
-            if (sqls == null)
-            {
-                sqls = new List<string>();
-            }
-            sqls.Add("UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, hIS_MATERIAL_BEAN.ID));
+
+            if (sqls == null) sqls = new List<string>();
+            sqls.Add("UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, bean.ID));
         }
 
         internal void RollbackData()

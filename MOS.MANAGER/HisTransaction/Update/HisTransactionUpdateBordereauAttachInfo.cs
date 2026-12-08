@@ -42,8 +42,10 @@ namespace MOS.MANAGER.HisTransaction.Update
                     string modifier = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
 
                     //Chi cap nhat cot trang thai dinh kem; MODIFY_TIME do trigger DB tu ghi nhan
-                    string sql = DAOWorker.SqlDAO.AddInClause(data.Ids, "UPDATE HIS_TRANSACTION SET BORDEREAU_ATTACH_STATUS = :param1, MODIFIER = :param2 WHERE %IN_CLAUSE%", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(sql, data.BordereauAttachStatus, modifier))
+                    //Ids tu request: bind ca cau theo Dictionary (thu tu AddP/AddIn = thu tu placeholder)
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_TRANSACTION SET BORDEREAU_ATTACH_STATUS = :" + SqlBind.AddP(ps, data.BordereauAttachStatus) + ", MODIFIER = :" + SqlBind.AddP(ps, modifier) + " WHERE " + SqlBind.AddIn(ps, "ID", data.Ids);
+                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         throw new Exception("Cap nhat trang thai dinh kem bang ke cho bang HIS_TRANSACTION that bai");
                     }

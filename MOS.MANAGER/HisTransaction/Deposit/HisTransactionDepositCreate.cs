@@ -243,6 +243,20 @@ namespace MOS.MANAGER.HisTransaction.Deposit
             }
         }
 
+        /// <summary>
+        /// Dich vu da co hoa don thanh toan (HIS_SERE_SERV_BILL chua huy) thi khong cho tam ung dich vu, tranh thu tien 2 lan.
+        /// Kiem tra trong chuoi valid, TRUOC khi xu ly thanh toan the (epayment) va tao giao dich, de khong tru tien the roi moi bao loi.
+        /// </summary>
+        private bool HasNoBillSereServDeposit(HisTransactionDepositSDO data)
+        {
+            if (!IsNotNullOrEmpty(data.SereServDeposits))
+            {
+                return true;
+            }
+            List<HIS_SERE_SERV> sereServs = new HisSereServGet().GetByIds(data.SereServDeposits.Select(o => o.SERE_SERV_ID).ToList());
+            return new HisSereServCheck(param).HasNoBill(sereServs);
+        }
+
         private void ProcessServiceReq(HisTransactionDepositSDO data, List<HIS_SERE_SERV> sereServs)
         {
             if (data.IsCollected.HasValue && data.IsCollected.Value && IsNotNullOrEmpty(sereServs))

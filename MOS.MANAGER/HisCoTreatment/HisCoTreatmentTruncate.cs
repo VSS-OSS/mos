@@ -65,6 +65,7 @@ namespace MOS.MANAGER.HisCoTreatment
                     }
 
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     List<HIS_TREATMENT_BED_ROOM> treatmentBedRooms = new HisTreatmentBedRoomGet().GetByCoTreatmentId(raw.ID);
                     if (IsNotNullOrEmpty(treatmentBedRooms))
@@ -94,15 +95,15 @@ namespace MOS.MANAGER.HisCoTreatment
                             {
                                 throw new Exception("HisBedLog dang bi tam khoa");
                             }
-                            string deleteBedLog = DAOWorker.SqlDAO.AddInClause(bedLogs.Select(s => s.ID).ToList(), "DELETE HIS_BED_LOG WHERE %IN_CLAUSE%", "ID");
+                            string deleteBedLog = "DELETE HIS_BED_LOG WHERE " + SqlBind.AddIn(sqlParams, "ID", bedLogs.Select(s => s.ID).ToList());
                             sqls.Add(deleteBedLog);
                         }
 
-                        string deleteBedRoom = DAOWorker.SqlDAO.AddInClause(treatmentBedRooms.Select(s => s.ID).ToList(), "DELETE HIS_TREATMENT_BED_ROOM WHERE %IN_CLAUSE%", "ID");
+                        string deleteBedRoom = "DELETE HIS_TREATMENT_BED_ROOM WHERE " + SqlBind.AddIn(sqlParams, "ID", treatmentBedRooms.Select(s => s.ID).ToList());
                         sqls.Add(deleteBedRoom);
                     }
-                    sqls.Add("DELETE HIS_CO_TREATMENT WHERE ID = :param1");
-                    result = DAOWorker.SqlDAO.Execute(sqls, raw.ID);
+                    sqls.Add("DELETE HIS_CO_TREATMENT WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID));
+                    result = DAOWorker.SqlDAO.Execute(sqls, sqlParams);
 
                     if (result) this.ProcessTreatment(raw);
                 }

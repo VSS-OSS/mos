@@ -98,33 +98,34 @@ namespace MOS.MANAGER.HisImpMest.Manu.Update
                     }
 
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     this.ProcessHisImpMest(data, medicalContractId, materialTypes);
 
                     //Xu ly vat tu
-                    if (!this.materialProcessor.Run(this.recentHisImpMest, manuMaterials, hisMaterials, impMestMaterials, materialTypes, ref this.recentMaterialSDOs, ref sqls))
+                    if (!this.materialProcessor.Run(this.recentHisImpMest, manuMaterials, hisMaterials, impMestMaterials, materialTypes, ref this.recentMaterialSDOs, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Ket thuc nghiep vu. Kiem tra du lieu");
                     }
 
                     //Xu ly vat tu tai su dung
-                    if (!this.materialReusableProcessor.Run(this.recentHisImpMest, reusMaterials, hisMaterials, materialTypes, ref this.recentMaterialSDOs, ref sqls))
+                    if (!this.materialReusableProcessor.Run(this.recentHisImpMest, reusMaterials, hisMaterials, materialTypes, ref this.recentMaterialSDOs, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialReusableProcessor. Ket thuc nghiep vu. Kiem tra du lieu");
                     }
 
                     //Xu ly thuoc
-                    if (!this.medicineProcessor.Run(this.recentHisImpMest, data.ManuMedicines, ref this.recentMedicineSDOs, ref sqls))
+                    if (!this.medicineProcessor.Run(this.recentHisImpMest, data.ManuMedicines, ref this.recentMedicineSDOs, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Ket thuc nghiep vu. Kiem tra du lieu");
                     }
 
                     //Xu ly mau
-                    if (!this.bloodProcessor.Run(this.recentHisImpMest, data.ManuBloods, ref this.recentBloods, ref sqls))
+                    if (!this.bloodProcessor.Run(this.recentHisImpMest, data.ManuBloods, ref this.recentBloods, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Ket thuc nghiep vu. Kiem tra du lieu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sql Execute. sql: " + sqls.ToString());
                     }

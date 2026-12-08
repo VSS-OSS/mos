@@ -224,7 +224,7 @@ namespace MOS.MANAGER.HisTransReq.CreateByOutStockPres
             //Khoa rieng cua nha thuoc; khong khai thi tra ve khoa chung QRPAYMENT_CASHIER_OPTION.
             //Tach ra vi khoa chung chi phoi ca tam ung va tam thu dich vu - vien muon nha thuoc
             //ghi ten nguoi thu khac cac luong kia thi khong the dung chung mot khoa.
-            if (HisTransReqCFG.QRPAYMENT_OUT_STOCK_PRES_CASHIER_OPTION)
+            if (HisTransReqCFG.QRPAYMENT_OUT_STOCK_PRES_CASHIER_OPTION && !String.IsNullOrWhiteSpace(transReq.REQUEST_LOGINNAME))
             {
                 tran.CASHIER_LOGINNAME = transReq.REQUEST_LOGINNAME;
                 tran.CASHIER_USERNAME = transReq.REQUEST_USERNAME;

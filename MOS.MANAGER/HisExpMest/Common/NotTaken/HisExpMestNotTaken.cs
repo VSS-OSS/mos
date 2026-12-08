@@ -19,7 +19,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisExpMest.Common.NotTaken
 {
@@ -64,39 +63,54 @@ namespace MOS.MANAGER.HisExpMest.Common.NotTaken
             bool result = true;
             try
             {
-                bool flag = true;
-                HIS_EXP_MEST data2 = null;
+                bool valid = true;
+                HIS_EXP_MEST raw = null;
                 List<HIS_EXP_MEST_MEDICINE> medicines = null;
                 List<HIS_EXP_MEST_MATERIAL> materials = null;
                 HIS_TREATMENT treatment = null;
-                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
-                HisExpMestNotTakenCheck hisExpMestNotTakenCheck = new HisExpMestNotTakenCheck(base.param);
-                if (flag && IsNotNull(data) && hisExpMestCheck.VerifyId(data.ExpMestId, ref data2) && hisExpMestCheck.IsUnlock(data2) && hisExpMestNotTakenCheck.IsExpMestSale(data2) && hisExpMestNotTakenCheck.IsNotFinished(data2) && hisExpMestNotTakenCheck.IsNotExpoted(data2, ref medicines, ref materials) && hisExpMestCheck.IsUnNotTaken(data2) && hisExpMestNotTakenCheck.IsExpMestXuatBanAndPKham(data2, medicines, ref treatment))
+                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
+                HisExpMestNotTakenCheck checker = new HisExpMestNotTakenCheck(param);
+                valid = valid && IsNotNull(data);
+                valid = valid && commonChecker.VerifyId(data.ExpMestId, ref raw);
+                valid = valid && commonChecker.IsUnlock(raw);
+                valid = valid && checker.IsExpMestSale(raw);
+                valid = valid && checker.IsNotFinished(raw);
+                valid = valid && checker.IsNotExpoted(raw, ref medicines, ref materials);
+                valid = valid && commonChecker.IsUnNotTaken(raw);
+                valid = valid && checker.IsExpMestXuatBanAndPKham(raw, medicines, ref treatment);
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    ProcessExpMest(data2, treatment, data);
-                    if (!medicineProcessor.Run(data2, medicines, ref sqls, ref sqlParams))
+
+                    this.ProcessExpMest(raw, treatment,data);
+
+                    if (!medicineProcessor.Run(raw, medicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Ket thuc nghiep vu");
                     }
-                    if (!materialProcessor.Run(data2, materials, ref sqls, ref sqlParams))
+
+                    if (!materialProcessor.Run(raw, materials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Ket thuc nghiep vu");
                     }
+
+                    //Xu ly sql de duoi cung de tranh rollback du lieu
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
+
                     result = true;
-                    resultData = data2;
+                    resultData = raw;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                Rollback();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                this.Rollback();
                 result = false;
             }
             return result;

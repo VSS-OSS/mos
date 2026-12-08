@@ -8,9 +8,6 @@ using MOS.SDO;
 using MOS.MANAGER.HisBedLog.Update;
 using MOS.MANAGER.HisBedLog.UpdateShareCount;
 using MOS.MANAGER.HisBedLog.TakeBedsInUse;
-using MOS.MANAGER.HisBedLog.HeldBed;
-using MOS.LibraryMessage;
-using MOS.MANAGER.Config;
 
 namespace MOS.MANAGER.HisBedLog
 {
@@ -258,41 +255,48 @@ namespace MOS.MANAGER.HisBedLog
             return result;
         }
 
+        /// <summary>
+        /// Viec 63227: lay benh nhan dang giu giuong (con nam buong, chua chuyen khoa, chua ra vien) theo danh sach
+        /// giuong hoac danh sach ho so. Khoa MOS.HIS_SERVICE_REQ.DEFAULT_BED_BY_LAST_ASSIGNED tat thi tra danh sach rong.
+        /// </summary>
         [Logger]
         public ApiResultObject<List<HisBedHeldSDO>> TakeBedsHeld(TakeBedsHeldSDO data)
         {
-            ApiResultObject<List<HisBedHeldSDO>> apiResultObject = new ApiResultObject<List<HisBedHeldSDO>>(null);
+            ApiResultObject<List<HisBedHeldSDO>> result = new ApiResultObject<List<HisBedHeldSDO>>(null);
             try
             {
-                bool flag = true && IsNotNull(base.param) && IsNotNull(data);
-                if (flag && !IsNotNullOrEmpty(data.BedIds) && !IsNotNullOrEmpty(data.TreatmentIds))
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                if (valid && !IsNotNullOrEmpty(data.BedIds) && !IsNotNullOrEmpty(data.TreatmentIds))
                 {
-                    MessageUtil.SetMessage(base.param, Message.Enum.DuLieuDauVaoKhongHopLe);
-                    flag = false;
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.DuLieuDauVaoKhongHopLe);
+                    valid = false;
                 }
-                List<HisBedHeldSDO> list = null;
+                List<HisBedHeldSDO> resultData = null;
                 bool isSuccess = false;
-                if (flag)
+                if (valid)
                 {
-                    if (!HisServiceReqCFG.DEFAULT_BED_BY_LAST_ASSIGNED)
+                    if (!MOS.MANAGER.Config.HisServiceReqCFG.DEFAULT_BED_BY_LAST_ASSIGNED)
                     {
-                        list = new List<HisBedHeldSDO>();
+                        resultData = new List<HisBedHeldSDO>();
                         isSuccess = true;
                     }
                     else
                     {
-                        list = new HisBedHeldGet(base.param).Get(data.BedIds, data.TreatmentIds);
-                        isSuccess = list != null && !base.param.HasException;
+                        resultData = new MOS.MANAGER.HisBedLog.HeldBed.HisBedHeldGet(param).Get(data.BedIds, data.TreatmentIds);
+                        isSuccess = resultData != null && !param.HasException;
                     }
                 }
-                apiResultObject = PackResult(list, isSuccess);
+                result = this.PackResult(resultData, isSuccess);
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
             }
-            return apiResultObject;
+
+            return result;
         }
     }
 }

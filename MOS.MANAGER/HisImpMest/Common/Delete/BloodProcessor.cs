@@ -22,7 +22,7 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
 
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_BLOOD> impMestBloods, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> executeSqls)
+        internal bool Run(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_BLOOD> impMestBloods, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> executeSqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list (thay AddInClause)
         {
             bool result = false;
             try
@@ -31,21 +31,21 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
                 {
                     List<long> listBloodId = impMestBloods.Select(s => s.BLOOD_ID).ToList();
 
-                    this.ProcessImpMestBlood(impMestBloods, ref executeSqls);
+                    this.ProcessImpMestBlood(impMestBloods, ref executeSqls, sqlParams);
 
                     if (HisImpMestContanst.TYPE_MUST_CREATE_PACKAGE_IDS.Contains(impMest.IMP_MEST_TYPE_ID))
                     {
-                        this.ProcessBlood(listBloodId, ref executeSqls);
+                        this.ProcessBlood(listBloodId, ref executeSqls, sqlParams);
                     }
 
                     if (impMest.IMP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_TYPE.ID__DMTL)
                     {
-                        this.ProcessExpMestBlood(listBloodId, expMestBloods, ref executeSqls);
+                        this.ProcessExpMestBlood(listBloodId, expMestBloods, ref executeSqls, sqlParams);
                     }
 
                     if (impMest.IMP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_TYPE.ID__HM)
                     {
-                        this.ProcessBloodGiver(impMest, ref executeSqls);
+                        this.ProcessBloodGiver(impMest, ref executeSqls, sqlParams);
                     }
                 }
                 result = true;
@@ -58,19 +58,19 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
             return result;
         }
 
-        private void ProcessBloodGiver(HIS_IMP_MEST impMest, ref List<string> executeSqls)
+        private void ProcessBloodGiver(HIS_IMP_MEST impMest, ref List<string> executeSqls, Dictionary<string, object> sqlParams)
         {
             HisBloodGiverFilterQuery bloodGiverFilter = new HisBloodGiverFilterQuery();
             bloodGiverFilter.IMP_MEST_ID = impMest.ID;
             List<HIS_BLOOD_GIVER> bloodGivers = new HisBloodGiverGet().Get(bloodGiverFilter);
             if (IsNotNullOrEmpty(bloodGivers))
             {
-                string deleteBloodGivers = DAOWorker.SqlDAO.AddInClause(bloodGivers.Select(s => s.ID).ToList(), "DELETE HIS_BLOOD_GIVER WHERE %IN_CLAUSE% ", "ID");
+                string deleteBloodGivers = "DELETE HIS_BLOOD_GIVER WHERE " + SqlBind.AddIn(sqlParams, "ID", bloodGivers.Select(s => s.ID).ToList());
                 executeSqls.Add(deleteBloodGivers);
             }
         }
 
-        private void ProcessImpMestBlood(List<HIS_IMP_MEST_BLOOD> impMestBloods, ref  List<string> executeSqls)
+        private void ProcessImpMestBlood(List<HIS_IMP_MEST_BLOOD> impMestBloods, ref  List<string> executeSqls, Dictionary<string, object> sqlParams)
         {
             bool valid = true;
             HisImpMestBloodCheck checker = new HisImpMestBloodCheck(param);
@@ -82,11 +82,11 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
             {
                 throw new Exception("Ket thuc nghiep vu.");
             }
-            string deleteImpMestBlood = DAOWorker.SqlDAO.AddInClause(impMestBloods.Select(s => s.ID).ToList(), "DELETE HIS_IMP_MEST_BLOOD WHERE %IN_CLAUSE% ", "ID");
+            string deleteImpMestBlood = "DELETE HIS_IMP_MEST_BLOOD WHERE " + SqlBind.AddIn(sqlParams, "ID", impMestBloods.Select(s => s.ID).ToList());
             executeSqls.Add(deleteImpMestBlood);
         }
 
-        private void ProcessBlood(List<long> listBloodId, ref  List<string> executeSqls)
+        private void ProcessBlood(List<long> listBloodId, ref  List<string> executeSqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_BLOOD> listBlood = new HisBloodGet().GetByIds(listBloodId);
 
@@ -108,11 +108,11 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
                 throw new Exception("Ket thuc nghiep vu");
             }
 
-            string deleteBlood = DAOWorker.SqlDAO.AddInClause(listBloodId, "DELETE HIS_BLOOD WHERE %IN_CLAUSE% ", "ID");
+            string deleteBlood = "DELETE HIS_BLOOD WHERE " + SqlBind.AddIn(sqlParams, "ID", listBloodId);
             executeSqls.Add(deleteBlood);
         }
 
-        private void ProcessExpMestBlood(List<long> listBloodId, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> executeSqls)
+        private void ProcessExpMestBlood(List<long> listBloodId, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> executeSqls, Dictionary<string, object> sqlParams)
         {
             bool valid = true;
             expMestBloods = expMestBloods != null ? expMestBloods.Where(o => listBloodId.Contains(o.BLOOD_ID)).ToList() : null;
@@ -131,7 +131,7 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
                 throw new Exception("Du lieu da bi khoa");
             }
 
-            string updateExpMestBlood = DAOWorker.SqlDAO.AddInClause(expMestBloods.Select(s => s.ID).ToList(), "UPDATE HIS_EXP_MEST_BLOOD SET IS_TH = NULL WHERE %IN_CLAUSE% ", "ID");
+            string updateExpMestBlood = "UPDATE HIS_EXP_MEST_BLOOD SET IS_TH = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMestBloods.Select(s => s.ID).ToList());
             executeSqls.Add(updateExpMestBlood);
         }
     }

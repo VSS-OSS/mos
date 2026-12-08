@@ -152,7 +152,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsUpdateResult
                             ssExt.SUBCLINICAL_RESULT_USERNAME = data.TechnicianUsername;
                             ssExt.NUMBER_OF_FILM = data.NumberOfFilm;
                             ssExt.JSON_FORM_ID = data.LinkView;
-                            var machine = HisMachineCFG.DATA.FirstOrDefault(o => o.MACHINE_CODE == data.MachineCode);
+                            var machine = PacsMachineUtil.FindByCode(data.MachineCode);
                             if (machine != null)
                             {
                                 ssExt.MACHINE_CODE = data.MachineCode;
@@ -205,7 +205,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsUpdateResult
                             newExt.SUBCLINICAL_RESULT_USERNAME = data.TechnicianUsername;
                             newExt.NUMBER_OF_FILM = data.NumberOfFilm;
                             newExt.JSON_FORM_ID = data.LinkView;
-                            var machine = HisMachineCFG.DATA.FirstOrDefault(o => o.MACHINE_CODE == data.MachineCode);
+                            var machine = PacsMachineUtil.FindByCode(data.MachineCode);
                             if (machine != null)
                             {
                                 newExt.MACHINE_CODE = data.MachineCode;
@@ -268,7 +268,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsUpdateResult
                                 MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisPacsServiceReq_ThoiGianBatDauNhoHonThoiGianKetThuc, startStr, finishStr);
                                 return false;
                             }
-                            var machine = !string.IsNullOrWhiteSpace(data.MachineCode) ? HisMachineCFG.DATA.FirstOrDefault(o => o.MACHINE_CODE == data.MachineCode) : null;
+                            var machine = PacsMachineUtil.FindByCode(data.MachineCode);
                             if (machine != null && (!serviceReq.MACHINE_ID.HasValue || serviceReq.MACHINE_ID != machine.ID))
                             {
                                 string machineName = serviceReq.MACHINE_NAMES;

@@ -47,6 +47,35 @@ namespace MOS.MANAGER.HisTreatment.Update
                     BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
                     throw new Exception("EmrCoverTypeId invalid");
                 }
+                //Loai vo phai ton tai va dang hoat dong.
+                //Luu y: may tram (MediRecordProcessor) va phan mem EMR gui EMR_COVER_TYPE_TAG (gia tri LoaiBenhAnEMR) vao EmrCoverTypeId,
+                //khong phai ID. Vien co the khai loai vo tuy bien co TAG khac ID va khoa dong chuan cung so.
+                //=> Chap nhan neu co loai vo DANG HOAT DONG co ID hoac TAG bang gia tri gui len; chi chan khi khong co dong nao nhu vay.
+                if (valid)
+                {
+                    HIS_EMR_COVER_TYPE coverType = new MOS.MANAGER.HisEmrCoverType.HisEmrCoverTypeGet().GetById(data.EmrCoverTypeId);
+                    bool isActiveById = coverType != null && coverType.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE;
+                    if (!isActiveById)
+                    {
+                        MOS.MANAGER.HisEmrCoverType.HisEmrCoverTypeFilterQuery coverFilter = new MOS.MANAGER.HisEmrCoverType.HisEmrCoverTypeFilterQuery();
+                        coverFilter.IS_ACTIVE = IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE;
+                        List<HIS_EMR_COVER_TYPE> actives = new MOS.MANAGER.HisEmrCoverType.HisEmrCoverTypeGet().Get(coverFilter);
+                        bool isActiveByTag = actives != null && actives.Exists(o => o.EMR_COVER_TYPE_TAG == data.EmrCoverTypeId);
+                        if (!isActiveByTag)
+                        {
+                            if (coverType == null)
+                            {
+                                MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisTreatment_LoaiVoBenhAnKhongTonTai);
+                                LogSystem.Warn("EmrCoverTypeId khong ton tai (theo ID va TAG): " + data.EmrCoverTypeId);
+                            }
+                            else
+                            {
+                                MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisTreatment_LoaiVoBenhAnDangBiKhoa, coverType.EMR_COVER_TYPE_NAME);
+                            }
+                            return false;
+                        }
+                    }
+                }
                 if (valid)
                 {
                     HIS_EMR_COVER_TYPE emrCoverType = new HisEmrCoverTypeGet().GetById(data.EmrCoverTypeId);

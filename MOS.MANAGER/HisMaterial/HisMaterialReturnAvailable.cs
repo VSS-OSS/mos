@@ -8,12 +8,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using AutoMapper;
-using MOS.DAO.Sql;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
-using MOS.MANAGER.HisMaterialBean.Update;
-using MOS.SDO;
 
 namespace MOS.MANAGER.HisMaterial
 {
@@ -141,25 +135,27 @@ namespace MOS.MANAGER.HisMaterial
             bool result = true;
             try
             {
-                List<string> list = new List<string>();
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+                List<string> listSql = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                 if (IsNotNullOrEmpty(updateActiveBean))
                 {
-                    foreach (HIS_MATERIAL_BEAN item in updateActiveBean)
+                    foreach (var item in updateActiveBean)
                     {
-                        list.Add("UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE=1, AMOUNT=:" + SqlBind.AddP(dictionary, item.AMOUNT) + " WHERE ID=:" + SqlBind.AddP(dictionary, item.ID));
+                        listSql.Add("UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE=1, AMOUNT=:" + SqlBind.AddP(sqlParams, item.AMOUNT) + " WHERE ID=:" + SqlBind.AddP(sqlParams, item.ID));
                     }
                 }
+
                 if (IsNotNullOrEmpty(updateStockBean))
                 {
-                    string text = "UPDATE HIS_MATERIAL_BEAN SET MEDI_STOCK_ID=null WHERE ID=:";
-                    LogSystem.Info("Update bean out stock: " + text);
-                    foreach (HIS_MATERIAL_BEAN item2 in updateStockBean)
+                    string sql = "UPDATE HIS_MATERIAL_BEAN SET MEDI_STOCK_ID=null WHERE ID=:";
+                    Inventec.Common.Logging.LogSystem.Info("Update bean out stock: " + sql);
+                    foreach (var item in updateStockBean)
                     {
-                        list.Add(text + SqlBind.AddP(dictionary, item2.ID));
+                        listSql.Add(sql + SqlBind.AddP(sqlParams, item.ID));
                     }
                 }
-                if (!DAOWorker.SqlDAO.Execute(list, dictionary))
+
+                if (!DAOWorker.SqlDAO.Execute(listSql, sqlParams))
                 {
                     result = false;
                 }
@@ -167,122 +163,123 @@ namespace MOS.MANAGER.HisMaterial
             catch (Exception ex)
             {
                 result = false;
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
             return result;
         }
 
         private decimal GetInStockAmount(long medistockId, long materialId)
         {
-            decimal result = 0m;
+            decimal result = 0;
             try
             {
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string sql = "SELECT SUM(AMOUNT) FROM HIS_MATERIAL_BEAN WHERE MATERIAL_ID = :" + SqlBind.AddP(dictionary, materialId) + " AND MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, medistockId);
-                decimal? sqlSingle = new SqlDAO().GetSqlSingle<decimal?>(sql, dictionary);
-                if (sqlSingle.HasValue)
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string sql = "SELECT SUM(AMOUNT) FROM HIS_MATERIAL_BEAN WHERE MATERIAL_ID = :" + SqlBind.AddP(sqlParams, materialId) + " AND MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, medistockId);
+                var amount = new MOS.DAO.Sql.SqlDAO().GetSqlSingle<Nullable<decimal>>(sql, sqlParams);
+                if (amount.HasValue)
                 {
-                    return sqlSingle.Value;
+                    result = amount.Value;
                 }
             }
             catch (Exception ex)
             {
-                result = 0m;
-                LogSystem.Info($"medistockId {medistockId} materialId {materialId}");
-                LogSystem.Error(ex);
+                result = 0;
+                Inventec.Common.Logging.LogSystem.Info(string.Format("medistockId {0} materialId {1}", medistockId, materialId));
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
             return result;
         }
 
         private decimal GetExpAmount(long medistockId, long materialId)
         {
-            decimal result = 0m;
+            decimal result = 0;
             try
             {
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string sql = "SELECT SUM(AMOUNT) FROM HIS_EXP_MEST_MATERIAL WHERE MATERIAL_ID = :" + SqlBind.AddP(dictionary, materialId) + " AND TDL_MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, medistockId) + " AND IS_EXPORT = 1";
-                decimal? sqlSingle = new SqlDAO().GetSqlSingle<decimal?>(sql, dictionary);
-                if (sqlSingle.HasValue)
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string sql = "SELECT SUM(AMOUNT) FROM HIS_EXP_MEST_MATERIAL WHERE MATERIAL_ID = :" + SqlBind.AddP(sqlParams, materialId) + " AND TDL_MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, medistockId) + " AND IS_EXPORT = 1";
+                var amount = new MOS.DAO.Sql.SqlDAO().GetSqlSingle<Nullable<decimal>>(sql, sqlParams);
+                if (amount.HasValue)
                 {
-                    return sqlSingle.Value;
+                    result = amount.Value;
                 }
             }
             catch (Exception ex)
             {
-                result = 0m;
-                LogSystem.Info($"medistockId {medistockId} materialId {materialId}");
-                LogSystem.Error(ex);
+                result = 0;
+                Inventec.Common.Logging.LogSystem.Info(string.Format("medistockId {0} materialId {1}", medistockId, materialId));
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
             return result;
         }
 
         private decimal GetImpAmount(long medistockId, long materialId)
         {
-            decimal result = 0m;
+            decimal result = 0;
             try
             {
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string sql = "SELECT SUM(AMOUNT) FROM HIS_IMP_MEST_MATERIAL MEMA WHERE MATERIAL_ID = :" + SqlBind.AddP(dictionary, materialId) + " AND EXISTS (SELECT 1 FROM HIS_IMP_MEST WHERE MEMA.IMP_MEST_ID = ID AND MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, medistockId) + " AND IMP_TIME IS NOT NULL AND IMP_MEST_STT_ID = 5)";
-                decimal? sqlSingle = new SqlDAO().GetSqlSingle<decimal?>(sql, dictionary);
-                if (sqlSingle.HasValue)
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string sql = "SELECT SUM(AMOUNT) FROM HIS_IMP_MEST_MATERIAL MEMA WHERE MATERIAL_ID = :" + SqlBind.AddP(sqlParams, materialId) + " AND EXISTS (SELECT 1 FROM HIS_IMP_MEST WHERE MEMA.IMP_MEST_ID = ID AND MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, medistockId) + " AND IMP_TIME IS NOT NULL AND IMP_MEST_STT_ID = 5)";
+                var amount = new MOS.DAO.Sql.SqlDAO().GetSqlSingle<Nullable<decimal>>(sql, sqlParams);
+                if (amount.HasValue)
                 {
-                    return sqlSingle.Value;
+                    result = amount.Value;
                 }
             }
             catch (Exception ex)
             {
-                result = 0m;
-                LogSystem.Info($"medistockId {medistockId} materialId {materialId}");
-                LogSystem.Error(ex);
+                result = 0;
+                Inventec.Common.Logging.LogSystem.Info(string.Format("medistockId {0} materialId {1}", medistockId, materialId));
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
             return result;
         }
 
         private bool checkerMaterialByType(CommonParam param, long mediStockId, long materialTypeId, ref List<HIS_MATERIAL> raws)
         {
-            bool result = true;
+            bool valid = true;
             try
             {
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string sql = "SELECT * FROM HIS_MATERIAL M WHERE EXISTS (SELECT 1 FROM HIS_MATERIAL_BEAN WHERE M.ID=MATERIAL_ID AND MEDI_STOCK_ID=:" + SqlBind.AddP(dictionary, mediStockId) + " AND TDL_MATERIAL_TYPE_ID=:" + SqlBind.AddP(dictionary, materialTypeId) + ")";
-                raws = new SqlDAO().GetSql<HIS_MATERIAL>(sql, dictionary);
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string sql = "SELECT * FROM HIS_MATERIAL M WHERE EXISTS (SELECT 1 FROM HIS_MATERIAL_BEAN WHERE M.ID=MATERIAL_ID AND MEDI_STOCK_ID=:" + SqlBind.AddP(sqlParams, mediStockId) + " AND TDL_MATERIAL_TYPE_ID=:" + SqlBind.AddP(sqlParams, materialTypeId) + ")";
+                raws = new MOS.DAO.Sql.SqlDAO().GetSql<HIS_MATERIAL>(sql, sqlParams);
                 if (!IsNotNullOrEmpty(raws))
                 {
-                    BugUtil.SetBugCode(param, Bug.Enum.KXDDDuLieuCanXuLy);
+                    BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.KXDDDuLieuCanXuLy);
                     Logging("ERROR mediStockId: " + mediStockId + "| materialTypeId: " + materialTypeId, LogType.Error);
-                    result = false;
+                    valid = false;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                result = false;
+                valid = false;
                 param.HasException = true;
             }
-            return result;
+            return valid;
         }
 
         private bool CheckBean(CommonParam param, long mediStockId, List<long> materialIds, ref List<HIS_MATERIAL_BEAN> materialBean)
         {
-            bool result = true;
+            bool valid = true;
             try
             {
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string sql = "SELECT * FROM HIS_MATERIAL_BEAN WHERE MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, mediStockId) + " AND MATERIAL_ID IN (" + string.Join(",", materialIds) + ") AND (IS_ACTIVE IS NULL OR IS_ACTIVE <> 1) AND SESSION_KEY IS NULL AND EXP_MEST_MATERIAL_ID IS NULL";
-                materialBean = new SqlDAO().GetSql<HIS_MATERIAL_BEAN>(sql, dictionary);
+                //IN-list ID so giu noi suy (cung loai AddInClause, dot nay chua chuyen)
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string sql = "SELECT * FROM HIS_MATERIAL_BEAN WHERE MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, mediStockId) + " AND MATERIAL_ID IN (" + string.Join(",", materialIds) + ") AND (IS_ACTIVE IS NULL OR IS_ACTIVE <> 1) AND SESSION_KEY IS NULL AND EXP_MEST_MATERIAL_ID IS NULL";
+                materialBean = new MOS.DAO.Sql.SqlDAO().GetSql<HIS_MATERIAL_BEAN>(sql, sqlParams);
                 if (!IsNotNullOrEmpty(materialBean))
                 {
-                    result = false;
-                    MessageUtil.SetMessage(param, Message.Enum.HisMaterial_VatTuDangThuocPhieuXuatChuaThucXuat);
+                    valid = false;
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisMaterial_VatTuDangThuocPhieuXuatChuaThucXuat);
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                result = false;
+                valid = false;
                 param.HasException = true;
             }
-            return result;
+            return valid;
         }
 
         internal void RollbackData()

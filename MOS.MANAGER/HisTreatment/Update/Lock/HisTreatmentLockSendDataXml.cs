@@ -13,15 +13,6 @@ using System.Configuration;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.DateTime;
-using MOS.LibraryHein.Bhyt;
-using MOS.MANAGER.HisBedLog;
-using MOS.MANAGER.HisDepartmentTran;
-using MOS.MANAGER.HisDhst;
-using MOS.MANAGER.HisEkipUser;
-using MOS.MANAGER.HisPatientTypeAlter;
-using MOS.MANAGER.HisSereServ;
-using MOS.MANAGER.HisServiceReq;
 
 namespace MOS.MANAGER.HisTreatment.Lock
 {
@@ -122,225 +113,247 @@ namespace MOS.MANAGER.HisTreatment.Lock
                 {
                     listBenhNhan = new List<HXT_BENH_NHAN_VS>();
                 }
-                List<V_HIS_DEPARTMENT_TRAN> viewByTreatmentId = new HisDepartmentTranGet().GetViewByTreatmentId(data.ID);
-                if (!IsNotNullOrEmpty(viewByTreatmentId))
+
+                List<V_HIS_DEPARTMENT_TRAN> listDepartmentTrans = new HisDepartmentTran.HisDepartmentTranGet().GetViewByTreatmentId(data.ID);
+
+                if (!IsNotNullOrEmpty(listDepartmentTrans))
                 {
                     return;
                 }
-                viewByTreatmentId = (from o in viewByTreatmentId
-                    orderby o.DEPARTMENT_IN_TIME, o.ID
-                    select o).ToList();
-                HIS_BRANCH hIS_BRANCH = HisBranchCFG.DATA.FirstOrDefault((HIS_BRANCH o) => o.ID == data.BRANCH_ID);
-                V_HIS_TREATMENT_3 hisTreatment = new HisTreatmentGet().GetView3ById(data.ID);
-                List<HIS_DHST> byTreatmentId = new HisDhstGet().GetByTreatmentId(data.ID);
-                List<V_HIS_PATIENT_TYPE_ALTER> viewByTreatmentId2 = new HisPatientTypeAlterGet().GetViewByTreatmentId(data.ID);
-                List<V_HIS_SERE_SERV_2> view2ByTreatmentId = new HisSereServGet().GetView2ByTreatmentId(data.ID);
+
+                listDepartmentTrans = listDepartmentTrans.OrderBy(o => o.DEPARTMENT_IN_TIME).ThenBy(o => o.ID).ToList();
+
+                HIS_BRANCH branch = HisBranchCFG.DATA.FirstOrDefault(o => o.ID == data.BRANCH_ID);
+                V_HIS_TREATMENT_3 hisTreatment = new HisTreatment.HisTreatmentGet().GetView3ById(data.ID);
+                List<HIS_DHST> dhsts = new HisDhst.HisDhstGet().GetByTreatmentId(data.ID);
+                List<V_HIS_PATIENT_TYPE_ALTER> patientTypeAlters = new HisPatientTypeAlter.HisPatientTypeAlterGet().GetViewByTreatmentId(data.ID);
+                List<V_HIS_SERE_SERV_2> listSereServ = new HisSereServ.HisSereServGet().GetView2ByTreatmentId(data.ID);
+
                 Dictionary<string, string> dicDisploma = new Dictionary<string, string>();
-                List<HIS_EMPLOYEE> list = HisEmployeeCFG.DATA.Where((HIS_EMPLOYEE o) => !string.IsNullOrWhiteSpace(o.DIPLOMA)).ToList();
-                if (IsNotNullOrEmpty(list))
+                List<HIS_EMPLOYEE> lstEmp = HisEmployeeCFG.DATA.Where(o => !String.IsNullOrWhiteSpace(o.DIPLOMA)).ToList();
+                if (IsNotNullOrEmpty(lstEmp))
                 {
-                    list = (from o in list
-                        orderby o.MODIFY_TIME.GetValueOrDefault() descending
-                        group o by o.LOGINNAME into s
-                        select s.First()).ToList();
-                    dicDisploma = list.ToDictionary((HIS_EMPLOYEE o) => o.LOGINNAME, (HIS_EMPLOYEE o) => o.DIPLOMA);
+                    lstEmp = lstEmp.OrderByDescending(o => o.MODIFY_TIME ?? 0).GroupBy(o => o.LOGINNAME).Select(s => s.First()).ToList();
+                    dicDisploma = lstEmp.ToDictionary(o => o.LOGINNAME, o => o.DIPLOMA);
                 }
+
                 Dictionary<long, List<HXT_DICH_VU_VS>> dicDepartmentDetail = new Dictionary<long, List<HXT_DICH_VU_VS>>();
+
                 ProcessDataSereServ(data, dicDisploma, ref dicDepartmentDetail);
-                foreach (KeyValuePair<long, List<HXT_DICH_VU_VS>> dichvu in dicDepartmentDetail)
+
+                foreach (var dichvu in dicDepartmentDetail)
                 {
-                    HIS_DEPARTMENT department = HisDepartmentCFG.DATA.FirstOrDefault((HIS_DEPARTMENT o) => o.ID == dichvu.Key);
+                    HIS_DEPARTMENT department = HisDepartmentCFG.DATA.FirstOrDefault(o => o.ID == dichvu.Key);
                     if (!IsNotNull(department))
                     {
                         continue;
                     }
-                    HXT_BENH_NHAN_VS hXT_BENH_NHAN_VS = new HXT_BENH_NHAN_VS();
-                    hXT_BENH_NHAN_VS.DEPARTMENT_CODE = department.DEPARTMENT_CODE;
-                    hXT_BENH_NHAN_VS.DEPARTMENT_ID = department.ID;
-                    hXT_BENH_NHAN_VS.DEPARTMENT_NAME = department.DEPARTMENT_NAME;
-                    V_HIS_DEPARTMENT_TRAN departmentTran = viewByTreatmentId.LastOrDefault((V_HIS_DEPARTMENT_TRAN o) => o.DEPARTMENT_ID == department.ID) ?? new V_HIS_DEPARTMENT_TRAN();
+
+                    HXT_BENH_NHAN_VS benhNhan = new HXT_BENH_NHAN_VS();
+                    benhNhan.DEPARTMENT_CODE = department.DEPARTMENT_CODE;
+                    benhNhan.DEPARTMENT_ID = department.ID;
+                    benhNhan.DEPARTMENT_NAME = department.DEPARTMENT_NAME;
+
+                    V_HIS_DEPARTMENT_TRAN departmentTran = listDepartmentTrans.LastOrDefault(o => o.DEPARTMENT_ID == department.ID) ?? new V_HIS_DEPARTMENT_TRAN();
+
                     if (departmentTran.PREVIOUS_ID.HasValue)
                     {
-                        V_HIS_DEPARTMENT_TRAN v_HIS_DEPARTMENT_TRAN = viewByTreatmentId.FirstOrDefault((V_HIS_DEPARTMENT_TRAN o) => o.ID == departmentTran.PREVIOUS_ID);
-                        hXT_BENH_NHAN_VS.PREVIOUS_DEPARTMENT_CODE = (IsNotNull(v_HIS_DEPARTMENT_TRAN) ? v_HIS_DEPARTMENT_TRAN.DEPARTMENT_CODE : "");
+                        V_HIS_DEPARTMENT_TRAN previousDepartmentTran = listDepartmentTrans.FirstOrDefault(o => o.ID == departmentTran.PREVIOUS_ID);
+                        benhNhan.PREVIOUS_DEPARTMENT_CODE = IsNotNull(previousDepartmentTran) ? previousDepartmentTran.DEPARTMENT_CODE : "";
                     }
-                    long value = departmentTran.DEPARTMENT_IN_TIME ?? hisTreatment.IN_TIME;
-                    long num = 0L;
-                    V_HIS_DEPARTMENT_TRAN nextDepartment = viewByTreatmentId.FirstOrDefault((V_HIS_DEPARTMENT_TRAN o) => o.PREVIOUS_ID == departmentTran.ID);
-                    num = ((!IsNotNull(nextDepartment)) ? (hisTreatment.OUT_TIME ?? Inventec.Common.DateTime.Get.Now().GetValueOrDefault()) : (nextDepartment.DEPARTMENT_IN_TIME ?? hisTreatment.OUT_TIME ?? Inventec.Common.DateTime.Get.Now().GetValueOrDefault()));
-                    hXT_BENH_NHAN_VS.IN_TIME = value;
-                    hXT_BENH_NHAN_VS.OUT_TIME = num;
-                    if (hisTreatment.TDL_TREATMENT_TYPE_ID == 3 || hisTreatment.TDL_TREATMENT_TYPE_ID == 2 || hisTreatment.TDL_TREATMENT_TYPE_ID == 4)
+
+                    long inTime = departmentTran.DEPARTMENT_IN_TIME ?? hisTreatment.IN_TIME;
+                    long outTime = 0;
+
+                    V_HIS_DEPARTMENT_TRAN nextDepartment = listDepartmentTrans.FirstOrDefault(o => o.PREVIOUS_ID == departmentTran.ID);
+                    if (IsNotNull(nextDepartment))
                     {
-                        List<V_HIS_DEPARTMENT_TRAN> list2 = viewByTreatmentId.Where((V_HIS_DEPARTMENT_TRAN o) => o.DEPARTMENT_ID == department.ID && o.DEPARTMENT_IN_TIME.HasValue).ToList();
-                        int num2 = 0;
-                        foreach (V_HIS_DEPARTMENT_TRAN item in list2)
+                        outTime = nextDepartment.DEPARTMENT_IN_TIME ?? (hisTreatment.OUT_TIME ?? (Inventec.Common.DateTime.Get.Now() ?? 0));
+                    }
+                    else
+                    {
+                        outTime = hisTreatment.OUT_TIME ?? (Inventec.Common.DateTime.Get.Now() ?? 0);
+                    }
+
+                    benhNhan.IN_TIME = inTime;
+                    benhNhan.OUT_TIME = outTime;
+
+                    if (hisTreatment.TDL_TREATMENT_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNOITRU ||
+                       hisTreatment.TDL_TREATMENT_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNGOAITRU ||
+                        hisTreatment.TDL_TREATMENT_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTBANNGAY)
+                    {
+                        List<V_HIS_DEPARTMENT_TRAN> departmentTranCountTime = listDepartmentTrans.Where(o => o.DEPARTMENT_ID == department.ID && o.DEPARTMENT_IN_TIME.HasValue).ToList();
+                        int hour = 0;
+                        foreach (var item in departmentTranCountTime)
                         {
-                            long valueOrDefault = item.DEPARTMENT_IN_TIME.GetValueOrDefault();
-                            long num3 = 0L;
-                            V_HIS_DEPARTMENT_TRAN v_HIS_DEPARTMENT_TRAN2 = viewByTreatmentId.FirstOrDefault((V_HIS_DEPARTMENT_TRAN o) => o.PREVIOUS_ID == item.ID);
-                            num3 = ((!IsNotNull(v_HIS_DEPARTMENT_TRAN2)) ? (hisTreatment.OUT_TIME ?? Inventec.Common.DateTime.Get.Now().GetValueOrDefault()) : (v_HIS_DEPARTMENT_TRAN2.DEPARTMENT_IN_TIME ?? hisTreatment.OUT_TIME ?? Inventec.Common.DateTime.Get.Now().GetValueOrDefault()));
-                            num2 += Calculation.DifferenceTime(valueOrDefault, num3, Calculation.UnitDifferenceTime.HOUR);
+                            long timeIn = item.DEPARTMENT_IN_TIME ?? 0;
+                            long timeOut = 0;
+                            V_HIS_DEPARTMENT_TRAN nextCountDepartment = listDepartmentTrans.FirstOrDefault(o => o.PREVIOUS_ID == item.ID);
+                            if (IsNotNull(nextCountDepartment))
+                            {
+                                timeOut = nextCountDepartment.DEPARTMENT_IN_TIME ?? (hisTreatment.OUT_TIME ?? (Inventec.Common.DateTime.Get.Now() ?? 0));
+                            }
+                            else
+                            {
+                                timeOut = hisTreatment.OUT_TIME ?? (Inventec.Common.DateTime.Get.Now() ?? 0);
+                            }
+
+                            hour += Inventec.Common.DateTime.Calculation.DifferenceTime(timeIn, timeOut, Inventec.Common.DateTime.Calculation.UnitDifferenceTime.HOUR);
                         }
-                        if (num2 > 4)
+
+                        if (hour > 4)
                         {
-                            hXT_BENH_NHAN_VS.TREATMENT_DAY_COUNT = Math.Round((decimal)num2 / 24m, 1, MidpointRounding.AwayFromZero);
+                            benhNhan.TREATMENT_DAY_COUNT = Math.Round((decimal)hour / 24, 1, MidpointRounding.AwayFromZero);
                         }
                         else
                         {
-                            hXT_BENH_NHAN_VS.TREATMENT_DAY_COUNT = 0m;
+                            benhNhan.TREATMENT_DAY_COUNT = 0;
                         }
                     }
                     else
                     {
-                        hXT_BENH_NHAN_VS.TREATMENT_DAY_COUNT = hisTreatment.TREATMENT_DAY_COUNT;
+                        benhNhan.TREATMENT_DAY_COUNT = hisTreatment.TREATMENT_DAY_COUNT;
                     }
-                    V_HIS_PATIENT_TYPE_ALTER v_HIS_PATIENT_TYPE_ALTER = viewByTreatmentId2.FirstOrDefault((V_HIS_PATIENT_TYPE_ALTER o) => o.DEPARTMENT_TRAN_ID == departmentTran.ID);
-                    if (!IsNotNull(v_HIS_PATIENT_TYPE_ALTER))
+
+                    V_HIS_PATIENT_TYPE_ALTER patientTypeAlter = patientTypeAlters.FirstOrDefault(o => o.DEPARTMENT_TRAN_ID == departmentTran.ID);
+                    if (!IsNotNull(patientTypeAlter))
                     {
-                        v_HIS_PATIENT_TYPE_ALTER = (from o in viewByTreatmentId2
-                            orderby o.LOG_TIME descending, o.ID descending
-                            select o).FirstOrDefault();
+                        patientTypeAlter = patientTypeAlters.OrderByDescending(o => o.LOG_TIME).ThenByDescending(o => o.ID).FirstOrDefault();
                     }
-                    hXT_BENH_NHAN_VS.ADDRESS = ((!string.IsNullOrWhiteSpace(v_HIS_PATIENT_TYPE_ALTER.ADDRESS)) ? v_HIS_PATIENT_TYPE_ALTER.ADDRESS : hisTreatment.TDL_PATIENT_ADDRESS);
-                    hXT_BENH_NHAN_VS.FREE_CO_PAID_TIME = v_HIS_PATIENT_TYPE_ALTER.FREE_CO_PAID_TIME;
-                    hXT_BENH_NHAN_VS.HEIN_CARD_FROM_TIME = v_HIS_PATIENT_TYPE_ALTER.HEIN_CARD_FROM_TIME;
-                    hXT_BENH_NHAN_VS.HEIN_CARD_NUMBER = v_HIS_PATIENT_TYPE_ALTER.HEIN_CARD_NUMBER;
-                    hXT_BENH_NHAN_VS.HEIN_CARD_TO_TIME = v_HIS_PATIENT_TYPE_ALTER.HEIN_CARD_TO_TIME;
-                    hXT_BENH_NHAN_VS.HEIN_MEDI_ORG_CODE = v_HIS_PATIENT_TYPE_ALTER.HEIN_MEDI_ORG_CODE;
-                    hXT_BENH_NHAN_VS.JOIN_5_YEAR_TIME = v_HIS_PATIENT_TYPE_ALTER.JOIN_5_YEAR_TIME;
-                    hXT_BENH_NHAN_VS.LIVE_AREA_CODE = v_HIS_PATIENT_TYPE_ALTER.LIVE_AREA_CODE;
-                    hXT_BENH_NHAN_VS.RIGHT_ROUTE_CODE = v_HIS_PATIENT_TYPE_ALTER.RIGHT_ROUTE_CODE;
-                    hXT_BENH_NHAN_VS.MALOAIKCB = v_HIS_PATIENT_TYPE_ALTER.TREATMENT_TYPE_ID;
-                    hXT_BENH_NHAN_VS.HEIN_RATIO = new BhytHeinProcessor().GetDefaultHeinRatio(v_HIS_PATIENT_TYPE_ALTER.TREATMENT_TYPE_CODE, v_HIS_PATIENT_TYPE_ALTER.HEIN_CARD_NUMBER, v_HIS_PATIENT_TYPE_ALTER.LEVEL_CODE, v_HIS_PATIENT_TYPE_ALTER.RIGHT_ROUTE_CODE, v_HIS_PATIENT_TYPE_ALTER.FACILITY_CLASS, v_HIS_PATIENT_TYPE_ALTER.FORMER_LEVEL_CODE, v_HIS_PATIENT_TYPE_ALTER.CLASSIFY_POINT.GetValueOrDefault(), 0L);
-                    if (v_HIS_PATIENT_TYPE_ALTER.RIGHT_ROUTE_CODE == "DT")
+
+                    benhNhan.ADDRESS = !String.IsNullOrWhiteSpace(patientTypeAlter.ADDRESS) ? patientTypeAlter.ADDRESS : hisTreatment.TDL_PATIENT_ADDRESS;
+
+                    benhNhan.FREE_CO_PAID_TIME = patientTypeAlter.FREE_CO_PAID_TIME;
+                    benhNhan.HEIN_CARD_FROM_TIME = patientTypeAlter.HEIN_CARD_FROM_TIME;
+                    benhNhan.HEIN_CARD_NUMBER = patientTypeAlter.HEIN_CARD_NUMBER;
+                    benhNhan.HEIN_CARD_TO_TIME = patientTypeAlter.HEIN_CARD_TO_TIME;
+                    benhNhan.HEIN_MEDI_ORG_CODE = patientTypeAlter.HEIN_MEDI_ORG_CODE;
+                    benhNhan.JOIN_5_YEAR_TIME = patientTypeAlter.JOIN_5_YEAR_TIME;
+                    benhNhan.LIVE_AREA_CODE = patientTypeAlter.LIVE_AREA_CODE;
+                    benhNhan.RIGHT_ROUTE_CODE = patientTypeAlter.RIGHT_ROUTE_CODE;
+                    benhNhan.MALOAIKCB = patientTypeAlter.TREATMENT_TYPE_ID;
+                    benhNhan.HEIN_RATIO = new MOS.LibraryHein.Bhyt.BhytHeinProcessor().GetDefaultHeinRatio(patientTypeAlter.TREATMENT_TYPE_CODE, patientTypeAlter.HEIN_CARD_NUMBER, patientTypeAlter.LEVEL_CODE, patientTypeAlter.RIGHT_ROUTE_CODE, patientTypeAlter.FACILITY_CLASS, patientTypeAlter.FORMER_LEVEL_CODE, patientTypeAlter.CLASSIFY_POINT ?? 0);
+
+                    if (patientTypeAlter.RIGHT_ROUTE_CODE == MOS.LibraryHein.Bhyt.HeinRightRoute.HeinRightRouteCode.TRUE)
                     {
-                        string text = ((!string.IsNullOrWhiteSpace(v_HIS_PATIENT_TYPE_ALTER.HEIN_MEDI_ORG_CODE)) ? v_HIS_PATIENT_TYPE_ALTER.HEIN_MEDI_ORG_CODE.Substring(0, 2) : "");
-                        HIS_MEDI_ORG byCode = HisMediOrgCFG.GetByCode(v_HIS_PATIENT_TYPE_ALTER.HEIN_MEDI_ORG_CODE);
-                        if (v_HIS_PATIENT_TYPE_ALTER.RIGHT_ROUTE_TYPE_CODE == "CC")
+                        string province = !String.IsNullOrWhiteSpace(patientTypeAlter.HEIN_MEDI_ORG_CODE) ? patientTypeAlter.HEIN_MEDI_ORG_CODE.Substring(0, 2) : "";
+                        var mediOrg = HisMediOrgCFG.GetByCode(patientTypeAlter.HEIN_MEDI_ORG_CODE);
+
+                        if (patientTypeAlter.RIGHT_ROUTE_TYPE_CODE == MOS.LibraryHein.Bhyt.HeinRightRouteType.HeinRightRouteTypeCode.EMERGENCY)
+                            benhNhan.MA_LYDO_VVIEN = 2;
+                        else if (!String.IsNullOrWhiteSpace(patientTypeAlter.HEIN_MEDI_ORG_CODE) &&
+                            (patientTypeAlter.HEIN_MEDI_ORG_CODE == branch.HEIN_MEDI_ORG_CODE
+                            || (!String.IsNullOrWhiteSpace(branch.ACCEPT_HEIN_MEDI_ORG_CODE) && branch.ACCEPT_HEIN_MEDI_ORG_CODE.Contains(patientTypeAlter.HEIN_MEDI_ORG_CODE))
+                            ))
+                            benhNhan.MA_LYDO_VVIEN = 1;
+                        else if (branch.HEIN_LEVEL_CODE == MOS.LibraryHein.Bhyt.HeinLevel.HeinLevelCode.DISTRICT || branch.HEIN_LEVEL_CODE == MOS.LibraryHein.Bhyt.HeinLevel.HeinLevelCode.COMMUNE
+                            )
                         {
-                            hXT_BENH_NHAN_VS.MA_LYDO_VVIEN = 2L;
-                        }
-                        else if (!string.IsNullOrWhiteSpace(v_HIS_PATIENT_TYPE_ALTER.HEIN_MEDI_ORG_CODE) && (v_HIS_PATIENT_TYPE_ALTER.HEIN_MEDI_ORG_CODE == hIS_BRANCH.HEIN_MEDI_ORG_CODE || (!string.IsNullOrWhiteSpace(hIS_BRANCH.ACCEPT_HEIN_MEDI_ORG_CODE) && hIS_BRANCH.ACCEPT_HEIN_MEDI_ORG_CODE.Contains(v_HIS_PATIENT_TYPE_ALTER.HEIN_MEDI_ORG_CODE))))
-                        {
-                            hXT_BENH_NHAN_VS.MA_LYDO_VVIEN = 1L;
-                        }
-                        else if (hIS_BRANCH.HEIN_LEVEL_CODE == "3" || hIS_BRANCH.HEIN_LEVEL_CODE == "4")
-                        {
-                            hXT_BENH_NHAN_VS.MA_LYDO_VVIEN = 3L;
-                            if (text == hIS_BRANCH.HEIN_PROVINCE_CODE && byCode != null && (byCode.LEVEL_CODE == "3" || byCode.LEVEL_CODE == "4"))
+                            benhNhan.MA_LYDO_VVIEN = 3;
+                            if (province == branch.HEIN_PROVINCE_CODE && mediOrg != null && (mediOrg.LEVEL_CODE == MOS.LibraryHein.Bhyt.HeinLevel.HeinLevelCode.DISTRICT || mediOrg.LEVEL_CODE == MOS.LibraryHein.Bhyt.HeinLevel.HeinLevelCode.COMMUNE))
                             {
-                                hXT_BENH_NHAN_VS.MA_LYDO_VVIEN = 4L;
+                                benhNhan.MA_LYDO_VVIEN = 4;
                             }
                         }
                         else
+                            benhNhan.MA_LYDO_VVIEN = 1;
+                    }
+                    else if (patientTypeAlter.RIGHT_ROUTE_CODE == MOS.LibraryHein.Bhyt.HeinRightRoute.HeinRightRouteCode.FALSE)
+                        benhNhan.MA_LYDO_VVIEN = 3;
+
+                    if (IsNotNullOrEmpty(dhsts))
+                    {
+                        HIS_DHST dhst = dhsts.OrderByDescending(o => o.EXECUTE_TIME ?? 0).ThenByDescending(o => o.ID).FirstOrDefault(o => o.WEIGHT.HasValue);
+                        if (IsNotNull(dhst))
                         {
-                            hXT_BENH_NHAN_VS.MA_LYDO_VVIEN = 1L;
+                            benhNhan.CANNANG = dhst.WEIGHT;
                         }
                     }
-                    else if (v_HIS_PATIENT_TYPE_ALTER.RIGHT_ROUTE_CODE == "TT")
-                    {
-                        hXT_BENH_NHAN_VS.MA_LYDO_VVIEN = 3L;
-                    }
-                    if (IsNotNullOrEmpty(byTreatmentId))
-                    {
-                        HIS_DHST hIS_DHST = (from o in byTreatmentId
-                            orderby o.EXECUTE_TIME.GetValueOrDefault() descending, o.ID descending
-                            select o).FirstOrDefault((HIS_DHST o) => o.WEIGHT.HasValue);
-                        if (IsNotNull(hIS_DHST))
-                        {
-                            hXT_BENH_NHAN_VS.CANNANG = hIS_DHST.WEIGHT;
-                        }
-                    }
-                    hXT_BENH_NHAN_VS.EXECUTE_TIME = hisTreatment.FEE_LOCK_TIME;
-                    hXT_BENH_NHAN_VS.ICD_CODE = hisTreatment.ICD_CODE;
-                    hXT_BENH_NHAN_VS.ICD_NAME = hisTreatment.ICD_NAME;
-                    hXT_BENH_NHAN_VS.ICD_SUB_CODE = hisTreatment.ICD_SUB_CODE;
-                    hXT_BENH_NHAN_VS.IN_CODE = hisTreatment.IN_CODE;
-                    hXT_BENH_NHAN_VS.DOB = hisTreatment.TDL_PATIENT_DOB;
-                    hXT_BENH_NHAN_VS.GENDER_ID = hisTreatment.TDL_PATIENT_GENDER_ID;
-                    hXT_BENH_NHAN_VS.GENDER_NAME = hisTreatment.TDL_PATIENT_GENDER_NAME;
-                    hXT_BENH_NHAN_VS.PATIENT_CODE = hisTreatment.TDL_PATIENT_CODE;
-                    hXT_BENH_NHAN_VS.PATIENT_NAME = hisTreatment.TDL_PATIENT_NAME;
-                    hXT_BENH_NHAN_VS.TRANSFER_IN_MEDI_ORG_CODE = hisTreatment.TRANSFER_IN_MEDI_ORG_CODE;
-                    hXT_BENH_NHAN_VS.TREATMENT_CODE = hisTreatment.TREATMENT_CODE;
-                    if (hisTreatment.TREATMENT_END_TYPE_ID == 2)
-                    {
-                        hXT_BENH_NHAN_VS.TINHTRANGRAVIEN = "2";
-                    }
-                    else if (hisTreatment.TREATMENT_END_TYPE_ID == 7)
-                    {
-                        hXT_BENH_NHAN_VS.TINHTRANGRAVIEN = "3";
-                    }
-                    else if (hisTreatment.TREATMENT_END_TYPE_ID == 8)
-                    {
-                        hXT_BENH_NHAN_VS.TINHTRANGRAVIEN = "4";
-                    }
+
+                    benhNhan.EXECUTE_TIME = hisTreatment.FEE_LOCK_TIME;
+
+                    benhNhan.ICD_CODE = hisTreatment.ICD_CODE;
+                    benhNhan.ICD_NAME = hisTreatment.ICD_NAME;
+                    benhNhan.ICD_SUB_CODE = hisTreatment.ICD_SUB_CODE;
+
+                    benhNhan.IN_CODE = hisTreatment.IN_CODE;
+                    benhNhan.DOB = hisTreatment.TDL_PATIENT_DOB;
+                    benhNhan.GENDER_ID = hisTreatment.TDL_PATIENT_GENDER_ID;
+                    benhNhan.GENDER_NAME = hisTreatment.TDL_PATIENT_GENDER_NAME;
+                    benhNhan.PATIENT_CODE = hisTreatment.TDL_PATIENT_CODE;
+                    benhNhan.PATIENT_NAME = hisTreatment.TDL_PATIENT_NAME;
+                    benhNhan.TRANSFER_IN_MEDI_ORG_CODE = hisTreatment.TRANSFER_IN_MEDI_ORG_CODE;
+                    benhNhan.TREATMENT_CODE = hisTreatment.TREATMENT_CODE;
+
+                    if (hisTreatment.TREATMENT_END_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE.ID__CHUYEN)
+                        benhNhan.TINHTRANGRAVIEN = "2";
+                    else if (hisTreatment.TREATMENT_END_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE.ID__TRON)
+                        benhNhan.TINHTRANGRAVIEN = "3";
+                    else if (hisTreatment.TREATMENT_END_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE.ID__XINRAVIEN)
+                        benhNhan.TINHTRANGRAVIEN = "4";
                     else if (hisTreatment.TREATMENT_END_TYPE_ID.HasValue)
+                        benhNhan.TINHTRANGRAVIEN = "1";
+
+                    if (hisTreatment.ACCIDENT_HURT_TYPE_ID.HasValue && !String.IsNullOrEmpty(hisTreatment.ACCIDENT_HURT_TYPE_BHYT_CODE))
                     {
-                        hXT_BENH_NHAN_VS.TINHTRANGRAVIEN = "1";
-                    }
-                    if (hisTreatment.ACCIDENT_HURT_TYPE_ID.HasValue && !string.IsNullOrEmpty(hisTreatment.ACCIDENT_HURT_TYPE_BHYT_CODE))
-                    {
-                        hXT_BENH_NHAN_VS.ACCIDENT_HURT_TYPE_CODE = hisTreatment.ACCIDENT_HURT_TYPE_BHYT_CODE;
+                        benhNhan.ACCIDENT_HURT_TYPE_CODE = hisTreatment.ACCIDENT_HURT_TYPE_BHYT_CODE;
                     }
                     else
                     {
-                        hXT_BENH_NHAN_VS.ACCIDENT_HURT_TYPE_CODE = "0";
+                        benhNhan.ACCIDENT_HURT_TYPE_CODE = "0";
                     }
-                    HIS_TREATMENT_END_TYPE hIS_TREATMENT_END_TYPE = HisTreatmentEndTypeCFG.DATA.FirstOrDefault((HIS_TREATMENT_END_TYPE o) => o.ID == hisTreatment.TREATMENT_END_TYPE_ID);
-                    if (IsNotNull(hIS_TREATMENT_END_TYPE))
+
+                    HIS_TREATMENT_END_TYPE endType = HisTreatmentEndTypeCFG.DATA.FirstOrDefault(o => o.ID == hisTreatment.TREATMENT_END_TYPE_ID);
+                    if (IsNotNull(endType))
                     {
-                        hXT_BENH_NHAN_VS.TREATMENT_END_TYPE_CODE = hIS_TREATMENT_END_TYPE.TREATMENT_END_TYPE_CODE;
-                        hXT_BENH_NHAN_VS.TREATMENT_END_TYPE_NAME = hIS_TREATMENT_END_TYPE.TREATMENT_END_TYPE_NAME;
+                        benhNhan.TREATMENT_END_TYPE_CODE = endType.TREATMENT_END_TYPE_CODE;
+                        benhNhan.TREATMENT_END_TYPE_NAME = endType.TREATMENT_END_TYPE_NAME;
                     }
+
                     if (IsNotNull(nextDepartment))
                     {
-                        if (!IsNotNull(hIS_TREATMENT_END_TYPE) && !viewByTreatmentId2.Exists((V_HIS_PATIENT_TYPE_ALTER o) => o.DEPARTMENT_TRAN_ID == nextDepartment.ID))
+                        if (!IsNotNull(endType) && !patientTypeAlters.Exists(o => o.DEPARTMENT_TRAN_ID == nextDepartment.ID))
                         {
-                            hXT_BENH_NHAN_VS.TREATMENT_END_TYPE_CODE = "VV";
-                            hXT_BENH_NHAN_VS.TREATMENT_END_TYPE_NAME = "Vào viện";
+                            benhNhan.TREATMENT_END_TYPE_CODE = "VV";
+                            benhNhan.TREATMENT_END_TYPE_NAME = "Vào viện";
                         }
                         else
                         {
-                            hXT_BENH_NHAN_VS.TREATMENT_END_TYPE_CODE = "CK";
-                            hXT_BENH_NHAN_VS.TREATMENT_END_TYPE_NAME = "Chuyển khoa";
+                            benhNhan.TREATMENT_END_TYPE_CODE = "CK";
+                            benhNhan.TREATMENT_END_TYPE_NAME = "Chuyển khoa";
                         }
                     }
-                    List<HXT_DICH_VU_VS> source = (List<HXT_DICH_VU_VS>)(hXT_BENH_NHAN_VS.HXT_DICH_VU_VS = dichvu.Value.ToList());
-                    hXT_BENH_NHAN_VS.TOTAL_HEIN_PRICE = source.Sum((HXT_DICH_VU_VS s) => s.TOTAL_HEIN_PRICE.GetValueOrDefault());
-                    hXT_BENH_NHAN_VS.TOTAL_OTHER_SOURCE_PRICE = source.Sum((HXT_DICH_VU_VS s) => s.TOTAL_OTHER_SOURCE_PRICE.GetValueOrDefault());
-                    hXT_BENH_NHAN_VS.TOTAL_PATIENT_PRICE = source.Sum((HXT_DICH_VU_VS s) => s.TOTAL_PATIENT_PRICE.GetValueOrDefault());
-                    hXT_BENH_NHAN_VS.TOTAL_PATIENT_PRICE_BHYT = source.Sum((HXT_DICH_VU_VS s) => s.TOTAL_PATIENT_PRICE_BHYT.GetValueOrDefault());
-                    hXT_BENH_NHAN_VS.TOTAL_PRICE = source.Sum((HXT_DICH_VU_VS s) => s.TOTAL_PRICE.GetValueOrDefault());
-                    hXT_BENH_NHAN_VS.BRANCH_MEDI_ORG_CODE = ((hIS_BRANCH != null) ? hIS_BRANCH.HEIN_MEDI_ORG_CODE : "");
-                    hXT_BENH_NHAN_VS.END_DEPARTMENT_CODE = hisTreatment.END_BHYT_CODE;
-                    if (hisTreatment.TREATMENT_RESULT_ID == 1)
-                    {
-                        hXT_BENH_NHAN_VS.KET_QUA_DTRI = "1";
-                    }
-                    else if (hisTreatment.TREATMENT_RESULT_ID == 2)
-                    {
-                        hXT_BENH_NHAN_VS.KET_QUA_DTRI = "2";
-                    }
-                    else if (hisTreatment.TREATMENT_RESULT_ID == 3)
-                    {
-                        hXT_BENH_NHAN_VS.KET_QUA_DTRI = "3";
-                    }
-                    else if (hisTreatment.TREATMENT_RESULT_ID == 4)
-                    {
-                        hXT_BENH_NHAN_VS.KET_QUA_DTRI = "4";
-                    }
-                    else if (hisTreatment.TREATMENT_RESULT_ID == 5)
-                    {
-                        hXT_BENH_NHAN_VS.KET_QUA_DTRI = "5";
-                    }
-                    listBenhNhan.Add(hXT_BENH_NHAN_VS);
+
+                    List<HXT_DICH_VU_VS> listDichVu = dichvu.Value.ToList();
+
+                    benhNhan.HXT_DICH_VU_VS = listDichVu;
+
+                    benhNhan.TOTAL_HEIN_PRICE = listDichVu.Sum(s => s.TOTAL_HEIN_PRICE ?? 0);
+                    benhNhan.TOTAL_OTHER_SOURCE_PRICE = listDichVu.Sum(s => s.TOTAL_OTHER_SOURCE_PRICE ?? 0);
+                    benhNhan.TOTAL_PATIENT_PRICE = listDichVu.Sum(s => s.TOTAL_PATIENT_PRICE ?? 0);
+                    benhNhan.TOTAL_PATIENT_PRICE_BHYT = listDichVu.Sum(s => s.TOTAL_PATIENT_PRICE_BHYT ?? 0);
+                    benhNhan.TOTAL_PRICE = listDichVu.Sum(s => s.TOTAL_PRICE ?? 0);
+
+                    benhNhan.BRANCH_MEDI_ORG_CODE = branch != null ? branch.HEIN_MEDI_ORG_CODE : "";
+                    benhNhan.END_DEPARTMENT_CODE = hisTreatment.END_BHYT_CODE;
+
+                    if (hisTreatment.TREATMENT_RESULT_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_RESULT.ID__KHOI)
+                        benhNhan.KET_QUA_DTRI = TreatmentResultBhytCFG.Khoi;
+                    else if (hisTreatment.TREATMENT_RESULT_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_RESULT.ID__DO)
+                        benhNhan.KET_QUA_DTRI = TreatmentResultBhytCFG.Do;
+                    else if (hisTreatment.TREATMENT_RESULT_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_RESULT.ID__KTD)
+                        benhNhan.KET_QUA_DTRI = TreatmentResultBhytCFG.KhongThayDoi;
+                    else if (hisTreatment.TREATMENT_RESULT_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_RESULT.ID__NANG)
+                        benhNhan.KET_QUA_DTRI = TreatmentResultBhytCFG.NangHon;
+                    else if (hisTreatment.TREATMENT_RESULT_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_RESULT.ID__CHET)
+                        benhNhan.KET_QUA_DTRI = TreatmentResultBhytCFG.TuVong;
+
+                    listBenhNhan.Add(benhNhan);
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
 

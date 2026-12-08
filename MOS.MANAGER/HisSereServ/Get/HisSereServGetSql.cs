@@ -120,8 +120,13 @@ namespace MOS.MANAGER.HisSereServ
                         + " AND JSON_PATIENT_TYPE_ALTER LIKE '%\"TREATMENT_TYPE_ID\":{0}%' AND %IN_CLAUSE% ";
                     query = string.Format(query,
                         IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM);
-                    query = DAOWorker.SqlDAO.AddInClause(filter.ROOM_IDs, query, "TDL_EXECUTE_ROOM_ID");
-                    return DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(query, filter.INTRUCTION_DATE, HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT, IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH);
+                    //DAO bind theo vi tri: 3 gia tri :param1..3 truoc, IN-list (o cuoi cau) sau
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    SqlBind.AddP(ps, filter.INTRUCTION_DATE);
+                    SqlBind.AddP(ps, HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT);
+                    SqlBind.AddP(ps, IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH);
+                    query = query.Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "TDL_EXECUTE_ROOM_ID", filter.ROOM_IDs));
+                    return DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(query, ps);
                 }
                 return null;
             }
@@ -139,25 +144,33 @@ namespace MOS.MANAGER.HisSereServ
             {
                 if (filter != null)
                 {
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    StringBuilder stringBuilder = new StringBuilder("SELECT SS.* FROM HIS_SERE_SERV SS JOIN HIS_SERVICE_REQ SR ON SS.SERVICE_REQ_ID = SR.ID WHERE SR.TDL_PATIENT_ID = :" + SqlBind.AddP(dictionary, filter.PATIENT_ID) + " AND SS.IS_DELETE = 0 AND SS.SERVICE_REQ_ID IS NOT NULL AND SS.IS_NO_EXECUTE IS NULL AND SS.IS_EXPEND IS NULL AND SR.SERVICE_REQ_STT_ID = :" + SqlBind.AddP(dictionary, 3L) + " AND SR.SERVICE_REQ_TYPE_ID IN (:" + SqlBind.AddP(dictionary, 10L) + ", :" + SqlBind.AddP(dictionary, 4L) + ") ");
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+
+                    StringBuilder query = new StringBuilder("SELECT SS.* FROM HIS_SERE_SERV SS JOIN HIS_SERVICE_REQ SR ON SS.SERVICE_REQ_ID = SR.ID WHERE SR.TDL_PATIENT_ID = :" + SqlBind.AddP(sqlParams, filter.PATIENT_ID)
+                        + " AND SS.IS_DELETE = 0 AND SS.SERVICE_REQ_ID IS NOT NULL AND SS.IS_NO_EXECUTE IS NULL AND SS.IS_EXPEND IS NULL AND SR.SERVICE_REQ_STT_ID = :" + SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT)
+                        + " AND SR.SERVICE_REQ_TYPE_ID IN (:" + SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__PT)
+                        + ", :" + SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__TT) + ") ");
+
                     if (filter.INTRUCTION_TIME.HasValue)
                     {
-                        stringBuilder.Append(" AND SR.INTRUCTION_TIME <= :" + SqlBind.AddP(dictionary, filter.INTRUCTION_TIME.Value) + " ");
+                        query.Append(" AND SR.INTRUCTION_TIME <= :" + SqlBind.AddP(sqlParams, filter.INTRUCTION_TIME.Value) + " ");
                     }
                     if (filter.SERVICE_ID.HasValue)
                     {
-                        stringBuilder.Append(" AND SS.SERVICE_ID = :" + SqlBind.AddP(dictionary, filter.SERVICE_ID.Value) + " ");
+                        query.Append(" AND SS.SERVICE_ID = :" + SqlBind.AddP(sqlParams, filter.SERVICE_ID.Value) + " ");
                     }
-                    stringBuilder.Append(" ORDER BY SR.INTRUCTION_TIME DESC FETCH FIRST :" + SqlBind.AddP(dictionary, filter.COUNT) + " ROWS ONLY");
-                    return DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(stringBuilder.ToString(), dictionary);
+
+                    // add order by
+                    query.Append(" ORDER BY SR.INTRUCTION_TIME DESC FETCH FIRST :" + SqlBind.AddP(sqlParams, filter.COUNT) + " ROWS ONLY");
+
+                    return DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(query.ToString(), sqlParams);
                 }
                 return null;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
                 return null;
             }
         }

@@ -14,7 +14,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisSereServ.Truncate
 {
@@ -40,80 +39,135 @@ namespace MOS.MANAGER.HisSereServ.Truncate
             bool result = false;
             try
             {
-                bool flag = true;
+                bool valid = true;
                 HIS_SERE_SERV raw = null;
-                HIS_SERVICE_REQ data = null;
-                HIS_TREATMENT data2 = null;
-                HisSereServExamTruncateCheck hisSereServExamTruncateCheck = new HisSereServExamTruncateCheck(base.param);
-                HisSereServCheck hisSereServCheck = new HisSereServCheck(base.param);
-                HisServiceReqCheck hisServiceReqCheck = new HisServiceReqCheck(base.param);
-                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
-                if (flag && hisSereServCheck.VerifyId(sereServId, ref raw) && hisSereServCheck.IsUnLock(raw) && hisServiceReqCheck.VerifyId(raw.SERVICE_REQ_ID.GetValueOrDefault(), ref data) && hisServiceReqCheck.IsUnLock(data) && hisServiceReqCheck.IsNotFinished(data) && hisSereServExamTruncateCheck.IsExam(raw) && hisSereServExamTruncateCheck.IsCreatorOrAdmin(raw) && hisServiceReqCheck.IsAllowNotChoiceService(data) && hisTreatmentCheck.IsUnLock(data.TREATMENT_ID, ref data2) && hisTreatmentCheck.IsUnTemporaryLock(data2) && hisTreatmentCheck.IsUnpause(data2) && hisTreatmentCheck.IsUnLockHein(data2) && hisSereServCheck.HasNoInvoice(raw) && hisSereServCheck.HasNoBill(raw) && hisSereServCheck.HasNoHeinApproval(raw) && hisSereServCheck.HasNoDeposit(raw.ID, checkRepay: false) && hisSereServCheck.HasNoDebt(new List<long> { raw.ID }))
+                HIS_SERVICE_REQ req = null;
+                HIS_TREATMENT treat = null;
+                HisSereServExamTruncateCheck checker = new HisSereServExamTruncateCheck(param);
+                HisSereServCheck commonChecker = new HisSereServCheck(param);
+                HisServiceReqCheck reqChecker = new HisServiceReqCheck(param);
+                HisTreatmentCheck treatChecker = new HisTreatmentCheck(param);
+
+                valid = valid && commonChecker.VerifyId(sereServId, ref raw);
+                valid = valid && commonChecker.IsUnLock(raw);
+                valid = valid && reqChecker.VerifyId(raw.SERVICE_REQ_ID ?? 0, ref req);
+                valid = valid && reqChecker.IsUnLock(req);
+                valid = valid && reqChecker.IsNotFinished(req);
+                valid = valid && checker.IsExam(raw);
+                valid = valid && checker.IsCreatorOrAdmin(raw);
+                valid = valid && reqChecker.IsAllowNotChoiceService(req);
+                valid = valid && treatChecker.IsUnLock(req.TREATMENT_ID, ref treat);
+                valid = valid && treatChecker.IsUnTemporaryLock(treat);
+                valid = valid && treatChecker.IsUnpause(treat);
+                valid = valid && treatChecker.IsUnLockHein(treat);
+                valid = valid && commonChecker.HasNoInvoice(raw);//Chi cho phep xoa doi voi cac sere_serv chua co invoice
+                valid = valid && commonChecker.HasNoBill(raw);//Chi cho phep xoa doi voi cac sere_serv chua co invoice
+                valid = valid && commonChecker.HasNoHeinApproval(raw); //da duyet ho so Bao hiem thi ko cho phep sua
+                valid = valid && commonChecker.HasNoDeposit(raw.ID, false);
+                valid = valid && commonChecker.HasNoDebt(new List<long>() { raw.ID });
+                if (valid)
                 {
-                    List<HIS_SERE_SERV> byTreatmentId = new HisSereServGet().GetByTreatmentId(data2.ID);
+                    List<HIS_SERE_SERV> allSereServs = new HisSereServGet().GetByTreatmentId(treat.ID);
                     Mapper.CreateMap<HIS_SERE_SERV, HIS_SERE_SERV>();
-                    List<HIS_SERE_SERV> beforeChanges = Mapper.Map<List<HIS_SERE_SERV>>(byTreatmentId);
-                    HIS_SERE_SERV delete = byTreatmentId.FirstOrDefault((HIS_SERE_SERV o) => o.ID == raw.ID);
+                    List<HIS_SERE_SERV> listBeforeUpdate = Mapper.Map<List<HIS_SERE_SERV>>(allSereServs);
+                    HIS_SERE_SERV delete = allSereServs.FirstOrDefault(o => o.ID == raw.ID);
+                    //set lai cac truong nay ve null tranh truong hop nguoi dung thuc hien xoa phieu nhap (xoa medicine/material/blood)
+                    //==> se ko xoa duoc vi bi FK (do sere_serv ko xoa tren DB ma chi update is_delete = 1)
                     delete.MEDICINE_ID = null;
                     delete.MATERIAL_ID = null;
                     delete.BLOOD_ID = null;
                     delete.EXP_MEST_MATERIAL_ID = null;
                     delete.EXP_MEST_MEDICINE_ID = null;
-                    delete.IS_DELETE = 1;
+                    delete.IS_DELETE = Constant.IS_TRUE;
                     delete.SERVICE_REQ_ID = null;
-                    List<HIS_SERE_SERV> list = byTreatmentId.Where((HIS_SERE_SERV o) => o.PARENT_ID.HasValue && o.PARENT_ID.Value == delete.ID).ToList();
-                    if (IsNotNullOrEmpty(list))
+
+                    //Bo dinh kem cac dich vu dinh kem
+                    List<HIS_SERE_SERV> children = allSereServs
+                        .Where(o => o.PARENT_ID.HasValue && o.PARENT_ID.Value == delete.ID)
+                        .ToList();
+
+                    if (IsNotNullOrEmpty(children))
                     {
-                        list.ForEach(delegate(HIS_SERE_SERV o)
-                        {
-                            o.PARENT_ID = null;
-                        });
+                        children.ForEach(o => o.PARENT_ID = null);
                     }
-                    List<long> materialIds = byTreatmentId?.Where((HIS_SERE_SERV o) => o.MATERIAL_ID.HasValue && HisMaterialTypeCFG.IsStentByServiceId(o.SERVICE_ID)).Select((HIS_SERE_SERV o) => o.MATERIAL_ID.Value).ToList();
-                    HisSereServSetPrice hisSereServSetPrice = new HisSereServSetPrice(base.param, data2, null, materialIds);
-                    foreach (HIS_SERE_SERV item5 in byTreatmentId)
+
+                    //- Trong truong hop danh sach xoa co stent thi thuc hien gan lai gia cho cac stent con lai
+                    // (Do theo BHYT co quy dinh ve cach tinh gia cua stent thu 2)
+                    //- Trong truong hop danh sach xoa co cong kham thi thuc hien tinh lai gia cho cac dv kham con lai
+                    // (do chinh sach gia co quy dinh ve cach tinh gia cong kham theo luot chi dinh)
+
+                    List<long> materialIds = allSereServs != null ? allSereServs
+                        .Where(o => o.MATERIAL_ID.HasValue && HisMaterialTypeCFG.IsStentByServiceId(o.SERVICE_ID)).Select(o => o.MATERIAL_ID.Value).ToList() : null;
+
+                    HisSereServSetPrice priceAdder = new HisSereServSetPrice(param, treat, null, materialIds);
+
+                    foreach (HIS_SERE_SERV s in allSereServs)
                     {
-                        if (item5.ID != delete.ID && (HisMaterialTypeCFG.IsStentByServiceId(item5.SERVICE_ID) || item5.TDL_SERVICE_TYPE_ID == 1))
+                        if (s.ID != delete.ID &&
+                            (HisMaterialTypeCFG.IsStentByServiceId(s.SERVICE_ID) || s.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH))
                         {
-                            hisSereServSetPrice.AddPrice(item5, byTreatmentId, item5.TDL_INTRUCTION_TIME, item5.TDL_EXECUTE_BRANCH_ID, item5.TDL_REQUEST_ROOM_ID, item5.TDL_REQUEST_DEPARTMENT_ID, item5.TDL_EXECUTE_ROOM_ID);
+                            priceAdder.AddPrice(s, allSereServs, s.TDL_INTRUCTION_TIME, s.TDL_EXECUTE_BRANCH_ID, s.TDL_REQUEST_ROOM_ID, s.TDL_REQUEST_DEPARTMENT_ID, s.TDL_EXECUTE_ROOM_ID);
                         }
                     }
-                    hisSereServUpdateHein = new HisSereServUpdateHein(base.param, data2, verifyTreatment: false);
-                    if (!hisSereServUpdateHein.Update(byTreatmentId))
+
+                    //Cap nhat ti le BHYT cho sere_serv
+                    this.hisSereServUpdateHein = new HisSereServUpdateHein(param, treat, false);
+
+                    if (this.hisSereServUpdateHein.Update(allSereServs))
+                    {
+                        List<HIS_SERE_SERV> changes = null;
+                        List<HIS_SERE_SERV> oldOfChanges = null;
+
+                        HisSereServUtil.GetChangeRecord(listBeforeUpdate, allSereServs, ref changes, ref oldOfChanges);
+
+                        if (IsNotNullOrEmpty(changes))
+                        {
+                            //Neu co ban ghi thay doi gia tri thi thuc hien cap nhat
+                            if (!this.hisSereServUpdateSql.Run(changes, oldOfChanges))
+                            {
+                                throw new Exception("Update HIS_SERE_SERV that bai");
+                            }
+                        }
+                    }
+                    else
                     {
                         throw new Exception("hisSereServUpdateHein. Ket thuc nghiep vu.");
                     }
-                    List<HIS_SERE_SERV> changeList = null;
-                    List<HIS_SERE_SERV> oldOfchangeList = null;
-                    HisSereServUtil.GetChangeRecord(beforeChanges, byTreatmentId, ref changeList, ref oldOfchangeList);
-                    if (IsNotNullOrEmpty(changeList) && !hisSereServUpdateSql.Run(changeList, oldOfchangeList))
-                    {
-                        throw new Exception("Update HIS_SERE_SERV that bai");
-                    }
-                    List<string> list2 = new List<string>();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    string item = "UPDATE HIS_SERE_SERV_PTTT SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE SERE_SERV_ID = :" + SqlBind.AddP(dictionary, delete.ID);
-                    string item2 = "UPDATE HIS_SERE_SERV_FILE SET IS_DELETE = 1 WHERE SERE_SERV_ID = :" + SqlBind.AddP(dictionary, delete.ID) + " ";
-                    string item3 = "UPDATE HIS_SERE_SERV_EXT SET IS_DELETE = 1, BED_LOG_ID = NULL, TDL_SERVICE_REQ_ID = NULL, TDL_TREATMENT_ID = NULL WHERE SERE_SERV_ID = :" + SqlBind.AddP(dictionary, delete.ID) + " ";
-                    string item4 = "UPDATE HIS_SERVICE_REQ SET TDL_SERVICE_IDS = NULL WHERE ID = :" + SqlBind.AddP(dictionary, data.ID);
-                    list2.Add(item);
-                    list2.Add(item2);
-                    list2.Add(item3);
-                    list2.Add(item4);
-                    if (!DAOWorker.SqlDAO.Execute(list2, dictionary))
+
+                    List<string> sqls = new List<string>();
+
+
+                    //pttt co the co voi cac loai dv nen ko check loai
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    string sqlSereServPttt = "UPDATE HIS_SERE_SERV_PTTT SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE SERE_SERV_ID = :" + SqlBind.AddP(sqlParams, delete.ID);
+                    string sqlSereServFile = "UPDATE HIS_SERE_SERV_FILE SET IS_DELETE = 1 WHERE SERE_SERV_ID = :" + SqlBind.AddP(sqlParams, delete.ID) + " ";
+                    string sqlSereServExt = "UPDATE HIS_SERE_SERV_EXT SET IS_DELETE = 1, BED_LOG_ID = NULL, TDL_SERVICE_REQ_ID = NULL, TDL_TREATMENT_ID = NULL WHERE SERE_SERV_ID = :" + SqlBind.AddP(sqlParams, delete.ID) + " ";
+                    string sqlserviceReq = "UPDATE HIS_SERVICE_REQ SET TDL_SERVICE_IDS = NULL WHERE ID = :" + SqlBind.AddP(sqlParams, req.ID);
+
+                    sqls.Add(sqlSereServPttt);
+                    sqls.Add(sqlSereServFile);
+                    sqls.Add(sqlSereServExt);
+                    sqls.Add(sqlserviceReq);
+
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Update is_delete = 1 voi HIS_SERE_SERV_PTTT, HIS_SERE_SERV_FILE, HIS_SERE_SERV_EXT that bai.");
                     }
-                    new EventLogGenerator(EventLog.Enum.HisSereServ_XoaDichVuKham, $"{raw.TDL_SERVICE_CODE} - {raw.TDL_SERVICE_NAME}").TreatmentCode(data.TDL_TREATMENT_CODE).ServiceReqCode(data.SERVICE_REQ_CODE).Run();
+
+                    new EventLogGenerator(EventLog.Enum.HisSereServ_XoaDichVuKham, string.Format("{0} - {1}", raw.TDL_SERVICE_CODE, raw.TDL_SERVICE_NAME))
+                            .TreatmentCode(req.TDL_TREATMENT_CODE)
+                            .ServiceReqCode(req.SERVICE_REQ_CODE)
+                            .Run();
+
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 result = false;
-                Rollback();
-                base.param.HasException = true;
+                this.Rollback();
+                param.HasException = true;
             }
             return result;
         }

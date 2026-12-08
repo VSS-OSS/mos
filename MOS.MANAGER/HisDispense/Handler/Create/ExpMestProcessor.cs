@@ -161,7 +161,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Create
                     List<long> beanIds = useBeandIdDic[expMestMedicine];
                     //cap nhat danh sach cac bean da dung
                     //IN-list ID noi bo giu inline qua AddInClause
-                    string query = DAOWorker.SqlDAO.AddInClause(beanIds, "UPDATE HIS_MEDICINE_BEAN SET SESSION_KEY = NULL, SESSION_TIME = NULL, IS_ACTIVE = 0, EXP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, expMestMedicine.ID) + " WHERE %IN_CLAUSE% ", "ID");
+                    string query = "UPDATE HIS_MEDICINE_BEAN SET SESSION_KEY = NULL, SESSION_TIME = NULL, IS_ACTIVE = 0, EXP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, expMestMedicine.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", beanIds);
                     sqls.Add(query);
                 }
             }
@@ -242,7 +242,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Create
                     List<long> beanIds = useBeandIdDic[expMestMaterial];
                     //cap nhat danh sach cac bean da dung
                     //IN-list ID noi bo giu inline qua AddInClause
-                    string query = DAOWorker.SqlDAO.AddInClause(beanIds, "UPDATE HIS_MATERIAL_BEAN SET SESSION_KEY = NULL, SESSION_TIME = NULL, IS_ACTIVE = 0, EXP_MEST_MATERIAL_ID = :" + SqlBind.AddP(sqlParams, expMestMaterial.ID) + " WHERE %IN_CLAUSE% ", "ID");
+                    string query = "UPDATE HIS_MATERIAL_BEAN SET SESSION_KEY = NULL, SESSION_TIME = NULL, IS_ACTIVE = 0, EXP_MEST_MATERIAL_ID = :" + SqlBind.AddP(sqlParams, expMestMaterial.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", beanIds);
                     sqls.Add(query);
                 }
             }

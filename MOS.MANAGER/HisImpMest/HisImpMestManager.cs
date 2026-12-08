@@ -17,6 +17,7 @@ using MOS.MANAGER.HisImpMest.Reusable;
 using MOS.MANAGER.HisImpMest.UnImport;
 using MOS.MANAGER.HisImpMest.UpdateStatus;
 using MOS.MANAGER.HisImpMest.UpdateDetail;
+using MOS.MANAGER.HisImpMest.UpdateType;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
@@ -188,6 +189,36 @@ namespace MOS.MANAGER.HisImpMest
             return result;
         }
 
+        /// <summary>
+        /// CancelImportWithReason: huy thuc nhap kem ly do (60759)
+        /// </summary>
+        [Logger]
+        public ApiResultObject<HIS_IMP_MEST> CancelImportWithReason(HisImpMestCancelImportSDO data)
+        {
+            ApiResultObject<HIS_IMP_MEST> result = new ApiResultObject<HIS_IMP_MEST>(null);
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                valid = valid && IsGreaterThanZero(data.ImpMestId);
+                HIS_IMP_MEST resultData = null;
+                if (valid)
+                {
+                    HIS_IMP_MEST imp = new HIS_IMP_MEST();
+                    imp.ID = data.ImpMestId;
+                    new HisImpMestCancelImport(param).Cancel(imp, data.CancelReason, ref resultData);
+                }
+                result = this.PackSingleResult(resultData);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
         [Logger]
         public ApiResultObject<List<V_HIS_IMP_MEST>> GetViewByDetail(HisImpMestViewDetailFilter filter)
         {
@@ -228,6 +259,30 @@ namespace MOS.MANAGER.HisImpMest
                 if (valid)
                 {
                     new HisImpMestUpdateDetail(param).Run(data, ref resultData);
+                }
+                result = this.PackSingleResult(resultData);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
+        [Logger]
+        public ApiResultObject<HisImpMestResultSDO> UpdateType(HisImpMestUpdateTypeSDO data)
+        {
+            ApiResultObject<HisImpMestResultSDO> result = new ApiResultObject<HisImpMestResultSDO>(null);
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                HisImpMestResultSDO resultData = null;
+                if (valid)
+                {
+                    new HisImpMestUpdateType(param).Run(data, ref resultData);
                 }
                 result = this.PackSingleResult(resultData);
             }

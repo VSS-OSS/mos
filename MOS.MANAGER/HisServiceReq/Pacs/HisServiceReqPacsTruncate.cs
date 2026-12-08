@@ -9,7 +9,6 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisServiceReq.Pacs
 {
@@ -29,76 +28,75 @@ namespace MOS.MANAGER.HisServiceReq.Pacs
 
         internal bool Truncate(HIS_TREATMENT treatment, HIS_SERVICE_REQ data, List<HIS_SERE_SERV> sereServs)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
-                if (data.IS_SENT_EXT.HasValue && (HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(data.SERVICE_REQ_TYPE_ID) || data.ALLOW_SEND_PACS == 1))
+                if (data.IS_SENT_EXT.HasValue && (HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(data.SERVICE_REQ_TYPE_ID) || data.ALLOW_SEND_PACS == Constant.IS_TRUE))
                 {
                     CommonParam pacsParam = new CommonParam();
                     IPacsProcessor processor = PacsFactory.GetProcessor(pacsParam);
-                    PacsOrderData pacsOrderData = new PacsOrderData();
-                    pacsOrderData.ServiceReq = data;
-                    pacsOrderData.Treatment = treatment;
-                    pacsOrderData.Deletes = sereServs.Where((HIS_SERE_SERV o) => o.IS_SENT_EXT == 1).ToList();
+                    PacsOrderData order = new PacsOrderData();
+                    order.ServiceReq = data;
+                    order.Treatment = treatment;
+                    order.Deletes = sereServs.Where(o => o.IS_SENT_EXT == Constant.IS_TRUE).ToList();
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    flag = processor?.SendOrder(pacsOrderData, ref sqls, ref sqlParams) ?? false;
-                    if (!flag)
+                    result = processor != null ? processor.SendOrder(order, ref sqls, ref sqlParams) : false;
+                    if (!result)
                     {
-                        ReportPacsError(processor, pacsParam, data);
+                        this.ReportPacsError(processor, pacsParam, data);
                     }
                 }
                 else
                 {
-                    flag = true;
+                    result = true;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
-                flag = false;
+                param.HasException = true;
+                result = false;
             }
-            return flag;
+            return result;
         }
 
         internal bool TruncateList(HIS_TREATMENT treatment, List<HIS_SERVICE_REQ> lstData, List<HIS_SERE_SERV> sereServs)
         {
-            bool flag = true;
+            bool result = true;
             try
             {
                 foreach (HIS_SERVICE_REQ data in lstData)
                 {
-                    if (!data.IS_SENT_EXT.HasValue || (!HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(data.SERVICE_REQ_TYPE_ID) && data.ALLOW_SEND_PACS != 1))
+                    if (data.IS_SENT_EXT.HasValue && (HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(data.SERVICE_REQ_TYPE_ID) || data.ALLOW_SEND_PACS == Constant.IS_TRUE))
                     {
-                        continue;
-                    }
-                    CommonParam pacsParam = new CommonParam();
-                    IPacsProcessor processor = PacsFactory.GetProcessor(pacsParam);
-                    PacsOrderData pacsOrderData = new PacsOrderData();
-                    pacsOrderData.ServiceReq = data;
-                    pacsOrderData.Treatment = treatment;
-                    pacsOrderData.Deletes = sereServs.Where((HIS_SERE_SERV o) => o.IS_SENT_EXT == 1 && o.SERVICE_REQ_ID == data.ID).ToList();
-                    List<string> sqls = new List<string>();
-                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    if (flag)
-                    {
-                        bool flag2 = processor?.SendOrder(pacsOrderData, ref sqls, ref sqlParams) ?? false;
-                        if (!flag2)
+                        CommonParam pacsParam = new CommonParam();
+                        IPacsProcessor processor = PacsFactory.GetProcessor(pacsParam);
+                        PacsOrderData order = new PacsOrderData();
+                        order.ServiceReq = data;
+                        order.Treatment = treatment;
+                        order.Deletes = sereServs.Where(o => o.IS_SENT_EXT == Constant.IS_TRUE && o.SERVICE_REQ_ID == data.ID).ToList();
+                        List<string> sqls = new List<string>();
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                        if (result)
                         {
-                            ReportPacsError(processor, pacsParam, data);
+                            bool sent = processor != null ? processor.SendOrder(order, ref sqls, ref sqlParams) : false;
+                            if (!sent)
+                            {
+                                this.ReportPacsError(processor, pacsParam, data);
+                            }
+                            result = sent;
                         }
-                        flag = flag2;
                     }
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
-                flag = false;
+                param.HasException = true;
+                result = false;
             }
-            return flag;
+            return result;
         }
 
         /// <summary>

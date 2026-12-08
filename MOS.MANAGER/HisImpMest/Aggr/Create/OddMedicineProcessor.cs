@@ -385,6 +385,7 @@ namespace MOS.MANAGER.HisImpMest.Aggr
                             impMestNew.IMP_MEST_TYPE_ID = IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_TYPE.ID__DNTTL;
                             var oldImpMest = childImpMests.FirstOrDefault(o => o.MOBA_EXP_MEST_ID == dChild.Key);
                             HisImpMestUtil.SetTdl(impMestNew, oldImpMest);
+                            //Giu nguoi chi dinh (nguoi yeu cau) cua phieu tra goc, khong lay theo tai khoan dang tong hop
                             if (oldImpMest != null)
                             {
                                 impMestNew.REQ_LOGINNAME = oldImpMest.REQ_LOGINNAME;

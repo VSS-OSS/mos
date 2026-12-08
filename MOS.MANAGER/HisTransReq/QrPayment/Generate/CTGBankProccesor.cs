@@ -86,15 +86,18 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
 
         private QrPaymentCreateOrderCTGTDO MakeData(HIS_TRANS_REQ hisTransReq, CTGConfigInfo cTGConfigInfo, HIS_BRANCH branch)
         {
-            string purposeOfTrans = hisTransReq.TDL_TREATMENT_CODE;
+            //Noi dung giao dich dong: co cau hinh TransContent thi dung tu mau (toi da 25 ky tu),
+            //khong co hoac dung ra rong thi giu nguyen nhu cu (ma dieu tri)
+            string purpose = hisTransReq.TDL_TREATMENT_CODE;
             if (!string.IsNullOrWhiteSpace(cTGConfigInfo.TransContent))
             {
-                string text = TransContentUtil.Build(cTGConfigInfo.TransContent, hisTransReq, branch, BankUtil.CTG_PURPOSE_MAX_LENGTH);
-                if (!string.IsNullOrWhiteSpace(text))
+                string content = TransContentUtil.Build(cTGConfigInfo.TransContent, hisTransReq, branch, BankUtil.CTG_PURPOSE_MAX_LENGTH);
+                if (!string.IsNullOrWhiteSpace(content))
                 {
-                    purposeOfTrans = text;
+                    purpose = content;
                 }
             }
+
             QrPaymentCreateOrderCTGTDO tdo = new QrPaymentCreateOrderCTGTDO();
             tdo.requestId = Guid.NewGuid().ToString();
             tdo.merchantId = cTGConfigInfo.MerchantCode;
@@ -111,7 +114,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             tdo.data.referenceLabel = "";
             tdo.data.customerLabel = "";
             tdo.data.terminalId = cTGConfigInfo.TeriminalId;
-            tdo.data.purposeOfTrans = purposeOfTrans;
+            //purposeOfTrans khong nam trong chuoi ky (MakeSign) nen khong anh huong chu ky
+            tdo.data.purposeOfTrans = purpose;
             tdo.signature = MakeSign(tdo);
             return tdo;
         }

@@ -38,25 +38,26 @@ namespace MOS.MANAGER.HisMediStockMaty
             {
                 if (increaseDic != null && increaseDic.Count > 0)
                 {
-                    List<string> list = new List<string>();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    foreach (long key in increaseDic.Keys)
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    foreach (long k in increaseDic.Keys)
                     {
-                        string item = "UPDATE HIS_MEDI_STOCK_MATY SET ALERT_MAX_IN_STOCK = NVL(ALERT_MAX_IN_STOCK, 0) + :" + SqlBind.AddP(dictionary, increaseDic[key]) + " WHERE ID = :" + SqlBind.AddP(dictionary, key);
-                        list.Add(item);
+                        string sql = "UPDATE HIS_MEDI_STOCK_MATY SET ALERT_MAX_IN_STOCK = NVL(ALERT_MAX_IN_STOCK, 0) + :" + SqlBind.AddP(sqlParams, increaseDic[k]) + " WHERE ID = :" + SqlBind.AddP(sqlParams, k);
+                        sqls.Add(sql);
                     }
-                    if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
+
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         LogSystem.Warn("Tang so luong ALERT_MAX_IN_STOCK that bai.");
                         return false;
                     }
-                    recentIncreaseDic = increaseDic;
+                    this.recentIncreaseDic = increaseDic;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 result = false;
             }
             return result;
@@ -66,21 +67,21 @@ namespace MOS.MANAGER.HisMediStockMaty
         {
             try
             {
-                if (recentIncreaseDic == null || recentIncreaseDic.Count <= 0)
+                if (this.recentIncreaseDic != null && this.recentIncreaseDic.Count > 0)
                 {
-                    return;
+                    //Doi khoi BEGIN...END sang List<string> + Dictionary: DAO chay tung cau, bind theo ten
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    foreach (long k in this.recentIncreaseDic.Keys)
+                    {
+                        sqls.Add("UPDATE HIS_MEDI_STOCK_MATY SET ALERT_MAX_IN_STOCK = NVL(ALERT_MAX_IN_STOCK, 0) - :" + SqlBind.AddP(sqlParams, this.recentIncreaseDic[k]) + " WHERE ID = :" + SqlBind.AddP(sqlParams, k));
+                    }
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                    {
+                        LogSystem.Warn("Tang rollback so luong ALERT_MAX_IN_STOCK that bai. Sql:" + string.Join("; ", sqls));
+                    }
+                    this.recentIncreaseDic = null; //tranh truong hop goi rollback 2 lan
                 }
-                List<string> list = new List<string>();
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                foreach (long key in recentIncreaseDic.Keys)
-                {
-                    list.Add("UPDATE HIS_MEDI_STOCK_MATY SET ALERT_MAX_IN_STOCK = NVL(ALERT_MAX_IN_STOCK, 0) - :" + SqlBind.AddP(dictionary, recentIncreaseDic[key]) + " WHERE ID = :" + SqlBind.AddP(dictionary, key));
-                }
-                if (!DAOWorker.SqlDAO.Execute(list, dictionary))
-                {
-                    LogSystem.Warn("Tang rollback so luong ALERT_MAX_IN_STOCK that bai. Sql:" + string.Join("; ", list));
-                }
-                recentIncreaseDic = null;
             }
             catch (Exception ex)
             {

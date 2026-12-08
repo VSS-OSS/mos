@@ -51,9 +51,10 @@ namespace MOS.MANAGER.HisImpMest.Import
                     if (HisImpMestContanst.TYPE_MUST_CREATE_PACKAGE_IDS.Contains(impMest.IMP_MEST_TYPE_ID))
                     {
                         hisMedicines.ForEach(o => o.IMP_TIME = impMest.IMP_TIME);
-                        string updateMedicine = new StringBuilder().Append("UPDATE HIS_MEDICINE SET IMP_TIME = ").Append(impMest.IMP_TIME.Value).Append(", IS_PREGNANT = NULL").Append(" WHERE %IN_CLAUSE% ").ToString();
-                        updateMedicine = DAOWorker.SqlDAO.AddInClause(hisImpMestMedicines.Select(s => s.MEDICINE_ID).ToList(), updateMedicine, "ID");
-                        if (!DAOWorker.SqlDAO.Execute(updateMedicine))
+                        Dictionary<string, object> ps = new Dictionary<string, object>();
+                        string updateMedicine = "UPDATE HIS_MEDICINE SET IMP_TIME = :" + SqlBind.AddP(ps, impMest.IMP_TIME.Value) + ", IS_PREGNANT = NULL WHERE "
+                            + SqlBind.AddIn(ps, "ID", hisImpMestMedicines.Select(s => s.MEDICINE_ID).ToList());
+                        if (!DAOWorker.SqlDAO.Execute(updateMedicine, ps))
                         {
                             throw new Exception("Update IMP_TIME trong HIS_MEDICINE that bai. Rollback du lieu");
                         }
@@ -104,8 +105,9 @@ namespace MOS.MANAGER.HisImpMest.Import
             {
                 if (IsNotNullOrEmpty(this.medicineIds))
                 {
-                    string rollbackMedicineSql = DAOWorker.SqlDAO.AddInClause(this.medicineIds, "UPDATE HIS_MEDICINE SET IMP_TIME = NULL, IS_PREGNANT = 1 WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(rollbackMedicineSql))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string rollbackMedicineSql = "UPDATE HIS_MEDICINE SET IMP_TIME = NULL, IS_PREGNANT = 1 WHERE " + SqlBind.AddIn(ps, "ID", this.medicineIds);
+                    if (!DAOWorker.SqlDAO.Execute(rollbackMedicineSql, ps))
                     {
                         LogSystem.Warn("Rollback HIS_MEDICINE that bai SQL: " + rollbackMedicineSql);
                     }

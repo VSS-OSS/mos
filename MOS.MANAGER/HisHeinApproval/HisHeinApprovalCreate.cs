@@ -22,10 +22,6 @@ using MOS.LibraryHein.Bhyt;
 using MOS.MANAGER.HisFinancePeriod;
 using MOS.SDO;
 using MOS.MANAGER.HisTreatment.GetNextStoreBordereauCode;
-using Inventec.Common.DateTime;
-using Inventec.Token.ResourceSystem;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisHeinApproval
 {
@@ -264,24 +260,28 @@ namespace MOS.MANAGER.HisHeinApproval
 
         private void ProcessHisSereServ(HIS_HEIN_APPROVAL data, ref List<HIS_SERE_SERV> sereServs)
         {
-            HisSereServFilterQuery hisSereServFilterQuery = new HisSereServFilterQuery();
-            hisSereServFilterQuery.TREATMENT_ID = data.TREATMENT_ID;
-            hisSereServFilterQuery.PATIENT_TYPE_ID = HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT;
-            List<HIS_SERE_SERV> hisSereServs = new HisSereServGet().Get(hisSereServFilterQuery);
-            sereServs = GetByHeinApprovalData(data, hisSereServs);
+            HisSereServFilterQuery filter = new HisSereServFilterQuery();
+            filter.TREATMENT_ID = data.TREATMENT_ID;
+            filter.PATIENT_TYPE_ID = HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT;
+            List<HIS_SERE_SERV> hisSereServs = new HisSereServGet().Get(filter);
+
+            sereServs = this.GetByHeinApprovalData(data, hisSereServs);
+
             if (IsNotNullOrEmpty(sereServs))
             {
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string query = "UPDATE HIS_SERE_SERV SET HEIN_APPROVAL_ID = :" + SqlBind.AddP(dictionary, data.ID) + " WHERE %IN_CLAUSE% ";
-                string sql = DAOWorker.SqlDAO.AddInClause(sereServs.Select((HIS_SERE_SERV s) => s.ID).ToList(), query, "ID");
-                if (!DAOWorker.SqlDAO.Execute(sql, dictionary))
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string str = "UPDATE HIS_SERE_SERV SET HEIN_APPROVAL_ID = :" + SqlBind.AddP(sqlParams, data.ID) + " WHERE %IN_CLAUSE% ";
+                string sql = str.Replace("%IN_CLAUSE%", SqlBind.AddIn(sqlParams, "ID", sereServs.Select(s => s.ID).ToList()));
+                if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
                 {
                     throw new Exception("Rollback data. Ket thuc nghiep vu.");
                 }
-                return;
             }
-            MessageUtil.SetMessage(base.param, Message.Enum.HisHeinApproval_KhongCoDichVuTuongUng);
-            throw new Exception("Khong co dich vu." + LogUtil.TraceData("data", data));
+            else
+            {
+                MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisHeinApproval_KhongCoDichVuTuongUng);
+                throw new Exception("Khong co dich vu." + LogUtil.TraceData("data", data));
+            }
         }
 
         private void SetXmlCreatorConfig()

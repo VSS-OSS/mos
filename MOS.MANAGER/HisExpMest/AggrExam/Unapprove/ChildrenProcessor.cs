@@ -31,10 +31,23 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Unapprove
         {
             try
             {
-                string item = "UPDATE HIS_SERVICE_REQ SR  SET SR.EXECUTE_LOGINNAME = NULL, SR.EXECUTE_USERNAME = NULL, SR.START_TIME = NULL, SR.SERVICE_REQ_STT_ID = " + 1L + "  WHERE EXISTS (SELECT 1 FROM HIS_EXP_MEST EXP               WHERE EXP.AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, parentId) + "                 AND EXP.EXP_MEST_TYPE_ID = " + 1L + "                 AND EXP.SERVICE_REQ_ID = SR.ID)";
-                sqls.Add(item);
-                string item2 = "UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = " + 2L + "  WHERE AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, parentId) + " AND EXP_MEST_TYPE_ID = " + 1L + " ";
-                sqls.Add(item2);
+                //Cap nhat trang thai cua service-req tuong ung voi cac don phong kham
+                //thu tu AddP phai trung thu tu placeholder, sqls.Add ngay sau khi sinh (DAO bind theo vi tri)
+                string sqlServiceReq = "UPDATE HIS_SERVICE_REQ SR "
+                                        + " SET SR.EXECUTE_LOGINNAME = NULL, SR.EXECUTE_USERNAME = NULL, SR.START_TIME = NULL, SR.SERVICE_REQ_STT_ID = " + IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL + " "
+                                        + " WHERE EXISTS (SELECT 1 FROM HIS_EXP_MEST EXP "
+                                        + "              WHERE EXP.AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, parentId) + " "
+                                        + "                AND EXP.EXP_MEST_TYPE_ID = " + IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK + " "
+                                        + "                AND EXP.SERVICE_REQ_ID = SR.ID)";
+
+                sqls.Add(sqlServiceReq);
+
+                //Cap nhat trang thai cua cac don phong kham
+                string sqlExpMest = "UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = " + IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__REQUEST + " "
+                                    + " WHERE AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, parentId) + " AND EXP_MEST_TYPE_ID = " + IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK + " ";
+
+                sqls.Add(sqlExpMest);
+                
                 return true;
             }
             catch (Exception ex)

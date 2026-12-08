@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisDispense.Packing.Delete
 {
@@ -30,54 +29,52 @@ namespace MOS.MANAGER.HisDispense.Packing.Delete
 
         internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
-                if (sqlParams == null)
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
+                List<HIS_IMP_MEST_MATERIAL> impMestMaterials = new HisImpMestMaterialGet().GetByImpMestId(impMest.ID);
+                if (IsNotNullOrEmpty(impMestMaterials))
                 {
-                    sqlParams = new Dictionary<string, object>();
-                }
-                List<HIS_IMP_MEST_MATERIAL> byImpMestId = new HisImpMestMaterialGet().GetByImpMestId(impMest.ID);
-                if (IsNotNullOrEmpty(byImpMestId))
-                {
-                    ProcessImpMestMaterial(impMest, byImpMestId, ref sqls, sqlParams);
-                    ProcessMaterialBean(byImpMestId, ref sqls);
-                    ProcessMaterial(byImpMestId, ref sqls);
+                    this.ProcessImpMestMaterial(impMest, impMestMaterials, ref sqls, sqlParams);
+                    this.ProcessMaterialBean(impMestMaterials, ref sqls, sqlParams);
+                    this.ProcessMaterial(impMestMaterials, ref sqls, sqlParams);
                 }
                 sqls.Add("DELETE HIS_IMP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, impMest.ID));
-                return true;
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                return false;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = false;
             }
+            return result;
         }
 
 
         private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            bool flag = true;
-            HisImpMestMaterialCheck hisImpMestMaterialCheck = new HisImpMestMaterialCheck(base.param);
-            foreach (HIS_IMP_MEST_MATERIAL impMestMaterial in impMestMaterials)
+            bool valid = true;
+            HisImpMestMaterialCheck checker = new HisImpMestMaterialCheck(param);
+            foreach (var item in impMestMaterials)
             {
-                flag = flag && hisImpMestMaterialCheck.IsUnLock(impMestMaterial);
+                valid = valid && checker.IsUnLock(item);
             }
-            if (!flag)
+            if (!valid)
             {
                 throw new Exception("HisImpMestMaterialCheck. Ket thuc nghiep vu.");
             }
-            string item = "DELETE HIS_IMP_MEST_MATERIAL WHERE IMP_MEST_ID = :" + SqlBind.AddP(sqlParams, impMest.ID);
-            sqls.Add(item);
+            string sqlDelete = "DELETE HIS_IMP_MEST_MATERIAL WHERE IMP_MEST_ID = :" + SqlBind.AddP(sqlParams, impMest.ID);
+            sqls.Add(sqlDelete);
         }
 
-        private void ProcessMaterialBean(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls)
+        private void ProcessMaterialBean(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            string deleteMaterialBean = DAOWorker.SqlDAO.AddInClause(impMestMaterials.Select(s => s.MATERIAL_ID).ToList(), "DELETE HIS_MATERIAL_BEAN WHERE %IN_CLAUSE% ", "MATERIAL_ID");
+            string deleteMaterialBean = "DELETE HIS_MATERIAL_BEAN WHERE " + SqlBind.AddIn(sqlParams, "MATERIAL_ID", impMestMaterials.Select(s => s.MATERIAL_ID).ToList());
             sqls.Add(deleteMaterialBean);
         }
 
-        private void ProcessMaterial(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls)
+        private void ProcessMaterial(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             bool valid = true;
             List<long> listMaterialId = impMestMaterials.Select(s => s.MATERIAL_ID).ToList();
@@ -94,7 +91,7 @@ namespace MOS.MANAGER.HisDispense.Packing.Delete
                 {
                     throw new Exception("Ket thuc nghiep vu.");
                 }
-                string deleteMaterialPaty = DAOWorker.SqlDAO.AddInClause(listMaterialId, "DELETE HIS_MATERIAL_PATY WHERE %IN_CLAUSE% ", "MATERIAL_ID");
+                string deleteMaterialPaty = "DELETE HIS_MATERIAL_PATY WHERE " + SqlBind.AddIn(sqlParams, "MATERIAL_ID", listMaterialId);
                 sqls.Add(deleteMaterialPaty);
             }
 
@@ -115,7 +112,7 @@ namespace MOS.MANAGER.HisDispense.Packing.Delete
             {
                 throw new Exception("Ket thuc nghiep vu");
             }
-            string deleteMaterial = DAOWorker.SqlDAO.AddInClause(listMaterialId, "DELETE HIS_MATERIAL WHERE %IN_CLAUSE% ", "ID");
+            string deleteMaterial = "DELETE HIS_MATERIAL WHERE " + SqlBind.AddIn(sqlParams, "ID", listMaterialId);
             sqls.Add(deleteMaterial);
         }
     }

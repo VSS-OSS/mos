@@ -36,19 +36,20 @@ namespace MOS.MANAGER.HisImpMest.Other.Other.Update
             this.hisMaterialUpdate = new HisMaterialUpdate(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, List<HisMaterialWithPatySDO> reusableMaterials, List<HIS_MATERIAL> hisMaterials, List<HIS_MATERIAL_TYPE> hisMaterialTypes, ref List<HisMaterialWithPatySDO> impMaterialSDOs, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(HIS_IMP_MEST impMest, List<HisMaterialWithPatySDO> reusableMaterials, List<HIS_MATERIAL> hisMaterials, List<HIS_MATERIAL_TYPE> hisMaterialTypes, ref List<HisMaterialWithPatySDO> impMaterialSDOs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
-                this.ProcessMaterial(impMest, reusableMaterials, hisMaterials, hisMaterialTypes, ref sqls);
+                this.ProcessMaterial(impMest, reusableMaterials, hisMaterials, hisMaterialTypes, ref sqls, sqlParams);
 
-                this.ProcessImpMestMaterial(impMest, ref sqls);
+                this.ProcessImpMestMaterial(impMest, ref sqls, sqlParams);
 
                 if (IsNotNullOrEmpty(impMaterialSDOs))
                     this.outputs.AddRange(impMaterialSDOs);
 
-                this.ProcessTruncateMaterial(hisMaterials, ref sqls);
+                this.ProcessTruncateMaterial(hisMaterials, ref sqls, sqlParams);
 
                 if (IsNotNullOrEmpty(outputs))
                 {
@@ -64,7 +65,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Other.Update
             return result;
         }
 
-        private void ProcessMaterial(HIS_IMP_MEST impMest, List<HisMaterialWithPatySDO> reusableMaterials, List<HIS_MATERIAL> hisMaterials, List<HIS_MATERIAL_TYPE> hisMaterialTypes, ref List<string> sqls)
+        private void ProcessMaterial(HIS_IMP_MEST impMest, List<HisMaterialWithPatySDO> reusableMaterials, List<HIS_MATERIAL> hisMaterials, List<HIS_MATERIAL_TYPE> hisMaterialTypes, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (!IsNotNullOrEmpty(reusableMaterials))
             {
@@ -157,7 +158,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Other.Update
                 }
                 if (IsNotNullOrEmpty(listToDelete))
                 {
-                    string sql = DAOWorker.SqlDAO.AddInClause(listToDelete.Select(s => s.ID).ToList(), "DELETE HIS_MATERIAL_PATY WHERE %IN_CLAUSE% ", "ID");
+                    string sql = "DELETE HIS_MATERIAL_PATY WHERE " + SqlBind.AddIn(sqlParams, "ID", listToDelete.Select(s => s.ID).ToList());
                     sqls.Add(sql);
                 }
                 #endregion
@@ -168,7 +169,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Other.Update
             }
         }
 
-        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, ref List<string> sqls)
+        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_IMP_MEST_MATERIAL> listToCreate = new List<HIS_IMP_MEST_MATERIAL>();
 
@@ -207,7 +208,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Other.Update
             }
         }
 
-        private void ProcessTruncateMaterial(List<HIS_MATERIAL> hisMaterials, ref List<string> sqls)
+        private void ProcessTruncateMaterial(List<HIS_MATERIAL> hisMaterials, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_MATERIAL_BEAN> needToDeleteMaterialBeans = new List<HIS_MATERIAL_BEAN>();
             List<HIS_MATERIAL_PATY> needToDeleteMaterialPatys = new List<HIS_MATERIAL_PATY>();
@@ -223,19 +224,19 @@ namespace MOS.MANAGER.HisImpMest.Other.Other.Update
 
             if (IsNotNullOrEmpty(needToDeleteMaterialBeans))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(needToDeleteMaterialBeans.Select(s => s.ID).ToList(), "DELETE HIS_MATERIAL_BEAN WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_MATERIAL_BEAN WHERE " + SqlBind.AddIn(sqlParams, "ID", needToDeleteMaterialBeans.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
 
             if (IsNotNullOrEmpty(needToDeleteMaterialPatys))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(needToDeleteMaterialPatys.Select(s => s.ID).ToList(), "DELETE HIS_MATERIAL_PATY WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_MATERIAL_PATY WHERE " + SqlBind.AddIn(sqlParams, "ID", needToDeleteMaterialPatys.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
 
             if (IsNotNullOrEmpty(needToDeleteMaterials))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(needToDeleteMaterials.Select(s => s.ID).ToList(), "DELETE HIS_MATERIAL WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_MATERIAL WHERE " + SqlBind.AddIn(sqlParams, "ID", needToDeleteMaterials.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
         }

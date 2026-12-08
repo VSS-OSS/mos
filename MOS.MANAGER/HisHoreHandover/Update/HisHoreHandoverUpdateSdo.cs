@@ -68,12 +68,13 @@ namespace MOS.MANAGER.HisHoreHandover.Update
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<HIS_HOLD_RETURN> removes = null;
                     this.ProcessHisHoreHandover(data, raw);
-                    this.ProcessHisHoreHoha(data, horeHohas, ref removes, ref sqls);
+                    this.ProcessHisHoreHoha(data, horeHohas, ref removes, ref sqls, ref sqlParams);
                     this.ProcessHisHoldReturn(holdReturns, removes);
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls. " + sqls.ToString());
                     }
@@ -107,7 +108,7 @@ namespace MOS.MANAGER.HisHoreHandover.Update
             this.recentHoreHandover = raw;
         }
 
-        private void ProcessHisHoreHoha(HisHoreHandoverCreateSDO data, List<HIS_HORE_HOHA> oldHoreHohas, ref List<HIS_HOLD_RETURN> listRemove, ref List<string> sqls)
+        private void ProcessHisHoreHoha(HisHoreHandoverCreateSDO data, List<HIS_HORE_HOHA> oldHoreHohas, ref List<HIS_HOLD_RETURN> listRemove, ref List<string> sqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list
         {
             List<HIS_HOLD_RETURN> oldHoldReturns = null;
             if (IsNotNullOrEmpty(oldHoreHohas))
@@ -143,7 +144,7 @@ namespace MOS.MANAGER.HisHoreHandover.Update
 
             if (IsNotNullOrEmpty(deleteds))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(deleteds.Select(s => s.ID).ToList(), "DELETE HIS_HORE_HOHA WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_HORE_HOHA WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteds.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
         }

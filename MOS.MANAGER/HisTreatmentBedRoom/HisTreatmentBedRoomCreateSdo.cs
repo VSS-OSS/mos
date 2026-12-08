@@ -14,8 +14,6 @@ using MOS.SDO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MOS.LibraryBug;
-using MOS.MANAGER.HisBedLog.HeldBed;
 
 namespace MOS.MANAGER.HisTreatmentBedRoom
 {
@@ -30,72 +28,82 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
             bool result = false;
             try
             {
-                hisPatientTypeAlterCreate = new HisPatientTypeAlterCreate(base.param);
-                hisTreatmentBedRoomRemove = new HisTreatmentBedRoomRemove(base.param);
-                hisTreatmentUpdate = new HisTreatmentUpdate(base.param);
+                this.hisPatientTypeAlterCreate = new HisPatientTypeAlterCreate(param);
+                this.hisTreatmentBedRoomRemove = new HisTreatmentBedRoomRemove(param);
+                this.hisTreatmentUpdate = new HisTreatmentUpdate(param);
                 HIS_CO_TREATMENT coTreatment = null;
-                V_HIS_BED_ROOM v_HIS_BED_ROOM = HisBedRoomCFG.DATA.FirstOrDefault((V_HIS_BED_ROOM o) => o.ID == data.BED_ROOM_ID);
-                if (v_HIS_BED_ROOM == null)
+                V_HIS_BED_ROOM bedRoom = HisBedRoomCFG.DATA.FirstOrDefault(o => o.ID == data.BED_ROOM_ID);
+                if (bedRoom == null)
                 {
-                    BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
+                    BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
                     throw new Exception("data.BED_ROOM_ID invalid");
                 }
                 if (string.IsNullOrWhiteSpace(data.HospitalizeReasonName))
                 {
-                    BugUtil.SetBugCode(base.param, Bug.Enum.ThieuThongTinBatBuoc);
+                    BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.ThieuThongTinBatBuoc);
                     throw new Exception("data.HospitalizeReasonName null");
                 }
-                HIS_TREATMENT data2 = null;
-                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
-                bool flag = true && hisTreatmentCheck.VerifyId(data.TREATMENT_ID, ref data2) && hisTreatmentCheck.IsUnpause(data2);
-                if (flag && data.BED_ID.HasValue)
+                HIS_TREATMENT treatment = null;
+                HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
+
+                bool valid = true;
+                valid = valid && treatmentChecker.VerifyId(data.TREATMENT_ID, ref treatment);
+                valid = valid && treatmentChecker.IsUnpause(treatment);
+
+                //Viec 63227: khoa 01412 = 2 thi kiem tra giuong da du nguoi TRUOC moi buoc ghi. Tu dong roi buong cu
+                //(ProcessRemoveCurrentBedRoom) dong ban ghi nam giuong va xoa tam tinh giuong, rollback khong khoi phuc day du,
+                //nen khong de bi chan sau buoc do. HisBedLogCreate van kiem lai khi tao ban ghi nam giuong.
+                if (valid && data.BED_ID.HasValue)
                 {
-                    HIS_BED_LOG hIS_BED_LOG = new HIS_BED_LOG();
-                    hIS_BED_LOG.BED_ID = data.BED_ID.Value;
-                    hIS_BED_LOG.START_TIME = data.ADD_TIME;
-                    hIS_BED_LOG.FINISH_TIME = null;
-                    flag = new HisBedCapacityCheck(base.param).IsValidHeldBedCapacity(hIS_BED_LOG, data.TREATMENT_ID);
+                    HIS_BED_LOG checkBedLog = new HIS_BED_LOG();
+                    checkBedLog.BED_ID = data.BED_ID.Value;
+                    checkBedLog.START_TIME = data.ADD_TIME;
+                    checkBedLog.FINISH_TIME = null;
+                    valid = new MOS.MANAGER.HisBedLog.HeldBed.HisBedCapacityCheck(param).IsValidHeldBedCapacity(checkBedLog, data.TREATMENT_ID);
                 }
-                if (flag)
+
+                if (valid)
                 {
-                    CheckCoTreatment(data, v_HIS_BED_ROOM, ref coTreatment);
-                    ProcessRemoveCurrentBedRoom(data, v_HIS_BED_ROOM);
-                    ProcessPatientTypeAlter(data);
-                    ProcessHisTreatment(data, data2);
+                    this.CheckCoTreatment(data, bedRoom, ref coTreatment);
+                    this.ProcessRemoveCurrentBedRoom(data, bedRoom);
+                    this.ProcessPatientTypeAlter(data);
+                    this.ProcessHisTreatment(data, treatment);
                     Mapper.CreateMap<HisTreatmentBedRoomSDO, HIS_TREATMENT_BED_ROOM>();
-                    HIS_TREATMENT_BED_ROOM hIS_TREATMENT_BED_ROOM = Mapper.Map<HIS_TREATMENT_BED_ROOM>(data);
+                    HIS_TREATMENT_BED_ROOM treatmentBedRoom = Mapper.Map<HIS_TREATMENT_BED_ROOM>(data);
                     if (coTreatment != null)
                     {
-                        hIS_TREATMENT_BED_ROOM.CO_TREATMENT_ID = coTreatment.ID;
+                        treatmentBedRoom.CO_TREATMENT_ID = coTreatment.ID;
                     }
-                    if (!Create(hIS_TREATMENT_BED_ROOM, data.BedServiceTypeId, data.ShareCount, data.PatientTypeId, data.PrimaryPatientTypeId))
+                    if (!this.Create(treatmentBedRoom, data.BedServiceTypeId, data.ShareCount, data.PatientTypeId, data.PrimaryPatientTypeId))
                     {
                         throw new Exception("Ket thuc nghiep vu. Rollback du lieu");
                     }
                     Mapper.CreateMap<HIS_TREATMENT_BED_ROOM, HisTreatmentBedRoomSDO>();
-                    resultData = Mapper.Map<HisTreatmentBedRoomSDO>(hIS_TREATMENT_BED_ROOM);
+                    resultData = Mapper.Map<HisTreatmentBedRoomSDO>(treatmentBedRoom);
                     resultData.TreatmentTypeId = data.TreatmentTypeId;
-                    string text = "";
+                    string mess = "";
                     if (!string.IsNullOrWhiteSpace(data.HospitalizeReasonCode) && !string.IsNullOrWhiteSpace(data.HospitalizeReasonName))
                     {
-                        text = $"{v_HIS_BED_ROOM.BED_ROOM_NAME}; Lý do vào nội trú: {data.HospitalizeReasonName} - {data.HospitalizeReasonCode}";
+                        mess = string.Format("{0}; Lý do vào nội trú: {1} - {2}", bedRoom.BED_ROOM_NAME, data.HospitalizeReasonName, data.HospitalizeReasonCode);
                     }
-                    new EventLogGenerator(EventLog.Enum.HisTreatment_VaoBuong, (!string.IsNullOrWhiteSpace(text)) ? text : v_HIS_BED_ROOM.BED_ROOM_NAME).TreatmentCode(data2.TREATMENT_CODE).Run();
+                    new EventLogGenerator(EventLog.Enum.HisTreatment_VaoBuong, (!string.IsNullOrWhiteSpace(mess) ? mess : bedRoom.BED_ROOM_NAME)).TreatmentCode(treatment.TREATMENT_CODE).Run();
+
+                    //3.1 Dong bo check-in CSDL 4750 khi nhap khoa/vao buong (loai KCB noi tru)
                     if (data.TreatmentTypeId.HasValue)
                     {
-                        data2.TDL_TREATMENT_TYPE_ID = data.TreatmentTypeId.Value;
+                        treatment.TDL_TREATMENT_TYPE_ID = data.TreatmentTypeId.Value;
                     }
-                    SyncCsdl4750CheckInThreadInit(data2);
+                    this.SyncCsdl4750CheckInThreadInit(treatment);
                 }
             }
             catch (Exception ex)
             {
-                RollbackData();
-                hisPatientTypeAlterCreate.RollbackData();
-                hisTreatmentBedRoomRemove.RollbackData();
-                hisTreatmentUpdate.RollbackData();
+                this.RollbackData();
+                this.hisPatientTypeAlterCreate.RollbackData();
+                this.hisTreatmentBedRoomRemove.RollbackData();
+                this.hisTreatmentUpdate.RollbackData();
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 result = false;
             }
             return result;

@@ -21,6 +21,7 @@ using MOS.MANAGER.HisServiceReq;
 using MOS.MANAGER.HisExpMest.Common;
 using MOS.MANAGER.EventLogUtil;
 using MOS.LibraryEventLog;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 
 namespace MOS.MANAGER.HisExpMest.AggrExam.Unexport
 {
@@ -78,6 +79,12 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Unexport
                 valid = valid && commonChecker.IsUnNotTaken(children);
                 valid = valid && checker.HasNoMoba(children);
                 valid = valid && checker.HasNoMediStockPeriod(data.ExpMestId, ref medicines, ref materials);
+                //60759: gioi han huy phieu cua thang da qua
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_XUAT,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByExportTime(aggrExpMest, medicines, materials, null) },
+                    data.CancelReason, ref pastSlips, ref pastReason);
                 if (valid)
                 {
                     //Xử lý phiếu lĩnh đầu tiên để, nếu có trường hợp 2 người cùng thực hiện hủy thực xuất
@@ -105,6 +112,7 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Unexport
                     resultData = new HisExpMestGet().GetById(aggrExpMest.ID);
                     result = true;
                     new EventLogGenerator(EventLog.Enum.HisExpMest_HuyThucXuatPhieuXuat).ExpMestCode(aggrExpMest.EXP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_THUC_XUAT, pastSlips, pastReason);
                 }
             }
             catch (Exception ex)
@@ -136,6 +144,14 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Unexport
                 valid = valid && commonChecker.IsUnNotTaken(children);
                 valid = valid && checker.HasNoMoba(children);
                 valid = valid && checker.HasNoMediStockPeriod(data.ExpMestIds, ref medicines, ref materials);
+                //60759: gioi han huy phieu cua thang da qua
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_XUAT,
+                    lstAggrExpMest.Select(o => HisMediStockPastMonthSlipCheck.ByExportTime(o,
+                        medicines != null ? medicines.Where(m => m.TDL_AGGR_EXP_MEST_ID == o.ID || m.EXP_MEST_ID == o.ID).ToList() : null,
+                        materials != null ? materials.Where(m => m.TDL_AGGR_EXP_MEST_ID == o.ID || m.EXP_MEST_ID == o.ID).ToList() : null, null)).ToList(),
+                    data.CancelReason, ref pastSlips, ref pastReason);
                 if (valid)
                 {
                     //Xử lý phiếu lĩnh đầu tiên để, nếu có trường hợp 2 người cùng thực hiện hủy thực xuất
@@ -174,6 +190,7 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Unexport
                     {
                         new EventLogGenerator(EventLog.Enum.HisExpMest_HuyThucXuatPhieuXuat).ExpMestCode(aggrExpMest.EXP_MEST_CODE).Run();
                     }
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_THUC_XUAT, pastSlips, pastReason);
                 }
             }
             catch (Exception ex)

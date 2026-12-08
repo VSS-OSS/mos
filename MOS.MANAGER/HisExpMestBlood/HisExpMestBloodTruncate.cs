@@ -84,9 +84,10 @@ namespace MOS.MANAGER.HisExpMestBlood
             {
                 if (IsNotNullOrEmpty(expMestBloodIds))
                 {
-                    string sqlTruncate = DAOWorker.SqlDAO.AddInClause(expMestBloodIds, "DELETE FROM HIS_EXP_MEST_BLOOD WHERE %IN_CLAUSE%", "ID");
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sqlTruncate = "DELETE FROM HIS_EXP_MEST_BLOOD WHERE " + SqlBind.AddIn(ps, "ID", expMestBloodIds);
 
-                    if (!DAOWorker.SqlDAO.Execute(sqlTruncate))
+                    if (!DAOWorker.SqlDAO.Execute(sqlTruncate, ps))
                     {
                         throw new Exception("Xoa exp_mest_blood that bai");
                     }

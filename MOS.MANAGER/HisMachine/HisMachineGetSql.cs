@@ -117,12 +117,15 @@ namespace MOS.MANAGER.HisMachine
                 sb.Append("LEFT JOIN ProcessedService PS ON PS.MACHINE_ID = M.ID ");
                 sb.Append("LEFT JOIN ProcessedServiceTein PT ON PT.MACHINE_ID = M.ID ");
 
+                //DAO bind theo vi tri: :param1 (TDL_INTRUCTION_DATE) dung truoc IN-list
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                SqlBind.AddP(ps, intructionData);
                 if (ids != null)
                 {
                     ids.Add(-1);
-                    sb.Append(DAOWorker.SqlDAO.AddInClause(ids, "WHERE %IN_CLAUSE% ", "M.ID"));
+                    sb.Append("WHERE " + SqlBind.AddIn(ps, "M.ID", ids) + " ");
                 }
-                result = DAOWorker.SqlDAO.GetSql<HisMachineCounterSDO>(sb.ToString(), intructionData);
+                result = DAOWorker.SqlDAO.GetSql<HisMachineCounterSDO>(sb.ToString(), ps);
 
                 if (result != null)
                 {

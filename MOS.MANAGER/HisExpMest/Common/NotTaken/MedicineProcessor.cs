@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisExpMest.Common.NotTaken
 {
@@ -21,21 +20,23 @@ namespace MOS.MANAGER.HisExpMest.Common.NotTaken
 
         internal bool Run(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MEDICINE> medicines, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
                 if (IsNotNullOrEmpty(medicines))
                 {
-                    string item = DAOWorker.SqlDAO.AddInClause(medicines.Select((HIS_EXP_MEST_MEDICINE s) => s.ID).ToList(), "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, expMest.MEDI_STOCK_ID) + " AND %IN_CLAUSE% ", "EXP_MEST_MEDICINE_ID");
-                    sqls.Add(item);
+                    //AddP truoc AddIn: dung thu tu placeholder trong cau
+                    string query = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, expMest.MEDI_STOCK_ID) + " AND " + SqlBind.AddIn(sqlParams, "EXP_MEST_MEDICINE_ID", medicines.Select(s => s.ID).ToList());
+                    sqls.Add(query);
                 }
-                return true;
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                return false;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = false;
             }
+            return result;
         }
     }
 }

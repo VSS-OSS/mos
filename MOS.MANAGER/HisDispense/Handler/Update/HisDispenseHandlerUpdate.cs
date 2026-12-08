@@ -91,7 +91,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Update
                         throw new Exception("expMestMedicineProcessor. Rollback du lieu");
                     }
 
-                    if (!this.impMestProcessor.Run(data, dispense, impMest, this.expMestMedicines, this.expMestMaterials, ref this.impMestMedicine, ref sqls))
+                    if (!this.impMestProcessor.Run(data, dispense, impMest, this.expMestMedicines, this.expMestMaterials, ref this.impMestMedicine, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Rollback du lieu");
                     }

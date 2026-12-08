@@ -34,7 +34,8 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unimport
             this.hisMedicineBeanSplit = new HisMedicineBeanSplit(param);
         }
 
-        internal bool Run(HIS_IMP_MEST aggrImpMest, List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(HIS_IMP_MEST aggrImpMest, List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -64,7 +65,7 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unimport
                         throw new Exception("Khong tach du bean theo medicine, co the do khong du so luong " + LogUtil.TraceData("medicineSDOs", medicineSDOs));
                     }
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(hisMedicineBeans.Select(s => s.ID).ToList(), "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, MEDI_STOCK_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                    string sql = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, MEDI_STOCK_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", hisMedicineBeans.Select(s => s.ID).ToList());
                     sqls.Add(sql);
                 }
                 result = true;

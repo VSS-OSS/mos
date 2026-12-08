@@ -6,7 +6,6 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisTransReq.QrPayment
 {
@@ -24,16 +23,22 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
 
 
         public const string BANK_BIDV_STR = "BIDV";
+        //purpose (API) / tag 62.08 (sinh cuc bo) dung tu mau TransContent: toi da 25 ky tu (chuan VietQR tag 62.08)
+        internal const int BIDV_PURPOSE_MAX_LENGTH = 25;
         public const string BANK_VCB_STR = "VCB";
         public const string BANK_MBB_STR = "MBB";
         public const string BANK_Vietinbank_STR = "Vietinbank";
         public const string BANK_LPBank_STR = "LPBank";
         public const string BANK_PVCB_STR = "PVCB";
         public const string BANK_CTG_STR = "CTG";
+        //purposeOfTrans dung tu mau TransContent: tam gioi han 25 ky tu (chuan VietQR tag 62.08), cho VietinBank xac nhan
+        internal const int CTG_PURPOSE_MAX_LENGTH = 25;
         public const string BANK_NAPAS_STR = "NAPAS";
         public const string BANK_SHB_STR = "SHB";
         public const string BANK_SHB_HASH_ALG = "SHA256";
         public const string BANK_VPBank_STR = "VPB";
+        //additionalData.purpose toi da 25 ky tu (dac ta VPBank QR Payment v1.7)
+        internal const int VPBANK_PURPOSE_MAX_LENGTH = 25;
         internal const string VPBank__Grant_Type = "client_credentials";
         internal const string VPBank__Scope = "OAuth2-Partner";
 
@@ -42,6 +47,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
 
         public const string CURRENCY = "VND";
         public const string MBB_ORDER_INFO = "TT Benh vien";
+        //order_info dung tu mau TransContent: tam gioi han 25 ky tu (chuan VietQR tag 62.08), cho MB xac nhan
+        internal const int MBB_ORDER_INFO_MAX_LENGTH = 25;
         public const string NAPAS_ORDER_INFO = "TT Benh vien";
 
         public const string CTG_ORDER_INFO = "TT Benh vien";
@@ -301,6 +308,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
         internal static string PVCBankDescriptionTUVP = "TUVP";
         internal static string PVCBankDescriptionTTVP = "TTVP";
         internal static string PVCBankDescriptionTNB = "TNB";
+        //Tien to dat truoc noi dung giao dich PVCB (description/orderId khi goi API, tag 62.08 khi sinh cuc bo).
+        //Khong chua "HD"/"TTBV" nen khong anh huong viec tach ma YCTT khi PVCB bao co.
         internal static string PVCBankDescriptionPrefix = "PVCB ";
 
         internal static string PVCBankPaymentMethodType = "viet_qr";
@@ -442,11 +451,6 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
             // PadLeft để trả về đúng định dạng 12 chữ số
             return result.ToString().PadLeft(12, '0');
         }
-        internal const int VPBANK_PURPOSE_MAX_LENGTH = 25;
-        internal const int MBB_ORDER_INFO_MAX_LENGTH = 25;
-        internal const int CTG_PURPOSE_MAX_LENGTH = 25;
-        internal const int BIDV_PURPOSE_MAX_LENGTH = 25;
-
     }
 
     public class CTGConfigInfo
@@ -458,6 +462,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
         public string VACCode { get; set; }
         public string TeriminalId { get; set; }
         public string StoreId { get; set; }
+        //Mẫu nội dung giao dịch động -> data.purposeOfTrans (tối đa 25 ký tự). Rỗng thì giữ như cũ (mã điều trị).
+        //Tham số: xem MOS.MANAGER.HisTransReq.QrPayment.TransContentUtil. VD: "CTG {0} {3}"
         public string TransContent { get; set; }
     }
 

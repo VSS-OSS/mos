@@ -455,10 +455,10 @@ namespace MOS.MANAGER.HisExpMest.Common.Get
                     var closureVariable = "," + this.TDL_BLOOD_CODE__EXACT.ToString() + ",";
                     listVHisExpMest2Expression.Add(o => (o.TDL_BLOOD_CODE != null && ("," + o.TDL_BLOOD_CODE + ",").Contains(closureVariable)));
                 }
-                //if (this.PAY_FORM_IDS != null)
-                //{
-                //    listVHisExpMest2Expression.Add(o => o.PAY_FORM_ID.HasValue && this.PAY_FORM_IDS.Contains(o.PAY_FORM_ID.Value));
-                //}
+                if (this.PAY_FORM_IDS != null)
+                {
+                    listVHisExpMest2Expression.Add(o => o.PAY_FORM_ID.HasValue && this.PAY_FORM_IDS.Contains(o.PAY_FORM_ID.Value));
+                }
                 #region bo sung dieu kien loc mac dinh tranh cao tai he thong
                 if (!ExpressionPropertySuffixChecker.AnyExpressionHasSuffix(listVHisExpMest2Expression) && !ExpressionPropertySuffixChecker.AnyExpressionHasSuffix(search.listVHisExpMest2Expression))
                 {

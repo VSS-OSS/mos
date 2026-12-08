@@ -14,14 +14,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using MOS.LibraryBug;
-using MOS.MANAGER.HisBlood;
-using MOS.MANAGER.HisMestPeriodBlood;
-using MOS.MANAGER.HisMestPeriodBlty;
-using MOS.MANAGER.HisMestPeriodMate;
-using MOS.MANAGER.HisMestPeriodMaty;
-using MOS.MANAGER.HisMestPeriodMedi;
-using MOS.MANAGER.HisMestPeriodMety;
 
 namespace MOS.MANAGER.HisMediStockPeriod
 {
@@ -269,24 +261,26 @@ namespace MOS.MANAGER.HisMediStockPeriod
         /// </summary>
         private void RollBack()
         {
-            if (recentHisMediStockPeriod == null)
+            #region Rollback du lieu HisMediStockPeriod
+            if (this.recentHisMediStockPeriod != null)
             {
-                return;
+                List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                sqls.Add("DELETE HIS_MEST_PERIOD_BLOOD WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_BLTY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_MATE WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_MATY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_MEDI WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_METY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEDI_STOCK_PERIOD WHERE ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                {
+                    LogSystem.Warn("Rollback du lieu HisMediStockPeriod that bai." + LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => this.recentHisMediStockPeriod), this.recentHisMediStockPeriod));
+                    throw new Exception("Sql: " + sqls.ToString());
+                }
             }
-            List<string> list = new List<string>();
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
-            list.Add("DELETE HIS_MEST_PERIOD_BLOOD WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID));
-            list.Add("DELETE HIS_MEST_PERIOD_BLTY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID));
-            list.Add("DELETE HIS_MEST_PERIOD_MATE WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID));
-            list.Add("DELETE HIS_MEST_PERIOD_MATY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID));
-            list.Add("DELETE HIS_MEST_PERIOD_MEDI WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID));
-            list.Add("DELETE HIS_MEST_PERIOD_METY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID));
-            list.Add("DELETE HIS_MEDI_STOCK_PERIOD WHERE ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID));
-            if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
-            {
-                LogSystem.Warn("Rollback du lieu HisMediStockPeriod that bai." + LogUtil.TraceData(LogUtil.GetMemberName(() => recentHisMediStockPeriod), recentHisMediStockPeriod));
-                throw new Exception("Sql: " + list.ToString());
-            }
+            #endregion
         }
 
         /// <summary>
@@ -294,54 +288,57 @@ namespace MOS.MANAGER.HisMediStockPeriod
         /// </summary>
         private void ProcessImpExpMest()
         {
-            List<string> list = new List<string>();
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
+            List<string> sqls = new List<string>();
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            //do so luong id rat lon nen can tach nhieu cau sql thay vi tao 1 cau co nhieu id
             if (IsNotNullOrEmpty(listImpId))
             {
-                int num = 0;
-                while (listImpId.Count - num > 0)
+                int skip = 0;
+                while (listImpId.Count - skip > 0)
                 {
-                    List<long> elements = listImpId.Skip(num).Take(700).ToList();
-                    num += 700;
-                    list.Add(DAOWorker.SqlDAO.AddInClause(elements, "UPDATE HIS_IMP_MEST SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID) + " WHERE %IN_CLAUSE%", "ID"));
+                    List<long> listIds = listImpId.Skip(skip).Take(MAX_IN_CLAUSE_SIZE).ToList();
+                    skip += MAX_IN_CLAUSE_SIZE;
+                    sqls.Add("UPDATE HIS_IMP_MEST SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listIds));
                 }
             }
+
             if (IsNotNullOrEmpty(DicAppliedExpMestMaterials))
             {
-                List<long> list2 = (from s in DicAppliedExpMestMaterials.SelectMany((KeyValuePair<long, List<V_HIS_EXP_MEST_MATERIAL>> s) => s.Value)
-                    select s.ID).ToList();
-                int num2 = 0;
-                while (list2.Count - num2 > 0)
+                List<long> expMestMaterialIds = DicAppliedExpMestMaterials.SelectMany(s => s.Value).Select(s => s.ID).ToList();
+                int skip = 0;
+                while (expMestMaterialIds.Count - skip > 0)
                 {
-                    List<long> elements2 = list2.Skip(num2).Take(700).ToList();
-                    num2 += 700;
-                    list.Add(DAOWorker.SqlDAO.AddInClause(elements2, "UPDATE HIS_EXP_MEST_MATERIAL SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID) + " WHERE %IN_CLAUSE%", "ID"));
+                    List<long> listIds = expMestMaterialIds.Skip(skip).Take(MAX_IN_CLAUSE_SIZE).ToList();
+                    skip += MAX_IN_CLAUSE_SIZE;
+                    sqls.Add("UPDATE HIS_EXP_MEST_MATERIAL SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listIds));
                 }
             }
+
             if (IsNotNullOrEmpty(DicAppliedExpMestMedicines))
             {
-                List<long> list3 = (from s in DicAppliedExpMestMedicines.SelectMany((KeyValuePair<long, List<V_HIS_EXP_MEST_MEDICINE>> s) => s.Value)
-                    select s.ID).ToList();
-                int num3 = 0;
-                while (list3.Count - num3 > 0)
+                List<long> expMestMedicineIds = DicAppliedExpMestMedicines.SelectMany(s => s.Value).Select(s => s.ID).ToList();
+                int skip = 0;
+                while (expMestMedicineIds.Count - skip > 0)
                 {
-                    List<long> elements3 = list3.Skip(num3).Take(700).ToList();
-                    num3 += 700;
-                    list.Add(DAOWorker.SqlDAO.AddInClause(elements3, "UPDATE HIS_EXP_MEST_MEDICINE SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID) + " WHERE %IN_CLAUSE%", "ID"));
+                    List<long> listIds = expMestMedicineIds.Skip(skip).Take(MAX_IN_CLAUSE_SIZE).ToList();
+                    skip += MAX_IN_CLAUSE_SIZE;
+                    sqls.Add("UPDATE HIS_EXP_MEST_MEDICINE SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listIds));
                 }
             }
+
             if (IsNotNullOrEmpty(appliedExpMestBloods))
             {
-                List<long> list4 = appliedExpMestBloods.Select((V_HIS_EXP_MEST_BLOOD s) => s.ID).ToList();
-                int num4 = 0;
-                while (list4.Count - num4 > 0)
+                List<long> expMestBloodIds = appliedExpMestBloods.Select(s => s.ID).ToList();
+                int skip = 0;
+                while (expMestBloodIds.Count - skip > 0)
                 {
-                    List<long> elements4 = list4.Skip(num4).Take(700).ToList();
-                    num4 += 700;
-                    list.Add(DAOWorker.SqlDAO.AddInClause(elements4, "UPDATE HIS_EXP_MEST_BLOOD SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(dictionary, recentHisMediStockPeriod.ID) + " WHERE %IN_CLAUSE%", "ID"));
+                    List<long> listIds = expMestBloodIds.Skip(skip).Take(MAX_IN_CLAUSE_SIZE).ToList();
+                    skip += MAX_IN_CLAUSE_SIZE;
+                    sqls.Add("UPDATE HIS_EXP_MEST_BLOOD SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listIds));
                 }
             }
-            if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
+
+            if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
             {
                 throw new Exception("Cap nhat HIS_IMP_MEST, HIS_EXP_MEST_BLOOD, HIS_EXP_MEST_MATERIAL, HIS_EXP_MEST_MEDICINE that bai");
             }

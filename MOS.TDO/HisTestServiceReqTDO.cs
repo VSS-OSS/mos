@@ -88,9 +88,9 @@ namespace MOS.TDO
         //(ApiResult bo qua truong null), khong co du lieu thi tra ""
         public string RelativeName { get; set; } //Ten nguoi than (TDL_PATIENT_RELATIVE_NAME)
         public string AssignReason { get; set; } //Ly do chi dinh: o "Ghi chu" man Chi dinh dich vu (HIS_SERVICE_REQ.DESCRIPTION)
-        public string Height { get; set; } //Chieu cao (cm), lan do sinh hieu gan nhat co HEIGHT
-        public string Weight { get; set; } //Can nang (kg), lan do sinh hieu gan nhat co WEIGHT
-        public string BloodPressure { get; set; } //Huyet ap dang "120/80", lan do gan nhat co du ca 2 chi so
+        public string Height { get; set; } //Chieu cao (cm), lan do sinh hieu gan nhat co HEIGHT > 0
+        public string Weight { get; set; } //Can nang (kg), lan do sinh hieu gan nhat co WEIGHT > 0
+        public string BloodPressure { get; set; } //Huyet ap dang "120/80", lan do gan nhat co du ca 2 chi so > 0
         public string GestationalAge { get; set; } //Tuoi thai: HIS chua co cho nhap luc chi dinh, luon ""
         public string Para { get; set; } //PARA: HIS chua co cho nhap, luon ""
 

@@ -81,10 +81,12 @@ namespace MOS.MANAGER.HisTreatment.MediRecord
                 o.STORE_CHECK_USERNAME = username;
             });
 
-            string sql = DAOWorker.SqlDAO.AddInClause(datas.Select(s => s.ID).ToList(),
-                "UPDATE HIS_TREATMENT SET STORE_CHECK_TIME = :param1, STORE_CHECK_LOGINNAME = :param2, STORE_CHECK_USERNAME = :param3, MODIFIER = :param4 WHERE %IN_CLAUSE%", "ID");
+            //bind ca cau theo Dictionary (thu tu AddP/AddIn = thu tu placeholder)
+            Dictionary<string, object> ps = new Dictionary<string, object>();
+            string sql = "UPDATE HIS_TREATMENT SET STORE_CHECK_TIME = :" + SqlBind.AddP(ps, time) + ", STORE_CHECK_LOGINNAME = :" + SqlBind.AddP(ps, loginname)
+                + ", STORE_CHECK_USERNAME = :" + SqlBind.AddP(ps, username) + ", MODIFIER = :" + SqlBind.AddP(ps, loginname) + " WHERE " + SqlBind.AddIn(ps, "ID", datas.Select(s => s.ID).ToList());
 
-            if (!DAOWorker.SqlDAO.Execute(sql, time, loginname, username, loginname))
+            if (!DAOWorker.SqlDAO.Execute(sql, ps))
             {
                 throw new Exception("Update HisTreatment STORE_CHECK that bai");
             }

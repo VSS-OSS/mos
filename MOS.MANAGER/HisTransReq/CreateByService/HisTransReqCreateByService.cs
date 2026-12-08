@@ -14,8 +14,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisTransReq.CreateByService
 {
@@ -91,20 +89,21 @@ namespace MOS.MANAGER.HisTransReq.CreateByService
 
         private void ProcessServiceReq(List<HIS_SERVICE_REQ> serviceReqs, Dictionary<long, HIS_TRANS_REQ> dicServiceReq)
         {
-            if (!IsNotNullOrEmpty(serviceReqs))
+            if (IsNotNullOrEmpty(serviceReqs))
             {
-                return;
-            }
-            List<string> list = new List<string>();
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
-            foreach (HIS_SERVICE_REQ serviceReq in serviceReqs)
-            {
-                object value = (dicServiceReq.ContainsKey(serviceReq.ID) ? ((object)dicServiceReq[serviceReq.ID].ID) : null);
-                list.Add("UPDATE HIS_SERVICE_REQ SET TRANS_REQ_ID = :" + SqlBind.AddP(dictionary, value) + " WHERE ID = :" + SqlBind.AddP(dictionary, serviceReq.ID));
-            }
-            if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
-            {
-                throw new Exception("Cap nhat y lenh that bai. Rollback du lieu. Ket thuc nghiep vu");
+                List<string> querys = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                foreach (var item in serviceReqs)
+                {
+                    //Khong co yeu cau thanh toan -> bind null (TRANS_REQ_ID = NULL)
+                    object transReqId = dicServiceReq.ContainsKey(item.ID) ? (object)dicServiceReq[item.ID].ID : null;
+                    querys.Add("UPDATE HIS_SERVICE_REQ SET TRANS_REQ_ID = :" + SqlBind.AddP(sqlParams, transReqId) + " WHERE ID = :" + SqlBind.AddP(sqlParams, item.ID));
+                }
+
+                if (IsNotNullOrEmpty(querys) && !DAOWorker.SqlDAO.Execute(querys, sqlParams))
+                {
+                    throw new Exception("Cap nhat y lenh that bai. Rollback du lieu. Ket thuc nghiep vu");
+                }
             }
         }
 
@@ -127,6 +126,9 @@ namespace MOS.MANAGER.HisTransReq.CreateByService
         private void ProgressTranReq(HIS_TREATMENT treatment, List<HIS_SERVICE_REQ> serviceReqs, List<HIS_SERE_SERV> executeSereServ, Dictionary<long, HIS_TRANS_REQ> dicServiceReq, Dictionary<HIS_TRANS_REQ, List<HIS_SESE_TRANS_REQ>> dicTranReq, long reqRoomId)
         {
             List<HIS_TRANS_REQ> tranReqs = new List<HIS_TRANS_REQ>();
+            //Ghi nguoi yeu cau: khoa QR_PAYMENT.CASHIER_OPTION lay nguoi nay lam nguoi thu, de trong thi giao dich QR mat ten nguoi thu
+            string requestLoginname = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
+            string requestUsername = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();
 
             if (IsNotNullOrEmpty(serviceReqs))
             {
@@ -141,6 +143,8 @@ namespace MOS.MANAGER.HisTransReq.CreateByService
                         tran.TREATMENT_ID = treatment.ID;
                         tran.TRANS_REQ_STT_ID = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST;
                         tran.REQUEST_ROOM_ID = reqRoomId;
+                        tran.REQUEST_LOGINNAME = requestLoginname;
+                        tran.REQUEST_USERNAME = requestUsername;
                         tran.AMOUNT = HisTransReqUtil.RoundAmount(ssGroup.Sum(s => s.VIR_TOTAL_PATIENT_PRICE.Value));
                         tran.TRANS_REQ_TYPE = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_SERVICE_REQ;
                         tran.TDL_TREATMENT_CODE = treatment.TREATMENT_CODE;
@@ -167,6 +171,8 @@ namespace MOS.MANAGER.HisTransReq.CreateByService
             tranTotal.TREATMENT_ID = treatment.ID;
             tranTotal.TRANS_REQ_STT_ID = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST;
             tranTotal.REQUEST_ROOM_ID = reqRoomId;
+            tranTotal.REQUEST_LOGINNAME = requestLoginname;
+            tranTotal.REQUEST_USERNAME = requestUsername;
             tranTotal.AMOUNT = HisTransReqUtil.RoundAmount(executeSereServ.Sum(s => s.VIR_TOTAL_PATIENT_PRICE.Value));
             tranTotal.TRANS_REQ_TYPE = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_SERVICE;
             tranTotal.TDL_TREATMENT_CODE = treatment.TREATMENT_CODE;

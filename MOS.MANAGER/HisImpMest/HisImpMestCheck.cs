@@ -23,15 +23,6 @@ using MOS.UTILITY;
 using System.Text;
 using MOS.MANAGER.HisMaterial;
 using MOS.MANAGER.HisMaterialBean;
-using ACS.EFMODEL.DataModels;
-using Inventec.Common.DateTime;
-using Inventec.Token.ResourceSystem;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
-using MOS.MANAGER.AcsAuthorize;
-using System.Linq.Expressions;
-using System.Reflection;
-using System.Runtime.CompilerServices;
 
 namespace MOS.MANAGER.HisImpMest
 {
@@ -1254,43 +1245,34 @@ namespace MOS.MANAGER.HisImpMest
         /// <returns></returns>
         internal bool CheckCorrectImpExpMedicine(long medicineId, long mediStockId, long impMestId)
         {
-            List<ImpExpMestMedicineData> list = new List<ImpExpMestMedicineData>();
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
-            string sql = new StringBuilder().Append("SELECT -EMME.AMOUNT as AMOUNT, EMME.EXP_TIME as IMP_EXP_TIME FROM HIS_EXP_MEST_MEDICINE EMME ").Append("JOIN HIS_EXP_MEST EXP ON EMME.EXP_MEST_ID = EXP.ID ").Append(" WHERE EXP.MEDI_STOCK_ID = :")
-                .Append(SqlBind.AddP(dictionary, mediStockId))
-                .Append(" AND EMME.MEDICINE_ID = :")
-                .Append(SqlBind.AddP(dictionary, medicineId))
-                .Append(" AND EMME.IS_EXPORT = 1 AND EMME.IS_DELETE = 0")
-                .ToString();
-            List<ImpExpMestMedicineData> sql2 = DAOWorker.SqlDAO.GetSql<ImpExpMestMedicineData>(sql, dictionary);
-            if (!IsNotNullOrEmpty(sql2))
+            List<ImpExpMestMedicineData> checks = new List<ImpExpMestMedicineData>();
+
+            Dictionary<string, object> expParams = new Dictionary<string, object>();
+            string queryExp = new StringBuilder().Append("SELECT -EMME.AMOUNT as AMOUNT, EMME.EXP_TIME as IMP_EXP_TIME FROM HIS_EXP_MEST_MEDICINE EMME ").Append("JOIN HIS_EXP_MEST EXP ON EMME.EXP_MEST_ID = EXP.ID ").Append(" WHERE EXP.MEDI_STOCK_ID = :").Append(SqlBind.AddP(expParams, mediStockId)).Append(" AND EMME.MEDICINE_ID = :").Append(SqlBind.AddP(expParams, medicineId)).Append(" AND EMME.IS_EXPORT = 1 AND EMME.IS_DELETE = 0").ToString();
+            List<ImpExpMestMedicineData> expMedicines = DAOWorker.SqlDAO.GetSql<ImpExpMestMedicineData>(queryExp, expParams);
+            if (!IsNotNullOrEmpty(expMedicines))
             {
                 return true;
             }
-            list.AddRange(sql2);
-            Dictionary<string, object> dictionary2 = new Dictionary<string, object>();
-            string sql3 = new StringBuilder().Append("SELECT IMME.AMOUNT as AMOUNT, IMP.IMP_TIME as IMP_EXP_TIME FROM HIS_IMP_MEST_MEDICINE IMME ").Append("JOIN HIS_IMP_MEST IMP ON IMME.IMP_MEST_ID = IMP.ID ").Append("WHERE IMP.MEDI_STOCK_ID = :")
-                .Append(SqlBind.AddP(dictionary2, mediStockId))
-                .Append(" AND IMP.ID <> :")
-                .Append(SqlBind.AddP(dictionary2, impMestId))
-                .Append(" AND IMP.IMP_MEST_STT_ID = ")
-                .Append(5L)
-                .Append(" AND IMME.MEDICINE_ID = :")
-                .Append(SqlBind.AddP(dictionary2, medicineId))
-                .Append(" AND IMME.IS_DELETE = 0")
-                .ToString();
-            List<ImpExpMestMedicineData> sql4 = DAOWorker.SqlDAO.GetSql<ImpExpMestMedicineData>(sql3, dictionary2);
-            if (!IsNotNullOrEmpty(sql4))
+            checks.AddRange(expMedicines);
+            Dictionary<string, object> impParams = new Dictionary<string, object>();
+            string queryImp = new StringBuilder()
+                .Append("SELECT IMME.AMOUNT as AMOUNT, IMP.IMP_TIME as IMP_EXP_TIME FROM HIS_IMP_MEST_MEDICINE IMME ")
+                .Append("JOIN HIS_IMP_MEST IMP ON IMME.IMP_MEST_ID = IMP.ID ")
+                .Append("WHERE IMP.MEDI_STOCK_ID = :").Append(SqlBind.AddP(impParams, mediStockId)).Append(" AND IMP.ID <> :").Append(SqlBind.AddP(impParams, impMestId)).Append(" AND IMP.IMP_MEST_STT_ID = ").Append(IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__IMPORT).Append(" AND IMME.MEDICINE_ID = :").Append(SqlBind.AddP(impParams, medicineId)).Append(" AND IMME.IS_DELETE = 0").ToString();
+            List<ImpExpMestMedicineData> impMedicines = DAOWorker.SqlDAO.GetSql<ImpExpMestMedicineData>(queryImp, impParams);
+
+            if (!IsNotNullOrEmpty(impMedicines))
             {
                 return false;
             }
-            list.AddRange(sql4);
-            list = list.OrderBy((ImpExpMestMedicineData o) => o.IMP_EXP_TIME).ToList();
-            decimal num = 0m;
-            foreach (ImpExpMestMedicineData item in list)
+            checks.AddRange(impMedicines);
+            checks = checks.OrderBy(o => o.IMP_EXP_TIME).ToList();
+            decimal availAmount = 0;
+            foreach (ImpExpMestMedicineData item in checks)
             {
-                num += item.AMOUNT;
-                if (num < 0m)
+                availAmount += item.AMOUNT;
+                if (availAmount < 0)
                 {
                     return false;
                 }
@@ -1307,43 +1289,31 @@ namespace MOS.MANAGER.HisImpMest
         /// <returns></returns>
         internal bool CheckCorrectImpExpMaterial(long materialId, long mediStockId, long impMestId)
         {
-            List<ImpExpMestMaterialData> list = new List<ImpExpMestMaterialData>();
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
-            string sql = new StringBuilder().Append("SELECT -EMMA.AMOUNT as AMOUNT, EMMA.EXP_TIME as IMP_EXP_TIME FROM HIS_EXP_MEST_MATERIAL EMMA ").Append("JOIN HIS_EXP_MEST EXP ON EMMA.EXP_MEST_ID = EXP.ID ").Append(" WHERE EXP.MEDI_STOCK_ID = :")
-                .Append(SqlBind.AddP(dictionary, mediStockId))
-                .Append(" AND EMMA.MATERIAL_ID = :")
-                .Append(SqlBind.AddP(dictionary, materialId))
-                .Append(" AND EMMA.IS_EXPORT = 1 AND EMMA.IS_DELETE = 0 ")
-                .ToString();
-            List<ImpExpMestMaterialData> sql2 = DAOWorker.SqlDAO.GetSql<ImpExpMestMaterialData>(sql, dictionary);
-            if (!IsNotNullOrEmpty(sql2))
+            List<ImpExpMestMaterialData> checks = new List<ImpExpMestMaterialData>();
+
+            Dictionary<string, object> expParams = new Dictionary<string, object>();
+            string queryExp = new StringBuilder().Append("SELECT -EMMA.AMOUNT as AMOUNT, EMMA.EXP_TIME as IMP_EXP_TIME FROM HIS_EXP_MEST_MATERIAL EMMA ").Append("JOIN HIS_EXP_MEST EXP ON EMMA.EXP_MEST_ID = EXP.ID ").Append(" WHERE EXP.MEDI_STOCK_ID = :").Append(SqlBind.AddP(expParams, mediStockId)).Append(" AND EMMA.MATERIAL_ID = :").Append(SqlBind.AddP(expParams, materialId)).Append(" AND EMMA.IS_EXPORT = 1 AND EMMA.IS_DELETE = 0 ").ToString();
+            List<ImpExpMestMaterialData> expMaterials = DAOWorker.SqlDAO.GetSql<ImpExpMestMaterialData>(queryExp, expParams);
+            if (!IsNotNullOrEmpty(expMaterials))
             {
                 return true;
             }
-            list.AddRange(sql2);
-            Dictionary<string, object> dictionary2 = new Dictionary<string, object>();
-            string sql3 = new StringBuilder().Append("SELECT IMMA.AMOUNT as AMOUNT, IMP.IMP_TIME as IMP_EXP_TIME FROM HIS_IMP_MEST_MATERIAL IMMA ").Append("JOIN HIS_IMP_MEST IMP ON IMMA.IMP_MEST_ID = IMP.ID ").Append("WHERE IMP.MEDI_STOCK_ID = :")
-                .Append(SqlBind.AddP(dictionary2, mediStockId))
-                .Append(" AND IMP.ID <> :")
-                .Append(SqlBind.AddP(dictionary2, impMestId))
-                .Append(" AND IMP.IMP_MEST_STT_ID = ")
-                .Append(5L)
-                .Append(" AND IMMA.MATERIAL_ID = :")
-                .Append(SqlBind.AddP(dictionary2, materialId))
-                .Append(" AND IMMA.IS_DELETE = 0 ")
-                .ToString();
-            List<ImpExpMestMaterialData> sql4 = DAOWorker.SqlDAO.GetSql<ImpExpMestMaterialData>(sql3, dictionary2);
-            if (!IsNotNullOrEmpty(sql4))
+            checks.AddRange(expMaterials);
+            Dictionary<string, object> impParams = new Dictionary<string, object>();
+            string queryImp = new StringBuilder().Append("SELECT IMMA.AMOUNT as AMOUNT, IMP.IMP_TIME as IMP_EXP_TIME FROM HIS_IMP_MEST_MATERIAL IMMA ").Append("JOIN HIS_IMP_MEST IMP ON IMMA.IMP_MEST_ID = IMP.ID ").Append("WHERE IMP.MEDI_STOCK_ID = :").Append(SqlBind.AddP(impParams, mediStockId)).Append(" AND IMP.ID <> :").Append(SqlBind.AddP(impParams, impMestId)).Append(" AND IMP.IMP_MEST_STT_ID = ").Append(IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__IMPORT).Append(" AND IMMA.MATERIAL_ID = :").Append(SqlBind.AddP(impParams, materialId)).Append(" AND IMMA.IS_DELETE = 0 ").ToString();
+            List<ImpExpMestMaterialData> impMaterials = DAOWorker.SqlDAO.GetSql<ImpExpMestMaterialData>(queryImp, impParams);
+
+            if (!IsNotNullOrEmpty(impMaterials))
             {
                 return false;
             }
-            list.AddRange(sql4);
-            list = list.OrderBy((ImpExpMestMaterialData o) => o.IMP_EXP_TIME).ToList();
-            decimal num = 0m;
-            foreach (ImpExpMestMaterialData item in list)
+            checks.AddRange(impMaterials);
+            checks = checks.OrderBy(o => o.IMP_EXP_TIME).ToList();
+            decimal availAmount = 0;
+            foreach (ImpExpMestMaterialData item in checks)
             {
-                num += item.AMOUNT;
-                if (num < 0m)
+                availAmount += item.AMOUNT;
+                if (availAmount < 0)
                 {
                     return false;
                 }

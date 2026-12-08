@@ -74,6 +74,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Inve.Update
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     this.Validata(data);
 
                     var inveMaterials = data.InveMaterials != null ? data.InveMaterials.Where(o => reusMaterials == null || !reusMaterials.Contains(o)).ToList() : null;
@@ -85,27 +86,27 @@ namespace MOS.MANAGER.HisImpMest.Other.Inve.Update
 
                     this.ProcessHisImpMest(data, materialTypes);
 
-                    if (!this.materialProcessor.Run(this.recentHisImpMest, inveMaterials, hisMaterials, impMestMaterials, materialTypes, ref this.recentMaterialSDOs, ref sqls))
+                    if (!this.materialProcessor.Run(this.recentHisImpMest, inveMaterials, hisMaterials, impMestMaterials, materialTypes, ref this.recentMaterialSDOs, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Ket thuc nghiep vu. Rollback du lieu");
                     }
 
-                    if (!this.materialReusableProcesor.Run(this.recentHisImpMest, reusMaterials, hisMaterials, materialTypes, ref this.recentMaterialSDOs, ref sqls))
+                    if (!this.materialReusableProcesor.Run(this.recentHisImpMest, reusMaterials, hisMaterials, materialTypes, ref this.recentMaterialSDOs, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialReusableProcesor. Ket thuc nghiep vu. Rollback du lieu");
                     }
 
-                    if (!this.medicineProcessor.Run(this.recentHisImpMest, data.InveMedicines, ref this.recentMedicineSDOs, ref sqls))
+                    if (!this.medicineProcessor.Run(this.recentHisImpMest, data.InveMedicines, ref this.recentMedicineSDOs, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Ket thuc nghiep vu. Rollback du lieu");
                     }
 
-                    if (!this.bloodProcessor.Run(this.recentHisImpMest, data.InveBloods, ref this.recentBloods, ref sqls))
+                    if (!this.bloodProcessor.Run(this.recentHisImpMest, data.InveBloods, ref this.recentBloods, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Ket thuc nghiep vu. Rollback du lieu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sql Execute. sql: " + sqls.ToString());
                     }

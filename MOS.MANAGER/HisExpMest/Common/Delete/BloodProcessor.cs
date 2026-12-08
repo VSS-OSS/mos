@@ -8,8 +8,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.Common.Delete
 {
@@ -25,46 +23,49 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
 
         internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
                 if (expMest != null)
                 {
-                    List<HIS_EXP_MEST_BLOOD> byExpMestId = new HisExpMestBloodGet().GetByExpMestId(expMest.ID);
-                    if (IsNotNullOrEmpty(byExpMestId))
+                    List<HIS_EXP_MEST_BLOOD> hisExpMestBloods = new HisExpMestBloodGet().GetByExpMestId(expMest.ID);
+                    if (IsNotNullOrEmpty(hisExpMestBloods))
                     {
-                        BloodIds = new List<long>();
-                        foreach (HIS_EXP_MEST_BLOOD item3 in byExpMestId)
+                        
+                        this.BloodIds = new List<long>();
+                        foreach (var expBlood in hisExpMestBloods)
                         {
-                            if (item3.IS_ACTIVE != 1)
+                            if (expBlood.IS_ACTIVE != IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE)
                             {
-                                MessageUtil.SetMessage(base.param, Message.Enum.DuLieuDangBiKhoa);
-                                LogSystem.Error("Ton tai HIS_EXP_MEST_BLOOD dang bi khoa" + LogUtil.TraceData("expMestBlood", item3));
+                                MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.DuLieuDangBiKhoa);
+                                LogSystem.Error("Ton tai HIS_EXP_MEST_BLOOD dang bi khoa" + LogUtil.TraceData("expMestBlood", expBlood));
                                 return false;
                             }
-                            if (item3.IS_EXPORT == 1)
+                            if (expBlood.IS_EXPORT == MOS.UTILITY.Constant.IS_TRUE)
                             {
-                                BugUtil.SetBugCode(base.param, Bug.Enum.KXDDDuLieuCanXuLy);
-                                LogSystem.Error("Ton tai HIS_EXP_MEST_BLOOD o trang thai da xuat IS_EXPORT = 1" + LogUtil.TraceData("expMestBlood", item3));
+                                BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.KXDDDuLieuCanXuLy);
+                                LogSystem.Error("Ton tai HIS_EXP_MEST_BLOOD o trang thai da xuat IS_EXPORT = 1" + LogUtil.TraceData("expMestBlood", expBlood));
                                 return false;
                             }
-                            BloodIds.Add(item3.BLOOD_ID);
+                            this.BloodIds.Add(expBlood.BLOOD_ID);
+
                         }
-                        string item = "DELETE HIS_EXP_MEST_BLOOD WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
-                        string item2 = new StringBuilder().Append(DAOWorker.SqlDAO.AddInClause(BloodIds, "UPDATE HIS_BLOOD SET IS_ACTIVE = 1 WHERE %IN_CLAUSE% ", "ID")).ToString();
-                        listSql.Add(item);
-                        listSql.Add(item2);
+
+                        string deleteBlood = "DELETE HIS_EXP_MEST_BLOOD WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
+                        string updateBlood = "UPDATE HIS_BLOOD SET IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(sqlParams, "ID", this.BloodIds);
+                        listSql.Add(deleteBlood);
+                        listSql.Add(updateBlood);
                     }
                 }
-                flag = true;
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                flag = false;
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = false;
+                param.HasException = true;
             }
-            return flag;
+            return result;
         }
 
     }

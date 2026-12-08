@@ -11,8 +11,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
 {
@@ -50,71 +48,81 @@ namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
                 if (aggrExpMest != null)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    if (aggrExpMest.IS_NOT_TAKEN.HasValue && aggrExpMest.IS_NOT_TAKEN.Value == 1)
+                    if (aggrExpMest.IS_NOT_TAKEN.HasValue && aggrExpMest.IS_NOT_TAKEN.Value == Constant.IS_TRUE)
                     {
                         return true;
                     }
-                    if (aggrExpMest.EXP_MEST_STT_ID == 5)
-                    {
+                    if (aggrExpMest.EXP_MEST_STT_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__DONE)
                         return true;
-                    }
                     if (!IsNotNullOrEmpty(expChildren))
                     {
                         LogSystem.Info("ExpMestCode: " + aggrExpMest.EXP_MEST_CODE + ". Khong phieu xuat con");
                         return true;
                     }
-                    List<HIS_EXP_MEST> list = new List<HIS_EXP_MEST>();
-                    list.Add(aggrExpMest);
-                    list.AddRange(expChildren);
-                    List<long> expMestIds = list.Select((HIS_EXP_MEST s) => s.ID).ToList();
-                    List<HIS_EXP_MEST_MEDICINE> byExpMestIds = new HisExpMestMedicineGet().GetByExpMestIds(expMestIds);
-                    List<HIS_EXP_MEST_MATERIAL> byExpMestIds2 = new HisExpMestMaterialGet().GetByExpMestIds(expMestIds);
-                    if (!IsNotNullOrEmpty(byExpMestIds) && !IsNotNullOrEmpty(byExpMestIds2))
+
+                    List<HIS_EXP_MEST> allExpMest = new List<HIS_EXP_MEST>();
+                    allExpMest.Add(aggrExpMest);
+                    allExpMest.AddRange(expChildren);
+
+                    List<long> expMestIds = allExpMest.Select(s => s.ID).ToList();
+
+                    List<HIS_EXP_MEST_MEDICINE> medicines = new HisExpMestMedicineGet().GetByExpMestIds(expMestIds);
+                    List<HIS_EXP_MEST_MATERIAL> materials = new HisExpMestMaterialGet().GetByExpMestIds(expMestIds);
+                    if ((!IsNotNullOrEmpty(medicines)) && (!IsNotNullOrEmpty(materials)))
                     {
                         LogSystem.Info("ExpMestCode: " + aggrExpMest.EXP_MEST_CODE + ". Khong co chi tiet");
                         return true;
                     }
-                    if (IsNotNullOrEmpty(byExpMestIds) && byExpMestIds.Exists((HIS_EXP_MEST_MEDICINE e) => e.IS_EXPORT.HasValue || (e.TH_AMOUNT.HasValue && e.TH_AMOUNT.Value > 0m)))
+
+                    if (IsNotNullOrEmpty(medicines) && medicines.Exists(e => e.IS_EXPORT.HasValue || (e.TH_AMOUNT.HasValue && e.TH_AMOUNT.Value > 0)))
                     {
-                        MessageUtil.SetMessage(base.param, Message.Enum.HisExpMest_DaCoDuLieuThucXuat);
+                        MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisExpMest_DaCoDuLieuThucXuat);
                         return false;
                     }
-                    if (IsNotNullOrEmpty(byExpMestIds2) && byExpMestIds2.Exists((HIS_EXP_MEST_MATERIAL e) => e.IS_EXPORT.HasValue || (e.TH_AMOUNT.HasValue && e.TH_AMOUNT.Value > 0m)))
+
+                    if (IsNotNullOrEmpty(materials) && materials.Exists(e => e.IS_EXPORT.HasValue || (e.TH_AMOUNT.HasValue && e.TH_AMOUNT.Value > 0)))
                     {
-                        MessageUtil.SetMessage(base.param, Message.Enum.HisExpMest_DaCoDuLieuThucXuat);
+                        MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisExpMest_DaCoDuLieuThucXuat);
                         return false;
                     }
-                    ProcessExpMest(list);
-                    foreach (HIS_EXP_MEST expMest in list)
+
+                    this.ProcessExpMest(allExpMest);
+
+                    foreach (var expMest in allExpMest)
                     {
-                        List<HIS_EXP_MEST_MATERIAL> materials = (IsNotNullOrEmpty(byExpMestIds2) ? byExpMestIds2.Where((HIS_EXP_MEST_MATERIAL o) => o.EXP_MEST_ID == expMest.ID).ToList() : null);
-                        if (!materialProcessor.Run(expMest, materials, ref sqls, ref sqlParams))
+                        List<HIS_EXP_MEST_MATERIAL> materialsChildren = IsNotNullOrEmpty(materials) ? materials.Where(o => o.EXP_MEST_ID == expMest.ID).ToList() : null;
+                        if (!this.materialProcessor.Run(expMest, materialsChildren, ref sqls, ref sqlParams))
                         {
                             throw new Exception("materialProcessor. Ket thuc nghiep vu");
                         }
-                        List<HIS_EXP_MEST_MEDICINE> medicines = (IsNotNullOrEmpty(byExpMestIds) ? byExpMestIds.Where((HIS_EXP_MEST_MEDICINE o) => o.EXP_MEST_ID == expMest.ID).ToList() : null);
-                        if (!medicineProcessor.Run(expMest, medicines, ref sqls, ref sqlParams))
+
+                        List<HIS_EXP_MEST_MEDICINE> medicinesChildren = IsNotNullOrEmpty(medicines) ? medicines.Where(o => o.EXP_MEST_ID == expMest.ID).ToList() : null;
+                        if (!this.medicineProcessor.Run(expMest, medicinesChildren, ref sqls, ref sqlParams))
                         {
                             throw new Exception("medicineProcessor. Ket thuc nghiep vu");
                         }
                     }
-                    if (!sereServProcessor.Run(list))
+
+                    if (!this.sereServProcessor.Run(allExpMest))
                     {
                         throw new Exception("sereServProcessor. Ket thuc nghiep vu");
                     }
+                    //Xu ly sql de duoi cung de tranh rollback du lieu
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
+
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                Rollback();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                this.Rollback();
                 result = false;
                 aggrExpMest.IS_NOT_TAKEN = null;
             }

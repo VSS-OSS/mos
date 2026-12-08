@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
 {
@@ -34,14 +33,14 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
         {
             try
             {
-                ProcessMatyReq(expMest, expMaterials);
-                ProcessMaterialBean(expMaterials, expMest.MEDI_STOCK_ID, ref sqls);
-                ProcessExpMestMaterial(expMest, expMaterials, ref sqls, ref sqlParams);
+                this.ProcessMatyReq(expMest, expMaterials);
+                this.ProcessMaterialBean(expMaterials, expMest.MEDI_STOCK_ID, ref sqls, sqlParams);
+                this.ProcessExpMestMaterial(expMest, expMaterials, ref sqls, ref sqlParams);
                 return true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 return false;
             }
         }
@@ -68,11 +67,11 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
         /// Cap nhat his_medicine_bean
         /// </summary>
         /// <param name="hisExpMestMaterials"></param>
-        private void ProcessMaterialBean(List<HIS_EXP_MEST_MATERIAL> expMaterials, long mediStockId, ref List<string> sqls)
+        private void ProcessMaterialBean(List<HIS_EXP_MEST_MATERIAL> expMaterials, long mediStockId, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(expMaterials))
             {
-                string sqlUpdate = this.beanUnlock.GenSql(expMaterials.Select(s => s.ID).ToList());
+                string sqlUpdate = this.beanUnlock.GenSql(expMaterials.Select(s => s.ID).ToList(), sqlParams);
                 sqls.Add(sqlUpdate);
             }
         }
@@ -88,8 +87,9 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
         {
             if (IsNotNullOrEmpty(expMaterials))
             {
-                string item = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
-                sqls.Add(item);
+                string sqlDelete = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
+
+                sqls.Add(sqlDelete);
             }
         }
 

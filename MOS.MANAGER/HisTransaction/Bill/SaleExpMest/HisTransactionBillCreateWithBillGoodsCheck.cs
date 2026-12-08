@@ -157,11 +157,12 @@ namespace MOS.MANAGER.HisTransaction.Bill.SaleExpMest
         /// </summary>
         private bool HasNoActiveBillInHistory(List<HIS_EXP_MEST> expMests)
         {
-            string sql = DAOWorker.SqlDAO.AddInClause(expMests.Select(o => o.ID).ToList(),
-                "SELECT TE.* FROM HIS_TRANSACTION_EXP TE JOIN HIS_TRANSACTION T ON T.ID = TE.TRANSACTION_ID "
-                + "WHERE T.TRANSACTION_TYPE_ID = :param1 AND (T.IS_CANCEL IS NULL OR T.IS_CANCEL <> 1) "
-                + "AND (T.IS_DELETE IS NULL OR T.IS_DELETE = 0) AND (TE.IS_DELETE IS NULL OR TE.IS_DELETE = 0) AND %IN_CLAUSE%", "TE.EXP_MEST_ID");
-            List<HIS_TRANSACTION_EXP> paids = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION_EXP>(sql, IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT);
+            //bind ca cau theo Dictionary (thu tu AddP/AddIn = thu tu placeholder)
+            Dictionary<string, object> ps = new Dictionary<string, object>();
+            string sql = "SELECT TE.* FROM HIS_TRANSACTION_EXP TE JOIN HIS_TRANSACTION T ON T.ID = TE.TRANSACTION_ID "
+                + "WHERE T.TRANSACTION_TYPE_ID = :" + SqlBind.AddP(ps, IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT) + " AND (T.IS_CANCEL IS NULL OR T.IS_CANCEL <> 1) "
+                + "AND (T.IS_DELETE IS NULL OR T.IS_DELETE = 0) AND (TE.IS_DELETE IS NULL OR TE.IS_DELETE = 0) AND " + SqlBind.AddIn(ps, "TE.EXP_MEST_ID", expMests.Select(o => o.ID).ToList());
+            List<HIS_TRANSACTION_EXP> paids = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION_EXP>(sql, ps);
             if (paids == null)
             {
                 BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.KXDDDuLieuCanXuLy);

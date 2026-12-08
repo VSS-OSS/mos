@@ -3,6 +3,7 @@ using Inventec.Common.Logging;
 using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.LibraryEventLog;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.CongMuaSam;
 using MOS.MANAGER.EventLogUtil;
@@ -55,6 +56,14 @@ namespace MOS.MANAGER.HisImpMest.UnImport
 
         internal bool Cancel(HIS_IMP_MEST data, ref HIS_IMP_MEST resultData)
         {
+            return this.Cancel(data, null, ref resultData);
+        }
+
+        /// <summary>
+        /// cancelReason: ly do huy, bat buoc khi huy thuc nhap phieu cua thang da qua (60759)
+        /// </summary>
+        internal bool Cancel(HIS_IMP_MEST data, string cancelReason, ref HIS_IMP_MEST resultData)
+        {
             bool result = false;
             try
             {
@@ -72,7 +81,14 @@ namespace MOS.MANAGER.HisImpMest.UnImport
                 valid = valid && checker.VerifyTypeForCancelImport(raw);
                 valid = valid && checker.CheckMediStockPermission(raw, false);
                 valid = valid && checker.CheckImpLoginnamePermission(raw);
-                valid = valid && new CongMuaSamCheck(param).CheckDelete(raw, CongMuaSamCheck.REASON_CANCEL_IMPORT, null);
+                //60759: gioi han huy thuc nhap phieu cua thang da qua (dat sau kiem tra nguoi duoc huy thuc nhap hien co,
+                //truoc CongMuaSam vi CheckDelete goi xoa phieu tren cong mua sam)
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_NHAP,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByImportTime(raw) },
+                    cancelReason, ref pastSlips, ref pastReason);
+                valid = valid && new CongMuaSamCheck(param).CheckDelete(raw, CongMuaSamCheck.REASON_CANCEL_IMPORT, pastReason);
                 List<long> MedicineTypeIds=new List<long>();
                 List<long> MaterialTypeIds=new List<long>();
                 if (valid)
@@ -102,6 +118,7 @@ namespace MOS.MANAGER.HisImpMest.UnImport
                     resultData = raw;
                     result = true;
                     new EventLogGenerator(EventLog.Enum.HisImpMest_HuyThucNhapPhieuNhap).ImpMestCode(raw.IMP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_THUC_NHAP, pastSlips, pastReason);
 
                     this.InitThreadUpdateLastExpPrice(MedicineTypeIds, MaterialTypeIds);
 

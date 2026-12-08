@@ -39,14 +39,15 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
             this.hisMaterialUpdate = new HisMaterialUpdate(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, List<HisMaterialWithPatySDO> materialSDOs, List<HIS_MATERIAL> hisMaterials, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, List<HIS_MATERIAL_TYPE> hisMaterialTypes, ref List<HisMaterialWithPatySDO> impMaterialSDOs, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(HIS_IMP_MEST impMest, List<HisMaterialWithPatySDO> materialSDOs, List<HIS_MATERIAL> hisMaterials, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, List<HIS_MATERIAL_TYPE> hisMaterialTypes, ref List<HisMaterialWithPatySDO> impMaterialSDOs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
-                this.ProcessMaterial(impMest, materialSDOs, hisMaterials, hisMaterialTypes, ref sqls);
+                this.ProcessMaterial(impMest, materialSDOs, hisMaterials, hisMaterialTypes, ref sqls, sqlParams);
 
-                this.ProcessImpMestMaterial(impMest, impMestMaterials, ref sqls);
+                this.ProcessImpMestMaterial(impMest, impMestMaterials, ref sqls, sqlParams);
 
                 if (IsNotNullOrEmpty(outputs))
                 {
@@ -62,7 +63,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
             return result;
         }
 
-        private void ProcessMaterial(HIS_IMP_MEST impMest, List<HisMaterialWithPatySDO> initMaterials, List<HIS_MATERIAL> hisMaterials, List<HIS_MATERIAL_TYPE> hisMaterialTypes, ref List<string> sqls)
+        private void ProcessMaterial(HIS_IMP_MEST impMest, List<HisMaterialWithPatySDO> initMaterials, List<HIS_MATERIAL> hisMaterials, List<HIS_MATERIAL_TYPE> hisMaterialTypes, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (!IsNotNullOrEmpty(initMaterials))
             {
@@ -205,7 +206,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
                 }
                 if (IsNotNullOrEmpty(listToDelete))
                 {
-                    string sql = DAOWorker.SqlDAO.AddInClause(listToDelete.Select(s => s.ID).ToList(), "DELETE HIS_MATERIAL_PATY WHERE %IN_CLAUSE% ", "ID");
+                    string sql = "DELETE HIS_MATERIAL_PATY WHERE " + SqlBind.AddIn(sqlParams, "ID", listToDelete.Select(s => s.ID).ToList());
                     sqls.Add(sql);
                 }
                 #endregion
@@ -215,7 +216,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
             }
         }
 
-        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls)
+        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_IMP_MEST_MATERIAL> listNew = new List<HIS_IMP_MEST_MATERIAL>();
             List<HIS_IMP_MEST_MATERIAL> listToDelete = new List<HIS_IMP_MEST_MATERIAL>();
@@ -293,7 +294,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
 
             if (IsNotNullOrEmpty(listToDelete))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(listToDelete.Select(s => s.ID).ToList(), "DELETE HIS_IMP_MEST_MATERIAL WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_IMP_MEST_MATERIAL WHERE " + SqlBind.AddIn(sqlParams, "ID", listToDelete.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
 
