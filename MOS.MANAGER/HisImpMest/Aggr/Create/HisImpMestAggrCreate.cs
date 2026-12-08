@@ -12,7 +12,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisImpMest.Aggr
 {
@@ -55,46 +54,62 @@ namespace MOS.MANAGER.HisImpMest.Aggr
             try
             {
                 WorkPlaceSDO workPlace = null;
-                bool flag = true;
+
+                bool valid = true;
                 List<HIS_IMP_MEST_MEDICINE> allImpMedicines = null;
                 List<HIS_IMP_MEST_MEDICINE> deleteImpMedicines = null;
                 List<HIS_IMP_MEST_MATERIAL> allImpMaterials = null;
                 List<HIS_IMP_MEST_MATERIAL> deleteImpMaterials = null;
-                HisImpMestAggrCheck hisImpMestAggrCheck = new HisImpMestAggrCheck(base.param);
-                if (flag && IsNotNull(data) && IsNotNullOrEmpty(data.ImpMestIds) && HasWorkPlaceInfo(data.RequestRoomId, ref workPlace) && hisImpMestAggrCheck.IsValid(data, ref childHisImpMests))
+                HisImpMestAggrCheck checker = new HisImpMestAggrCheck(param);
+
+                valid = valid && IsNotNull(data);
+                valid = valid && IsNotNullOrEmpty(data.ImpMestIds);
+                valid = valid && this.HasWorkPlaceInfo(data.RequestRoomId, ref workPlace);
+                valid = valid && checker.IsValid(data, ref this.childHisImpMests);
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<long> idDeletes = new List<long>();
-                    if (!oddMedicineProcessor.Process(data, childHisImpMests, ref allImpMedicines, ref deleteImpMedicines))
+
+                    if (!this.oddMedicineProcessor.Process(data, this.childHisImpMests, ref allImpMedicines, ref deleteImpMedicines))
                     {
                         throw new Exception("oddMedicineProcessor. Ket thuc nghiep vu");
                     }
-                    if (!oddMaterialProcessor.Process(data, childHisImpMests, ref allImpMaterials, ref deleteImpMaterials))
+
+                    if (!this.oddMaterialProcessor.Process(data, this.childHisImpMests, ref allImpMaterials, ref deleteImpMaterials))
                     {
                         throw new Exception("oddMaterialProcessor. Ket thuc nghiep vu");
                     }
-                    if (!deleteImpMestProcessor.Run(allImpMedicines, allImpMaterials, deleteImpMedicines, deleteImpMaterials, ref idDeletes, ref sqls, ref sqlParams))
+
+                    if (!this.deleteImpMestProcessor.Run(allImpMedicines, allImpMaterials, deleteImpMedicines, deleteImpMaterials, ref idDeletes, ref sqls, ref sqlParams))
                     {
                         throw new Exception("deleteImpMestProcessor. Ket thuc nghiep vu");
                     }
-                    childHisImpMests = ((childHisImpMests != null) ? childHisImpMests.Where((HIS_IMP_MEST o) => idDeletes == null || !idDeletes.Contains(o.ID)).ToList() : null);
-                    ProcessHisImpMest(data, workPlace);
-                    ProcessChildHisImpMest();
+
+                    this.childHisImpMests = this.childHisImpMests != null ? this.childHisImpMests.Where(o => idDeletes == null || !idDeletes.Contains(o.ID)).ToList() : null;
+
+                    this.ProcessHisImpMest(data, workPlace);
+
+                    this.ProcessChildHisImpMest();
+
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls: " + sqls.ToString());
                     }
-                    PassResult(ref resultData);
-                    HisAggrImpMestLog.Run(recentHisImpMestAggrs, childHisImpMests, EventLog.Enum.HisImpMest_TongHopPhieuTra);
+
+                    this.PassResult(ref resultData);
+
+                    HisAggrImpMestLog.Run(this.recentHisImpMestAggrs, this.childHisImpMests, LibraryEventLog.EventLog.Enum.HisImpMest_TongHopPhieuTra);
+
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                RollbackData();
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                this.RollbackData();
+                param.HasException = true;
                 result = false;
             }
             return result;

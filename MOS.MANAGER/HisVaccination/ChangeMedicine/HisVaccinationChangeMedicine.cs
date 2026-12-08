@@ -84,7 +84,7 @@ namespace MOS.MANAGER.HisVaccination.ChangeMedicine
                     {
                         Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                         //mo khoa bean cu
-                        string releaseOldBeanSql = new HisMedicineBeanUnlockByExpMest(param).GenSql(new List<long>() { expMestMedicine.ID });
+                        string releaseOldBeanSql = new HisMedicineBeanUnlockByExpMest(param).GenSql(new List<long>() { expMestMedicine.ID }, sqlParams);
                         //Cap nhat bean moi gan vao exp_mest_medicine
                         List<string> addNewBeanToExpMestMedicineSql = new HisMedicineBeanAddToExpMest(param).GenSql(expMestMedicine.ID, beanToUses.Select(o => o.ID).ToList(), sqlParams);
                         //Cap nhat lai medicine_id cua exp_mest_medicine

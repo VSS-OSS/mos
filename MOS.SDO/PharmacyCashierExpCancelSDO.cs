@@ -10,5 +10,9 @@ namespace MOS.SDO
     {
         public string ExpMestCode { get; set; }
         public long WorkingRoomId { get; set; }
+        /// <summary>
+        /// Ly do huy (bat buoc khi huy phieu cua thang da qua - 60759)
+        /// </summary>
+        public string CancelReason { get; set; }
     }
 }

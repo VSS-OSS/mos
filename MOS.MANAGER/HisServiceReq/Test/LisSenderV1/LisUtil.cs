@@ -20,9 +20,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Token.ResourceSystem;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
 {
@@ -54,7 +51,8 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
 
         }
 
-        public bool SendOrderToLis(long serviceReqId, List<HIS_SERE_SERV> hisSereServs, ref List<string> sqls)
+
+        public bool SendOrderToLis(long serviceReqId, List<HIS_SERE_SERV> hisSereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -81,7 +79,7 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                         contract = new HisKskContractGet().GetById(treatment.TDL_KSK_CONTRACT_ID.Value);
                     }
 
-                    result = (new LisUtil(param)).SendOrderToLis(serviceReq, hisSereServs, contract, ref sqls);
+                    result = (new LisUtil(param)).SendOrderToLis(serviceReq, hisSereServs, contract, ref sqls, ref sqlParams);
                 }
             }
             catch (Exception ex)
@@ -91,7 +89,7 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
             return result;
         }
 
-        public bool SendOrderToLis(HIS_SERVICE_REQ serviceReq, List<HIS_SERE_SERV> hisSereServs, HIS_KSK_CONTRACT contract, ref List<string> sqls)
+        public bool SendOrderToLis(HIS_SERVICE_REQ serviceReq, List<HIS_SERE_SERV> hisSereServs, HIS_KSK_CONTRACT contract, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             this.errorReported = false;
@@ -269,7 +267,7 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                     {
                         if (ro.Param != null && ro.Param.BugCodes != null && ro.Param.BugCodes.Contains("LIS015"))
                         {
-                            sqlUpdate = String.Format("UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = {0} WHERE ID = {1}", LIS_STT_ID__UPDATE_FAILED, serviceReq.ID);
+                            sqlUpdate = "UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = " + LIS_STT_ID__UPDATE_FAILED + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
                             LogSystem.Warn("Cap nhat y/c xet nghiem sang he thong LIS that bai: " + LogUtil.TraceData("ro", ro));
                             IntegrationErrorUtil.Add(param, LisIntegrationErrorHelper.FromApiResult(ro, PARTNER, HEADLINE_UPDATE));
                         }
@@ -284,11 +282,11 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                     {
                         if (serviceReq.LIS_STT_ID.HasValue && serviceReq.LIS_STT_ID.Value == LIS_STT_ID__UPDATE)
                         {
-                            sqlUpdate = String.Format("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = {0} WHERE ID = {1}", LIS_STT_ID__SUCCESS, serviceReq.ID);
+                            sqlUpdate = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = " + LIS_STT_ID__SUCCESS + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
                         }
                         else
                         {
-                            sqlUpdate = String.Format("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = {0} WHERE ID = {1} AND (LIS_STT_ID IS NULL OR LIS_STT_ID <> {2})", LIS_STT_ID__SUCCESS, serviceReq.ID, LIS_STT_ID__UPDATE);
+                            sqlUpdate = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = " + LIS_STT_ID__SUCCESS + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID) + " AND (LIS_STT_ID IS NULL OR LIS_STT_ID <> " + LIS_STT_ID__UPDATE + ")";
                         }
                     }
                     if (!String.IsNullOrEmpty(sqlUpdate))
@@ -384,48 +382,57 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
         public bool SendDeleteOrderToLis(HIS_SERVICE_REQ serviceReq, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
-            errorReported = false;
+            this.errorReported = false;
             try
             {
-                if (LisCFG.LIS_INTEGRATE_OPTION == 1)
+                if (LisCFG.LIS_INTEGRATE_OPTION == (int)LisCFG.LisIntegrateOption.LIS)
                 {
-                    V_HIS_EXECUTE_ROOM hisExecuteRoom = HisExecuteRoomCFG.DATA.Where((V_HIS_EXECUTE_ROOM o) => o.ROOM_ID == serviceReq.EXECUTE_ROOM_ID).FirstOrDefault();
-                    string text = null;
+                    V_HIS_EXECUTE_ROOM hisExecuteRoom = HisExecuteRoomCFG.DATA
+                        .Where(o => o.ROOM_ID == serviceReq.EXECUTE_ROOM_ID)
+                        .FirstOrDefault();
+
+                    string lisAddress = null;
+
                     if (IsNotNullOrEmpty(LisCFG.LIS_ADDRESSES))
                     {
-                        text = (from o in LisCFG.LIS_ADDRESSES
-                            where o.RoomCode == hisExecuteRoom.EXECUTE_ROOM_CODE
-                            select o.Url).FirstOrDefault();
+                        lisAddress = LisCFG.LIS_ADDRESSES
+                            .Where(o => o.RoomCode == hisExecuteRoom.EXECUTE_ROOM_CODE)
+                            .Select(o => o.Url).FirstOrDefault();
                     }
-                    if (string.IsNullOrWhiteSpace(text))
+
+                    if (string.IsNullOrWhiteSpace(lisAddress))
                     {
-                        SetMissingAddressError(hisExecuteRoom, serviceReq.EXECUTE_ROOM_ID);
+                        this.SetMissingAddressError(hisExecuteRoom, serviceReq.EXECUTE_ROOM_ID);
                         throw new Exception("Chua cau hinh dia chi url he thong lis tuong ung voi phong XN: " + hisExecuteRoom.EXECUTE_ROOM_NAME + " - " + hisExecuteRoom.EXECUTE_ROOM_CODE);
                     }
-                    string tokenCode = ResourceTokenManager.GetTokenCode();
-                    ApiConsumer serviceConsumer = new ApiConsumer(text, tokenCode, "MOS");
-                    ApiResultObject<bool> apiResultObject = PostToLis(serviceConsumer, text, "/api/LisSample/DeleteByServiceReqCode", serviceReq.SERVICE_REQ_CODE, "Gửi hủy chỉ định xét nghiệm sang LIS thất bại");
-                    if (apiResultObject == null)
+
+                    string tokenCode = Inventec.Token.ResourceSystem.ResourceTokenManager.GetTokenCode();
+                    ApiConsumer serviceConsumer = new ApiConsumer(lisAddress, tokenCode, MOS.UTILITY.Constant.APPLICATION_CODE);
+
+                    var ro = this.PostToLis(serviceConsumer, lisAddress, API_DELETE, serviceReq.SERVICE_REQ_CODE, HEADLINE_DELETE);
+                    if (ro == null)
                     {
-                        IntegrationErrorUtil.Add(base.param, LisIntegrationErrorHelper.NoResponse(PARTNER, "Gửi hủy chỉ định xét nghiệm sang LIS thất bại"));
-                        errorReported = true;
+                        //vCong 62522: truoc day ro null gay NullReference roi bi catch nuot (van tra ve false)
+                        IntegrationErrorUtil.Add(param, LisIntegrationErrorHelper.NoResponse(PARTNER, HEADLINE_DELETE));
+                        this.errorReported = true;
                         return false;
                     }
-                    string text2 = "";
-                    if (!apiResultObject.Success)
+                    string updateSql = "";
+                    if (!ro.Success)
                     {
-                        text2 = "UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = " + 3L + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
-                        LogSystem.Error(string.Format("Gui huy y/c xet nghiem (ma: {0}) sang he thong LIS cua Lis that bai. Ket qua: {1} ", serviceReq.SERVICE_REQ_CODE, LogUtil.TraceData("ro", apiResultObject)));
-                        IntegrationErrorUtil.Add(base.param, LisIntegrationErrorHelper.FromApiResult(apiResultObject, PARTNER, "Gửi hủy chỉ định xét nghiệm sang LIS thất bại"));
+                        updateSql = "UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = " + LisUtil.LIS_STT_ID__UPDATE_FAILED + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
+                        LogSystem.Error(string.Format("Gui huy y/c xet nghiem (ma: {0}) sang he thong LIS cua Lis that bai. Ket qua: {1} ", serviceReq.SERVICE_REQ_CODE, LogUtil.TraceData("ro", ro)));
+                        //vCong 62522: tien trinh nen -> chi ghi log da gan nguon loi
+                        IntegrationErrorUtil.Add(param, LisIntegrationErrorHelper.FromApiResult(ro, PARTNER, HEADLINE_DELETE));
                     }
                     else
                     {
-                        text2 = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = " + 1L + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
+                        updateSql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = " + LisUtil.LIS_STT_ID__SUCCESS + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
                     }
                     result = true;
-                    if (!string.IsNullOrWhiteSpace(text2))
+                    if (!String.IsNullOrWhiteSpace(updateSql))
                     {
-                        sqls.Add(text2);
+                        sqls.Add(updateSql);
                     }
                 }
             }
@@ -479,228 +486,5 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                 throw;
             }
         }
-        public bool SendOrderToLis(long serviceReqId, List<HIS_SERE_SERV> hisSereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
-        {
-            bool result = false;
-            try
-            {
-                if (LisCFG.LIS_INTEGRATE_OPTION == 1)
-                {
-                    HIS_SERVICE_REQ byId = new HisServiceReqGet().GetById(serviceReqId);
-                    if (byId == null || byId.SERVICE_REQ_TYPE_ID != 2)
-                    {
-                        BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
-                        throw new Exception("Khong co thong tin HIS_SERVICE_REQ thuoc loai XN tuong ung voi service_req_id:" + serviceReqId);
-                    }
-                    if (!IsNotNullOrEmpty(hisSereServs))
-                    {
-                        BugUtil.SetBugCode(base.param, Bug.Enum.LoiDuLieu);
-                        throw new Exception("Khong co thong tin HIS_SERE_SERV tuong ung voi service_req_id:" + serviceReqId);
-                    }
-                    HIS_TREATMENT byId2 = new HisTreatmentGet().GetById(byId.TREATMENT_ID);
-                    HIS_KSK_CONTRACT contract = null;
-                    if (byId2.TDL_KSK_CONTRACT_ID.HasValue)
-                    {
-                        contract = new HisKskContractGet().GetById(byId2.TDL_KSK_CONTRACT_ID.Value);
-                    }
-                    result = new LisUtil(base.param).SendOrderToLis(byId, hisSereServs, contract, ref sqls, ref sqlParams);
-                }
-            }
-            catch (Exception ex)
-            {
-                LogSystem.Error("Gui y/c xet nghiem sang he thong LIS cua Lis that bai. ", ex);
-            }
-            return result;
-        }
-
-        public bool SendOrderToLis(HIS_SERVICE_REQ serviceReq, List<HIS_SERE_SERV> hisSereServs, HIS_KSK_CONTRACT contract, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
-        {
-            bool result = false;
-            errorReported = false;
-            try
-            {
-                if (LisCFG.LIS_INTEGRATE_OPTION == 1)
-                {
-                    V_HIS_EXECUTE_ROOM hisExecuteRoom = HisExecuteRoomCFG.DATA.Where((V_HIS_EXECUTE_ROOM o) => o.ROOM_ID == serviceReq.EXECUTE_ROOM_ID).FirstOrDefault();
-                    V_HIS_ROOM v_HIS_ROOM = HisRoomCFG.DATA.Where((V_HIS_ROOM o) => o.ID == serviceReq.REQUEST_ROOM_ID).FirstOrDefault();
-                    string text = null;
-                    if (IsNotNullOrEmpty(LisCFG.LIS_ADDRESSES))
-                    {
-                        text = (from o in LisCFG.LIS_ADDRESSES
-                            where o.RoomCode == hisExecuteRoom.EXECUTE_ROOM_CODE
-                            select o.Url).FirstOrDefault();
-                    }
-                    if (string.IsNullOrWhiteSpace(text))
-                    {
-                        SetMissingAddressError(hisExecuteRoom, serviceReq.EXECUTE_ROOM_ID);
-                        throw new Exception("Chua cau hinh dia chi url he thong lis tuong ung voi phong XN: " + hisExecuteRoom.EXECUTE_ROOM_NAME + " - " + hisExecuteRoom.EXECUTE_ROOM_CODE);
-                    }
-                    V_HIS_SAMPLE_ROOM v_HIS_SAMPLE_ROOM = HisSampleRoomCFG.DATA.Where((V_HIS_SAMPLE_ROOM o) => o.ID == serviceReq.SAMPLE_ROOM_ID).FirstOrDefault();
-                    HIS_TREATMENT byId = new HisTreatmentGet().GetById(serviceReq.TREATMENT_ID);
-                    HIS_PATIENT_TYPE hIS_PATIENT_TYPE = HisPatientTypeCFG.DATA.FirstOrDefault((HIS_PATIENT_TYPE o) => o.ID == serviceReq.TDL_PATIENT_TYPE_ID);
-                    List<ServiceReqSDO> list = new List<ServiceReqSDO>();
-                    List<ServiceSDO> list2 = new List<ServiceSDO>();
-                    string text2 = "";
-                    foreach (HIS_SERE_SERV s in hisSereServs)
-                    {
-                        ServiceSDO serviceSDO = new ServiceSDO();
-                        V_HIS_SERVICE hs = HisServiceCFG.DATA_VIEW.Where((V_HIS_SERVICE o) => o.ID == s.SERVICE_ID).FirstOrDefault();
-                        if (hs != null)
-                        {
-                            serviceSDO.ServiceCode = hs.SERVICE_CODE;
-                            serviceSDO.ServiceName = hs.SERVICE_NAME;
-                            if (hs.PARENT_ID.HasValue && string.IsNullOrWhiteSpace(text2))
-                            {
-                                V_HIS_SERVICE v_HIS_SERVICE = HisServiceCFG.DATA_VIEW.Where((V_HIS_SERVICE o) => o.ID == hs.PARENT_ID.Value).FirstOrDefault();
-                                if (v_HIS_SERVICE != null)
-                                {
-                                    text2 = v_HIS_SERVICE.SERVICE_CODE;
-                                }
-                            }
-                        }
-                        serviceSDO.ServiceNumOrder = s.ID;
-                        serviceSDO.TestIndexs = (from o in HisTestIndexCFG.DATA_VIEW
-                            where s.SERVICE_ID == o.TEST_SERVICE_TYPE_ID && o.IS_ACTIVE == 1
-                            select new TestIndexSDO
-                            {
-                                TestIndexCode = o.TEST_INDEX_CODE,
-                                TestIndexName = o.TEST_INDEX_NAME,
-                                TestIndexUnit = o.TEST_INDEX_UNIT_SYMBOL
-                            }).ToList();
-                        list2.Add(serviceSDO);
-                    }
-                    ServiceReqSDO serviceReqSDO = new ServiceReqSDO();
-                    serviceReqSDO.FirstName = serviceReq.TDL_PATIENT_FIRST_NAME;
-                    serviceReqSDO.LastName = serviceReq.TDL_PATIENT_LAST_NAME;
-                    serviceReqSDO.PatientCode = serviceReq.TDL_PATIENT_CODE;
-                    serviceReqSDO.NumOrder = serviceReq.NUM_ORDER;
-                    serviceReqSDO.InstructionTime = serviceReq.INTRUCTION_TIME;
-                    serviceReqSDO.Dob = serviceReq.TDL_PATIENT_DOB;
-                    serviceReqSDO.GenderCode = GetGenderCode(serviceReq.TDL_PATIENT_GENDER_ID);
-                    if (v_HIS_SAMPLE_ROOM != null)
-                    {
-                        serviceReqSDO.SampleRoomCode = v_HIS_SAMPLE_ROOM.SAMPLE_ROOM_CODE;
-                        serviceReqSDO.SampleRoomName = v_HIS_SAMPLE_ROOM.SAMPLE_ROOM_NAME;
-                    }
-                    if (hisExecuteRoom != null)
-                    {
-                        serviceReqSDO.ExecuteRoomCode = hisExecuteRoom.EXECUTE_ROOM_CODE;
-                        serviceReqSDO.ExecuteRoomName = hisExecuteRoom.EXECUTE_ROOM_NAME;
-                        serviceReqSDO.ExecuteMediOrgCode = hisExecuteRoom.HEIN_MEDI_ORG_CODE;
-                    }
-                    if (v_HIS_ROOM != null)
-                    {
-                        serviceReqSDO.RequestRoomCode = v_HIS_ROOM.ROOM_CODE;
-                        serviceReqSDO.RequestRoomName = v_HIS_ROOM.ROOM_NAME;
-                        serviceReqSDO.RequestDepartmentCode = v_HIS_ROOM.DEPARTMENT_CODE;
-                        serviceReqSDO.RequestDepartmentName = v_HIS_ROOM.DEPARTMENT_NAME;
-                    }
-                    serviceReqSDO.RequestLoginname = serviceReq.REQUEST_LOGINNAME;
-                    serviceReqSDO.RequestUsername = serviceReq.REQUEST_USERNAME;
-                    serviceReqSDO.ServiceReqCode = serviceReq.SERVICE_REQ_CODE;
-                    serviceReqSDO.TreatmentCode = serviceReq.TDL_TREATMENT_CODE;
-                    serviceReqSDO.CallSampleOrder = serviceReq.CALL_SAMPLE_ORDER;
-                    if (serviceReq.IS_SEND_BARCODE_TO_LIS == 1)
-                    {
-                        serviceReqSDO.Barcode = serviceReq.BARCODE;
-                    }
-                    serviceReqSDO.Services = list2;
-                    serviceReqSDO.IsAntibioticResistance = serviceReq.IS_ANTIBIOTIC_RESISTANCE == 1;
-                    if (contract != null && hisSereServs.Any((HIS_SERE_SERV a) => a.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__KSK))
-                    {
-                        serviceReqSDO.KskContractCode = contract.KSK_CONTRACT_CODE;
-                    }
-                    serviceReqSDO.ParentServiceCode = text2;
-                    serviceReqSDO.HeinCardFromTime = (IsNotNull(byId) ? byId.TDL_HEIN_CARD_FROM_TIME : ((long?)null));
-                    serviceReqSDO.HeinCardToTime = (IsNotNull(byId) ? byId.TDL_HEIN_CARD_TO_TIME : ((long?)null));
-                    serviceReqSDO.PatientTypeName = (IsNotNull(hIS_PATIENT_TYPE) ? hIS_PATIENT_TYPE.PATIENT_TYPE_NAME : "");
-                    serviceReqSDO.HeinMediOrgCode = serviceReq.TDL_HEIN_MEDI_ORG_CODE;
-                    serviceReqSDO.HeinMediOrgName = serviceReq.TDL_HEIN_MEDI_ORG_NAME;
-                    serviceReqSDO.HasNoDobDate = serviceReq.TDL_PATIENT_IS_HAS_NOT_DAY_DOB == 1;
-                    serviceReqSDO.CommuneCode = serviceReq.TDL_PATIENT_COMMUNE_CODE;
-                    serviceReqSDO.CommuneName = serviceReq.TDL_PATIENT_COMMUNE_NAME;
-                    serviceReqSDO.DistrictCode = serviceReq.TDL_PATIENT_DISTRICT_CODE;
-                    serviceReqSDO.DistrictName = serviceReq.TDL_PATIENT_DISTRICT_NAME;
-                    serviceReqSDO.ProvinceCode = serviceReq.TDL_PATIENT_PROVINCE_CODE;
-                    serviceReqSDO.ProvinceName = serviceReq.TDL_PATIENT_PROVINCE_NAME;
-                    serviceReqSDO.NationalCode = serviceReq.TDL_PATIENT_NATIONAL_CODE;
-                    serviceReqSDO.NationalName = serviceReq.TDL_PATIENT_NATIONAL_NAME;
-                    serviceReqSDO.Address = serviceReq.TDL_PATIENT_ADDRESS;
-                    serviceReqSDO.PhoneNumber = serviceReq.TDL_PATIENT_PHONE;
-                    serviceReqSDO.CareerName = serviceReq.TDL_PATIENT_CAREER_NAME;
-                    serviceReqSDO.WorkPlace = serviceReq.TDL_PATIENT_WORK_PLACE_NAME;
-                    serviceReqSDO.HeinCardNumber = serviceReq.TDL_HEIN_CARD_NUMBER;
-                    serviceReqSDO.CccdNumber = serviceReq.TDL_PATIENT_CCCD_NUMBER;
-                    serviceReqSDO.CccdPlace = serviceReq.TDL_PATIENT_CCCD_PLACE;
-                    serviceReqSDO.CccdDate = serviceReq.TDL_PATIENT_CCCD_DATE;
-                    serviceReqSDO.CmndNumber = serviceReq.TDL_PATIENT_CMND_NUMBER;
-                    serviceReqSDO.CmndPlace = serviceReq.TDL_PATIENT_CMND_PLACE;
-                    serviceReqSDO.CmndDate = serviceReq.TDL_PATIENT_CMND_DATE;
-                    if (serviceReq.IS_EMERGENCY == 1)
-                    {
-                        serviceReqSDO.IsEmergency = true;
-                    }
-                    else
-                    {
-                        serviceReqSDO.IsEmergency = false;
-                    }
-                    serviceReqSDO.TreatmentTypeId = (IsNotNull(byId) ? byId.TDL_TREATMENT_TYPE_ID : ((long?)null));
-                    list.Add(serviceReqSDO);
-                    string tokenCode = ResourceTokenManager.GetTokenCode();
-                    ApiConsumer serviceConsumer = new ApiConsumer(text, tokenCode, "MOS");
-                    ApiResultObject<bool> apiResultObject = PostToLis(serviceConsumer, text, "/api/LisSample/CreateByServiceReqSDO", list, "Gửi chỉ định xét nghiệm sang LIS thất bại");
-                    string text3 = "";
-                    if (apiResultObject != null && apiResultObject.Param != null)
-                    {
-                        if (apiResultObject.Param.BugCodes != null)
-                        {
-                            base.param.BugCodes.AddRange(apiResultObject.Param.BugCodes);
-                        }
-                        if (apiResultObject.Param.Messages != null && apiResultObject.Success)
-                        {
-                            base.param.Messages.AddRange(apiResultObject.Param.Messages);
-                        }
-                    }
-                    if (apiResultObject == null)
-                    {
-                        IntegrationErrorUtil.Add(base.param, LisIntegrationErrorHelper.NoResponse(PARTNER, "Gửi chỉ định xét nghiệm sang LIS thất bại"));
-                        errorReported = true;
-                        throw new Exception("Gui y/c xet nghiem sang he thong LIS cua Lis that bai. LIS khong tra ve du lieu");
-                    }
-                    if (apiResultObject.Success)
-                    {
-                        text3 = ((!serviceReq.LIS_STT_ID.HasValue || serviceReq.LIS_STT_ID.Value != 2) ? ("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = " + 1L + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID) + " AND (LIS_STT_ID IS NULL OR LIS_STT_ID <> " + 2L + ")") : ("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = " + 1L + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID)));
-                    }
-                    else
-                    {
-                        if (apiResultObject.Param == null || apiResultObject.Param.BugCodes == null || !apiResultObject.Param.BugCodes.Contains("LIS015"))
-                        {
-                            IntegrationErrorUtil.Add(base.param, LisIntegrationErrorHelper.FromApiResult(apiResultObject, PARTNER, "Gửi chỉ định xét nghiệm sang LIS thất bại"));
-                            errorReported = true;
-                            throw new Exception("Gui y/c xet nghiem sang he thong LIS cua Lis that bai. Ket qua: " + LogUtil.TraceData("ro", apiResultObject));
-                        }
-                        text3 = "UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = " + 3L + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
-                        LogSystem.Warn("Cap nhat y/c xet nghiem sang he thong LIS that bai: " + LogUtil.TraceData("ro", apiResultObject));
-                        IntegrationErrorUtil.Add(base.param, LisIntegrationErrorHelper.FromApiResult(apiResultObject, PARTNER, "Cập nhật chỉ định xét nghiệm sang LIS không thành công"));
-                    }
-                    if (!string.IsNullOrEmpty(text3))
-                    {
-                        sqls.Add(text3);
-                    }
-                    result = true;
-                }
-            }
-            catch (Exception ex)
-            {
-                result = false;
-                LogSystem.Error(ex);
-                if (!errorReported)
-                {
-                    IntegrationErrorUtil.Add(base.param, IntegrationErrorMessage.FromException(ex, PARTNER, null, "Gửi chỉ định xét nghiệm sang LIS thất bại"));
-                }
-            }
-            return result;
-        }
-
     }
 }

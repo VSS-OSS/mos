@@ -117,5 +117,29 @@ namespace MOS.API.Controllers
                 return null;
             }
         }
+
+        /// <summary>
+        /// Huy thuc nhap kem ly do: bat buoc ly do khi huy phieu cua thang da qua (60759)
+        /// </summary>
+        [HttpPost]
+        [ActionName("AggrUnimportWithReason")]
+        public ApiResult AggrUnimportWithReason(ApiParam<HisImpMestCancelImportSDO> param)
+        {
+            try
+            {
+                ApiResultObject<HIS_IMP_MEST> result = new ApiResultObject<HIS_IMP_MEST>(null);
+                if (param != null)
+                {
+                    HisImpMestManager mng = new HisImpMestManager(param.CommonParam);
+                    result = mng.AggrUnimportWithReason(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
     }
 }

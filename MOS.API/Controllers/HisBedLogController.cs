@@ -155,6 +155,27 @@ namespace MOS.API.Controllers
         }
 
         [HttpPost]
+        [ActionName("TakeBedsHeld")]
+        public ApiResult TakeBedsHeld(ApiParam<TakeBedsHeldSDO> param)
+        {
+            try
+            {
+                ApiResultObject<List<HisBedHeldSDO>> result = new ApiResultObject<List<HisBedHeldSDO>>(null);
+                if (param != null)
+                {
+                    HisBedLogManager mng = new HisBedLogManager(param.CommonParam);
+                    result = mng.TakeBedsHeld(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        [HttpPost]
         [ActionName("TakeBedsInUse")]
         public ApiResult TakeBedsInUse(ApiParam<TakeBedsInUseSDO> param)
         {

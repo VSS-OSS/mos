@@ -154,8 +154,10 @@ namespace MOS.MANAGER.HisTransReq.BankRecover
             if (ids != null && ids.Count > 0)
             {
                 sb.Append(" AND %IN_CLAUSE% ORDER BY R.ID");
-                string sql = DAOWorker.SqlDAO.AddInClause(ids, sb.ToString(), "R.ID");
-                result = DAOWorker.SqlDAO.GetSql<HIS_TRANS_REQ>(sql, MOS.MANAGER.HisTransReq.QrPayment.BankUtil.BANK_CTG_STR);
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                SqlBind.AddP(ps, MOS.MANAGER.HisTransReq.QrPayment.BankUtil.BANK_CTG_STR); //:param1 dung truoc %IN_CLAUSE% => AddP truoc AddIn
+                string sql = sb.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "R.ID", ids));
+                result = DAOWorker.SqlDAO.GetSql<HIS_TRANS_REQ>(sql, ps);
             }
             else
             {

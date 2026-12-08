@@ -15,8 +15,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.DateTime;
-using MOS.LibraryEventLog;
 
 namespace MOS.MANAGER.HisTransaction.Debt.DrugStoreCreate
 {
@@ -101,9 +99,10 @@ namespace MOS.MANAGER.HisTransaction.Debt.DrugStoreCreate
 
         private void ProcessExpMest(HisTransactionDrugStoreDebtSDO data, HIS_TRANSACTION debt)
         {
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
-            string sql = DAOWorker.SqlDAO.AddInClause(data.ExpMestIds, "UPDATE HIS_EXP_MEST SET DEBT_ID = :" + SqlBind.AddP(dictionary, debt.ID) + " WHERE %IN_CLAUSE%", "ID");
-            if (!DAOWorker.SqlDAO.Execute(sql, dictionary))
+            //DEBT_ID va danh sach ID (tu request) deu bind; SqlBind.AddIn tu tach khoi 1000 phan tu
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            string sql = "UPDATE HIS_EXP_MEST SET DEBT_ID = :" + SqlBind.AddP(sqlParams, debt.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", data.ExpMestIds);
+            if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
             {
                 throw new Exception("Cap nhat du lieu DEBT_ID cho HIS_EXP_MEST that bai");
             }

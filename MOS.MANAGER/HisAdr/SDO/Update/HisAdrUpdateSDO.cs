@@ -58,19 +58,20 @@ namespace MOS.MANAGER.HisAdr.SDO.Update
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     if (!this.adrProcessor.Run(data, raw, ref adr))
                     {
                         throw new Exception("adrProcessor. Rollback du lieu");
                     }
 
-                    if (!this.adrMedicineTypeProcessor.Run(data, adr, olds, ref adrMedicineTypes, ref sqls))
+                    if (!this.adrMedicineTypeProcessor.Run(data, adr, olds, ref adrMedicineTypes, ref sqls, ref sqlParams))
                     {
                         throw new Exception("adrMedicineTypeProcessor. Rollback du lieu");
                     }
 
                     if (IsNotNullOrEmpty(sqls))
                     {
-                        if (!DAOWorker.SqlDAO.Execute(sqls))
+                        if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                         {
                             throw new Exception("sqls. Rollback du lieu");
                         }

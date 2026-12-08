@@ -54,139 +54,170 @@ namespace MOS.MANAGER.HisSereServExt
                 {
                     return result;
                 }
-                if (PacsCFG.PACS_INTEGRATE_OPTION == 3)
+
+                //if (PacsCFG.PACS_INTEGRATE_OPTION == (int)PacsIntegrateOption.PACS_CARESTREAM)
+                //{
+                //    //Carestream khong gui ket qua ngay tai day: tien trinh nen se gui /api/newreport.
+                //    //Chi danh dau y lenh can gui lai de ket qua vua sua den duoc PACS.
+                //    return this.MarkResendReportCarestream(sereServExt);
+                //}
+
+                if (PacsCFG.PACS_INTEGRATE_OPTION == (int)PacsIntegrateOption.PACS_BACH_KHOA)
                 {
-                    if (string.IsNullOrWhiteSpace(PacsCFG.FHIR_CONNECT_INFO))
-                    {
+                    if (String.IsNullOrWhiteSpace(PacsCFG.FHIR_CONNECT_INFO))
                         throw new NullReferenceException("Cau hinh FHIR OPTION thieu thong tin");
-                    }
-                    List<string> list = PacsCFG.FHIR_CONNECT_INFO.Split('|').ToList();
-                    if (list == null || list.Count < 3)
+
+                    List<string> cfgs = PacsCFG.FHIR_CONNECT_INFO.Split('|').ToList();
+                    if (cfgs == null || cfgs.Count < 3)
                     {
                         throw new ArgumentNullException("Cau hinh FHIR OPTION thieu thong tin");
                     }
-                    string text = list[0];
-                    string text2 = list[1];
-                    string text3 = list[2];
-                    string text4 = list[3];
-                    if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(text2) || string.IsNullOrWhiteSpace(text3))
-                    {
+
+                    string uri = cfgs[0];
+                    string loginname = cfgs[1];
+                    string password = cfgs[2];
+                    string sendType = cfgs[3];
+
+                    if (String.IsNullOrWhiteSpace(uri) || String.IsNullOrWhiteSpace(loginname) || String.IsNullOrWhiteSpace(password))
                         throw new ArgumentNullException("Cau hinh FHIR OPTION thieu thong tin");
-                    }
-                    if (string.IsNullOrWhiteSpace(text4) || (text4 != "1" && text4 != "2"))
+
+                    //cấu hình có giá trị thì mới gửi kết quả
+                    if (String.IsNullOrWhiteSpace(sendType) || (sendType != "1" && sendType != "2"))
                     {
                         return result;
                     }
-                    HIS_SERE_SERV byId = new HisSereServGet().GetById(sereServExt.SERE_SERV_ID);
-                    HIS_TREATMENT hIS_TREATMENT = ((byId != null && byId.TDL_TREATMENT_ID.HasValue) ? new HisTreatmentGet().GetById(byId.TDL_TREATMENT_ID.Value) : null);
-                    HIS_SERVICE_REQ serviceReq = ((byId != null && byId.SERVICE_REQ_ID.HasValue) ? new HisServiceReqGet().GetById(byId.SERVICE_REQ_ID.Value) : null);
-                    if (byId != null && hIS_TREATMENT != null)
+
+                    var sereServ = new HisSereServGet().GetById(sereServExt.SERE_SERV_ID);
+                    var treatment = sereServ != null && sereServ.TDL_TREATMENT_ID.HasValue ? new HisTreatmentGet().GetById(sereServ.TDL_TREATMENT_ID.Value) : null;
+                    var serviceReq = sereServ != null && sereServ.SERVICE_REQ_ID.HasValue ? new HisServiceReqGet().GetById(sereServ.SERVICE_REQ_ID.Value) : null;
+
+                    if (sereServ != null && treatment != null)
                     {
-                        if (text4 == "1" && (serviceReq == null || serviceReq.ALLOW_SEND_PACS != 1))
+                        if (sendType == "1" && (serviceReq == null || serviceReq.ALLOW_SEND_PACS != 1))
                         {
                             return result;
                         }
                         List<string> sqls = new List<string>();
                         Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+
+                        //truong hop ket noi qua file thi khong co api de gui ket qua
+                        //=> tao du lieu FHIR result va ghi ra folder cua he thong PACS (MOS.PACS.FILE_ADDRESS)
+                        //khong dung den MOS.PACS.ADDRESS nen phai tach nhanh truoc phan kiem tra dia chi ben duoi
                         if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.FILE)
                         {
                             if (HisSereServExtCFG.ALLOW_SEND_ORDER_PACS_CDHA)
                             {
-                                PacsOrderData pacsOrderData = new PacsOrderData();
-                                pacsOrderData.ServiceReq = serviceReq;
-                                pacsOrderData.Availables = new List<HIS_SERE_SERV> { byId };
-                                pacsOrderData.Treatment = ((serviceReq != null) ? new HisTreatmentGet().GetById(serviceReq.TREATMENT_ID) : null);
-                                if (serviceReq.SERVICE_REQ_STT_ID == 2)
+                                PacsOrderData data = new PacsOrderData();
+                                data.ServiceReq = serviceReq;
+                                data.Availables = new List<HIS_SERE_SERV>() { sereServ };
+                                data.Treatment = serviceReq != null ? new HisTreatmentGet().GetById(serviceReq.TREATMENT_ID) : null;
+
+                                if (serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL)
                                 {
-                                    pacsOrderData.Inserts = new List<HIS_SERE_SERV> { byId };
+                                    data.Inserts = new List<HIS_SERE_SERV>() { sereServ }; ;//coi nhu la gui lan dau
                                 }
-                                else if (serviceReq.SERVICE_REQ_STT_ID == 1)
+                                else if (serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL)
                                 {
-                                    pacsOrderData.Deletes = new List<HIS_SERE_SERV> { byId };
+                                    data.Deletes = new List<HIS_SERE_SERV>() { sereServ }; ;
                                 }
-                                IPacsProcessor processor = PacsFactory.GetProcessor(base.param);
-                                if (processor.SendOrder(pacsOrderData, ref sqls, ref sqlParams))
+
+                                IPacsProcessor processor = PacsFactory.GetProcessor(param);
+                                result = processor.SendOrder(data, ref sqls, ref sqlParams);
+                                if (result)
                                 {
-                                    processor.UpdateStatus(new List<PacsOrderData> { pacsOrderData }, sqls, ref sqlParams);
+                                    processor.UpdateStatus(new List<PacsOrderData>() { data }, sqls, ref sqlParams);
                                 }
                             }
-                            return new PacsBackKhoaSendResultProcessor(base.param).SendResultByFile(hIS_TREATMENT, serviceReq, byId, sereServExt);
+
+                            return new PacsBackKhoaSendResultProcessor(param).SendResultByFile(treatment, serviceReq, sereServ, sereServExt);
                         }
-                        fhirProcessor = new FhirProcessor(text, text2, text3, HisEmployeeCFG.DATA, HisServiceCFG.DATA_VIEW, HisMachineCFG.DATA, PacsCFG.INSTRUCTION_NOTE_OPTION);
-                        V_HIS_ROOM exeRoom = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == serviceReq.EXECUTE_ROOM_ID);
-                        if (text4 == "1" && !PacsCFG.PACS_ADDRESS.Any((PacsAddress a) => a.RoomCode == exeRoom.ROOM_CODE && !string.IsNullOrWhiteSpace(a.Address)))
+
+                        fhirProcessor = new FhirProcessor(uri, loginname, password, Config.HisEmployeeCFG.DATA, Config.HisServiceCFG.DATA_VIEW, Config.HisMachineCFG.DATA, PacsCFG.INSTRUCTION_NOTE_OPTION);
+
+
+                        //cấu hình giá trị 1 thì phải có cấu hình phòng
+                        V_HIS_ROOM exeRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == serviceReq.EXECUTE_ROOM_ID);
+                        if (sendType == "1" && !PacsCFG.PACS_ADDRESS.Any(a => a.RoomCode == exeRoom.ROOM_CODE && !String.IsNullOrWhiteSpace(a.Address)))
                         {
                             return result;
                         }
+
                         string studyID = "";
-                        V_HIS_ROOM v_HIS_ROOM = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == serviceReq.REQUEST_ROOM_ID);
-                        if (fhirProcessor.SendResult(hIS_TREATMENT, serviceReq, byId, v_HIS_ROOM, sereServExt, ref studyID))
+                        V_HIS_ROOM reqRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == serviceReq.REQUEST_ROOM_ID);
+                        if (fhirProcessor.SendResult(treatment, serviceReq, sereServ, reqRoom, sereServExt, ref studyID))
                         {
-                            string item = "UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = :" + SqlBind.AddP(sqlParams, "studyID:" + studyID) + " WHERE ID = :" + SqlBind.AddP(sqlParams, sereServExt.ID);
-                            sqls.Add(item);
-                            new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, byId.TDL_SERVICE_NAME, v_HIS_ROOM.ROOM_CODE, ". Kết quả trả: Thành công.").ServiceReqCode(serviceReq.SERVICE_REQ_CODE).Run();
+                            //studyID do PACS tra ve -> bind, khong noi suy
+                            string sql = "UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = :" + SqlBind.AddP(sqlParams, "studyID:" + studyID) + " WHERE ID = :" + SqlBind.AddP(sqlParams, sereServExt.ID);
+                            sqls.Add(sql);
+                            new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, reqRoom.ROOM_CODE, ". Kết quả trả: Thành công.")
+                            .ServiceReqCode(serviceReq.SERVICE_REQ_CODE)
+                            .Run();
                         }
                         else
                         {
-                            new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, byId.TDL_SERVICE_NAME, v_HIS_ROOM.ROOM_CODE, ". Kết quả trả: Thất bại.").ServiceReqCode(serviceReq.SERVICE_REQ_CODE).Run();
-                            LogSystem.Warn($"Khong gui dc ket qua SERE_SERV_EXT_ID: {sereServExt.ID} SERE_SERV_ID: {byId.ID} ");
+                            new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, reqRoom.ROOM_CODE, ". Kết quả trả: Thất bại.")
+                            .ServiceReqCode(serviceReq.SERVICE_REQ_CODE)
+                            .Run();
+                            Inventec.Common.Logging.LogSystem.Warn(string.Format("Khong gui dc ket qua SERE_SERV_EXT_ID: {0} SERE_SERV_ID: {1} ", sereServExt.ID, sereServ.ID));
                         }
+
                         if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                         {
                             LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
                         }
                     }
                 }
-                else if (PacsCFG.PACS_INTEGRATE_OPTION == 2 && PacsCFG.LIBRARY_HL7_VERSION == SendSANCY.VersionV2.V27)
+                else if (PacsCFG.PACS_INTEGRATE_OPTION == (int)PacsIntegrateOption.PACS_SANCY
+                    && PacsCFG.LIBRARY_HL7_VERSION == MedilinkHL7.SDK.SendSANCY.VersionV2.V27)
                 {
-                    HIS_SERVICE_REQ serviceReq2 = null;
+                    HIS_SERVICE_REQ serviceReq = null;
                     HIS_TREATMENT treatment = null;
                     HIS_SERE_SERV sereServ = null;
                     PacsAddress pAdd = null;
-                    HL7ResultData hL7ResultData = MakeHL7ResultData(sereServExt, ref treatment, ref serviceReq2, ref sereServ, ref pAdd);
-                    if (hL7ResultData == null)
-                    {
+
+                    HL7ResultData hl7ResultData = MakeHL7ResultData(sereServExt, ref treatment, ref serviceReq, ref sereServ, ref pAdd);
+                    if (hl7ResultData == null)
                         return result;
-                    }
                     if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.TCP_IP)
                     {
-                        string hl7MessageOrder = new SendSANCY().CreateResultHl7(hL7ResultData, PacsCFG.LIBRARY_HL7_VERSION, PacsCFG.PACS_HL7_VERSION == PacsHL7Version.V231V);
-                        List<PacsAddress> list2 = (from p in PacsCFG.PACS_ADDRESS
-                            where !string.IsNullOrWhiteSpace(p.Address)
-                            group p by new { p.Address, p.Port } into g
-                            select g.First()).ToList();
-                        if (IsNotNullOrEmpty(list2))
+                        string hl7Message = new SendSANCY().CreateResultHl7(hl7ResultData, PacsCFG.LIBRARY_HL7_VERSION, PacsCFG.PACS_HL7_VERSION == PacsHL7Version.V231V);
+                        List<PacsAddress> adds = PacsCFG.PACS_ADDRESS.Where(o => !String.IsNullOrWhiteSpace(o.Address)).GroupBy(p => new { p.Address, p.Port }).Select(g => g.First()).ToList();
+                        if (IsNotNullOrEmpty(adds))
                         {
-                            foreach (PacsAddress item2 in list2)
+                            foreach (var add in adds)
                             {
-                                new SendSANCY().SendHl7Message(hl7MessageOrder, item2.Address, item2.Port, "", string.Format("{0}_{1}_{2}", item2.Address, item2.Port, DateTime.Now.ToString("yyyyMMddHHmmssfff")));
-                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, item2.RoomCode, ". Kết quả trả: Thành công.").ServiceReqCode(serviceReq2.SERVICE_REQ_CODE).Run();
+                                new SendSANCY().SendHl7Message(hl7Message, add.Address, add.Port, "", string.Format("{0}_{1}_{2}", add.Address, add.Port, DateTime.Now.ToString("yyyyMMddHHmmssfff")));
+                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, add.RoomCode, ". Kết quả trả: Thành công.")
+                            .ServiceReqCode(serviceReq.SERVICE_REQ_CODE)
+                            .Run();
                             }
                             result = true;
                         }
                     }
                     else if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.FILE)
                     {
-                        List<PacsFileAddress> list3 = (from p in PacsCFG.PACS_FILE_ADDRESSES
-                            where !string.IsNullOrWhiteSpace(p.SaveFolder) && !string.IsNullOrWhiteSpace(p.Ip)
-                            group p by new { p.SaveFolder, p.Ip } into g
-                            select g.First()).ToList();
-                        if (IsNotNullOrEmpty(list3))
+                        List<PacsFileAddress> fileAdds = PacsCFG.PACS_FILE_ADDRESSES.Where(o => !String.IsNullOrWhiteSpace(o.SaveFolder) && !String.IsNullOrWhiteSpace(o.Ip)).GroupBy(p => new { p.SaveFolder, p.Ip }).Select(g => g.First()).ToList();
+                        if (IsNotNullOrEmpty(fileAdds))
                         {
-                            using (List<PacsFileAddress>.Enumerator enumerator2 = list3.GetEnumerator())
+                            foreach (var fileAdd in fileAdds)
                             {
-                                if (enumerator2.MoveNext())
+                                string fileName = string.Format("ORU_{0}_{1}_{2}.HL7", serviceReq.SERVICE_REQ_CODE, sereServ.TDL_SERVICE_CODE, DateTime.Now.ToString("yyyyMMddHHmmssfff"));
+
+                                string hl7Message = new SendSANCY().CreateResultHl7(hl7ResultData, PacsCFG.LIBRARY_HL7_VERSION, PacsCFG.PACS_HL7_VERSION == PacsHL7Version.V231V);
+
+                                if (FileHandler.Write(fileAdd.Ip, fileAdd.User, fileAdd.Password, hl7Message, fileName, fileAdd.SaveFolder))
                                 {
-                                    PacsFileAddress current2 = enumerator2.Current;
-                                    string text5 = string.Format("ORU_{0}_{1}_{2}.HL7", serviceReq2.SERVICE_REQ_CODE, sereServ.TDL_SERVICE_CODE, DateTime.Now.ToString("yyyyMMddHHmmssfff"));
-                                    string text6 = new SendSANCY().CreateResultHl7(hL7ResultData, PacsCFG.LIBRARY_HL7_VERSION, PacsCFG.PACS_HL7_VERSION == PacsHL7Version.V231V);
-                                    if (FileHandler.Write(current2.Ip, current2.User, current2.Password, text6, text5, current2.SaveFolder))
-                                    {
-                                        new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, current2.RoomCode, $"SaveFolder: {current2.SaveFolder}. FileName: {text5}. Kết quả trả: Thành công.").ServiceReqCode(serviceReq2.SERVICE_REQ_CODE).Run();
-                                        return true;
-                                    }
-                                    new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, current2.RoomCode, $"SaveFolder: {current2.SaveFolder}. FileName: {text5}. Kết quả trả: Thất bại.").ServiceReqCode(serviceReq2.SERVICE_REQ_CODE).Run();
-                                    LogSystem.Error(" File: Tao du lieu HL7 va luu vao folder cua he thong PACS that bai. IP: " + current2.Ip + "; SaveFolder: " + current2.SaveFolder + "; pacsData: " + text6);
+                                    new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, fileAdd.RoomCode, string.Format("SaveFolder: {0}. FileName: {1}. Kết quả trả: Thành công.", fileAdd.SaveFolder, fileName))
+                            .ServiceReqCode(serviceReq.SERVICE_REQ_CODE)
+                            .Run();
+                                    return true;
+                                }
+                                else
+                                {
+                                    new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, fileAdd.RoomCode, string.Format("SaveFolder: {0}. FileName: {1}. Kết quả trả: Thất bại.", fileAdd.SaveFolder, fileName))
+                            .ServiceReqCode(serviceReq.SERVICE_REQ_CODE)
+                            .Run();
+                                    LogSystem.Error(" File: Tao du lieu HL7 va luu vao folder cua he thong PACS that bai. IP: " + fileAdd.Ip + "; SaveFolder: " + fileAdd.SaveFolder + "; pacsData: " + hl7Message);
                                     return false;
                                 }
                             }
@@ -194,23 +225,31 @@ namespace MOS.MANAGER.HisSereServExt
                     }
                     else if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.API)
                     {
-                        Output output = new SendSANCY().SendResultHl7ByApi(hL7ResultData, pAdd.Address, pAdd.Port, PacsCFG.PACS_API_INFO.SendResult, PacsCFG.PACS_API_INFO.Extend, PacsCFG.LIBRARY_HL7_VERSION, PacsCFG.PACS_HL7_VERSION == PacsHL7Version.V231V);
+                        Output output = new SendSANCY().SendResultHl7ByApi(hl7ResultData, pAdd.Address, pAdd.Port, PacsCFG.PACS_API_INFO.SendResult, PacsCFG.PACS_API_INFO.Extend, PacsCFG.LIBRARY_HL7_VERSION, PacsCFG.PACS_HL7_VERSION == PacsHL7Version.V231V);
                         if (output != null && output.Success)
                         {
-                            new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, pAdd.RoomCode, ". Kết quả trả: Thành công.").ServiceReqCode(serviceReq2.SERVICE_REQ_CODE).Run();
+                            new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, pAdd.RoomCode, ". Kết quả trả: Thành công.")
+                            .ServiceReqCode(serviceReq.SERVICE_REQ_CODE)
+                            .Run();
                             return true;
                         }
-                        new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, pAdd.RoomCode, ". Kết quả trả: Thất bại.").ServiceReqCode(serviceReq2.SERVICE_REQ_CODE).Run();
-                        LogSystem.Warn($"Cap nhat ket qua sang server Pacs Sancy that bai. Ma: {serviceReq2.SERVICE_REQ_CODE}-{sereServ.TDL_SERVICE_CODE}" + LogUtil.TraceData("\n Output", output));
-                        return false;
+                        else
+                        {
+                            new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, pAdd.RoomCode, ". Kết quả trả: Thất bại.")
+                            .ServiceReqCode(serviceReq.SERVICE_REQ_CODE)
+                            .Run();
+                            LogSystem.Warn(String.Format("Cap nhat ket qua sang server Pacs Sancy that bai. Ma: {0}-{1}", serviceReq.SERVICE_REQ_CODE, sereServ.TDL_SERVICE_CODE)
+                                + LogUtil.TraceData("\n Output", output));
+                            return false;
+                        }
                     }
                 }
             }
             catch (Exception ex)
             {
                 result = false;
-                LogSystem.Error(ex);
-                LogAction.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                Inventec.Common.Logging.LogAction.Error(ex);
             }
             return result;
         }

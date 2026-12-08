@@ -11,7 +11,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
 {
@@ -26,35 +25,35 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
 
         internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
                 if (expMest != null)
                 {
-                    List<HIS_EXP_MEST_METY_REQ> byExpMestId = new HisExpMestMetyReqGet().GetByExpMestId(expMest.ID);
-                    if (IsNotNullOrEmpty(byExpMestId))
+                    List<HIS_EXP_MEST_METY_REQ> metyReqs = new HisExpMestMetyReqGet().GetByExpMestId(expMest.ID);
+                    if (IsNotNullOrEmpty(metyReqs))
                     {
-                        ProcessMetyReq(expMest, byExpMestId, ref sqls, ref sqlParams);
+                        this.ProcessMetyReq(expMest, metyReqs, ref sqls, ref sqlParams);
                     }
                 }
-                flag = true;
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                flag = false;
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = false;
+                param.HasException = true;
             }
-            return flag;
+            return result;
         }
 
         private void ProcessMetyReq(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_METY_REQ> metyReqs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            foreach (HIS_EXP_MEST_METY_REQ metyReq in metyReqs)
+            foreach (var metyReq in metyReqs)
             {
-                if (metyReq.IS_ACTIVE != 1)
+                if (metyReq.IS_ACTIVE != IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE)
                 {
-                    MessageUtil.SetMessage(base.param, Message.Enum.DuLieuDangBiKhoa);
+                    MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.DuLieuDangBiKhoa);
                     throw new Exception("Ton tai HIS_EXP_MEST_METY_REQ dang bi khoa" + LogUtil.TraceData("metyReq", metyReq));
                 }
             }

@@ -32,9 +32,10 @@ namespace MOS.MANAGER.HisTreatment.Update
                 if (IsNotNullOrEmpty(listData))
                 {
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(listData, "UPDATE HIS_TREATMENT SET IS_EXPORTED_XML2076 = 1 WHERE %IN_CLAUSE%", "ID");
-                    LogSystem.Info("Update Exported Xml2076 Sql: " + sql);
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_TREATMENT SET IS_EXPORTED_XML2076 = 1 WHERE " + SqlBind.AddIn(ps, "ID", listData);
+                    LogSystem.Info("Update Exported Xml2076 Sql: " + sql + " | so ho so: " + listData.Count);
+                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         throw new Exception("Update Exported Xml2076 that bai");
                     }

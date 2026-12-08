@@ -24,20 +24,22 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsThread
                     return;
                 }
                 IS_RUNNING = true;
-                List<PacsOrderData> list = GetDataProcessor.Run();
+
+                List<PacsOrderData> data = GetDataProcessor.Run();
                 List<string> sqls = new List<string>();
                 Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                if (list != null && list.Count > 0)
+                if (data != null && data.Count > 0)
                 {
                     CommonParam param = new CommonParam();
                     IPacsProcessor processor = PacsFactory.GetProcessor(param);
                     if (processor != null)
                     {
-                        foreach (PacsOrderData item in list)
+                        foreach (PacsOrderData order in data)
                         {
-                            processor.SendOrder(item, ref sqls, ref sqlParams);
+                            processor.SendOrder(order, ref sqls, ref sqlParams);
                         }
-                        processor.UpdateStatus(list, sqls, ref sqlParams);
+
+                        processor.UpdateStatus(data, sqls, ref sqlParams);
                     }
                 }
             }
@@ -45,6 +47,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsThread
             {
                 LogSystem.Error(ex);
             }
+
             IS_RUNNING = false;
         }
     }

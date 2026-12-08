@@ -69,7 +69,7 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unexport
             if (IsNotNullOrEmpty(sereServs))
             {
                 List<long> sereServIds = sereServs.Select(o => o.ID).ToList();
-                string query = DAOWorker.SqlDAO.AddInClause(sereServIds, "UPDATE HIS_SERE_SERV SET IS_DELETE = 1, MEDICINE_ID = NULL, MATERIAL_ID = NULL, BLOOD_ID = NULL WHERE {IN_CLAUSE} ", "ID");
+                string query = DAOWorker.SqlDAO.AddInClause(sereServIds, "UPDATE HIS_SERE_SERV SET IS_DELETE = 1, MEDICINE_ID = NULL, MATERIAL_ID = NULL, BLOOD_ID = NULL WHERE %IN_CLAUSE% ", "ID");
                 if (!DAOWorker.SqlDAO.Execute(query))
                 {
                     throw new Exception("Xoa sere_serv that bai. Rollback du lieu. Ket thuc nghiep vu");
@@ -145,16 +145,18 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unexport
                 if (IsNotNullOrEmpty(this.recentDeletedSereServs))
                 {
                     List<string> sqls = new List<string>();
+                    //DAO bind theo vi tri: chi AddP khi chac chan them cau vao sqls, sqls.Add ngay sau khi sinh
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     foreach (HIS_SERE_SERV ss in this.recentDeletedSereServs)
                     {
                         string sqlRollback = "";
                         if (ss.MEDICINE_ID.HasValue)
                         {
-                            sqlRollback = String.Format("UPDATE HIS_SERE_SERV SET IS_DELETE = 0 , MEDICINE_ID = {0} WHERE ID = {1}", ss.MEDICINE_ID.Value, ss.ID);
+                            sqlRollback = "UPDATE HIS_SERE_SERV SET IS_DELETE = 0 , MEDICINE_ID = :" + SqlBind.AddP(sqlParams, ss.MEDICINE_ID.Value) + " WHERE ID = :" + SqlBind.AddP(sqlParams, ss.ID);
                         }
                         else if (ss.MATERIAL_ID.HasValue)
                         {
-                            sqlRollback = String.Format("UPDATE HIS_SERE_SERV SET IS_DELETE = 0 , MATERIAL_ID = {0} WHERE ID = {1}", ss.MATERIAL_ID.Value, ss.ID);
+                            sqlRollback = "UPDATE HIS_SERE_SERV SET IS_DELETE = 0 , MATERIAL_ID = :" + SqlBind.AddP(sqlParams, ss.MATERIAL_ID.Value) + " WHERE ID = :" + SqlBind.AddP(sqlParams, ss.ID);
                         }
                         if (!String.IsNullOrEmpty(sqlRollback))
                         {
@@ -163,7 +165,7 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unexport
                     }
                     if (IsNotNullOrEmpty(sqls))
                     {
-                        if (DAOWorker.SqlDAO.Execute(sqls))
+                        if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                         {
                             Inventec.Common.Logging.LogSystem.Error("Rollback xoa sere_serv that bai");
                         }

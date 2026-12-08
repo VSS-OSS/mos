@@ -50,25 +50,26 @@ namespace MOS.MANAGER.HisVaccination.React
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     if (!this.vaccinationProcessor.Run(data, raw))
                     {
                         throw new Exception("vaccinationProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!this.vaccinationVrplProcessor.Run(data.HisVaccinationVrpls, raw, ref sqls))
+                    if (!this.vaccinationVrplProcessor.Run(data.HisVaccinationVrpls, raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("vaccinationVrplProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!this.vaccinationVrtyProcessor.Run(data.HisVaccinationVrtys, raw, ref sqls))
+                    if (!this.vaccinationVrtyProcessor.Run(data.HisVaccinationVrtys, raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("vaccinationVrtyProcessor. Ket thuc nghiep vu");
                     }
 
                     if (IsNotNullOrEmpty(sqls))
                     {
-                        if (!DAOWorker.SqlDAO.Execute(sqls))
+                        if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                         {
                             throw new Exception("Sql. Ket thuc nghiep vu");
                         }

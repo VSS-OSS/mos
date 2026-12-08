@@ -119,6 +119,7 @@ namespace MOS.MANAGER.HisTransaction.Update
                         return false;
                     }
                     result = true;
+                    //Doi so thu chi thi NUM_ORDER = 0 va so moi do trigger DB cap => doc lai ban ghi de tra dung so chung tu
                     HIS_TRANSACTION reloaded = new HisTransactionGet().GetById(raw.ID);
                     resultData = reloaded != null ? reloaded : raw;
 

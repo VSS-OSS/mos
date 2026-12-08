@@ -43,17 +43,24 @@ namespace MOS.MANAGER.HisService
 
         internal static bool GenerateServiceCodeByName(HIS_SERVICE data)
         {
-            if (data == null || string.IsNullOrWhiteSpace(data.SERVICE_NAME))
+            if (data == null || String.IsNullOrWhiteSpace(data.SERVICE_NAME))
             {
                 return false;
             }
-            string text = data.SERVICE_NAME.Trim();
-            string first3LettersPrefix = GetFirst3LettersPrefix(text);
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
-            string sql = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,:" + SqlBind.AddP(dictionary, first3LettersPrefix.Length + 1) + ",length(SERVICE_CODE)-:" + SqlBind.AddP(dictionary, first3LettersPrefix.Length) + "))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like :" + SqlBind.AddP(dictionary, first3LettersPrefix + "%") + " and REGEXP_LIKE(SUBSTR(SERVICE_CODE,:" + SqlBind.AddP(dictionary, first3LettersPrefix.Length + 1) + ",length(SERVICE_CODE)-:" + SqlBind.AddP(dictionary, first3LettersPrefix.Length) + "), '^[[:digit:]]+$')";
-            int sqlSingle = DAOWorker.SqlDAO.GetSqlSingle<int>(sql, dictionary);
-            string arg = (sqlSingle + 1).ToString("0000");
-            data.SERVICE_CODE = $"{first3LettersPrefix}{arg}";
+
+            string serviceName = data.SERVICE_NAME.Trim();
+            string prefix = GetFirst3LettersPrefix(serviceName);
+
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            string sql = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,:" + SqlBind.AddP(sqlParams, prefix.Length + 1) + ",length(SERVICE_CODE)-:" + SqlBind.AddP(sqlParams, prefix.Length) + "))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like :" + SqlBind.AddP(sqlParams, prefix + "%")
+                + " and REGEXP_LIKE(SUBSTR(SERVICE_CODE,:" + SqlBind.AddP(sqlParams, prefix.Length + 1) + ",length(SERVICE_CODE)-:" + SqlBind.AddP(sqlParams, prefix.Length) + "), '^[[:digit:]]+$')";
+
+            int max = DAOWorker.SqlDAO.GetSqlSingle<int>(sql, sqlParams);
+            max++;
+
+            string numberPart = max.ToString("0000");
+            data.SERVICE_CODE = String.Format("{0}{1}", prefix, numberPart);
+
             return true;
         }
 

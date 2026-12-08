@@ -33,6 +33,14 @@ namespace MOS.SDO
         /// van do cau hinh may chu MOS.HIS_TREATMENT.XML130_SAVE_SEND_LOG.
         /// </summary>
         public Nullable<bool> IsWriteLog { get; set; }
+
+        /// <summary>
+        /// Lan ghi nhan nay co thuc su GUI len cong tiep nhan hay khong.
+        /// false = chi xuat file XML ra thu muc (vien dat khong ky file, hoac dat "khong gui")
+        /// -> KHONG ghi XML130_SEND_TIME va KHONG ghi mot dong nhat ky.
+        /// Rong = coi nhu co gui: ban cu khong truyen truong nay van chay dung nhu truoc.
+        /// </summary>
+        public Nullable<bool> IsSent { get; set; }
         #endregion
 
         public bool? IsSent { get; set; }

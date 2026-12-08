@@ -634,13 +634,14 @@ namespace MOS.MANAGER.HisExpMest.Common
                 if (IsNotNullOrEmpty(ids))
                 {
 
+                    //bind IN-list, chay GetSql overload Dictionary
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
                     string sql = "SELECT EXP.EXP_MEST_CODE, EXP.TDL_SERVICE_REQ_CODE "
                               + "  FROM HIS_EXP_MEST EXP "
                               + " WHERE EXISTS (SELECT 1 FROM HIS_SERE_SERV S "
                               + "               WHERE S.SERVICE_REQ_ID = EXP.SERVICE_REQ_ID AND S.IS_NO_EXECUTE = 1 AND S.IS_DELETE = 0) "
-                              + " AND  %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(ids, sql, "EXP.ID");
-                    List<ExpMestCheckData> noExecutes = DAOWorker.SqlDAO.GetSql<ExpMestCheckData>(sql);
+                              + " AND  " + SqlBind.AddIn(ps, "EXP.ID", ids);
+                    List<ExpMestCheckData> noExecutes = DAOWorker.SqlDAO.GetSql<ExpMestCheckData>(sql, ps);
                     if (IsNotNullOrEmpty(noExecutes))
                     {
                         List<string> expMestCodes = noExecutes.Select(o => o.EXP_MEST_CODE).ToList();

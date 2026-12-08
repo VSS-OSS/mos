@@ -175,9 +175,10 @@ namespace MOS.MANAGER.HisExpMest.Common.Auto
             {
                 if (IsNotNullOrEmpty(serviceReqIdsPays))
                 {
-                    string query = "UPDATE HIS_EXP_MEST SET IS_NOT_TAKEN_FAIL = 1, NOT_TAKEN_DESC = 'Phiếu xuất đã tồn tại biên lai' WHERE %IN_CLAUSE%";
-                    query = new MOS.DAO.Sql.SqlDAO().AddInClause(serviceReqIdsPays, query, "SERVICE_REQ_ID");
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    //bind IN-list, chay overload Dictionary
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_EXP_MEST SET IS_NOT_TAKEN_FAIL = 1, NOT_TAKEN_DESC = 'Phiếu xuất đã tồn tại biên lai' WHERE " + SqlBind.AddIn(ps, "SERVICE_REQ_ID", serviceReqIdsPays);
+                    if (!DAOWorker.SqlDAO.Execute(query, ps))
                     {
                         LogSystem.Warn("Cap nhat IS_NOT_TAKEN_FAIL that bai");
                     }
@@ -196,10 +197,11 @@ namespace MOS.MANAGER.HisExpMest.Common.Auto
             {
                 if (IsNotNullOrEmpty(serviceReqIds))
                 {
-                    string query = "SELECT ID FROM HIS_SERVICE_REQ REQ WHERE %IN_CLAUSE%";
-                    query = new MOS.DAO.Sql.SqlDAO().AddInClause(serviceReqIds, query, "ID");
-                    query += " AND EXISTS(SELECT 1 FROM HIS_SERE_SERV SS WHERE REQ.ID = SS.SERVICE_REQ_ID AND (EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL SSB WHERE SSB.SERE_SERV_ID = SS.ID AND (SSB.IS_CANCEL IS NULL OR SSB.IS_CANCEL <> 1)) OR EXISTS (SELECT 1 FROM HIS_SERE_SERV_DEPOSIT SSD WHERE SSD.SERE_SERV_ID = SS.ID AND (SSD.IS_CANCEL IS NULL OR SSD.IS_CANCEL <> 1))))";
-                    result = DAOWorker.SqlDAO.GetSql<long>(query);
+                    //bind IN-list, chay GetSql overload Dictionary
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "SELECT ID FROM HIS_SERVICE_REQ REQ WHERE " + SqlBind.AddIn(ps, "ID", serviceReqIds);
+                    query +=" AND EXISTS(SELECT 1 FROM HIS_SERE_SERV SS WHERE REQ.ID = SS.SERVICE_REQ_ID AND (EXISTS (SELECT 1 FROM HIS_SERE_SERV_BILL SSB WHERE SSB.SERE_SERV_ID = SS.ID AND (SSB.IS_CANCEL IS NULL OR SSB.IS_CANCEL <> 1)) OR EXISTS (SELECT 1 FROM HIS_SERE_SERV_DEPOSIT SSD WHERE SSD.SERE_SERV_ID = SS.ID AND (SSD.IS_CANCEL IS NULL OR SSD.IS_CANCEL <> 1))))";
+                    result = DAOWorker.SqlDAO.GetSql<long>(query, ps);
                 }
             }
             catch (Exception ex)

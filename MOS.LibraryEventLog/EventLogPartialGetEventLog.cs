@@ -792,6 +792,7 @@
                     case Enum.HisTreatment_DuyetDuDieuKienRaVien: content = EventLogViResource.HisTreatment_DuyetDuDieuKienRaVien; break;
                     case Enum.HisTreatment_BoDuyetDuDieuKienRaVien: content = EventLogViResource.HisTreatment_BoDuyetDuDieuKienRaVien; break;
                     case Enum.HisBedLog_XacNhanChuyenGiuong: content = EventLogViResource.HisBedLog_XacNhanChuyenGiuong; break;
+                    case Enum.HisMediStock_DieuChinhPhieuThangDaQua: content = EventLogViResource.HisMediStock_DieuChinhPhieuThangDaQua; break;
 
                     default: content = defaultViEventLog; break;
                 }

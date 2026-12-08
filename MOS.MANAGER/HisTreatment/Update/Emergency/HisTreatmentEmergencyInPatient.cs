@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using Inventec.Common.Logging;
 using Inventec.Core;
 using MOS.EFMODEL.DataModels;
@@ -8,6 +8,7 @@ using MOS.MANAGER.HisHospitalizeReason;
 using MOS.MANAGER.HisPatientTypeAlter;
 using MOS.MANAGER.HisSereServ;
 using MOS.MANAGER.HisSereServ.Update.PayslipInfo;
+using MOS.MANAGER.HisTreatment.Util;
 using MOS.MANAGER.HisTreatmentBedRoom;
 using MOS.SDO;
 using MOS.UTILITY;
@@ -90,7 +91,9 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
                 HIS_PATIENT_TYPE_ALTER lastByTreatmentId = new HisPatientTypeAlterGet(base.param).GetLastByTreatmentId(treatment.ID);
                 if (lastByTreatmentId == null || lastByTreatmentId.TREATMENT_TYPE_ID != 1)
                 {
-                    return true;
+                    //Da co dong dien Noi tru roi. Khong tao them, nhung van phai doi chieu cot tong hop
+                    //tren ho so - no co the da bi luong goi cha ghi de nguoc ve dien Kham.
+                    return this.ResyncTreatmentTdl(treatment);
                 }
                 HIS_PATIENT_TYPE hIS_PATIENT_TYPE = EmergencyInPatientUtil.GetExamPatientType();
                 if (hIS_PATIENT_TYPE == null)
@@ -204,6 +207,56 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
         /// Benh nhan truoc va sau khi sua gio tiep don deu tu moc tro len:
         /// giu nguyen dong dien Noi tru, chi cap nhat lai moc vao noi tru theo gio tiep don moi.
         /// </summary>
+        /// <summary>
+        /// Dong bo lai cot tong hop dien dieu tri tren ho so theo cac dong dien hien co.
+        ///
+        /// Dong dien Noi tru do quy tac Cap cuu sinh ra nam o bang HIS_PATIENT_TYPE_ALTER, nhung moi man
+        /// hinh va bao cao deu doc cot tong hop HIS_TREATMENT.TDL_TREATMENT_TYPE_ID. Luong goi cha (vi du
+        /// tiep don) co the cam mot ban HIS_TREATMENT doc tu truoc khi chuyen dien roi ghi de xuong sau do,
+        /// lam cot tong hop quay ve dien Kham trong khi dong dien van la Noi tru. Khi do ca he thong van
+        /// hieu la dien Kham, ma dieu kien thoat som "da co dong dien Cap cuu" lai khien khong luot quet
+        /// nao sua lai duoc nua - ho so ket o trang thai lech vinh vien.
+        ///
+        /// Du lieu dang dung thi ham nay khong ghi gi.
+        /// </summary>
+        private bool ResyncTreatmentTdl(HIS_TREATMENT treatment)
+        {
+            try
+            {
+                if (treatment.TDL_TREATMENT_TYPE_ID.HasValue
+                    && treatment.TDL_TREATMENT_TYPE_ID.Value == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNOITRU)
+                {
+                    return true;
+                }
+
+                List<HIS_PATIENT_TYPE_ALTER> ptas = new HisPatientTypeAlterGet(param).GetByTreatmentId(treatment.ID);
+                if (ptas == null || ptas.Count == 0)
+                {
+                    return true;
+                }
+
+                Mapper.CreateMap<HIS_TREATMENT, HIS_TREATMENT>();
+                HIS_TREATMENT before = Mapper.Map<HIS_TREATMENT>(treatment);
+                HisTreatmentUtil.SetTdl(treatment, ptas);
+
+                if (!this.hisTreatmentUpdate.Update(treatment, before))
+                {
+                    throw new Exception("Dong bo lai dien dieu tri tren ho so that bai. TreatmentId=" + treatment.ID);
+                }
+
+                LogSystem.Warn("Ho so da co dong dien Noi tru do luu Cap cuu nhung cot tong hop tren ho so van la"
+                    + " dien Kham, da dong bo lai. TreatmentId=" + treatment.ID);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                this.RollbackData();
+                param.HasException = true;
+                return false;
+            }
+        }
+
         internal bool SyncClinicalInTime(HIS_TREATMENT treatment)
         {
             try

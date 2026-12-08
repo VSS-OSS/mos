@@ -13,8 +13,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using Inventec.Token.ResourceSystem;
 
 namespace MOS.MANAGER.HisTreatment.Update.Finish
 {
@@ -45,12 +43,15 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
 
         private void Init()
         {
-            hisTreatmentCreate = new HisTreatmentCreate(base.param);
-            hisPatientTypeAlterCreate = new HisPatientTypeAlterCreate(base.param);
-            hisDepartmentTranCreate = new HisDepartmentTranCreate(base.param);
-            hisTreatmentBedRoomCreate = new HisTreatmentBedRoomCreate(base.param);
-            hisTreatmentBedRoomCreate.IsSkipHeldBedCheck = true;
-            tdlCodeUpdater = new HisMediRecordTdlCodeUpdater(base.param);
+            this.hisTreatmentCreate = new HisTreatmentCreate(param);
+            this.hisPatientTypeAlterCreate = new HisPatientTypeAlterCreate(param);
+            this.hisDepartmentTranCreate = new HisDepartmentTranCreate(param);
+            this.hisTreatmentBedRoomCreate = new HisTreatmentBedRoomCreate(param);
+            //Viec 63227: ho so moi chep giuong cua ho so cu (BED_ID cua lan vao buong cu), khong phai nguoi dung chon giuong.
+            //Khong ap chot chan giu giuong (khoa 01412 = 2), neu khong ban ghi nam giuong cua chinh ho so cu (ket thuc dung luc
+            //vao ho so moi) hoac nguoi giu giuong khac se lam that bai ca nghiep vu ket thuc dieu tri.
+            this.hisTreatmentBedRoomCreate.IsSkipHeldBedCheck = true;
+            this.tdlCodeUpdater = new HisMediRecordTdlCodeUpdater(param);
         }
 
         internal bool Run(HisTreatmentFinishSDO data, HIS_TREATMENT treatment, HIS_DEPARTMENT_TRAN lastDt, List<HIS_PATIENT_TYPE_ALTER> ptas, HIS_MEDI_RECORD mediRecord)

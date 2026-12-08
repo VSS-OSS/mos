@@ -58,9 +58,9 @@ namespace MOS.MANAGER.HisBedLog.Update
                         serviceReqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(srSql, newBedLog.ID);
                         if (IsNotNullOrEmpty(serviceReqs))
                         {
-                            string ssSql = "SELECT * FROM HIS_SERE_SERV WHERE IS_DELETE = 0 AND %IN_CLAUSE%";
-                            ssSql = DAOWorker.SqlDAO.AddInClause(serviceReqs.Select(s => s.ID).ToList(), ssSql, "SERVICE_REQ_ID");
-                            sereServs = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(ssSql);
+                            Dictionary<string, object> ssPs = new Dictionary<string, object>();
+                            string ssSql = "SELECT * FROM HIS_SERE_SERV WHERE IS_DELETE = 0 AND " + SqlBind.AddIn(ssPs, "SERVICE_REQ_ID", serviceReqs.Select(s => s.ID).ToList());
+                            sereServs = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(ssSql, ssPs);
                             beforeUpdateSS.AddRange(sereServs);
                         }
                     }

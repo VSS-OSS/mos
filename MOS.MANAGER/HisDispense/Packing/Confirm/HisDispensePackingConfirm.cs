@@ -9,8 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using Inventec.Token.ResourceSystem;
 
 namespace MOS.MANAGER.HisDispense.Packing.Confirm
 {
@@ -48,55 +46,70 @@ namespace MOS.MANAGER.HisDispense.Packing.Confirm
             bool result = false;
             try
             {
-                bool flag = true;
+                bool valid = true;
                 HIS_DISPENSE dispense = null;
                 HIS_EXP_MEST expMest = null;
-                HIS_IMP_MEST imppMest = null;
+                HIS_IMP_MEST impMest = null;
                 List<HIS_EXP_MEST_MATERIAL> expMestMaterials = null;
                 HIS_MATERIAL material = null;
-                HisDispensePackingConfirmCheck hisDispensePackingConfirmCheck = new HisDispensePackingConfirmCheck(base.param);
-                HisDispenseCheck hisDispenseCheck = new HisDispenseCheck(base.param);
-                if (flag && hisDispensePackingConfirmCheck.CheckValidData(data) && hisDispensePackingConfirmCheck.ValidDispense(data, ref dispense) && hisDispenseCheck.IsPacking(dispense) && hisDispenseCheck.IsUnLock(dispense) && hisDispensePackingConfirmCheck.CheckExpMest(dispense, ref expMest) && hisDispensePackingConfirmCheck.CheckImpMest(dispense, ref imppMest) && hisDispensePackingConfirmCheck.CheckWorkPlace(data, dispense))
+                HisDispensePackingConfirmCheck checker = new HisDispensePackingConfirmCheck(param);
+                HisDispenseCheck commonChecker = new HisDispenseCheck(param);
+                valid = valid && checker.CheckValidData(data);
+                valid = valid && checker.ValidDispense(data, ref dispense);
+                valid = valid && commonChecker.IsPacking(dispense);
+                valid = valid && commonChecker.IsUnLock(dispense);
+                valid = valid && checker.CheckExpMest(dispense, ref expMest);
+                valid = valid && checker.CheckImpMest(dispense, ref impMest);
+                valid = valid && checker.CheckWorkPlace(data, dispense);
+
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    string loginName = ResourceTokenManager.GetLoginName();
-                    string userName = ResourceTokenManager.GetUserName();
-                    if (!packingProcessor.Run(dispense))
+                    string loginname = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
+                    string username = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();
+                    if (!this.packingProcessor.Run(dispense))
                     {
                         throw new Exception("packingProcessor. Rollback du lieu");
                     }
-                    if (!expMestProcessor.Run(dispense, expMest, loginName, userName))
+
+                    if (!this.expMestProcessor.Run(dispense, expMest, loginname, username))
                     {
                         throw new Exception("expMestProcessor. Rollback du lieu");
                     }
-                    if (!expMestMaterialProcesor.Run(expMest, ref expMestMaterials, ref sqls, ref sqlParams))
+
+                    if (!this.expMestMaterialProcesor.Run(expMest, ref expMestMaterials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMaterialProcesor. Rollback du lieu");
                     }
-                    if (!impMestProcessor.Run(dispense, imppMest, loginName, userName, ref material, ref sqls, ref sqlParams))
+
+                    if (!this.impMestProcessor.Run(dispense, impMest, loginname, username, ref material, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Rollback du lieu");
                     }
-                    if (!materialMaterialProcessor.Run(material, expMestMaterials))
+
+                    if (!this.materialMaterialProcessor.Run(material, expMestMaterials))
                     {
                         throw new Exception("materialMaterialProcessor. Rollback du lieu");
                     }
+
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-                    ParseResult(ref resultData, dispense, expMest, imppMest);
-                    new EventLogGenerator(EventLog.Enum.HisDispense_XacNhanPhieuDongGoi).DispenseCode(dispense.DISPENSE_CODE).ExpMestCode(expMest.EXP_MEST_CODE).ImpMestCode(imppMest.IMP_MEST_CODE)
-                        .Run();
+
+                    this.ParseResult(ref resultData, dispense, expMest, impMest);
+
+                    new EventLogGenerator(EventLog.Enum.HisDispense_XacNhanPhieuDongGoi).DispenseCode(dispense.DISPENSE_CODE).ExpMestCode(expMest.EXP_MEST_CODE).ImpMestCode(impMest.IMP_MEST_CODE).Run();
+
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                Rollback();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                this.Rollback();
                 resultData = null;
                 result = false;
             }

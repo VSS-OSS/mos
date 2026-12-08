@@ -32,25 +32,25 @@ namespace MOS.MANAGER.HisExpMestMaterial
             {
                 if (dicData != null && dicData.Count > 0)
                 {
-                    List<string> list = new List<string>();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    foreach (KeyValuePair<long, decimal> dicDatum in dicData)
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    foreach (var dic in dicData)
                     {
-                        list.Add("UPDATE HIS_EXP_MEST_MATERIAL SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT,0) - :" + SqlBind.AddP(dictionary, dicDatum.Value) + " WHERE ID = :" + SqlBind.AddP(dictionary, dicDatum.Key));
+                        sqls.Add("UPDATE HIS_EXP_MEST_MATERIAL SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT,0) - :" + SqlBind.AddP(sqlParams, dic.Value) + " WHERE ID = :" + SqlBind.AddP(sqlParams, dic.Key));
                     }
-                    if (!DAOWorker.SqlDAO.Execute(list, dictionary))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
-                        LogSystem.Warn("giam so luong BCS_REQ_AMOUNT that bai. Sql:" + string.Join("; ", list));
+                        LogSystem.Warn("giam so luong BCS_REQ_AMOUNT that bai. Sql:" + string.Join("; ", sqls));
                         return false;
                     }
                     result = true;
-                    dicDecrease = dicData;
+                    this.dicDecrease = dicData;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
                 result = false;
             }
             return result;
@@ -58,21 +58,20 @@ namespace MOS.MANAGER.HisExpMestMaterial
 
         internal void RollbackData()
         {
-            if (dicDecrease == null || dicDecrease.Count <= 0)
+            if (this.dicDecrease != null && this.dicDecrease.Count > 0)
             {
-                return;
+                List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                foreach (var dic in dicDecrease)
+                {
+                    sqls.Add("UPDATE HIS_EXP_MEST_MATERIAL SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT,0) + :" + SqlBind.AddP(sqlParams, dic.Value) + " WHERE ID = :" + SqlBind.AddP(sqlParams, dic.Key));
+                }
+                if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                {
+                    LogSystem.Warn("Rollback giam so luong BCS_REQ_AMOUNT that bai. Sql:" + string.Join("; ", sqls));
+                }
+                this.dicDecrease = null;
             }
-            List<string> list = new List<string>();
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
-            foreach (KeyValuePair<long, decimal> item in dicDecrease)
-            {
-                list.Add("UPDATE HIS_EXP_MEST_MATERIAL SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT,0) + :" + SqlBind.AddP(dictionary, item.Value) + " WHERE ID = :" + SqlBind.AddP(dictionary, item.Key));
-            }
-            if (!DAOWorker.SqlDAO.Execute(list, dictionary))
-            {
-                LogSystem.Warn("Rollback giam so luong BCS_REQ_AMOUNT that bai. Sql:" + string.Join("; ", list));
-            }
-            dicDecrease = null;
         }
     }
 }

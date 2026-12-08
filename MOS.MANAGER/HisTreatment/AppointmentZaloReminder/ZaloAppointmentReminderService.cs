@@ -337,11 +337,9 @@ namespace MOS.MANAGER.HisTreatment.AppointmentZaloReminder
             try
             {
                 if (treatmentIds == null || treatmentIds.Count == 0) return;
-                string sql = DAOWorker.SqlDAO.AddInClause(
-                    treatmentIds,
-                    "UPDATE HIS_TREATMENT SET IS_APPOINTMENT_REMINDED = 1 WHERE %IN_CLAUSE%",
-                    "ID");
-                if (!DAOWorker.SqlDAO.Execute(sql))
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string sql = "UPDATE HIS_TREATMENT SET IS_APPOINTMENT_REMINDED = 1 WHERE " + SqlBind.AddIn(ps, "ID", treatmentIds);
+                if (!DAOWorker.SqlDAO.Execute(sql, ps))
                 {
                     LogSystem.Error("ZaloAppointmentReminderService: UPDATE IS_APPOINTMENT_REMINDED failed for ids=" + string.Join(",", treatmentIds));
                 }

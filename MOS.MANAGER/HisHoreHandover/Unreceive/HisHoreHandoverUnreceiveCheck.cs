@@ -67,9 +67,10 @@ namespace MOS.MANAGER.HisHoreHandover.Unreceive
                    .Append(" WHERE HAN.ID <> ").Append(handover.ID)
                    .Append(" AND HAN.CREATE_TIME > ").Append(handover.CREATE_TIME.Value)
                    .Append(" AND %IN_CLAUSE% ").ToString();
-                    string sql = DAOWorker.SqlDAO.AddInClause(holdReturns.Select(s => s.ID).ToList(), sqlQuery, "HOLD_RETURN_ID");
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = sqlQuery.Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "HOLD_RETURN_ID", holdReturns.Select(s => s.ID).ToList()));
 
-                    List<HIS_HORE_HOHA> exists = DAOWorker.SqlDAO.GetSql<HIS_HORE_HOHA>(sql);
+                    List<HIS_HORE_HOHA> exists = DAOWorker.SqlDAO.GetSql<HIS_HORE_HOHA>(sql, ps);
                     if (IsNotNullOrEmpty(exists))
                     {
                         List<long> patientIds = holdReturns.Where(o => exists.Any(a => a.HOLD_RETURN_ID == o.ID)).Select(s => s.PATIENT_ID).ToList();

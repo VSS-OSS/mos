@@ -33,6 +33,8 @@ namespace MOS.MANAGER.HisExpMest.Depa
         private HisExpMestResultSDO recentResultSDO;
 
         List<string> sqlDeletes = new List<string>();
+        //tham so bind IN-list cua sqlDeletes (thay AddInClause)
+        Dictionary<string, object> sqlDeleteParams = new Dictionary<string, object>();
 
         internal HisExpMestDepaUpdate()
             : base()
@@ -191,7 +193,7 @@ namespace MOS.MANAGER.HisExpMest.Depa
                 {
                     throw new Exception("Ket thuc nghiep vu. Rollback du lieu");
                 }
-                string deleteReq = DAOWorker.SqlDAO.AddInClause(deleteExpMestMatyReqs.Select(s => s.ID).ToList(), "DELETE HIS_EXP_MEST_MATY_REQ WHERE %IN_CLAUSE% ", "ID");
+                string deleteReq = "DELETE HIS_EXP_MEST_MATY_REQ WHERE " + SqlBind.AddIn(this.sqlDeleteParams, "ID", deleteExpMestMatyReqs.Select(s => s.ID).ToList());
                 this.sqlDeletes.Add(deleteReq);
                 if (IsNotNullOrEmpty(listReq))
                 {
@@ -273,7 +275,7 @@ namespace MOS.MANAGER.HisExpMest.Depa
                 {
                     throw new Exception("Ket thuc nghiep vu. Rollback du lieu");
                 }
-                string deleteReq = DAOWorker.SqlDAO.AddInClause(deleteExpMestMetyReqs.Select(s => s.ID).ToList(), "DELETE HIS_EXP_MEST_METY_REQ WHERE %IN_CLAUSE% ", "ID");
+                string deleteReq = "DELETE HIS_EXP_MEST_METY_REQ WHERE " + SqlBind.AddIn(this.sqlDeleteParams, "ID", deleteExpMestMetyReqs.Select(s => s.ID).ToList());
                 this.sqlDeletes.Add(deleteReq);
             }
             if (IsNotNullOrEmpty(listReq))
@@ -355,7 +357,7 @@ namespace MOS.MANAGER.HisExpMest.Depa
                 {
                     throw new Exception("Ket thuc nghiep vu. Rollback du lieu");
                 }
-                string deleteReq = DAOWorker.SqlDAO.AddInClause(deleteExpMestBltyReqs.Select(s => s.ID).ToList(), "DELETE HIS_EXP_MEST_BLTY_REQ WHERE %IN_CLAUSE% ", "ID");
+                string deleteReq = "DELETE HIS_EXP_MEST_BLTY_REQ WHERE " + SqlBind.AddIn(this.sqlDeleteParams, "ID", deleteExpMestBltyReqs.Select(s => s.ID).ToList());
                 this.sqlDeletes.Add(deleteReq);
             }
             if (IsNotNullOrEmpty(listReq))
@@ -368,15 +370,10 @@ namespace MOS.MANAGER.HisExpMest.Depa
         {
             if (IsNotNullOrEmpty(this.sqlDeletes))
             {
-                StringBuilder sb = new StringBuilder();
-                foreach (var item in this.sqlDeletes)
+                //Doi sang Execute(List, Dictionary): chay tung cau trong 1 transaction, bind theo ten
+                if (!DAOWorker.SqlDAO.Execute(this.sqlDeletes, this.sqlDeleteParams))
                 {
-                    sb.Append(item).Append(";");
-                }
-                string sql = String.Format("BEGIN {0} END;", sb.ToString());
-                if (!DAOWorker.SqlDAO.Execute(sql))
-                {
-                    throw new Exception("Xoa Req that bai. Rollback du lieu. Sql: " + sql);
+                    throw new Exception("Xoa Req that bai. Rollback du lieu. Sql: " + string.Join(";", this.sqlDeletes));
                 }
             }
         }

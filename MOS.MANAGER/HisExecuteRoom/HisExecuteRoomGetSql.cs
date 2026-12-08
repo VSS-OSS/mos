@@ -53,18 +53,21 @@ namespace MOS.MANAGER.HisExecuteRoom
                     string sql1 = "SELECT TREA.ID, TREA.APPOINTMENT_EXAM_ROOM_IDS FROM HIS_TREATMENT TREA WHERE TREA.IS_PAUSE = 1 AND TREA.APPOINTMENT_DATE IS NOT NULL AND TREA.APPOINTMENT_DATE = :param1 AND TREA.APPOINTMENT_EXAM_ROOM_IDS IS NOT NULL";
                     List<Treatment> treatments = DAOWorker.SqlDAO.GetSql<Treatment>(sql1, filter.INTR_OR_APPOINT_DATE.Value);
                     treatments = treatments != null ? treatments.Where(o => executeRooms.Any(a => this.VerifyExist(a.ROOM_ID, o.APPOINTMENT_EXAM_ROOM_IDS))).ToList() : null;
-                    string temp = DAOWorker.SqlDAO.AddInClause(executeRooms.Select(s => s.ROOM_ID).ToList(), "SELECT ID, EXECUTE_ROOM_ID FROM HIS_SERVICE_REQ WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND INTRUCTION_DATE =: param1 AND %IN_CLAUSE% ", "EXECUTE_ROOM_ID");
+                    //thu tu AddP/AddIn/AddNotIn = thu tu placeholder (DAO bind theo vi tri)
+                    Dictionary<string, object> ps2 = new Dictionary<string, object>();
+                    string temp = "SELECT ID, EXECUTE_ROOM_ID FROM HIS_SERVICE_REQ WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND INTRUCTION_DATE = :" + SqlBind.AddP(ps2, filter.INTR_OR_APPOINT_DATE.Value)
+                        + " AND " + SqlBind.AddIn(ps2, "EXECUTE_ROOM_ID", executeRooms.Select(s => s.ROOM_ID).ToList()) + " ";
                     string sql2 = "";
                     if (IsNotNullOrEmpty(treatments))
                     {
-                        sql2 = DAOWorker.SqlDAO.AddNotInClause(treatments.Select(s => s.ID).ToList(), String.Format("{0} AND %IN_CLAUSE% ", temp), "TREATMENT_ID");
+                        sql2 = temp + " AND " + SqlBind.AddNotIn(ps2, "TREATMENT_ID", treatments.Select(s => s.ID).ToList()) + " ";
                     }
                     else
                     {
                         sql2 = temp;
                     }
                     LogSystem.Info("Sql2: " + sql2);
-                    List<ServiceReq> serviceReqs = DAOWorker.SqlDAO.GetSql<ServiceReq>(sql2, filter.INTR_OR_APPOINT_DATE.Value);
+                    List<ServiceReq> serviceReqs = DAOWorker.SqlDAO.GetSql<ServiceReq>(sql2, ps2);
 
                     foreach (V_HIS_EXECUTE_ROOM room in executeRooms)
                     {

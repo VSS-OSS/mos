@@ -31,9 +31,6 @@ using MOS.MANAGER.HisBedLog;
 using MOS.MANAGER.HisEkipUser;
 using MOS.MANAGER.HisFinancePeriod;
 using MOS.MANAGER.HisDebate;
-using Inventec.Common.DateTime;
-using Inventec.Token.ResourceSystem;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisTreatment
 {
@@ -282,39 +279,43 @@ namespace MOS.MANAGER.HisTreatment
 
         private void ProcessExport4210Bhyt(long treatmentId, HIS_BRANCH branch, MemoryStream memoryStream, string treatmentCode, string patientCode, ref string messageError)
         {
-            string format = "UPDATE HIS_TREATMENT SET XML4210_URL = :{0}, XML4210_RESULT = :{1}, XML4210_DESC= :{2} WHERE ID = :{3}";
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
-            string text = "";
+            string sql = "UPDATE HIS_TREATMENT SET XML4210_URL = :{0}, XML4210_RESULT = :{1}, XML4210_DESC= :{2} WHERE ID = :{3}";
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            string query = "";
             if (memoryStream == null)
             {
                 LogSystem.Error("Tu dong xuat XML4210 that bai");
-                text = string.Format(format, SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, 2L), SqlBind.AddP(dictionary, messageError), SqlBind.AddP(dictionary, treatmentId));
+                query = String.Format(sql, SqlBind.AddP(sqlParams, ""), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_FAIL), SqlBind.AddP(sqlParams, messageError), SqlBind.AddP(sqlParams, treatmentId));
             }
             else
             {
-                string fileName = $"{Inventec.Common.DateTime.Get.Now().Value}___{treatmentCode}___{patientCode}.xml";
+                var fileName = string.Format("{0}___{1}___{2}.xml", Inventec.Common.DateTime.Get.Now().Value, treatmentCode, patientCode);
+
                 FileUploadInfo fileUploadInfo = null;
                 try
                 {
-                    string fileStoreLocation = $"{HisHeinApprovalCFG.XML4210_FOLDER_PATH}\\{branch.HEIN_MEDI_ORG_CODE}";
-                    fileUploadInfo = FileUpload.UploadFile("MOS", fileStoreLocation, memoryStream, fileName, keepOriginalFile: true);
+                    string folderPath = string.Format("{0}\\{1}", HisHeinApprovalCFG.XML4210_FOLDER_PATH, branch.HEIN_MEDI_ORG_CODE);
+                    fileUploadInfo = FileUpload.UploadFile(Constant.APPLICATION_CODE, folderPath, memoryStream, fileName, true);
                 }
                 catch (Exception ex)
                 {
-                    LogSystem.Error(ex);
+                    Inventec.Common.Logging.LogSystem.Error(ex);
                 }
+
                 if (fileUploadInfo == null)
                 {
                     LogSystem.Error("Tai file XML4210 len he thong FSS that bai");
-                    text = string.Format(format, SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, 2L), SqlBind.AddP(dictionary, MessageUtil.GetMessage(Message.Enum.HisTreatment_UploadXml4210ThatBai, base.param.LanguageCode)), SqlBind.AddP(dictionary, treatmentId));
+                    query = String.Format(sql, SqlBind.AddP(sqlParams, "")/*fileUploadInfo null -> URL rong (truoc day NRE)*/, SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_FAIL), SqlBind.AddP(sqlParams, MOS.MANAGER.Base.MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisTreatment_UploadXml4210ThatBai, param.LanguageCode)), SqlBind.AddP(sqlParams, treatmentId));
                 }
                 else
                 {
-                    text = string.Format(format, SqlBind.AddP(dictionary, fileUploadInfo.Url), SqlBind.AddP(dictionary, 1L), SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, treatmentId));
+                    //khong dung HisTreatmentUpdate(paramUpdate).Update(toUpdate, beforeUpdate) do Treatment co is_active = 0
+                    query = String.Format(sql, SqlBind.AddP(sqlParams, fileUploadInfo.Url), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_SUCCESS), SqlBind.AddP(sqlParams, ""), SqlBind.AddP(sqlParams, treatmentId));
                     LogSystem.Info("Xuat xml4210 ho so dieu tri: " + treatmentCode + " thanh cong");
                 }
             }
-            if (!DAOWorker.SqlDAO.Execute(text, dictionary))
+
+            if (!DAOWorker.SqlDAO.Execute(query, sqlParams))
             {
                 LogSystem.Error("Cap nhat XML4210 URL cho HIS_TREATMENT that bai");
             }

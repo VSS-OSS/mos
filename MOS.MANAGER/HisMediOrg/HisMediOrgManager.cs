@@ -2,7 +2,6 @@ using Inventec.Core;
 using Inventec.Common.Logging;
 using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
-using MOS.MANAGER.Config;
 using System;
 using System.Collections.Generic;
 
@@ -60,7 +59,7 @@ namespace MOS.MANAGER.HisMediOrg
                 if (valid && new HisMediOrgCreate(param).Create(data))
                 {
                     resultData = data;
-                    HisMediOrgCFG.Reload();
+                    Config.HisMediOrgCFG.Reload();
                 }
                 result = this.PackSingleResult(resultData);
             }
@@ -85,7 +84,7 @@ namespace MOS.MANAGER.HisMediOrg
                 if (valid && new HisMediOrgUpdate(param).Update(data))
                 {
                     resultData = data;
-                    HisMediOrgCFG.Reload();
+                    Config.HisMediOrgCFG.Reload();
                 }
                 result = this.PackSingleResult(resultData);
             }
@@ -109,7 +108,7 @@ namespace MOS.MANAGER.HisMediOrg
                 HIS_MEDI_ORG resultData = null;
                 if (valid && new HisMediOrgLock(param).ChangeLock(id, ref resultData))
                 {
-                    HisMediOrgCFG.Reload();
+                    Config.HisMediOrgCFG.Reload();
                 }
                 result = this.PackSingleResult(resultData);
             }
@@ -134,7 +133,7 @@ namespace MOS.MANAGER.HisMediOrg
                 HIS_MEDI_ORG resultData = null;
                 if (valid && new HisMediOrgLock(param).Lock(id, ref resultData))
                 {
-                    HisMediOrgCFG.Reload();
+                    Config.HisMediOrgCFG.Reload();
                 }
                 result = this.PackSingleResult(resultData);
             }
@@ -159,7 +158,7 @@ namespace MOS.MANAGER.HisMediOrg
                 HIS_MEDI_ORG resultData = null;
                 if (valid && new HisMediOrgLock(param).Unlock(id, ref resultData))
                 {
-                    HisMediOrgCFG.Reload();
+                    Config.HisMediOrgCFG.Reload();
                 }
                 result = this.PackSingleResult(resultData);
             }
@@ -185,10 +184,7 @@ namespace MOS.MANAGER.HisMediOrg
                 if (valid)
                 {
                     resultData = new HisMediOrgTruncate(param).Truncate(id);
-                    if (resultData)
-                    {
-                        HisMediOrgCFG.Reload();
-                    }
+                    if (resultData) Config.HisMediOrgCFG.Reload();
                 }
                 result = this.PackSingleResult(resultData);
             }

@@ -203,8 +203,13 @@ namespace MOS.MANAGER.HisTransaction.Bill.SaleExpMest
             {
                 List<long> expMestIds = expMests.Select(o => o.ID).ToList();
                 //Chi gan BILL_ID khi phieu chua co hoa don (tranh 2 request thu tien dong thoi cung gan vao 1 phieu)
-                string query = DAOWorker.SqlDAO.AddInClause(expMestIds, "UPDATE HIS_EXP_MEST SET BILL_ID = :param1, CASHIER_LOGINNAME = :param2, CASHIER_USERNAME = :param3 WHERE BILL_ID IS NULL AND %IN_CLAUSE% ", "ID");
-                int count = DAOWorker.SqlDAO.ExecuteWithCount(query, this.recentHisTransaction.ID, this.recentHisTransaction.CASHIER_LOGINNAME, this.recentHisTransaction.CASHIER_USERNAME);
+                //DAO chua co ExecuteWithCount(sql, Dictionary): truyen ps.Values theo thu tu them khoa (= thu tu placeholder), DAO bind theo vi tri
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string query = "UPDATE HIS_EXP_MEST SET BILL_ID = :" + SqlBind.AddP(ps, this.recentHisTransaction.ID)
+                    + ", CASHIER_LOGINNAME = :" + SqlBind.AddP(ps, this.recentHisTransaction.CASHIER_LOGINNAME)
+                    + ", CASHIER_USERNAME = :" + SqlBind.AddP(ps, this.recentHisTransaction.CASHIER_USERNAME)
+                    + " WHERE BILL_ID IS NULL AND " + SqlBind.AddIn(ps, "ID", expMestIds);
+                int count = DAOWorker.SqlDAO.ExecuteWithCount(query, ps.Values.ToArray());
                 if (count < 0)
                 {
                     throw new Exception("Update BILL_ID cho SaleExpMest that bai. Du lieu se bi Rollback.");

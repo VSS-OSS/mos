@@ -43,11 +43,12 @@ namespace MOS.MANAGER.HisMediOrg
         {
             try
             {
+                //Ma vua khai bao sau khi MOS nap danh sach thi GetByCode kiem tra lai DB, khong bat phai khoi dong lai MOS
                 return HisMediOrgCFG.GetByCode(code) != null;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 return false;
             }
         }

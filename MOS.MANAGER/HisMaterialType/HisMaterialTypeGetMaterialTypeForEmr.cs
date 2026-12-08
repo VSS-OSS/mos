@@ -34,8 +34,9 @@ namespace MOS.MANAGER.HisMaterialType
                             {
                                 StringBuilder sqlBuilder = new StringBuilder();
                                 sqlBuilder.Append("SELECT * FROM V_HIS_SERE_SERV WHERE %IN_CLAUSE%");
-                                string query = this.AddInClause(ssParentIds, sqlBuilder.ToString(), "ID");
-                                List<V_HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV>(query);
+                                Dictionary<string, object> ps = new Dictionary<string, object>();
+                                string query = sqlBuilder.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "ID", ssParentIds));
+                                List<V_HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV>(query, ps);
                                 ssParents.AddRange(ss);
                             }
 
