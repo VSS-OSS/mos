@@ -92,8 +92,9 @@ namespace MOS.MANAGER.HisMediStock
 
                 string sql = sqlBuilder.ToString();
                 sql = string.Format(sql, sExpiredDateMedicine, sExpiredDateMaterial);
-                string query = this.AddInClause(filter.MEDI_STOCK_IDs, sql.ToString(), "MEDI_STOCK_ID");
-                return DAOWorker.SqlDAO.GetSql<D_HIS_MEDI_STOCK_1>(query);
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string query = sql.Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "MEDI_STOCK_ID", filter.MEDI_STOCK_IDs));
+                return DAOWorker.SqlDAO.GetSql<D_HIS_MEDI_STOCK_1>(query, ps);
             }
             catch (Exception ex)
             {
@@ -130,8 +131,9 @@ namespace MOS.MANAGER.HisMediStock
                 }
 
                 sb.Append(" %IN_CLAUSE% ");
-                string query = this.AddInClause(filter.MEDI_STOCK_IDs, sb.ToString(), "MEDI_STOCK_ID");
-                return DAOWorker.SqlDAO.GetSql<D_HIS_MEDI_STOCK_2>(query);
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string query = sb.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "MEDI_STOCK_ID", filter.MEDI_STOCK_IDs));
+                return DAOWorker.SqlDAO.GetSql<D_HIS_MEDI_STOCK_2>(query, ps);
             }
             catch (Exception ex)
             {

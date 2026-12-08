@@ -262,7 +262,10 @@ namespace MOS.MANAGER.HisMedicine
                         mediStockIds = filter.MEDI_STOCK_IDs;
                     }
                     
-                    List<V_HIS_MEDICINE_TYPE> medicineTypes = DAOWorker.SqlDAO.GetSql<V_HIS_MEDICINE_TYPE>(string.Format("SELECT * FROM V_HIS_MEDICINE_TYPE METY WHERE EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MEDICINE IMME WHERE IMME.MEDICINE_TYPE_ID = METY.ID AND IMME.MEDI_STOCK_ID IN ({0}))", string.Join(", ", mediStockIds)));
+                    //Luu y (loi cu, chua sua): GROUP_BY_MEDI_STOCK ma MEDI_STOCK_IDs null -> mediStockIds null (truoc day string.Join nem loi, nay AddIn tra "1 = 0") va dong filter.MEDI_STOCK_IDs.Count ben duoi van NRE
+                    Dictionary<string, object> sqlParamsMety = new Dictionary<string, object>();
+                    string sqlMety = "SELECT * FROM V_HIS_MEDICINE_TYPE METY WHERE EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MEDICINE IMME WHERE IMME.MEDICINE_TYPE_ID = METY.ID AND " + SqlBind.AddIn(sqlParamsMety, "IMME.MEDI_STOCK_ID", mediStockIds) + ")";
+                    List<V_HIS_MEDICINE_TYPE> medicineTypes = DAOWorker.SqlDAO.GetSql<V_HIS_MEDICINE_TYPE>(sqlMety, sqlParamsMety);
 
                     if (filter.MEDI_STOCK_IDs.Count > 1)
                     {
@@ -271,7 +274,10 @@ namespace MOS.MANAGER.HisMedicine
                     List<V_HIS_MEDICINE> medicines = null;
                     if (filter.INCLUDE_EMPTY_MEDICINE == true && IsNotNullOrEmpty(mediStockIds) && mediStockIds.Count == 1)
                     {
-                        medicines = DAOWorker.SqlDAO.GetSql<V_HIS_MEDICINE>(string.Format("SELECT * FROM V_HIS_MEDICINE MEDI WHERE (EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MEDICINE IMME WHERE IMME.MEDICINE_ID = MEDI.ID AND IMME.MEDI_STOCK_ID IN ({0}) AND IMME.IMP_MEST_STT_ID = {1}) AND (NOT EXISTS (SELECT 1 FROM HIS_MEDICINE_BEAN BEA WHERE BEA.MEDICINE_ID = MEDI.ID AND BEA.MEDI_STOCK_ID IN ({0}))))", string.Join(", ", mediStockIds), IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__IMPORT));
+                        //mediStockIds chi co 1 phan tu (dieu kien if) -> bind; can AddP 2 lan vi 2 placeholder
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                        string sqlEmpty = "SELECT * FROM V_HIS_MEDICINE MEDI WHERE (EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MEDICINE IMME WHERE IMME.MEDICINE_ID = MEDI.ID AND IMME.MEDI_STOCK_ID IN (:" + SqlBind.AddP(sqlParams, mediStockIds[0]) + ") AND IMME.IMP_MEST_STT_ID = " + IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__IMPORT + ") AND (NOT EXISTS (SELECT 1 FROM HIS_MEDICINE_BEAN BEA WHERE BEA.MEDICINE_ID = MEDI.ID AND BEA.MEDI_STOCK_ID IN (:" + SqlBind.AddP(sqlParams, mediStockIds[0]) + "))))";
+                        medicines = DAOWorker.SqlDAO.GetSql<V_HIS_MEDICINE>(sqlEmpty, sqlParams);
                     }
 
                     foreach (long mediStockId in mediStockIds)

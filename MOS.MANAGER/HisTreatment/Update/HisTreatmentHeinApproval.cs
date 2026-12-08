@@ -305,7 +305,7 @@ namespace MOS.MANAGER.HisTreatment
                 if (fileUploadInfo == null)
                 {
                     LogSystem.Error("Tai file XML4210 len he thong FSS that bai");
-                    query = String.Format(sql, SqlBind.AddP(sqlParams, fileUploadInfo.Url), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_FAIL), SqlBind.AddP(sqlParams, MOS.MANAGER.Base.MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisTreatment_UploadXml4210ThatBai, param.LanguageCode)), SqlBind.AddP(sqlParams, treatmentId));
+                    query = String.Format(sql, SqlBind.AddP(sqlParams, "")/*fileUploadInfo null -> URL rong (truoc day NRE)*/, SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_FAIL), SqlBind.AddP(sqlParams, MOS.MANAGER.Base.MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisTreatment_UploadXml4210ThatBai, param.LanguageCode)), SqlBind.AddP(sqlParams, treatmentId));
                 }
                 else
                 {

@@ -23,12 +23,13 @@ namespace MOS.MANAGER.HisDispense.Packing.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
-                sqls.Add(String.Format("DELETE HIS_EXP_MEST WHERE ID = {0}", expMest.ID));
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
+                sqls.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
                 result = true;
             }
             catch (Exception ex)

@@ -83,7 +83,7 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                         if (fileUploadInfo == null)
                         {
                             LogSystem.Error("Tai file XML2076 len he thong FSS that bai");
-                            query = String.Format(sql, SqlBind.AddP(sqlParams, fileUploadInfo.Url), SqlBind.AddP(sqlParams, MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisTreatment_UploadXml2076ThatBai, param.LanguageCode)), SqlBind.AddP(sqlParams, treatmentId));
+                            query = String.Format(sql, SqlBind.AddP(sqlParams, "")/*fileUploadInfo null -> URL rong (truoc day NRE)*/, SqlBind.AddP(sqlParams, MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisTreatment_UploadXml2076ThatBai, param.LanguageCode)), SqlBind.AddP(sqlParams, treatmentId));
                         }
                         else
                         {

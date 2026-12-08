@@ -53,15 +53,15 @@ namespace MOS.MANAGER.HisBloodType
 
             // Tìm MAX từ cả HIS_BLOOD_TYPE và HIS_SERVICE để tránh trùng lặp
             string sqlBloodType = String.Format(
-                "SELECT NVL(MAX(TO_NUMBER(SUBSTR(BLOOD_TYPE_CODE,{0},length(BLOOD_TYPE_CODE)-{1}))), 0) FROM HIS_BLOOD_TYPE WHERE BLOOD_TYPE_CODE like '{2}%' and REGEXP_LIKE(SUBSTR(BLOOD_TYPE_CODE,{0},length(BLOOD_TYPE_CODE)-{1}), '^[[:digit:]]+$')",
-                prefix.Length + 1, prefix.Length, prefix);
+                "SELECT NVL(MAX(TO_NUMBER(SUBSTR(BLOOD_TYPE_CODE,{0},length(BLOOD_TYPE_CODE)-{1}))), 0) FROM HIS_BLOOD_TYPE WHERE BLOOD_TYPE_CODE like :param1 and REGEXP_LIKE(SUBSTR(BLOOD_TYPE_CODE,{0},length(BLOOD_TYPE_CODE)-{1}), '^[[:digit:]]+$')",
+                prefix.Length + 1, prefix.Length);
 
             string sqlService = String.Format(
-                "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like '{2}%' and REGEXP_LIKE(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}), '^[[:digit:]]+$')",
-                prefix.Length + 1, prefix.Length, prefix);
+                "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like :param1 and REGEXP_LIKE(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}), '^[[:digit:]]+$')",
+                prefix.Length + 1, prefix.Length);
 
-            int maxBloodType = DAOWorker.SqlDAO.GetSqlSingle<int>(sqlBloodType);
-            int maxService = DAOWorker.SqlDAO.GetSqlSingle<int>(sqlService);
+            int maxBloodType = DAOWorker.SqlDAO.GetSqlSingle<int>(sqlBloodType, prefix + "%");
+            int maxService = DAOWorker.SqlDAO.GetSqlSingle<int>(sqlService, prefix + "%");
             
             // Lấy số lớn nhất từ 2 bảng
             int max = Math.Max(maxBloodType, maxService);

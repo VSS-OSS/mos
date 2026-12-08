@@ -48,6 +48,8 @@ namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
                 if (aggrExpMest != null)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     if (aggrExpMest.IS_NOT_TAKEN.HasValue && aggrExpMest.IS_NOT_TAKEN.Value == Constant.IS_TRUE)
                     {
                         return true;
@@ -91,13 +93,13 @@ namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
                     foreach (var expMest in allExpMest)
                     {
                         List<HIS_EXP_MEST_MATERIAL> materialsChildren = IsNotNullOrEmpty(materials) ? materials.Where(o => o.EXP_MEST_ID == expMest.ID).ToList() : null;
-                        if (!this.materialProcessor.Run(expMest, materialsChildren, ref sqls))
+                        if (!this.materialProcessor.Run(expMest, materialsChildren, ref sqls, ref sqlParams))
                         {
                             throw new Exception("materialProcessor. Ket thuc nghiep vu");
                         }
 
                         List<HIS_EXP_MEST_MEDICINE> medicinesChildren = IsNotNullOrEmpty(medicines) ? medicines.Where(o => o.EXP_MEST_ID == expMest.ID).ToList() : null;
-                        if (!this.medicineProcessor.Run(expMest, medicinesChildren, ref sqls))
+                        if (!this.medicineProcessor.Run(expMest, medicinesChildren, ref sqls, ref sqlParams))
                         {
                             throw new Exception("medicineProcessor. Ket thuc nghiep vu");
                         }
@@ -108,7 +110,7 @@ namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
                         throw new Exception("sereServProcessor. Ket thuc nghiep vu");
                     }
                     //Xu ly sql de duoi cung de tranh rollback du lieu
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }

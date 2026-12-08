@@ -28,6 +28,37 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
 
         internal bool Run(HIS_EXP_MEST expMest)
         {
+            return this.Run(expMest, null);
+        }
+
+        /// <summary>
+        /// 60759: ly do huy thuc xuat tu dong khi xoa phieu nhap chuyen kho
+        /// </summary>
+        internal static string BuildCancelReason(string impMestCode)
+        {
+            return "Xóa phiếu nhập chuyển kho" + (string.IsNullOrWhiteSpace(impMestCode) ? "" : " " + impMestCode);
+        }
+
+        /// <summary>
+        /// 60759: phieu xuat chuyen kho nay co bi tu dong huy thuc xuat khi xoa phieu nhap chuyen kho cua no hay khong
+        /// (cung dieu kien voi Run, chua xet con phieu nhap khac).
+        /// </summary>
+        internal static bool IsAutoUnexport(HIS_EXP_MEST expMest)
+        {
+            if (expMest == null || !HisExpMestConstant.CHMS_EXP_MEST_TYPE_IDs.Contains(expMest.EXP_MEST_TYPE_ID)
+                || expMest.EXP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__BL)
+            {
+                return false;
+            }
+            V_HIS_MEDI_STOCK mediStock = Config.HisMediStockCFG.DATA != null ? Config.HisMediStockCFG.DATA.FirstOrDefault(o => o.ID == expMest.IMP_MEDI_STOCK_ID) : null;
+            return mediStock != null && mediStock.IS_AUTO_CREATE_CHMS_IMP == MOS.UTILITY.Constant.IS_TRUE;
+        }
+
+        /// <summary>
+        /// impMestCode: ma phieu nhap chuyen kho vua xoa, dung lam ly do huy thuc xuat tu dong (60759)
+        /// </summary>
+        internal bool Run(HIS_EXP_MEST expMest, string impMestCode)
+        {
             bool result = true;
             try
             {
@@ -48,6 +79,7 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
                         HisExpMestSDO sdo = new HisExpMestSDO();
                         sdo.ExpMestId = expMest.ID;
                         sdo.ReqRoomId = expMest.REQ_ROOM_ID;
+                        sdo.CancelReason = BuildCancelReason(impMestCode);//60759
                         if (!new HisExpMestUnexport().Run(sdo, true, ref resultData))
                         {
                             throw new Exception("Tu dong huy thuc xuat phieu xuat chuyen kho that bai ExpMestCode: " + expMest.EXP_MEST_CODE);

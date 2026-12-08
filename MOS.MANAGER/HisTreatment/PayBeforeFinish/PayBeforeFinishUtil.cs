@@ -210,6 +210,12 @@ namespace MOS.MANAGER.HisTreatment.PayBeforeFinish
         /// <summary>
         /// Can canh bao khi ke them cho ho so hay khong: cau hinh bat,
         /// ho so da co hoa don con hieu luc va chua ket thuc dieu tri.
+        ///
+        /// Da ket thuc hay chua phai xet IS_PAUSE, KHONG duoc xet OUT_TIME:
+        /// luu tam o man Ket thuc dieu tri cung ghi OUT_TIME nhung chua ket thuc that,
+        /// chi khi ket thuc that HisTreatmentFinish moi dat IS_PAUSE = 1.
+        /// Khoa hay tich "Du DK ra vien" roi luu tam truoc khi thu tien la ca pho bien,
+        /// xet nham OUT_TIME thi dung truong hop can chan lai bi lot.
         /// </summary>
         internal bool MustWarnAddAfterBill(HIS_TREATMENT treatment)
         {
@@ -220,7 +226,7 @@ namespace MOS.MANAGER.HisTreatment.PayBeforeFinish
                     return false;
                 }
 
-                if (treatment == null || treatment.OUT_TIME.HasValue)
+                if (treatment == null || treatment.IS_PAUSE == Constant.IS_TRUE)
                 {
                     return false;
                 }

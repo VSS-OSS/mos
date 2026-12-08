@@ -29,7 +29,8 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unapprove
         {
         }
 
-        internal bool Run(List<HIS_IMP_MEST> rejectedItemImpMests, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(List<HIS_IMP_MEST> rejectedItemImpMests, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -38,11 +39,10 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unapprove
                 {
                     List<long> ids = rejectedItemImpMests.Select(o => o.ID).ToList();
                     
-                    string idStr = string.Join(",", ids);
-
-                    string sqlImpMestMedicine = string.Format("DELETE FROM HIS_IMP_MEST_MEDICINE WHERE IMP_MEST_ID IN ({0})", idStr);
-                    string sqlImpMestMaterial = string.Format("DELETE FROM HIS_IMP_MEST_MATERIAL WHERE IMP_MEST_ID IN ({0})", idStr);
-                    string sqlImpMest = string.Format("DELETE FROM HIS_IMP_MEST WHERE ID IN ({0})", idStr);
+                    //SqlBind.AddIn tu chia khoi 1000 (truoc day IN (string.Join) -> ORA-01795 khi > 1000 phieu)
+                    string sqlImpMestMedicine = "DELETE FROM HIS_IMP_MEST_MEDICINE WHERE " + SqlBind.AddIn(sqlParams, "IMP_MEST_ID", ids);
+                    string sqlImpMestMaterial = "DELETE FROM HIS_IMP_MEST_MATERIAL WHERE " + SqlBind.AddIn(sqlParams, "IMP_MEST_ID", ids);
+                    string sqlImpMest = "DELETE FROM HIS_IMP_MEST WHERE " + SqlBind.AddIn(sqlParams, "ID", ids);
 
                     sqls.Add(sqlImpMestMedicine);
                     sqls.Add(sqlImpMestMaterial);

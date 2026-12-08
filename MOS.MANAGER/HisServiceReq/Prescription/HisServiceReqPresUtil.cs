@@ -89,38 +89,6 @@ namespace MOS.MANAGER.HisServiceReq.Prescription
             return true;
         }
 
-        public static void SqlUpdateExpMest(List<HIS_EXP_MEST> expMests, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, ref List<string> sqls)
-        {
-            try
-            {
-                if (expMests == null)
-                {
-                    return;
-                }
-                foreach (HIS_EXP_MEST exp in expMests)
-                {
-                    List<HIS_EXP_MEST_MATERIAL> lstMaterial = expMestMaterials != null ? expMestMaterials.Where(o => o.EXP_MEST_ID == exp.ID).ToList() : null;
-                    List<HIS_EXP_MEST_MEDICINE> lstMedicine = expMestMedicines != null ? expMestMedicines.Where(o => o.EXP_MEST_ID == exp.ID).ToList() : null;
-
-                    decimal totalPrice = 0;
-
-                    totalPrice += lstMaterial != null && lstMaterial.Count > 0 ? lstMaterial.Sum(o => o.AMOUNT * (o.PRICE ?? 0) * (1 + (o.VAT_RATIO ?? 0))) : 0;
-                    totalPrice += lstMedicine != null && lstMedicine.Count > 0 ? lstMedicine.Sum(o => o.AMOUNT * (o.PRICE ?? 0) * (1 + (o.VAT_RATIO ?? 0))) : 0;
-                    string hasNotPresStr = (lstMaterial != null && lstMaterial.Exists(o => o.IS_NOT_PRES == Constant.IS_TRUE)) || (lstMedicine != null && lstMedicine.Exists(o => o.IS_NOT_PRES == Constant.IS_TRUE)) ? Constant.IS_TRUE.ToString() : "NULL";
-                    string isUsingApprovalRequired = HisMedicineTypeAcinCFG.APPROVAL_REQUIRED != null
-                    && lstMedicine != null
-                    && lstMedicine.Exists(t => t.TDL_MEDICINE_TYPE_ID.HasValue && HisMedicineTypeAcinCFG.APPROVAL_REQUIRED_MEDICINE_TYPE_IDS.Contains(t.TDL_MEDICINE_TYPE_ID.Value)) ? "1" : "NULL";
-
-                    string updateSql = string.Format("UPDATE HIS_EXP_MEST SET TDL_TOTAL_PRICE = {0}, HAS_NOT_PRES = {1}, IS_USING_APPROVAL_REQUIRED = {2} WHERE ID = {3}", totalPrice.ToString("G27", CultureInfo.InvariantCulture), hasNotPresStr, isUsingApprovalRequired, exp.ID);
-                    sqls.Add(updateSql);
-                }
-            }
-            catch (Exception ex)
-            {
-                LogSystem.Error(ex);
-            }
-        }
-
         /// <summary>
         /// Ban bind variable cua SqlUpdateExpMest: TDL_TOTAL_PRICE, HAS_NOT_PRES, IS_USING_APPROVAL_REQUIRED, ID bind qua sqlParams
         /// (thu tu AddP = thu tu placeholder trong cau lenh; moi cau them vao sqls ngay sau khi sinh)
@@ -172,14 +140,6 @@ namespace MOS.MANAGER.HisServiceReq.Prescription
             }
         }
 
-        public static void SqlUpdateExpMest(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, ref List<string> sqls)
-        {
-            if (expMest != null)
-            {
-                SqlUpdateExpMest(new List<HIS_EXP_MEST>() { expMest }, expMestMaterials, expMestMedicines, ref sqls);
-            }
-        }
-
         public void InitThreadUpdateHisExpMest(List<HIS_EXP_MEST> expMests, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, List<HIS_EXP_MEST_MATERIAL> expMestMaterials)
         {
             try
@@ -210,23 +170,24 @@ namespace MOS.MANAGER.HisServiceReq.Prescription
                     return;
                 List<HIS_EXP_MEST> expMests_Get = new HisExpMestGet().GetByIds(expMests.Select(o => o.ID).ToList()) ?? new List<HIS_EXP_MEST>();
                 List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                 foreach (HIS_EXP_MEST exp in expMests)
                 {
                     HIS_EXP_MEST exp_get = expMests_Get.Where(o => o.ID == exp.ID).FirstOrDefault();
                     if (exp_get != null && exp.AGGR_EXP_MEST_ID != exp_get.AGGR_EXP_MEST_ID)
                     {
                         List<HIS_EXP_MEST_MEDICINE> lstMedicine = expMestMedicines != null ? expMestMedicines.Where(o => o.EXP_MEST_ID == exp.ID).ToList() : null;
-                        string lstMedicineIds = lstMedicine != null ? String.Join(", ", lstMedicine.Select(o => o.ID)) : null;
+                        List<long> lstMedicineIds = lstMedicine != null ? lstMedicine.Select(o => o.ID).ToList() : null;
                         List<HIS_EXP_MEST_MATERIAL> lstMaterial = expMestMaterials != null ? expMestMaterials.Where(o => o.EXP_MEST_ID == exp.ID).ToList() : null;
-                        string lstMaterialIds = lstMaterial != null ? String.Join(", ", lstMaterial.Select(o => o.ID)) : null;
+                        List<long> lstMaterialIds = lstMaterial != null ? lstMaterial.Select(o => o.ID).ToList() : null;
 
                         if (IsNotNullOrEmpty(lstMedicineIds))
-                            sqls.Add(string.Format("UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = {0} WHERE ID IN ({1})", exp_get.AGGR_EXP_MEST_ID, lstMedicineIds));
+                            sqls.Add("UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, exp_get.AGGR_EXP_MEST_ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", lstMedicineIds));
                         if (IsNotNullOrEmpty(lstMaterialIds))
-                            sqls.Add(string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = {0} WHERE ID IN ({1})", exp_get.AGGR_EXP_MEST_ID, lstMaterialIds));
+                            sqls.Add("UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, exp_get.AGGR_EXP_MEST_ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", lstMaterialIds));
                     }
                 }
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     throw new Exception("sql update failed!");
                 }

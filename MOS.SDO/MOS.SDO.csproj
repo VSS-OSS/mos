@@ -168,6 +168,8 @@
     <Compile Include="ServiceReqExamSDO.cs" />
     <Compile Include="SetFeeAndGatherDataSDO.cs" />
     <Compile Include="TakeBedsInUseSDO.cs" />
+    <Compile Include="TakeBedsHeldSDO.cs" />
+    <Compile Include="HisBedHeldSDO.cs" />
     <Compile Include="TrangThaiPhatThuocSDO.cs" />
     <Compile Include="TransactionChangePayFormSDO.cs" />
     <Compile Include="TransactionRepayUnlockSDO.cs" />
@@ -477,6 +479,7 @@
     <Compile Include="HisImpMestMobaOutPresSDO.cs" />
     <Compile Include="DeletePatientTypeAlterSDO.cs" />
     <Compile Include="HisImpMestUpdateDetailSDO.cs" />
+    <Compile Include="HisImpMestUpdateTypeSDO.cs" />
     <Compile Include="HisKskContractSDO.cs" />
     <Compile Include="HisKskServiceEditSDO.cs" />
     <Compile Include="HisKskPatientSDO.cs" />
@@ -613,6 +616,7 @@
     <Compile Include="HisServiceSDO.cs" />
     <Compile Include="AssignTestForBloodSDO.cs" />
     <Compile Include="HisImpMestUserSDO.cs" />
+    <Compile Include="HisImpMestCancelImportSDO.cs" />
     <Compile Include="HisPatientWarningSDO.cs" />
     <Compile Include="HisPreviousPrescriptionSDO.cs" />
     <Compile Include="HisPatientSDO.cs" />

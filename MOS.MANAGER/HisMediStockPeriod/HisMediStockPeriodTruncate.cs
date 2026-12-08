@@ -41,19 +41,21 @@ namespace MOS.MANAGER.HisMediStockPeriod
                 valid = valid && checker.IsNotApprove(raw);
                 if (valid)
                 {
-                    string deleteMestPeriodMedi = string.Format("DELETE FROM HIS_MEST_PERIOD_MEDI WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string deleteMestPeriodMate = string.Format("DELETE FROM HIS_MEST_PERIOD_MATE WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string deleteMestPeriodMety = string.Format("DELETE FROM HIS_MEST_PERIOD_METY WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string deleteMestPeriodMaty = string.Format("DELETE FROM HIS_MEST_PERIOD_MATY WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string deleteMestPeriodBlty = string.Format("DELETE FROM HIS_MEST_PERIOD_BLTY WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string deleteMestPeriodBlood = string.Format("DELETE FROM HIS_MEST_PERIOD_BLOOD WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string deleteMestInveUser = string.Format("DELETE FROM HIS_MEST_INVE_USER U WHERE EXISTS (SELECT 1 FROM HIS_MEST_INVENTORY M WHERE U.MEST_INVENTORY_ID = M.ID AND M.MEDI_STOCK_PERIOD_ID = {0})", id);
-                    string deleteInventory = string.Format("DELETE FROM HIS_MEST_INVENTORY WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string resetExpMestMedicine = string.Format("UPDATE HIS_EXP_MEST_MEDICINE SET MEDI_STOCK_PERIOD_ID = NULL WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string resetExpMestBlood = string.Format("UPDATE HIS_EXP_MEST_BLOOD SET MEDI_STOCK_PERIOD_ID = NULL WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string resetExpMestMaterial = string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET MEDI_STOCK_PERIOD_ID = NULL WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string resetImpMest = string.Format("UPDATE HIS_IMP_MEST SET MEDI_STOCK_PERIOD_ID = NULL WHERE MEDI_STOCK_PERIOD_ID = {0}", id);
-                    string deleteMediStockPeriod = string.Format("DELETE HIS_MEDI_STOCK_PERIOD WHERE ID = {0}", id);
+                    //Thu tu AddP = thu tu cau trong list sqls ben duoi
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    string deleteMestPeriodMedi = "DELETE FROM HIS_MEST_PERIOD_MEDI WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string deleteMestPeriodMate = "DELETE FROM HIS_MEST_PERIOD_MATE WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string deleteMestPeriodMety = "DELETE FROM HIS_MEST_PERIOD_METY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string deleteMestPeriodMaty = "DELETE FROM HIS_MEST_PERIOD_MATY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string deleteMestPeriodBlty = "DELETE FROM HIS_MEST_PERIOD_BLTY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string deleteMestPeriodBlood = "DELETE FROM HIS_MEST_PERIOD_BLOOD WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string deleteMestInveUser = "DELETE FROM HIS_MEST_INVE_USER U WHERE EXISTS (SELECT 1 FROM HIS_MEST_INVENTORY M WHERE U.MEST_INVENTORY_ID = M.ID AND M.MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id) + ")";
+                    string deleteInventory = "DELETE FROM HIS_MEST_INVENTORY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string resetExpMestMedicine = "UPDATE HIS_EXP_MEST_MEDICINE SET MEDI_STOCK_PERIOD_ID = NULL WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string resetExpMestBlood = "UPDATE HIS_EXP_MEST_BLOOD SET MEDI_STOCK_PERIOD_ID = NULL WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string resetExpMestMaterial = "UPDATE HIS_EXP_MEST_MATERIAL SET MEDI_STOCK_PERIOD_ID = NULL WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string resetImpMest = "UPDATE HIS_IMP_MEST SET MEDI_STOCK_PERIOD_ID = NULL WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, id);
+                    string deleteMediStockPeriod = "DELETE HIS_MEDI_STOCK_PERIOD WHERE ID = :" + SqlBind.AddP(sqlParams, id);
 
                     List<string> sqls = new List<string>() {
                         deleteMestPeriodMedi,
@@ -70,7 +72,7 @@ namespace MOS.MANAGER.HisMediStockPeriod
                         resetImpMest,
                         deleteMediStockPeriod
                     };
-                    result = DAOWorker.SqlDAO.Execute(sqls);
+                    result = DAOWorker.SqlDAO.Execute(sqls, sqlParams);
                 }
             }
             catch (Exception ex)

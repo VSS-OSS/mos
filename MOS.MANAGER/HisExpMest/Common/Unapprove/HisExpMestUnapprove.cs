@@ -26,6 +26,7 @@ using MOS.MANAGER.HisMaterialBean.Handle;
 using MOS.MANAGER.HisMedicineBean.Handle;
 using MOS.MANAGER.EventLogUtil;
 using MOS.LibraryEventLog;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 
 namespace MOS.MANAGER.HisExpMest.Common.Unapprove
 {
@@ -83,33 +84,42 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                 valid = valid && commonChecker.IsUnNotTaken(expMest);
                 valid = valid && commonChecker.IsNotBeingApproved(expMest);
                 valid = valid && checker.IsExists(expMest, ref medicines, ref materials, ref bloods, ref approveMedicines, ref approveMaterials, ref approveBloods);
+                //60759: gioi han huy duyet phieu cua thang da qua (theo ngay duyet som nhat cua cac dong chua thuc xuat),
+                //kiem tra truoc CongMuaSam (khong goi cong mua sam khi da bi chan)
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_DUYET,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByApprovalTime(expMest, approveMedicines, approveMaterials, approveBloods) },
+                    data.CancelReason, ref pastSlips, ref pastReason);
                 valid = valid && new CongMuaSamCheck(param).CheckEdit(expMest);
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (processor medicine/material/blood bind IN-list vao day)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     this.ProcessExpMest(expMest, medicines, materials, bloods);
 
                     this.ProcessServiceReq(expMest, ref serviceReq);
 
-                    if (!this.medicineProcessor.Run(approveMedicines, expMest, ref sqls))
+                    if (!this.medicineProcessor.Run(approveMedicines, expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Rollback");
                     }
-                    if (!this.materialProcessor.Run(approveMaterials, expMest, ref sqls))
+                    if (!this.materialProcessor.Run(approveMaterials, expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Rollback");
                     }
-                    if (!this.bloodProcessor.Run(approveBloods, expMest, ref sqls))
+                    if (!this.bloodProcessor.Run(approveBloods, expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Rollback");
                     }
 
                     //Set TDL_TOTAL_PRICE
-                    this.ProcessTdlTotalPrice(expMest, approveMaterials, approveMedicines, approveBloods, ref sqls);
+                    this.ProcessTdlTotalPrice(expMest, approveMaterials, approveMedicines, approveBloods, ref sqls, ref sqlParams);
 
                     ///execute sql se thuc hien cuoi cung de de dang trong viec rollback
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
@@ -117,6 +127,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                     resultData = expMest;
                     result = true;
                     new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuXuat).ExpMestCode(expMest.EXP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_DUYET, pastSlips, pastReason);
                 }
             }
             catch (Exception ex)
@@ -184,7 +195,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
             }
         }
 
-        private void ProcessTdlTotalPrice(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> sqls)
+        private void ProcessTdlTotalPrice(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -246,11 +257,11 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                     string updateSql = "";
                     if (expMest.TDL_TOTAL_PRICE.HasValue && expMest.TDL_TOTAL_PRICE.Value >= totalPrice.Value)
                     {
-                        updateSql = string.Format("UPDATE HIS_EXP_MEST SET TDL_TOTAL_PRICE = NVL(TDL_TOTAL_PRICE,0) - {0} WHERE ID = {1}", totalPrice.Value, expMest.ID);
+                        updateSql = "UPDATE HIS_EXP_MEST SET TDL_TOTAL_PRICE = NVL(TDL_TOTAL_PRICE,0) - :" + SqlBind.AddP(sqlParams, totalPrice.Value) + " WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
                     }
                     else
                     {
-                        updateSql = string.Format("UPDATE HIS_EXP_MEST SET TDL_TOTAL_PRICE = 0 WHERE ID = {0}", expMest.ID);
+                        updateSql = "UPDATE HIS_EXP_MEST SET TDL_TOTAL_PRICE = 0 WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
                     }
                     sqls.Add(updateSql);
                 }

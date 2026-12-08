@@ -124,7 +124,6 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                 valid = valid && truncateChecker.IsValidSereNmse(raw, ref sereNmsesToDelete);
 
                 valid = valid && checker.HasNoTempBed(sereServsToDelete);
-                valid = valid && truncateChecker.IsNotPaidSereServ(sereServsToDelete);
 
                 if (valid)
                 {
@@ -168,8 +167,9 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                         Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate HisServiceReqDAO");
                         if (raw.IS_SENT_EXT == Constant.IS_TRUE)
                         {
-                            string sql = string.Format("UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = 1 WHERE ID = {0}", raw.ID);
-                            if (!DAOWorker.SqlDAO.Execute(sql))
+                            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                            string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID);
+                            if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
                             {
                                 LogSystem.Warn(string.Format("Update truong is_update_ext sau khi xoa his_service_req id ({0}) that bai", raw.ID));
                             }
@@ -354,32 +354,33 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                     }
 
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     if (sereServsToDelete.Exists(o => o.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN))
                     {
-                        string sqlSereServTein = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_SERE_SERV_TEIN SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
+                        string sqlSereServTein = "UPDATE HIS_SERE_SERV_TEIN SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", deleteSsIds);
                         sqls.Add(sqlSereServTein);
                     }
                     if (sereServsToDelete.Exists(o => o.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__SA))
                     {
-                        string sqlSereServSuin = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_SERE_SERV_SUIN SET IS_DELETE = 1 WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
+                        string sqlSereServSuin = "UPDATE HIS_SERE_SERV_SUIN SET IS_DELETE = 1 WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", deleteSsIds);
                         sqls.Add(sqlSereServSuin);
                     }
                     if (sereServsToDelete.Exists(o => o.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__PHCN))
                     {
-                        string sqlSereServReha = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_SERE_SERV_REHA SET IS_DELETE = 1 WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
+                        string sqlSereServReha = "UPDATE HIS_SERE_SERV_REHA SET IS_DELETE = 1 WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", deleteSsIds);
                         sqls.Add(sqlSereServReha);
                     }
 
                     //pttt co the co voi cac loai dv nen ko check loai
-                    string sqlSereServPttt = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_SERE_SERV_PTTT SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
-                    string sqlSereServFile = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_SERE_SERV_FILE SET IS_DELETE = 1 WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
-                    string sqlSereServExt = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_SERE_SERV_EXT SET IS_DELETE = 1, BED_LOG_ID = NULL, TDL_SERVICE_REQ_ID = NULL, TDL_TREATMENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
+                    string sqlSereServPttt = "UPDATE HIS_SERE_SERV_PTTT SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", deleteSsIds);
+                    string sqlSereServFile = "UPDATE HIS_SERE_SERV_FILE SET IS_DELETE = 1 WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", deleteSsIds);
+                    string sqlSereServExt = "UPDATE HIS_SERE_SERV_EXT SET IS_DELETE = 1, BED_LOG_ID = NULL, TDL_SERVICE_REQ_ID = NULL, TDL_TREATMENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", deleteSsIds);
                     sqls.Add(sqlSereServPttt);
                     sqls.Add(sqlSereServFile);
                     sqls.Add(sqlSereServExt);
 
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Update is_delete = 1 voi HIS_SERE_SERV_TEIN, HIS_SERE_SERV_SUIN, HIS_SERE_SERV_REHA, HIS_SERE_SERV_PTTT, HIS_SERE_SERV_FILE, HIS_SERE_SERV_EXT that bai.");
                     }
@@ -391,8 +392,9 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
         {
             if (IsNotNullOrEmpty(sereServsToDelete))
             {
-                string sqlDelete = string.Format("UPDATE HIS_SERE_NMSE SET IS_DELETE = 1 WHERE SERVICE_REQ_ID = {0}", raw.ID);
-                if (!DAOWorker.SqlDAO.Execute(sqlDelete))
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string sqlDelete = "UPDATE HIS_SERE_NMSE SET IS_DELETE = 1 WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, raw.ID);
+                if (!DAOWorker.SqlDAO.Execute(sqlDelete, sqlParams))
                 {
                     throw new Exception("UPDATE HIS_SERE_NMSE SET IS_DELETE = 1 WHERE SERVICE_REQ_ID = {0}");
                 }
@@ -402,13 +404,14 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
         private void ProcessOther(HIS_SERVICE_REQ serviceReq, List<long> deleteSsIds)
         {
             List<string> sqls = new List<string>();
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
             if (IsNotNullOrEmpty(deleteSsIds))
             {
-                string sqlMedicine = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_EXP_MEST_MEDICINE SET SERE_SERV_PARENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_PARENT_ID");
-                string sqlMaterial = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_EXP_MEST_MATERIAL SET SERE_SERV_PARENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_PARENT_ID");
-                string sqlBlood = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_EXP_MEST_BLOOD SET SERE_SERV_PARENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_PARENT_ID");
-                string sqlBltyReq = DAOWorker.SqlDAO.AddInClause(deleteSsIds, "UPDATE HIS_EXP_MEST_BLTY_REQ SET SERE_SERV_PARENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_PARENT_ID");
+                string sqlMedicine = "UPDATE HIS_EXP_MEST_MEDICINE SET SERE_SERV_PARENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_PARENT_ID", deleteSsIds);
+                string sqlMaterial = "UPDATE HIS_EXP_MEST_MATERIAL SET SERE_SERV_PARENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_PARENT_ID", deleteSsIds);
+                string sqlBlood = "UPDATE HIS_EXP_MEST_BLOOD SET SERE_SERV_PARENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_PARENT_ID", deleteSsIds);
+                string sqlBltyReq = "UPDATE HIS_EXP_MEST_BLTY_REQ SET SERE_SERV_PARENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_PARENT_ID", deleteSsIds);
 
                 sqls.Add(sqlMedicine);
                 sqls.Add(sqlMaterial);
@@ -417,21 +420,21 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
             }
             if (serviceReq.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__G)
             {
-                string sqlBedLog = string.Format("UPDATE HIS_BED_LOG SET SERVICE_REQ_ID = NULL WHERE SERVICE_REQ_ID = {0}", serviceReq.ID);
+                string sqlBedLog = "UPDATE HIS_BED_LOG SET SERVICE_REQ_ID = NULL WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
                 sqls.Add(sqlBedLog);
             }
 
-            string sqlSereServBill = string.Format("UPDATE HIS_SERE_SERV_BILL SET TDL_SERVICE_REQ_ID = NULL WHERE TDL_SERVICE_REQ_ID = {0}", serviceReq.ID);
-            string sqlSereServDeposit = string.Format("UPDATE HIS_SERE_SERV_DEPOSIT SET TDL_SERVICE_REQ_ID = NULL WHERE TDL_SERVICE_REQ_ID = {0}", serviceReq.ID);
-            string sqlSeseDepoRepay = string.Format("UPDATE HIS_SESE_DEPO_REPAY SET TDL_SERVICE_REQ_ID = NULL WHERE TDL_SERVICE_REQ_ID = {0}", serviceReq.ID);
-            string sqlExamSereDire = string.Format("DELETE HIS_EXAM_SERE_DIRE WHERE SERVICE_REQ_ID = {0}", serviceReq.ID);
+            string sqlSereServBill = "UPDATE HIS_SERE_SERV_BILL SET TDL_SERVICE_REQ_ID = NULL WHERE TDL_SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
+            string sqlSereServDeposit = "UPDATE HIS_SERE_SERV_DEPOSIT SET TDL_SERVICE_REQ_ID = NULL WHERE TDL_SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
+            string sqlSeseDepoRepay = "UPDATE HIS_SESE_DEPO_REPAY SET TDL_SERVICE_REQ_ID = NULL WHERE TDL_SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
+            string sqlExamSereDire = "DELETE HIS_EXAM_SERE_DIRE WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
 
             sqls.Add(sqlSereServBill);
             sqls.Add(sqlSereServDeposit);
             sqls.Add(sqlSeseDepoRepay);
             sqls.Add(sqlExamSereDire);
 
-            if (!DAOWorker.SqlDAO.Execute(sqls))
+            if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
             {
                 throw new Exception("Update TDL_SERVICE_REQ_ID cua HIS_EXP_MEST_MEDICINE, HIS_EXP_MEST_MATERIAL, HIS_EXP_MEST_BLOOD,  HIS_EXP_MEST_BLTY_REQ, HIS_SERE_SERV_BILL, HIS_SERE_SERV_DEPOSIT, HIS_SESE_DEPO_REPAY, HIS_EXAM_SERE_DIRE that bai.");
             }
@@ -546,16 +549,17 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                     if (IsNotNull(req))
                     {
                         List<string> sqls = new List<string>();
-                        sqls.Add(string.Format("DELETE FROM HIS_SERVICE_REQ_MATY WHERE SERVICE_REQ_ID = {0}", req.ID));
-                        sqls.Add(string.Format("DELETE FROM HIS_SERVICE_REQ_METY WHERE SERVICE_REQ_ID = {0}", req.ID));
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                        sqls.Add("DELETE FROM HIS_SERVICE_REQ_MATY WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, req.ID));
+                        sqls.Add("DELETE FROM HIS_SERVICE_REQ_METY WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, req.ID));
 
                         //Neu la don CLS thi cap nhat ca HIS_SERE_SERV_EXT
                         if (req.PRESCRIPTION_TYPE_ID == (short)PrescriptionType.SUBCLINICAL)
                         {
-                            sqls.Add(string.Format("UPDATE HIS_SERE_SERV_EXT SET SUBCLINICAL_PRES_ID = NULL WHERE SUBCLINICAL_PRES_ID = {0}", req.ID));
+                            sqls.Add("UPDATE HIS_SERE_SERV_EXT SET SUBCLINICAL_PRES_ID = NULL WHERE SUBCLINICAL_PRES_ID = :" + SqlBind.AddP(sqlParams, req.ID));
                         }
 
-                        if (!DAOWorker.SqlDAO.Execute(sqls))
+                        if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                         {
                             throw new Exception("Xoa du lieu HIS_SERVICE_REQ_MATY, HIS_SERVICE_REQ_METY, update HIS_SERE_SERV_EXT that bai.");
                         }

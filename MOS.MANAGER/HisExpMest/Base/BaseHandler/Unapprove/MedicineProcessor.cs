@@ -29,13 +29,13 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
             this.decreaseDdAmount = new HisExpMestMetyReqDecreaseDdAmount(param);
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MEDICINE> expMedicines, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MEDICINE> expMedicines, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
                 this.ProcessMetyReq(expMest, expMedicines);
-                this.ProcessMedicineBean(expMedicines, expMest.MEDI_STOCK_ID, ref sqls);
-                this.ProcessExpMestMedicine(expMest, expMedicines, ref sqls);
+                this.ProcessMedicineBean(expMedicines, expMest.MEDI_STOCK_ID, ref sqls, sqlParams);
+                this.ProcessExpMestMedicine(expMest, expMedicines, ref sqls, ref sqlParams);
                 return true;
             }
             catch (Exception ex)
@@ -68,11 +68,11 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
         /// Cap nhat his_medicine_bean
         /// </summary>
         /// <param name="hisExpMestMedicines"></param>
-        private void ProcessMedicineBean(List<HIS_EXP_MEST_MEDICINE> expMedicines, long mediStockId, ref List<string> sqls)
+        private void ProcessMedicineBean(List<HIS_EXP_MEST_MEDICINE> expMedicines, long mediStockId, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(expMedicines))
             {
-                string sqlUpdate = this.beanUnlock.GenSql(expMedicines.Select(s => s.ID).ToList());
+                string sqlUpdate = this.beanUnlock.GenSql(expMedicines.Select(s => s.ID).ToList(), sqlParams);
                 sqls.Add(sqlUpdate);
             }
         }
@@ -84,11 +84,11 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
         /// <param name="loginName"></param>
         /// <param name="userName"></param>
         /// <param name="expTime"></param>
-        private void ProcessExpMestMedicine(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MEDICINE> expMedicines, ref List<string> sqls)
+        private void ProcessExpMestMedicine(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MEDICINE> expMedicines, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(expMedicines))
             {
-                string sqlDelete = String.Format("UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE EXP_MEST_ID = {0}", expMest.ID);
+                string sqlDelete = "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
                 sqls.Add(sqlDelete);
             }
         }

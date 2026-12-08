@@ -235,9 +235,14 @@ namespace MOS.MANAGER.HisServiceReq.Update.Finish
                 raw.FINISH_TIME = !raw.FINISH_TIME.HasValue ? Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(DateTime.Now) : raw.FINISH_TIME;
                 raw.IS_AUTO_FINISHED = Constant.IS_TRUE;
 
+                SetStartTimeIfNotStarted(raw);
+
                 // Kiem tra cau hinh truoc khi cap nhat EXECUTE_LOGINNAME va EXECUTE_USERNAME
-                bool shouldUpdateExecuteInfo = !(raw.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH && HisServiceReqCFG.NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_FINISH_EXAM == Constant.IS_TRUE)
-                    && !HisServiceReqUtil.IsKeepExecuteLoginnameOfSubclinical(raw);
+                // Chua co nguoi thuc hien (y lenh chua bat dau) thi luon gan, cau hinh chi de giu nguoi da bat dau xu ly
+                bool hasNoExecutor = String.IsNullOrWhiteSpace(raw.EXECUTE_LOGINNAME);
+                bool shouldUpdateExecuteInfo = hasNoExecutor
+                    || (!(raw.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH && HisServiceReqCFG.NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_FINISH_EXAM == Constant.IS_TRUE)
+                    && !HisServiceReqUtil.IsKeepExecuteLoginnameOfSubclinical(raw));
                 if (shouldUpdateExecuteInfo)
                 {
                     if (String.IsNullOrWhiteSpace(loginname))
@@ -250,10 +255,41 @@ namespace MOS.MANAGER.HisServiceReq.Update.Finish
                         raw.EXECUTE_LOGINNAME = loginname;
                         raw.EXECUTE_USERNAME = username;
                     }
+                    SetExecuteTitleIfNew(raw, hasNoExecutor);
                 }
-                
+
                 raw.EXE_WORKING_SHIFT_ID = TokenManager.GetWorkingShift();
                 raw.BIIN_TEST_RESULT = null;//set null de gui lai ket qua xet nghiem
+            }
+        }
+
+        /// <summary>
+        /// Y lenh ket thuc khi chua bat dau (chua co START_TIME): gan gio bat dau theo gio y lenh (giong SetFinishInfoUsingRequestInfo),
+        /// khong vuot qua gio ket thuc, de ngay thuc hien y lenh (XML130, bao cao) khong bi trong
+        /// </summary>
+        private static void SetStartTimeIfNotStarted(HIS_SERVICE_REQ raw)
+        {
+            if (!raw.START_TIME.HasValue && raw.FINISH_TIME.HasValue)
+            {
+                raw.START_TIME = raw.INTRUCTION_TIME <= raw.FINISH_TIME.Value ? raw.INTRUCTION_TIME : raw.FINISH_TIME.Value;
+            }
+        }
+
+        /// <summary>
+        /// Nguoi thuc hien vua duoc gan cho y lenh chua co nguoi thuc hien thi gan ca chuc danh (giong luc Bat dau)
+        /// </summary>
+        private static void SetExecuteTitleIfNew(HIS_SERVICE_REQ raw, bool hadNoExecutor)
+        {
+            try
+            {
+                if (hadNoExecutor && !String.IsNullOrWhiteSpace(raw.EXECUTE_LOGINNAME))
+                {
+                    raw.EXECUTE_USER_TITLE = HisEmployeeUtil.GetTitle(raw.EXECUTE_LOGINNAME);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
             }
         }
 
@@ -268,9 +304,12 @@ namespace MOS.MANAGER.HisServiceReq.Update.Finish
                 raw.SERVICE_REQ_STT_ID = IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT;
                 raw.FINISH_TIME = treatmentFinishTime;
                 raw.IS_AUTO_FINISHED = Constant.IS_TRUE;
+                SetStartTimeIfNotStarted(raw);
 
                 // Kiem tra cau hinh truoc khi cap nhat EXECUTE_LOGINNAME va EXECUTE_USERNAME
-                bool shouldUpdateExecuteInfo = !( raw.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH && HisServiceReqCFG.NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_FINISH_EXAM == Constant.IS_TRUE);
+                // Chua co nguoi thuc hien (y lenh chua bat dau) thi luon gan
+                bool hasNoExecutor = String.IsNullOrWhiteSpace(raw.EXECUTE_LOGINNAME);
+                bool shouldUpdateExecuteInfo = hasNoExecutor || !( raw.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH && HisServiceReqCFG.NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_FINISH_EXAM == Constant.IS_TRUE);
                 if (shouldUpdateExecuteInfo)
                 {
                     if (String.IsNullOrWhiteSpace(loginname))
@@ -283,6 +322,7 @@ namespace MOS.MANAGER.HisServiceReq.Update.Finish
                         raw.EXECUTE_LOGINNAME = loginname;
                         raw.EXECUTE_USERNAME = username;
                     }
+                    SetExecuteTitleIfNew(raw, hasNoExecutor);
                 }
                 
                 raw.EXE_WORKING_SHIFT_ID = TokenManager.GetWorkingShift();

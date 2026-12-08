@@ -34,7 +34,8 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
         {
         }
 
-        internal bool Run(long parentId, List<HIS_EXP_MEST_MEDICINE> medicines, List<HIS_EXP_MEST_MATERIAL> materials, ref List<HIS_EXP_MEST_MEDICINE> deleteMedicines, ref List<HIS_EXP_MEST_MATERIAL> deleteMaterials, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause)
+        internal bool Run(long parentId, List<HIS_EXP_MEST_MEDICINE> medicines, List<HIS_EXP_MEST_MATERIAL> materials, ref List<HIS_EXP_MEST_MEDICINE> deleteMedicines, ref List<HIS_EXP_MEST_MATERIAL> deleteMaterials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -45,14 +46,15 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
                 List<HIS_EXP_MEST> complements = new HisExpMestGet().Get(filter);
                 List<long> complementExpMestIds = IsNotNullOrEmpty(complements) ? complements.Select(o => o.ID).ToList() : null;
 
-                this.ProcessMedicine(parentId, medicines, complementExpMestIds, ref deleteMedicines, ref sqls);
-                this.ProcessMaterial(parentId, materials, complementExpMestIds, ref deleteMaterials, ref sqls);
+                this.ProcessMedicine(parentId, medicines, complementExpMestIds, ref deleteMedicines, ref sqls, sqlParams);
+                this.ProcessMaterial(parentId, materials, complementExpMestIds, ref deleteMaterials, ref sqls, sqlParams);
 
                 if (IsNotNullOrEmpty(complementExpMestIds))
                 {
-                    string sqlUpdateExpMest = DAOWorker.SqlDAO.AddInClause(complementExpMestIds, string.Format("UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = {0} WHERE %IN_CLAUSE% ", IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__REQUEST), "ID");
+                    //AddP truoc AddIn: dung thu tu placeholder trong cau
+                    string sqlUpdateExpMest = "UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = :" + SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__REQUEST) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", complementExpMestIds);
                     sqls.Add(sqlUpdateExpMest);
-                    string sqlDelExpMest = DAOWorker.SqlDAO.AddInClause(complementExpMestIds, "DELETE HIS_EXP_MEST WHERE %IN_CLAUSE% ", "ID");
+                    string sqlDelExpMest = "DELETE HIS_EXP_MEST WHERE " + SqlBind.AddIn(sqlParams, "ID", complementExpMestIds);
                     sqls.Add(sqlDelExpMest);
                 }
 
@@ -65,7 +67,7 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
             }
         }
 
-        private void ProcessMedicine(long parentId, List<HIS_EXP_MEST_MEDICINE> medicines, List<long> complementExpMestIds, ref List<HIS_EXP_MEST_MEDICINE> deleteMedicines, ref List<string> sqls)
+        private void ProcessMedicine(long parentId, List<HIS_EXP_MEST_MEDICINE> medicines, List<long> complementExpMestIds, ref List<HIS_EXP_MEST_MEDICINE> deleteMedicines, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (HisMediStockCFG.ODD_MATERIAL_MANAGEMENT_OPTION == HisMediStockCFG.OddManagementOption.MANAGEMENT_ALLOCATE
                 || HisMediStockCFG.ODD_MATERIAL_MANAGEMENT_OPTION == HisMediStockCFG.OddManagementOption.MANAGEMENT_PATIENT)
@@ -80,9 +82,9 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
                 if (IsNotNullOrEmpty(complementMedicines))
                 {
                     List<long> expMedicineIds = complementMedicines.Select(o => o.ID).ToList();
-                    string sqlUpdateBean = new HisMedicineBeanUnlockByExpMest(param).GenSql(expMedicineIds);
+                    string sqlUpdateBean = new HisMedicineBeanUnlockByExpMest(param).GenSql(expMedicineIds, sqlParams);
 
-                    string sqlDeleteExpMestMedicine = DAOWorker.SqlDAO.AddInClause(expMedicineIds, "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                    string sqlDeleteExpMestMedicine = "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMedicineIds);
 
                     //Luu y: can cap nhat bean truoc khi xoa exp_mest_medicine (tranh loi FK)
                     sqls.Add(sqlUpdateBean);
@@ -101,9 +103,9 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
                 if (IsNotNullOrEmpty(complementMedicines))
                 {
                     List<long> expMedicineIds = complementMedicines.Select(o => o.ID).ToList();
-                    string sqlUpdateBean = new HisMedicineBeanUnlockByExpMest(param).GenSql(expMedicineIds);
+                    string sqlUpdateBean = new HisMedicineBeanUnlockByExpMest(param).GenSql(expMedicineIds, sqlParams);
 
-                    string sqlDeleteExpMestMedicine = DAOWorker.SqlDAO.AddInClause(expMedicineIds, "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                    string sqlDeleteExpMestMedicine = "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMedicineIds);
 
                     //Luu y: can cap nhat bean truoc khi xoa exp_mest_medicine (tranh loi FK)
                     sqls.Add(sqlUpdateBean);
@@ -113,7 +115,7 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
             }
         }
 
-        private void ProcessMaterial(long parentId, List<HIS_EXP_MEST_MATERIAL> materials, List<long> complementExpMestIds, ref List<HIS_EXP_MEST_MATERIAL> deleteMaterials, ref List<string> sqls)
+        private void ProcessMaterial(long parentId, List<HIS_EXP_MEST_MATERIAL> materials, List<long> complementExpMestIds, ref List<HIS_EXP_MEST_MATERIAL> deleteMaterials, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (HisMediStockCFG.ODD_MATERIAL_MANAGEMENT_OPTION == HisMediStockCFG.OddManagementOption.MANAGEMENT_ALLOCATE
                 || HisMediStockCFG.ODD_MATERIAL_MANAGEMENT_OPTION == HisMediStockCFG.OddManagementOption.MANAGEMENT_PATIENT)
@@ -126,9 +128,9 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
                 if (IsNotNullOrEmpty(complementMaterials))
                 {
                     List<long> expMaterialIds = complementMaterials.Select(o => o.ID).ToList();
-                    string sqlUpdateBean = new HisMaterialBeanUnlockByExpMest(param).GenSql(expMaterialIds);
+                    string sqlUpdateBean = new HisMaterialBeanUnlockByExpMest(param).GenSql(expMaterialIds, sqlParams);
 
-                    string sqlDeleteExpMestMaterial = DAOWorker.SqlDAO.AddInClause(expMaterialIds, "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                    string sqlDeleteExpMestMaterial = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMaterialIds);
 
                     //Luu y: can cap nhat bean truoc khi xoa exp_mest_material (tranh loi FK)
                     sqls.Add(sqlUpdateBean);
@@ -146,9 +148,9 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
                 if (IsNotNullOrEmpty(complementMaterials))
                 {
                     List<long> expMaterialIds = complementMaterials.Select(o => o.ID).ToList();
-                    string sqlUpdateBean = new HisMaterialBeanUnlockByExpMest(param).GenSql(expMaterialIds);
+                    string sqlUpdateBean = new HisMaterialBeanUnlockByExpMest(param).GenSql(expMaterialIds, sqlParams);
 
-                    string sqlDeleteExpMestMaterial = DAOWorker.SqlDAO.AddInClause(expMaterialIds, "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                    string sqlDeleteExpMestMaterial = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMaterialIds);
 
                     //Luu y: can cap nhat bean truoc khi xoa exp_mest_material (tranh loi FK)
                     sqls.Add(sqlUpdateBean);

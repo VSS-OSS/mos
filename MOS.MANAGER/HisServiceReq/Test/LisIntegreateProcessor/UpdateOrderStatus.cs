@@ -47,17 +47,16 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisIntegreateProcessor
                         .ToList();
 
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<long> sereServIds = new List<long>();
                     if (IsNotNullOrEmpty(newIds))
                     {
-                        string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = 1, APP_MODIFIER = 'MOS_THREAD' WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
-                        sql = DAOWorker.SqlDAO.AddInClause(newIds, sql, "ID");
+                        string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = 1, APP_MODIFIER = 'MOS_THREAD' WHERE IS_SENT_EXT IS NULL AND " + SqlBind.AddIn(sqlParams, "ID", newIds);
                         sqls.Add(sql);
                     }
                     if (IsNotNullOrEmpty(updateIds))
                     {
-                        string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL, LIS_STT_ID = 1, APP_MODIFIER = 'MOS_THREAD' WHERE IS_UPDATED_EXT IS NOT NULL AND %IN_CLAUSE%";
-                        sql = DAOWorker.SqlDAO.AddInClause(updateIds, sql, "ID");
+                        string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL, LIS_STT_ID = 1, APP_MODIFIER = 'MOS_THREAD' WHERE IS_UPDATED_EXT IS NOT NULL AND " + SqlBind.AddIn(sqlParams, "ID", updateIds);
                         sqls.Add(sql);
                     }
 
@@ -78,12 +77,11 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisIntegreateProcessor
 
                     if (IsNotNullOrEmpty(sereServIds))
                     {
-                        string sqlSereServ = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1, APP_MODIFIER = 'MOS_THREAD' WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
-                        sqlSereServ = DAOWorker.SqlDAO.AddInClause(sereServIds, sqlSereServ, "ID");
+                        string sqlSereServ = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1, APP_MODIFIER = 'MOS_THREAD' WHERE IS_SENT_EXT IS NULL AND " + SqlBind.AddIn(sqlParams, "ID", sereServIds);
                         sqls.Add(sqlSereServ);
                     }
 
-                    result = IsNotNullOrEmpty(sqls) && DAOWorker.SqlDAO.Execute(sqls);
+                    result = IsNotNullOrEmpty(sqls) && DAOWorker.SqlDAO.Execute(sqls, sqlParams);
                 }
             }
             catch (Exception ex)

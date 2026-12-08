@@ -44,6 +44,7 @@ namespace MOS.MANAGER.HisMaterialType
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<HIS_MATERIAL_TYPE> olds = null;
                     List<long> needUpdateMaterialTypeMapIds = null;
                     if (raw.MATERIAL_TYPE_MAP_ID.HasValue)
@@ -86,22 +87,20 @@ namespace MOS.MANAGER.HisMaterialType
 
                     if (IsNotNullOrEmpty(lstSetNull))
                     {
-                        sqls.Add(DAOWorker.SqlDAO.AddInClause(lstSetNull.Select(s => s.ID).ToList(), "UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = NULL WHERE %IN_CLAUSE% ", "ID"));
+                        sqls.Add("UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", lstSetNull.Select(s => s.ID).ToList()));
                     }
 
                     if (IsNotNullOrEmpty(listUpdate))
                     {
-                        string tempSql = DAOWorker.SqlDAO.AddInClause(listUpdate.Select(s => s.ID).ToList(), "UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = {0} WHERE %IN_CLAUSE% ", "ID");
-                        sqls.Add(String.Format(tempSql, currentMaterialTypeMapId.Value));
+                        sqls.Add("UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = :" + SqlBind.AddP(sqlParams, currentMaterialTypeMapId.Value) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listUpdate.Select(s => s.ID).ToList()));
                     }
 
                     if (IsNotNullOrEmpty(needUpdateMaterialTypeMapIds))
                     {
-                        string tempSql = DAOWorker.SqlDAO.AddInClause(needUpdateMaterialTypeMapIds, "UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = {0} WHERE %IN_CLAUSE% ", "MATERIAL_TYPE_MAP_ID");
-                        sqls.Add(String.Format(tempSql, currentMaterialTypeMapId.Value));
+                        sqls.Add("UPDATE HIS_MATERIAL_TYPE SET MATERIAL_TYPE_MAP_ID = :" + SqlBind.AddP(sqlParams, currentMaterialTypeMapId.Value) + " WHERE " + SqlBind.AddIn(sqlParams, "MATERIAL_TYPE_MAP_ID", needUpdateMaterialTypeMapIds));
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sql: " + sqls.ToString());
                     }

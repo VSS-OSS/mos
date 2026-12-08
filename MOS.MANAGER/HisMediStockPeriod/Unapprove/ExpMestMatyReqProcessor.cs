@@ -19,7 +19,7 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
      
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -38,7 +38,8 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
                                 return false;
                             }
                         }                        
-                        string deleteMatyReq = new StringBuilder().Append("DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = ").Append(expMest.ID).ToString();
+                        if (sqlParams == null) sqlParams = new Dictionary<string, object>();
+                        string deleteMatyReq = "DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
                         sqls.Add(deleteMatyReq);
                     }
                 }

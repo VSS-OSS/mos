@@ -127,7 +127,8 @@ namespace MOS.MANAGER.HisMestPeriodBlty
                     //Luu y:
                     //+ can cap nhat medicine_id, material_id, blood_id ve null de tranh truong hop fk khi nguoi dung xoa thuoc/vat tu/mau sau khi xoa sere_serv
                     List<long> ids = this.recentHisMestPeriodBltys.Select(o => o.ID).ToList();
-                    if (!DAOWorker.SqlDAO.Execute(DAOWorker.SqlDAO.AddInClause(ids, "DELETE HIS_MEST_PERIOD_BLTY WHERE %IN_CLAUSE%", "ID")))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    if (!DAOWorker.SqlDAO.Execute("DELETE HIS_MEST_PERIOD_BLTY WHERE " + SqlBind.AddIn(ps, "ID", ids), ps))
                     {
                         LogSystem.Error("Rollback du lieu that bai");
                     }

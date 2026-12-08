@@ -48,12 +48,12 @@ namespace MOS.MANAGER.HisTreatment.Ksk.Approve
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     long time = Inventec.Common.DateTime.Get.Now().Value;
-                    //IN-list treatment ID noi bo giu inline qua AddInClause; loginname/time bind
-                    string sqlTreat = DAOWorker.SqlDAO.AddInClause(data, "UPDATE HIS_TREATMENT SET MODIFIER = :" + SqlBind.AddP(sqlParams, loginname) + ", IS_KSK_APPROVE = 1 WHERE %IN_CLAUSE%", "ID");
-                    string sqlTreatInTime = DAOWorker.SqlDAO.AddInClause(data, "UPDATE HIS_TREATMENT SET IN_TIME = :" + SqlBind.AddP(sqlParams, time) + " WHERE IN_TIME > :" + SqlBind.AddP(sqlParams, time) + " AND %IN_CLAUSE%", "ID");
+                    //loginname/time va IN-list treatment ID deu bind (SqlBind.AddP/AddIn)
+                    string sqlTreat = "UPDATE HIS_TREATMENT SET MODIFIER = :" + SqlBind.AddP(sqlParams, loginname) + ", IS_KSK_APPROVE = 1 WHERE " + SqlBind.AddIn(sqlParams, "ID", data);
+                    string sqlTreatInTime = "UPDATE HIS_TREATMENT SET IN_TIME = :" + SqlBind.AddP(sqlParams, time) + " WHERE IN_TIME > :" + SqlBind.AddP(sqlParams, time) + " AND " + SqlBind.AddIn(sqlParams, "ID", data);
                     sqls.Add(sqlTreat);
                     sqls.Add(sqlTreatInTime);
-                    string sqlReq = DAOWorker.SqlDAO.AddInClause(data, "UPDATE HIS_SERVICE_REQ SET TDL_IS_KSK_APPROVE = 1, INTRUCTION_TIME = :" + SqlBind.AddP(sqlParams, time) + " WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND %IN_CLAUSE%", "TREATMENT_ID");
+                    string sqlReq = "UPDATE HIS_SERVICE_REQ SET TDL_IS_KSK_APPROVE = 1, INTRUCTION_TIME = :" + SqlBind.AddP(sqlParams, time) + " WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND " + SqlBind.AddIn(sqlParams, "TREATMENT_ID", data);
                     sqls.Add(sqlReq);
 
                     if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))

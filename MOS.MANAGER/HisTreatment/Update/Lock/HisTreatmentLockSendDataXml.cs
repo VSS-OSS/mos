@@ -237,7 +237,7 @@ namespace MOS.MANAGER.HisTreatment.Lock
                     if (patientTypeAlter.RIGHT_ROUTE_CODE == MOS.LibraryHein.Bhyt.HeinRightRoute.HeinRightRouteCode.TRUE)
                     {
                         string province = !String.IsNullOrWhiteSpace(patientTypeAlter.HEIN_MEDI_ORG_CODE) ? patientTypeAlter.HEIN_MEDI_ORG_CODE.Substring(0, 2) : "";
-                        var mediOrg = HisMediOrgCFG.DATA.FirstOrDefault(o => o.MEDI_ORG_CODE == patientTypeAlter.HEIN_MEDI_ORG_CODE);
+                        var mediOrg = HisMediOrgCFG.GetByCode(patientTypeAlter.HEIN_MEDI_ORG_CODE);
 
                         if (patientTypeAlter.RIGHT_ROUTE_TYPE_CODE == MOS.LibraryHein.Bhyt.HeinRightRouteType.HeinRightRouteTypeCode.EMERGENCY)
                             benhNhan.MA_LYDO_VVIEN = 2;

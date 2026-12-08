@@ -38,15 +38,16 @@ namespace MOS.MANAGER.HisDispense.Handler.UnConfirm
             this.hisMedicineUpdate = new HisMedicineUpdate(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
                 this.CheckExistsImpExpMest(impMest, impMestMedicine);
                 this.ProcessHisImpMest(impMest);
                 this.ProcessHisMedicine(impMestMedicine);
-                this.ProcessHisMedicineBean(impMestMedicine, ref sqls);
+                this.ProcessHisMedicineBean(impMestMedicine, ref sqls, sqlParams);
                 result = true;
             }
             catch (Exception ex)
@@ -87,9 +88,9 @@ namespace MOS.MANAGER.HisDispense.Handler.UnConfirm
             }
         }
 
-        private void ProcessHisMedicineBean(HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls)
+        private void ProcessHisMedicineBean(HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            string sqlDelete = String.Format("DELETE HIS_MEDICINE_BEAN WHERE MEDICINE_ID = {0}", impMestMedicine.MEDICINE_ID);
+            string sqlDelete = "DELETE HIS_MEDICINE_BEAN WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, impMestMedicine.MEDICINE_ID);
             sqls.Add(sqlDelete);
         }
 

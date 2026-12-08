@@ -130,7 +130,8 @@ namespace MOS.MANAGER.HisTransReq.CheckQrStatus
             tdo.account = pvcBankConfig.accountNo;
             tdo.clientId = BankUtil.PVCBankClientId;
             string type = hisTransReq.TRANS_REQ_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_DEPOSIT ? BankUtil.PVCBankDescriptionTUVP : BankUtil.PVCBankDescriptionTTVP;
-            tdo.orderId = type + hisTransReq.TDL_TREATMENT_CODE + BankUtil.PVCBankDescriptionTNB + this.RemoveVietnameseDiacritics(hisTransReq.TDL_PATIENT_NAME) + BankUtil.PVCBankDescriptionHD + hisTransReq.TRANS_REQ_CODE + BankUtil.PVCBankDescriptionTTBV; ;
+            //orderId phai trung voi description luc sinh QR (QrPayment/Generate/PVCBBankProccesor.MakeData)
+            tdo.orderId = BankUtil.PVCBankDescriptionPrefix + type + hisTransReq.TDL_TREATMENT_CODE + BankUtil.PVCBankDescriptionTNB + this.RemoveVietnameseDiacritics(hisTransReq.TDL_PATIENT_NAME) + BankUtil.PVCBankDescriptionHD + hisTransReq.TRANS_REQ_CODE + BankUtil.PVCBankDescriptionTTBV; ;
             return tdo;
         }
 

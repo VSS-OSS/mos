@@ -54,8 +54,9 @@ namespace MOS.MANAGER.HisPatient.UpdateInfo
                         if (IsNotNullOrEmpty(lstserviceReqs))
                         {
                             List<long> serviceReqIds = lstserviceReqs.Select(o => o.ID).ToList();
-                            string query = DAOWorker.SqlDAO.AddInClause(serviceReqIds, "UPDATE HIS_SERVICE_REQ SET NOTE = :param1 WHERE %IN_CLAUSE% ", "ID");
-                            if (!DAOWorker.SqlDAO.Execute(query, patient.NOTE))
+                            Dictionary<string, object> ps = new Dictionary<string, object>();
+                            string query = "UPDATE HIS_SERVICE_REQ SET NOTE = :" + SqlBind.AddP(ps, patient.NOTE) + " WHERE " + SqlBind.AddIn(ps, "ID", serviceReqIds);
+                            if (!DAOWorker.SqlDAO.Execute(query, ps))
                             {
                                 throw new Exception("Cap nhat ghi chu service_req that bai. Rollback du lieu. Ket thuc nghiep vu");
                             }
@@ -79,8 +80,9 @@ namespace MOS.MANAGER.HisPatient.UpdateInfo
             {
                 if (IsNotNullOrEmpty(recentServiceReqIds))
                 {
-                    string query = DAOWorker.SqlDAO.AddInClause(recentServiceReqIds, "UPDATE HIS_SERVICE_REQ SET NOTE = NULL WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_SERVICE_REQ SET NOTE = NULL WHERE " + SqlBind.AddIn(ps, "ID", recentServiceReqIds);
+                    if (!DAOWorker.SqlDAO.Execute(query, ps))
                     {
                         LogSystem.Warn("Rollback ghi chu service_req that bai. Rollback du lieu. Ket thuc nghiep vu");
                     }

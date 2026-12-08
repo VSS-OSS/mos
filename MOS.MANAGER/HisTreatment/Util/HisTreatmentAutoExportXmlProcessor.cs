@@ -126,7 +126,7 @@ namespace MOS.MANAGER.HisTreatment.Util
                     ado.ExamServiceReq = exam;
                     ado.TotalIcdData = new HisIcdGet().Get(new HisIcdFilterQuery());
                     ado.ListSereServ = new HisSereServGet().GetView2ByTreatmentId(treatment.ID);
-                    ado.ListHeinMediOrg = HisMediOrgCFG.DATA;
+                    ado.ListHeinMediOrg = HisMediOrgCFG.GetDataContainingCode(pta != null ? pta.HEIN_MEDI_ORG_CODE : null);
 
                     Mapper.CreateMap<HIS_PATIENT_TYPE_ALTER, V_HIS_PATIENT_TYPE_ALTER>();
                     ado.PatientTypeAlter = Mapper.Map<V_HIS_PATIENT_TYPE_ALTER>(pta);

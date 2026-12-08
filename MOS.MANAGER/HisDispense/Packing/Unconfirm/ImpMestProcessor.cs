@@ -38,15 +38,16 @@ namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
             this.hisMaterialUpdate = new HisMaterialUpdate(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
                 this.CheckExistsImpExpMest(impMest, impMestMaterial);
                 this.ProcessHisImpMest(impMest);
                 this.ProcessHisMaterial(impMestMaterial);
-                this.ProcessHisMaterialBean(impMestMaterial, ref sqls);
+                this.ProcessHisMaterialBean(impMestMaterial, ref sqls, sqlParams);
                 result = true;
             }
             catch (Exception ex)
@@ -87,9 +88,9 @@ namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
             }
         }
 
-        private void ProcessHisMaterialBean(HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls)
+        private void ProcessHisMaterialBean(HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            string sqlDelete = String.Format("DELETE HIS_MATERIAL_BEAN WHERE MATERIAL_ID = {0}", impMestMaterial.MATERIAL_ID);
+            string sqlDelete = "DELETE HIS_MATERIAL_BEAN WHERE MATERIAL_ID = :" + SqlBind.AddP(sqlParams, impMestMaterial.MATERIAL_ID);
             sqls.Add(sqlDelete);
         }
 

@@ -19,5 +19,6 @@ namespace MOS.SDO
         public long? PrimaryPatientTypeId { get; set; }
         public long WorkingRoomId { get; set; }
         public long? ServiceConditionId { get; set; } // điều kiện dịch vụ
+        public short? IsConfirmedChangeBed { get; set; } // 1: người dùng đã xác nhận đổi sang giường khác giường được chỉ định gần nhất
     }
 }

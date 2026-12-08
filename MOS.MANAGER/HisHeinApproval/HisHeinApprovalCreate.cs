@@ -269,9 +269,10 @@ namespace MOS.MANAGER.HisHeinApproval
 
             if (IsNotNullOrEmpty(sereServs))
             {
-                string str = String.Format("UPDATE HIS_SERE_SERV SET HEIN_APPROVAL_ID = {0}", data.ID) + " WHERE %IN_CLAUSE% ";
-                string sql = DAOWorker.SqlDAO.AddInClause(sereServs.Select(s => s.ID).ToList(), str, "ID");
-                if (!DAOWorker.SqlDAO.Execute(sql))
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string str = "UPDATE HIS_SERE_SERV SET HEIN_APPROVAL_ID = :" + SqlBind.AddP(sqlParams, data.ID) + " WHERE %IN_CLAUSE% ";
+                string sql = str.Replace("%IN_CLAUSE%", SqlBind.AddIn(sqlParams, "ID", sereServs.Select(s => s.ID).ToList()));
+                if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
                 {
                     throw new Exception("Rollback data. Ket thuc nghiep vu.");
                 }

@@ -48,6 +48,8 @@ namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
                 if (expMest != null)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     if (expMest.IS_NOT_TAKEN.HasValue && expMest.IS_NOT_TAKEN.Value == Constant.IS_TRUE)
                     {
                         return true;
@@ -76,12 +78,12 @@ namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
 
                     this.ProcessExpMest(expMest);
 
-                    if (!this.materialProcessor.Run(expMest, materials, ref sqls))
+                    if (!this.materialProcessor.Run(expMest, materials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!this.medicineProcessor.Run(expMest, medicines, ref sqls))
+                    if (!this.medicineProcessor.Run(expMest, medicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Ket thuc nghiep vu");
                     }
@@ -91,7 +93,7 @@ namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
                         throw new Exception("sereServProcessor. Ket thuc nghiep vu");
                     }
                     //Xu ly sql de duoi cung de tranh rollback du lieu
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }

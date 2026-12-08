@@ -23,7 +23,10 @@ namespace MOS.MANAGER.HisImpMest.Aggr
 
         }
 
-        internal bool Run(List<HIS_IMP_MEST_MEDICINE> allMedicines, List<HIS_IMP_MEST_MATERIAL> allMaterials, List<HIS_IMP_MEST_MEDICINE> deleteMedicines, List<HIS_IMP_MEST_MATERIAL> deleteMaterials, ref List<long> idDeletes, ref List<string> sqls)
+        /// <summary>
+        /// Bind ID vao sqlParams (ben goi Execute(sqls, sqlParams)).
+        /// </summary>
+        internal bool Run(List<HIS_IMP_MEST_MEDICINE> allMedicines, List<HIS_IMP_MEST_MATERIAL> allMaterials, List<HIS_IMP_MEST_MEDICINE> deleteMedicines, List<HIS_IMP_MEST_MATERIAL> deleteMaterials, ref List<long> idDeletes, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -34,12 +37,12 @@ namespace MOS.MANAGER.HisImpMest.Aggr
                     if (IsNotNullOrEmpty(deleteMaterials))
                     {
                         impMestIds.AddRange(deleteMaterials.Select(s => s.IMP_MEST_ID).Distinct().ToList());
-                        sqls.Add(DAOWorker.SqlDAO.AddInClause(deleteMaterials.Select(s => s.ID).ToList(), "DELETE HIS_IMP_MEST_MATERIAL WHERE %IN_CLAUSE% ", "ID"));
+                        sqls.Add("DELETE HIS_IMP_MEST_MATERIAL WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteMaterials.Select(s => s.ID).ToList()));
                     }
                     if (IsNotNullOrEmpty(deleteMedicines))
                     {
                         impMestIds.AddRange(deleteMedicines.Select(s => s.IMP_MEST_ID).Distinct().ToList());
-                        sqls.Add(DAOWorker.SqlDAO.AddInClause(deleteMedicines.Select(s => s.ID).ToList(), "DELETE HIS_IMP_MEST_MEDICINE WHERE %IN_CLAUSE% ", "ID"));
+                        sqls.Add("DELETE HIS_IMP_MEST_MEDICINE WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteMedicines.Select(s => s.ID).ToList()));
                     }
                     impMestIds = impMestIds.Distinct().ToList();
                     foreach (var impMestId in impMestIds)
@@ -62,7 +65,7 @@ namespace MOS.MANAGER.HisImpMest.Aggr
                         {
                             continue;
                         }
-                        sqls.Add(String.Format("DELETE HIS_IMP_MEST WHERE ID = {0}", impMestId));
+                        sqls.Add("DELETE HIS_IMP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, impMestId));
                         idDeletes.Add(impMestId);
                     }
                 }

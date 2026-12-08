@@ -50,6 +50,18 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
                 valid = valid && treatmentChecker.VerifyId(data.TREATMENT_ID, ref treatment);
                 valid = valid && treatmentChecker.IsUnpause(treatment);
 
+                //Viec 63227: khoa 01412 = 2 thi kiem tra giuong da du nguoi TRUOC moi buoc ghi. Tu dong roi buong cu
+                //(ProcessRemoveCurrentBedRoom) dong ban ghi nam giuong va xoa tam tinh giuong, rollback khong khoi phuc day du,
+                //nen khong de bi chan sau buoc do. HisBedLogCreate van kiem lai khi tao ban ghi nam giuong.
+                if (valid && data.BED_ID.HasValue)
+                {
+                    HIS_BED_LOG checkBedLog = new HIS_BED_LOG();
+                    checkBedLog.BED_ID = data.BED_ID.Value;
+                    checkBedLog.START_TIME = data.ADD_TIME;
+                    checkBedLog.FINISH_TIME = null;
+                    valid = new MOS.MANAGER.HisBedLog.HeldBed.HisBedCapacityCheck(param).IsValidHeldBedCapacity(checkBedLog, data.TREATMENT_ID);
+                }
+
                 if (valid)
                 {
                     this.CheckCoTreatment(data, bedRoom, ref coTreatment);

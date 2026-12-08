@@ -30,15 +30,15 @@ namespace MOS.MANAGER.HisServiceReq.Bed.CreateByBedLog
             if (dicData != null && dicData.Count > 0)
             {
                 List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                 foreach (var item in dicData)
                 {
                     List<long> serviceReqIds = item.Value.Select(s=>s.ID).ToList();
-                    string sql = string.Format("UPDATE HIS_SERVICE_REQ SET BED_LOG_ID = {0} WHERE  %IN_CLAUSE%", item.Key);
-                    sql = DAOWorker.SqlDAO.AddInClause(serviceReqIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERVICE_REQ SET BED_LOG_ID = :" + SqlBind.AddP(sqlParams, item.Key) + " WHERE  " + SqlBind.AddIn(sqlParams, "ID", serviceReqIds);
                     sqls.Add(sql);
                 }
 
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     throw new Exception("Cap nhat HIS_SERVICE_REQ that bai. rollback du lieu");
                 }

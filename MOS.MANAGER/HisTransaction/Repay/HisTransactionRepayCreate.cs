@@ -410,7 +410,8 @@ namespace MOS.MANAGER.HisTransaction.Repay
 
                 if (IsNotNullOrEmpty(sereServIds))
                 {
-                    HisSereServCheck checker = new HisSereServCheck();
+                    //Truyen param de thong bao cua HasNoInvoice/HasNoHeinApproval/HasNoBill tra ve duoc cho nguoi dung
+                    HisSereServCheck checker = new HisSereServCheck(param);
                     HisTreatmentCheck treatmentCheck = new HisTreatmentCheck(param);
                     bool valid = true;
                     valid = valid && treatmentCheck.IsUnLock(treatment);
@@ -576,11 +577,10 @@ namespace MOS.MANAGER.HisTransaction.Repay
                 return;
             }
 
-            string sql = string.Format(
-                "UPDATE HIS_IMP_MEST SET REPAY_ID = {0} WHERE ID = {1}",
-                this.recentHisTransaction.ID,
-                this.recentImpMestForRepay.ID);
-            if (!DAOWorker.SqlDAO.Execute(sql))
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            string sql = "UPDATE HIS_IMP_MEST SET REPAY_ID = :" + SqlBind.AddP(sqlParams, this.recentHisTransaction.ID)
+                + " WHERE ID = :" + SqlBind.AddP(sqlParams, this.recentImpMestForRepay.ID);
+            if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
             {
                 throw new Exception("Cap nhat REPAY_ID vao HIS_IMP_MEST that bai. Rollback du lieu");
             }
@@ -593,10 +593,9 @@ namespace MOS.MANAGER.HisTransaction.Repay
             {
                 try
                 {
-                    string sql = string.Format(
-                        "UPDATE HIS_IMP_MEST SET REPAY_ID = NULL WHERE ID = {0}",
-                        this.recentImpMestForRepay.ID);
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    Dictionary<string, object> rollbackParams = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_IMP_MEST SET REPAY_ID = NULL WHERE ID = :" + SqlBind.AddP(rollbackParams, this.recentImpMestForRepay.ID);
+                    if (!DAOWorker.SqlDAO.Execute(sql, rollbackParams))
                     {
                         LogSystem.Warn("Rollback REPAY_ID tren HIS_IMP_MEST that bai. impMestId=" + this.recentImpMestForRepay.ID);
                     }

@@ -21,14 +21,17 @@ namespace MOS.MANAGER.HisMedicalContract.CreateSdo
             this.mediContractMatyCreate = new HisMediContractMatyCreate(param);
         }
 
-        internal bool Run(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMatySDO> materialSdos, List<HIS_MATERIAL_TYPE> materialTypes, ref List<string> sqls)
+        /// <summary>
+        /// Bind gia tri vao sqlParams (ben goi Execute(sqls, sqlParams)).
+        /// </summary>
+        internal bool Run(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMatySDO> materialSdos, List<HIS_MATERIAL_TYPE> materialTypes, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
                 if (IsNotNullOrEmpty(materialSdos))
                 {
-                    List<HIS_MEDI_CONTRACT_MATY> contractMatys = MakeMediContractMaty(contract, materialSdos, materialTypes, ref sqls);
+                    List<HIS_MEDI_CONTRACT_MATY> contractMatys = MakeMediContractMaty(contract, materialSdos, materialTypes, ref sqls, sqlParams);
 
                     if (!this.mediContractMatyCreate.CreateList(contractMatys))
                     {
@@ -47,7 +50,7 @@ namespace MOS.MANAGER.HisMedicalContract.CreateSdo
             return result;
         }
 
-        private List<HIS_MEDI_CONTRACT_MATY> MakeMediContractMaty(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMatySDO> materialSdos, List<HIS_MATERIAL_TYPE> materialTypes, ref List<string> sqls)
+        private List<HIS_MEDI_CONTRACT_MATY> MakeMediContractMaty(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMatySDO> materialSdos, List<HIS_MATERIAL_TYPE> materialTypes, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_MEDI_CONTRACT_MATY> contractMatys = new List<HIS_MEDI_CONTRACT_MATY>();
 
@@ -79,7 +82,7 @@ namespace MOS.MANAGER.HisMedicalContract.CreateSdo
 
                 if (sdo.BidMaterialTypeId.HasValue)
                 {
-                    sqls.Add(String.Format("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+{0}) WHERE ID = {1}", sdo.Amount, sdo.BidMaterialTypeId.Value));
+                    sqls.Add("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+:" + SqlBind.AddP(sqlParams, sdo.Amount) + ") WHERE ID = :" + SqlBind.AddP(sqlParams, sdo.BidMaterialTypeId.Value));
                 }
 
                 contractMatys.Add(detail);

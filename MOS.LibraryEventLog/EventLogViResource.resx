@@ -2460,4 +2460,10 @@
   <data name="HisTreatment_BoDuyetDuDieuKienRaVien" xml:space="preserve">
     <value>Bỏ duyệt đủ điều kiện ra viện. %TREATMENT_CODE%.</value>
   </data>
+  <data name="HisBedLog_XacNhanChuyenGiuong" xml:space="preserve">
+    <value>Xác nhận chuyển giường. %TREATMENT_CODE%. Giường: {0} ==&gt; {1}</value>
+  </data>
+  <data name="HisMediStock_DieuChinhPhieuThangDaQua" xml:space="preserve">
+    <value>Điều chỉnh phiếu của tháng đã qua. Thao tác: {0}. Phiếu: {1} ({2}). Kho: {3}. {4}: {5}. Lý do: {6}. %EXP_MEST_CODE%%IMP_MEST_CODE%</value>
+  </data>
 </root>

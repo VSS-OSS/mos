@@ -69,6 +69,7 @@ namespace MOS.MANAGER.HisTransaction.Deposit
                 valid = valid && checker.IsValidNumOrder(data.Transaction, hisAccountBook);
                 valid = valid && (!data.Transaction.TREATMENT_ID.HasValue || treatmentChecker.VerifyId(data.Transaction.TREATMENT_ID.Value, ref treatment));
                 valid = valid && depositChecker.VerifyTransactionReason(data.Transaction.TRANSACTION_REASON_ID);
+                valid = valid && this.HasNoBillSereServDeposit(data);
                 valid = valid && epaymentChecker.Run(data, treatment, ref epaymentAmount, ref theBranchCode, ref hisCard);
                 valid = valid && this.IsValidPayformDetails(data);
                 if (valid)
@@ -240,6 +241,20 @@ namespace MOS.MANAGER.HisTransaction.Deposit
                     throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                 }
             }
+        }
+
+        /// <summary>
+        /// Dich vu da co hoa don thanh toan (HIS_SERE_SERV_BILL chua huy) thi khong cho tam ung dich vu, tranh thu tien 2 lan.
+        /// Kiem tra trong chuoi valid, TRUOC khi xu ly thanh toan the (epayment) va tao giao dich, de khong tru tien the roi moi bao loi.
+        /// </summary>
+        private bool HasNoBillSereServDeposit(HisTransactionDepositSDO data)
+        {
+            if (!IsNotNullOrEmpty(data.SereServDeposits))
+            {
+                return true;
+            }
+            List<HIS_SERE_SERV> sereServs = new HisSereServGet().GetByIds(data.SereServDeposits.Select(o => o.SERE_SERV_ID).ToList());
+            return new HisSereServCheck(param).HasNoBill(sereServs);
         }
 
         private void ProcessServiceReq(HisTransactionDepositSDO data, List<HIS_SERE_SERV> sereServs)

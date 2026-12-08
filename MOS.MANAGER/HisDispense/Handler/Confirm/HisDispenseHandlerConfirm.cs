@@ -92,7 +92,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Confirm
                         throw new Exception("expMestMedicineProcessor. Rollback du lieu");
                     }
 
-                    if (!this.impMestProcessor.Run(dispense, impMest, loginname, username, ref medicine, ref sqls))
+                    if (!this.impMestProcessor.Run(dispense, impMest, loginname, username, ref medicine, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Rollback du lieu");
                     }

@@ -95,21 +95,22 @@ namespace MOS.MANAGER.HisTransaction.Truncate
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
-                    this.ProcessBillFund(raw, ref sqls);
-                    this.ProcessSereServBill(raw, ref sqls);
-                    this.ProcessSereServDeposit(raw, hisSereServDeposits, ref sqls);
-                    this.ProcessSereServDept(raw, ref sqls);
-                    this.ProcessDeptGoods(raw, ref sqls);
-                    this.ProcessDebt(raw, ref sqls);
-                    this.ProcessSeseDepoRepay(raw, ref sqls);
-                    this.ProcessSeseBillRepay(raw, ref sqls);
-                    this.ProcessSaleExpMest(raw, ref sqls);
-                    this.ProcessVaccination(raw, ref sqls);
-                    this.ProcessDepositReq(raw, ref sqls);
-                    this.ProcessBillGoods(raw, ref sqls);
-                    this.ProcessTransaction(raw, ref sqls);
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    this.ProcessBillFund(raw, ref sqls, sqlParams);
+                    this.ProcessSereServBill(raw, ref sqls, ref sqlParams);
+                    this.ProcessSereServDeposit(raw, hisSereServDeposits, ref sqls, sqlParams);
+                    this.ProcessSereServDept(raw, ref sqls, ref sqlParams);
+                    this.ProcessDeptGoods(raw, ref sqls, ref sqlParams);
+                    this.ProcessDebt(raw, ref sqls, sqlParams);
+                    this.ProcessSeseDepoRepay(raw, ref sqls, sqlParams);
+                    this.ProcessSeseBillRepay(raw, ref sqls, sqlParams);
+                    this.ProcessSaleExpMest(raw, ref sqls, ref sqlParams);
+                    this.ProcessVaccination(raw, ref sqls, sqlParams);
+                    this.ProcessDepositReq(raw, ref sqls, sqlParams);
+                    this.ProcessBillGoods(raw, ref sqls, ref sqlParams);
+                    this.ProcessTransaction(raw, ref sqls, ref sqlParams);
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls faild. sqls: " + sqls.ToString());
                     }
@@ -127,7 +128,7 @@ namespace MOS.MANAGER.HisTransaction.Truncate
             return result;
         }
 
-        private void ProcessDebt(HIS_TRANSACTION raw, ref List<string> sqls)
+        private void ProcessDebt(HIS_TRANSACTION raw, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (raw.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT
                 && raw.IS_DEBT_COLLECTION == Constant.IS_TRUE)
@@ -140,17 +141,17 @@ namespace MOS.MANAGER.HisTransaction.Truncate
                     {
                         throw new Exception("debts islock");
                     }
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(debts.Select(s => s.ID).ToList(), "UPDATE HIS_TRANSACTION SET DEBT_BILL_ID = NULL WHERE %IN_CLAUSE%", "ID"));
+                    sqls.Add("UPDATE HIS_TRANSACTION SET DEBT_BILL_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", debts.Select(s => s.ID).ToList()));
                 }
             }
         }
 
-        private void ProcessTransaction(HIS_TRANSACTION raw, ref List<string> sqls)
+        private void ProcessTransaction(HIS_TRANSACTION raw, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            sqls.Add(String.Format("DELETE HIS_TRANSACTION WHERE ID = {0}", raw.ID));
+            sqls.Add("DELETE HIS_TRANSACTION WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID));
         }
 
-        private void ProcessBillFund(HIS_TRANSACTION raw, ref List<string> sqls)
+        private void ProcessBillFund(HIS_TRANSACTION raw, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (raw.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT)
             {
@@ -164,12 +165,12 @@ namespace MOS.MANAGER.HisTransaction.Truncate
                     {
                         throw new Exception("billFunds is lock");
                     }
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(billFunds.Select(s => s.ID).ToList(), "DELETE HIS_BILL_FUND WHERE %IN_CLAUSE%", "ID"));
+                    sqls.Add("DELETE HIS_BILL_FUND WHERE " + SqlBind.AddIn(sqlParams, "ID", billFunds.Select(s => s.ID).ToList()));
                 }
             }
         }
 
-        private void ProcessSereServBill(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessSereServBill(HIS_TRANSACTION data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             //Lay ra cac sereServ co billId
             if (data.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT
@@ -217,12 +218,12 @@ namespace MOS.MANAGER.HisTransaction.Truncate
                 {
                     throw new Exception("HisSereServBillCheck.IsUnLock. ket thuc nghiep vu");
                 }
-                string sql = String.Format("DELETE HIS_SERE_SERV_BILL WHERE BILL_ID = {0}", data.ID);
+                string sql = "DELETE HIS_SERE_SERV_BILL WHERE BILL_ID = :" + SqlBind.AddP(sqlParams, data.ID);
                 sqls.Add(sql);
             }
         }
 
-        private void ProcessSereServDeposit(HIS_TRANSACTION data, List<HIS_SERE_SERV_DEPOSIT> sereServDeposits, ref List<string> sqls)
+        private void ProcessSereServDeposit(HIS_TRANSACTION data, List<HIS_SERE_SERV_DEPOSIT> sereServDeposits, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TU || !IsNotNullOrEmpty(sereServDeposits))
                 return;
@@ -232,10 +233,10 @@ namespace MOS.MANAGER.HisTransaction.Truncate
             {
                 throw new Exception("HisSereServDepositCheck.IsUnLock");
             }
-            sqls.Add(DAOWorker.SqlDAO.AddInClause(sereServDeposits.Select(s => s.ID).ToList(), "DELETE HIS_SERE_SERV_DEPOSIT WHERE %IN_CLAUSE%", "ID"));
+            sqls.Add("DELETE HIS_SERE_SERV_DEPOSIT WHERE " + SqlBind.AddIn(sqlParams, "ID", sereServDeposits.Select(s => s.ID).ToList()));
         }
 
-        private void ProcessSeseDepoRepay(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessSeseDepoRepay(HIS_TRANSACTION data, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__HU)
                 return;
@@ -259,7 +260,7 @@ namespace MOS.MANAGER.HisTransaction.Truncate
                 {
                     throw new Exception("HisSereServDepositCheck.IsUnLock");
                 }
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(seseDepoRepays.Select(s => s.ID).ToList(), "DELETE HIS_SESE_DEPO_REPAY WHERE %IN_CLAUSE%", "ID"));
+                sqls.Add("DELETE HIS_SESE_DEPO_REPAY WHERE " + SqlBind.AddIn(sqlParams, "ID", seseDepoRepays.Select(s => s.ID).ToList()));
             }
         }
 
@@ -267,35 +268,35 @@ namespace MOS.MANAGER.HisTransaction.Truncate
         /// Xoa lien ket hoan ung theo dich vu thanh toan (HIS_SESE_BILL_REPAY) truoc khi xoa giao dich hoan ung.
         /// Da kiem tra o CheckSeseBillRepay
         /// </summary>
-        private void ProcessSeseBillRepay(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessSeseBillRepay(HIS_TRANSACTION data, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__HU)
                 return;
             List<HIS_SESE_BILL_REPAY> seseBillRepays = new HisSeseBillRepayGet().GetByRepayId(data.ID);
             if (IsNotNullOrEmpty(seseBillRepays))
             {
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(seseBillRepays.Select(s => s.ID).ToList(), "DELETE HIS_SESE_BILL_REPAY WHERE %IN_CLAUSE%", "ID"));
+                sqls.Add("DELETE HIS_SESE_BILL_REPAY WHERE " + SqlBind.AddIn(sqlParams, "ID", seseBillRepays.Select(s => s.ID).ToList()));
             }
         }
 
-        private void ProcessSereServDept(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessSereServDept(HIS_TRANSACTION data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__NO
                 && (data.DEBT_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION.DEBT_TYPE__SERVICE || data.DEBT_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION.DEBT_TYPE__TREAT))
             {
-                sqls.Add(string.Format("DELETE HIS_SERE_SERV_DEBT WHERE DEBT_ID = {0}", data.ID));
+                sqls.Add("DELETE HIS_SERE_SERV_DEBT WHERE DEBT_ID = :" + SqlBind.AddP(sqlParams, data.ID));
             }
         }
 
-        private void ProcessDeptGoods(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessDeptGoods(HIS_TRANSACTION data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__NO && data.DEBT_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION.DEBT_TYPE__DRUG_STORE)
             {
-                sqls.Add(string.Format("DELETE HIS_DEBT_GOODS WHERE DEBT_ID = {0}", data.ID));
+                sqls.Add("DELETE HIS_DEBT_GOODS WHERE DEBT_ID = :" + SqlBind.AddP(sqlParams, data.ID));
             }
         }
 
-        private void ProcessSaleExpMest(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessSaleExpMest(HIS_TRANSACTION data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT
                 && data.SALE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SALE_TYPE.ID__SALE_EXP)
@@ -303,7 +304,9 @@ namespace MOS.MANAGER.HisTransaction.Truncate
                 List<HIS_EXP_MEST> saleExpMests = new HisExpMestGet().GetByBillId(data.ID);
                 if (IsNotNullOrEmpty(saleExpMests))
                 {
-                    if (HisExpMestCFG.EXPORT_SALE_MUST_BILL)
+                    //Cau hinh DONOT_ALLOW_UNEXPORT_SALE_WHEN_HAS_TRANSACTION bat buoc xoa/huy giao dich TRUOC roi moi huy thuc xuat
+                    //--> khong chan theo MUST_BILL nua, neu khong 2 chot khoa lan nhau
+                    if (HisExpMestCFG.EXPORT_SALE_MUST_BILL && !HisExpMestCFG.DONOT_ALLOW_UNEXPORT_SALE_WHEN_HAS_TRANSACTION)
                     {
                         List<string> codes = saleExpMests.Where(e => e.EXP_MEST_STT_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__DONE).Select(s => s.EXP_MEST_CODE).ToList();
 
@@ -319,7 +322,7 @@ namespace MOS.MANAGER.HisTransaction.Truncate
                     {
                         throw new Exception("HisExpMestCheck.IsUnLock");
                     }
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(saleExpMests.Select(s => s.ID).ToList(), "UPDATE HIS_EXP_MEST SET BILL_ID = NULL WHERE %IN_CLAUSE%", "ID"));
+                    sqls.Add("UPDATE HIS_EXP_MEST SET BILL_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", saleExpMests.Select(s => s.ID).ToList()));
                 }
                 else
                 {
@@ -329,11 +332,11 @@ namespace MOS.MANAGER.HisTransaction.Truncate
             }
             else if (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__NO && data.DEBT_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION.DEBT_TYPE__DRUG_STORE)
             {
-                sqls.Add(string.Format("UPDATE HIS_EXP_MEST SET DEBT_ID = NULL WHERE DEBT_ID = {0}", data.ID));
+                sqls.Add("UPDATE HIS_EXP_MEST SET DEBT_ID = NULL WHERE DEBT_ID = :" + SqlBind.AddP(sqlParams, data.ID));
             }
         }
 
-        private void ProcessVaccination(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessVaccination(HIS_TRANSACTION data, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT
                 && data.SALE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SALE_TYPE.ID__SALE_VACCIN)
@@ -346,7 +349,7 @@ namespace MOS.MANAGER.HisTransaction.Truncate
                     {
                         throw new Exception("HisVaccinationCheck.IsUnLock");
                     }
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(vaccinations.Select(s => s.ID).ToList(), "UPDATE HIS_VACCINATION SET BILL_ID = NULL WHERE %IN_CLAUSE%", "ID"));
+                    sqls.Add("UPDATE HIS_VACCINATION SET BILL_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", vaccinations.Select(s => s.ID).ToList()));
                 }
                 else
                 {
@@ -355,17 +358,17 @@ namespace MOS.MANAGER.HisTransaction.Truncate
             }
         }
 
-        private void ProcessBillGoods(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessBillGoods(HIS_TRANSACTION data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT
                 && (data.SALE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SALE_TYPE.ID__SALE_OTHER || data.SALE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SALE_TYPE.ID__SALE_EXP))
             {
-                string sql = string.Format("DELETE FROM HIS_BILL_GOODS WHERE BILL_ID = {0} ", data.ID);
+                string sql = "DELETE FROM HIS_BILL_GOODS WHERE BILL_ID = :" + SqlBind.AddP(sqlParams, data.ID) + " ";
                 sqls.Add(sql);
             }
         }
 
-        private void ProcessDepositReq(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessDepositReq(HIS_TRANSACTION data, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TU)
                 return;
@@ -377,7 +380,7 @@ namespace MOS.MANAGER.HisTransaction.Truncate
                 {
                     throw new Exception("HisDepositReqCheck.IsUnLock");
                 }
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(depositReqs.Select(s => s.ID).ToList(), "UPDATE HIS_DEPOSIT_REQ SET DEPOSIT_ID = NULL WHERE %IN_CLAUSE%", "ID"));
+                sqls.Add("UPDATE HIS_DEPOSIT_REQ SET DEPOSIT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", depositReqs.Select(s => s.ID).ToList()));
             }
         }
 

@@ -60,7 +60,8 @@ namespace MOS.MANAGER.HisMedicine
 
                     decimal beanAmount = 0;
 
-                    string lockingReason = String.IsNullOrEmpty(data.LockingReason) ? "NULL" : string.Format("\'{0}\'", data.LockingReason);
+                    string lockingReason = String.IsNullOrEmpty(data.LockingReason) ? null : data.LockingReason;
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     if (mediStock != null)
                     {
                         beanAmount = DAOWorker.SqlDAO.GetSqlSingle<decimal>("SELECT NVL(SUM(AMOUNT), 0) FROM HIS_MEDICINE_BEAN WHERE MEDICINE_ID = :param1 AND MEDI_STOCK_ID = :param2 AND IS_ACTIVE = 1", dataLock.ID, mediStock.ID);
@@ -69,16 +70,16 @@ namespace MOS.MANAGER.HisMedicine
                             MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisMedicine_LoThuocKhongConKhaDungTrongKho);
                             return false;
                         }
-                        lstSql.Add(string.Format("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, LOCKING_REASON = {0} WHERE MEDICINE_ID = {1} AND MEDI_STOCK_ID = {2} AND IS_ACTIVE = 1", lockingReason, dataLock.ID, mediStock.ID));
+                        lstSql.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, dataLock.ID) + " AND MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, mediStock.ID) + " AND IS_ACTIVE = 1");
                     }
                     else
                     {
-                        lstSql.Add(string.Format("UPDATE HIS_MEDICINE SET IS_ACTIVE = 0, LOCKING_REASON = {0} WHERE ID = {1}", lockingReason, dataLock.ID));
-                        lstSql.Add(string.Format("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, LOCKING_REASON = {0} WHERE MEDICINE_ID = {1} AND MEDI_STOCK_ID IS NOT NULL AND IS_ACTIVE = 1", lockingReason, dataLock.ID));
+                        lstSql.Add("UPDATE HIS_MEDICINE SET IS_ACTIVE = 0, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE ID = :" + SqlBind.AddP(sqlParams, dataLock.ID));
+                        lstSql.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, dataLock.ID) + " AND MEDI_STOCK_ID IS NOT NULL AND IS_ACTIVE = 1");
                     }
                     //dataLock.LOCKING_REASON = data.LockingReason;
 
-                    if (!DAOWorker.SqlDAO.Execute(lstSql))
+                    if (!DAOWorker.SqlDAO.Execute(lstSql, sqlParams))
                     {
                         return false;
                     }
@@ -167,11 +168,12 @@ namespace MOS.MANAGER.HisMedicine
                     List<string> lstSql = new List<string>();
 
                     decimal beanAmount = 0;
-                    string lockingReason = String.IsNullOrEmpty(data.LockingReason) ? "NULL" : string.Format("\'{0}\'", data.LockingReason);
+                    string lockingReason = String.IsNullOrEmpty(data.LockingReason) ? null : data.LockingReason;
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     if (mediStock != null)
                     {
                         beanAmount = DAOWorker.SqlDAO.GetSqlSingle<decimal>("SELECT NVL(SUM(AMOUNT), 0) FROM HIS_MEDICINE_BEAN WHERE MEDICINE_ID = :param1 AND MEDI_STOCK_ID = :param2 AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL", dataUnlock.ID, mediStock.ID);
-                        lstSql.Add(string.Format("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, LOCKING_REASON = {0} WHERE MEDICINE_ID = {1} AND MEDI_STOCK_ID = {2} AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL", lockingReason, dataUnlock.ID, mediStock.ID));
+                        lstSql.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, dataUnlock.ID) + " AND MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, mediStock.ID) + " AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL");
                         if (beanAmount <= 0)
                         {
                             MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisMedicine_LoThuocTrongKhoDaThuocPhieuXuatHoacDangThucHienKeXuat);
@@ -186,11 +188,11 @@ namespace MOS.MANAGER.HisMedicine
                     }
                     else
                     {
-                        lstSql.Add(string.Format("UPDATE HIS_MEDICINE SET IS_ACTIVE = 1, LOCKING_REASON = {0} WHERE ID = {1}", lockingReason, dataUnlock.ID));
-                        lstSql.Add(string.Format("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, LOCKING_REASON = {0} WHERE MEDICINE_ID = {1} AND MEDI_STOCK_ID IS NOT NULL AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL", lockingReason, dataUnlock.ID));
+                        lstSql.Add("UPDATE HIS_MEDICINE SET IS_ACTIVE = 1, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE ID = :" + SqlBind.AddP(sqlParams, dataUnlock.ID));
+                        lstSql.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, dataUnlock.ID) + " AND MEDI_STOCK_ID IS NOT NULL AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL");
                     }
 
-                    if (!DAOWorker.SqlDAO.Execute(lstSql))
+                    if (!DAOWorker.SqlDAO.Execute(lstSql, sqlParams))
                     {
                         return false;
                     }

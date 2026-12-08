@@ -21,14 +21,17 @@ namespace MOS.MANAGER.HisMedicalContract.CreateSdo
             this.mediContractMetyCreate = new HisMediContractMetyCreate(param);
         }
 
-        internal bool Run(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMetySDO> medicineSdos, List<HIS_MEDICINE_TYPE> medicineTypes, ref List<string> sqls)
+        /// <summary>
+        /// Bind gia tri vao sqlParams (ben goi Execute(sqls, sqlParams)).
+        /// </summary>
+        internal bool Run(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMetySDO> medicineSdos, List<HIS_MEDICINE_TYPE> medicineTypes, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
                 if (IsNotNullOrEmpty(medicineSdos))
                 {
-                    List<HIS_MEDI_CONTRACT_METY> contractMetys = MakeMediContractMety(contract, medicineSdos, medicineTypes, ref sqls);
+                    List<HIS_MEDI_CONTRACT_METY> contractMetys = MakeMediContractMety(contract, medicineSdos, medicineTypes, ref sqls, sqlParams);
 
                     if (!this.mediContractMetyCreate.CreateList(contractMetys))
                     {
@@ -47,7 +50,7 @@ namespace MOS.MANAGER.HisMedicalContract.CreateSdo
             return result;
         }
 
-        private List<HIS_MEDI_CONTRACT_METY> MakeMediContractMety(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMetySDO> medicineSdos, List<HIS_MEDICINE_TYPE> medicineTypes, ref List<string> sqls)
+        private List<HIS_MEDI_CONTRACT_METY> MakeMediContractMety(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMetySDO> medicineSdos, List<HIS_MEDICINE_TYPE> medicineTypes, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_MEDI_CONTRACT_METY> contractMetys = new List<HIS_MEDI_CONTRACT_METY>();
 
@@ -80,7 +83,7 @@ namespace MOS.MANAGER.HisMedicalContract.CreateSdo
 
                 if (sdo.BidMedicineTypeId.HasValue)
                 {
-                    sqls.Add(String.Format("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+{0}) WHERE ID = {1}", sdo.Amount, sdo.BidMedicineTypeId.Value));
+                    sqls.Add("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+:" + SqlBind.AddP(sqlParams, sdo.Amount) + ") WHERE ID = :" + SqlBind.AddP(sqlParams, sdo.BidMedicineTypeId.Value));
                 }
 
                 contractMetys.Add(detail);
@@ -88,7 +91,6 @@ namespace MOS.MANAGER.HisMedicalContract.CreateSdo
 
             return contractMetys;
         }
-
 
         internal void Rollback()
         {

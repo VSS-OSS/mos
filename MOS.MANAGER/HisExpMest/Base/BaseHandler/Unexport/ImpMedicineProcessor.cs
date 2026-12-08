@@ -25,7 +25,7 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unexport
             this.hisMedicineBeanUnimport = new HisMedicineBeanUnimport(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MEDICINE> impMedicines, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MEDICINE> impMedicines, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -61,10 +61,9 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unexport
                         throw new Exception("Update IS_ACTIVE, MEDI_STOCK_ID cho MEDICINE_BEAN that bai");
                     }
 
-                    string sqlUpdate = DAOWorker.SqlDAO.AddInClause(impMedicines.Select(s => s.ID).ToList(), "UPDATE HIS_EXP_MEST_MEDICINE SET CK_IMP_MEST_MEDICINE_ID = NULL WHERE %IN_CLAUSE% ", "CK_IMP_MEST_MEDICINE_ID");
-                    string sql = String.Format("DELETE HIS_IMP_MEST_MEDICINE WHERE IMP_MEST_ID = {0}", impMest.ID);
+                    string sqlUpdate = "UPDATE HIS_EXP_MEST_MEDICINE SET CK_IMP_MEST_MEDICINE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "CK_IMP_MEST_MEDICINE_ID", impMedicines.Select(s => s.ID).ToList());
                     sqls.Add(sqlUpdate);
-                    sqls.Add(sql);
+                    sqls.Add("DELETE HIS_IMP_MEST_MEDICINE WHERE IMP_MEST_ID = :" + SqlBind.AddP(sqlParams, impMest.ID));
                 }
                 result = true;
             }

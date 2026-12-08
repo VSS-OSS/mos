@@ -22,7 +22,7 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -32,7 +32,7 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
                     List<HIS_EXP_MEST_MATY_REQ> matyReqs = new HisExpMestMatyReqGet().GetByExpMestId(expMest.ID);
                     if (IsNotNullOrEmpty(matyReqs))
                     {
-                        this.ProcessMetyReq(expMest, matyReqs, ref sqls);
+                        this.ProcessMetyReq(expMest, matyReqs, ref sqls, ref sqlParams);
                     }
                 }
                 result = true;
@@ -46,7 +46,7 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
             return result;
         }
 
-        private void ProcessMetyReq(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATY_REQ> metyReqs, ref List<string> sqls)
+        private void ProcessMetyReq(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATY_REQ> metyReqs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             foreach (var matyReq in metyReqs)
             {
@@ -56,7 +56,7 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
                     throw new Exception("Ton tai HIS_EXP_MEST_MATY_REQ dang bi khoa" + LogUtil.TraceData("matyReq", matyReq));
                 }
             }
-            sqls.Add(String.Format("DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = {0}", expMest.ID));
+            sqls.Add("DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
         }
     }
 }

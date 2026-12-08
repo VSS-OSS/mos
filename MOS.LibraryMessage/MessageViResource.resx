@@ -5211,4 +5211,31 @@ Mã điều trị: {1}</value>
   <data name="HisKskSytHcmM2_KhongChoPhepDoiHoSoKsk" xml:space="preserve">
     <value>Không cho phép đổi hồ sơ khám sức khỏe dưới 18 tuổi của dữ liệu Mẫu 02</value>
   </data>
+  <data name="HisCoTreatment_DieuTriKetHopDaKetThuc" xml:space="preserve">
+    <value>Điều trị kết hợp đã kết thúc lúc {0}, không cho phép kết thúc lại</value>
+  </data>
+  <data name="HisTreatment_LoaiVoBenhAnKhongTonTai" xml:space="preserve">
+    <value>Loại vỏ bệnh án không tồn tại</value>
+  </data>
+  <data name="HisTreatment_LoaiVoBenhAnDangBiKhoa" xml:space="preserve">
+    <value>Loại vỏ bệnh án {0} đang bị khóa</value>
+  </data>
+  <data name="HisTreatment_KetThucChuyenVienBatBuocNhap" xml:space="preserve">
+    <value>Kết thúc chuyển viện bắt buộc nhập: {0}</value>
+  </data>
+  <data name="HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat" xml:space="preserve">
+    <value>Phiếu xuất {0} thực xuất lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực xuất phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.</value>
+  </data>
+  <data name="HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet" xml:space="preserve">
+    <value>Phiếu xuất {0} duyệt lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy duyệt phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.</value>
+  </data>
+  <data name="HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap" xml:space="preserve">
+    <value>Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực nhập phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.</value>
+  </data>
+  <data name="HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy" xml:space="preserve">
+    <value>Phiếu xuất {0} {1} lúc {2} thuộc tháng đã qua. Vui lòng nhập lý do {3}.</value>
+  </data>
+  <data name="HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy" xml:space="preserve">
+    <value>Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Vui lòng nhập lý do hủy thực nhập.</value>
+  </data>
 </root>

@@ -25,7 +25,7 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
 
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -35,11 +35,11 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
                     List<HIS_IMP_MEST_MATERIAL> impMestMaterials = new HisImpMestMaterialGet().GetByImpMestId(impMest.ID);
                     if (IsNotNullOrEmpty(impMestMaterials))
                     {
-                        this.ProcessImpMestMaterial(impMest, impMestMaterials, ref sqls);
+                        this.ProcessImpMestMaterial(impMest, impMestMaterials, ref sqls, ref sqlParams);
 
-                        this.ProcessMaterialBean(impMestMaterials, ref sqls);
+                        this.ProcessMaterialBean(impMestMaterials, ref sqls, ref sqlParams);
 
-                        this.ProcessMaterial(impMestMaterials, ref sqls);
+                        this.ProcessMaterial(impMestMaterials, ref sqls, ref sqlParams);
                     }
                 }
                 result = true;
@@ -52,7 +52,7 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
             return result;
         }
 
-        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> executeSqls)
+        private void ProcessImpMestMaterial(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> executeSqls, ref Dictionary<string, object> sqlParams)
         {
             bool valid = true;
             HisImpMestMaterialCheck checker = new HisImpMestMaterialCheck(param);
@@ -64,17 +64,18 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
             {
                 throw new Exception("Ket thuc nghiep vu.");
             }
-            string deleteImpMestMaterialSql = new StringBuilder().Append("DELETE HIS_IMP_MEST_MATERIAL WHERE IMP_MEST_ID = ").Append(impMest.ID).ToString();
+            if (sqlParams == null) sqlParams = new Dictionary<string, object>();
+            string deleteImpMestMaterialSql = "DELETE HIS_IMP_MEST_MATERIAL WHERE IMP_MEST_ID = :" + SqlBind.AddP(sqlParams, impMest.ID);
             executeSqls.Add(deleteImpMestMaterialSql);
         }
 
-        private void ProcessMaterialBean(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> executeSqls)
+        private void ProcessMaterialBean(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> executeSqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list
         {
-            string deleteMaterialBean = DAOWorker.SqlDAO.AddInClause(impMestMaterials.Select(s => s.MATERIAL_ID).ToList(), "DELETE HIS_MATERIAL_BEAN WHERE %IN_CLAUSE% ", "MATERIAL_ID");
+            string deleteMaterialBean = "DELETE HIS_MATERIAL_BEAN WHERE " + SqlBind.AddIn(sqlParams, "MATERIAL_ID", impMestMaterials.Select(s => s.MATERIAL_ID).ToList());
             executeSqls.Add(deleteMaterialBean);
         }
 
-        private void ProcessMaterial(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> executeSqls)
+        private void ProcessMaterial(List<HIS_IMP_MEST_MATERIAL> impMestMaterials, ref List<string> executeSqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list
         {
             bool valid = true;
             List<long> listMaterialId = impMestMaterials.Select(s => s.MATERIAL_ID).ToList();
@@ -91,7 +92,7 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
                 {
                     throw new Exception("Ket thuc nghiep vu.");
                 }
-                string deleteMaterialPaty = DAOWorker.SqlDAO.AddInClause(listMaterialId, "DELETE HIS_MATERIAL_PATY WHERE %IN_CLAUSE% ", "MATERIAL_ID");
+                string deleteMaterialPaty = "DELETE HIS_MATERIAL_PATY WHERE " + SqlBind.AddIn(sqlParams, "MATERIAL_ID", listMaterialId);
                 executeSqls.Add(deleteMaterialPaty);
             }
 
@@ -112,7 +113,7 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
             {
                 throw new Exception("Ket thuc nghiep vu");
             }
-            string deleteMaterial = DAOWorker.SqlDAO.AddInClause(listMaterialId, "DELETE HIS_MATERIAL WHERE %IN_CLAUSE% ", "ID");
+            string deleteMaterial = "DELETE HIS_MATERIAL WHERE " + SqlBind.AddIn(sqlParams, "ID", listMaterialId);
             executeSqls.Add(deleteMaterial);
         }
 

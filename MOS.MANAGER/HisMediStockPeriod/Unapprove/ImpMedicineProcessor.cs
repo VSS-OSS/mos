@@ -24,7 +24,7 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
 
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -34,11 +34,11 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
                     List<HIS_IMP_MEST_MEDICINE> impMestMedicines = new HisImpMestMedicineGet().GetByImpMestId(impMest.ID);
                     if (IsNotNullOrEmpty(impMestMedicines))
                     {
-                        this.ProcessImpMestMedicine(impMest, impMestMedicines, ref sqls);
+                        this.ProcessImpMestMedicine(impMest, impMestMedicines, ref sqls, ref sqlParams);
 
-                        this.ProcessMedicineBean(impMestMedicines, ref sqls);
+                        this.ProcessMedicineBean(impMestMedicines, ref sqls, ref sqlParams);
 
-                        this.ProcessMedicine(impMestMedicines, ref sqls);
+                        this.ProcessMedicine(impMestMedicines, ref sqls, ref sqlParams);
                     }
                 }
                 result = true;
@@ -51,7 +51,7 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
             return result;
         }
 
-        private void ProcessImpMestMedicine(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> executeSqls)
+        private void ProcessImpMestMedicine(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> executeSqls, ref Dictionary<string, object> sqlParams)
         {
             bool valid = true;
             HisImpMestMedicineCheck checker = new HisImpMestMedicineCheck(param);
@@ -63,17 +63,18 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
             {
                 throw new Exception("Ket thuc nghiep vu.");
             }
-            string deleteImpMestMedicineSql = new StringBuilder().Append("DELETE HIS_IMP_MEST_MEDICINE WHERE IMP_MEST_ID = ").Append(impMest.ID).ToString();
+            if (sqlParams == null) sqlParams = new Dictionary<string, object>();
+            string deleteImpMestMedicineSql = "DELETE HIS_IMP_MEST_MEDICINE WHERE IMP_MEST_ID = :" + SqlBind.AddP(sqlParams, impMest.ID);
             executeSqls.Add(deleteImpMestMedicineSql);
         }
 
-        private void ProcessMedicineBean(List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> executeSqls)
+        private void ProcessMedicineBean(List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> executeSqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list
         {
-            string deleteMedicineBean = DAOWorker.SqlDAO.AddInClause(impMestMedicines.Select(s => s.MEDICINE_ID).ToList(), "DELETE HIS_MEDICINE_BEAN WHERE %IN_CLAUSE% ", "MEDICINE_ID");
+            string deleteMedicineBean = "DELETE HIS_MEDICINE_BEAN WHERE " + SqlBind.AddIn(sqlParams, "MEDICINE_ID", impMestMedicines.Select(s => s.MEDICINE_ID).ToList());
             executeSqls.Add(deleteMedicineBean);
         }
 
-        private void ProcessMedicine(List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> executeSqls)
+        private void ProcessMedicine(List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> executeSqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list
         {
             bool valid = true;
             List<long> listMedicineId = impMestMedicines.Select(s => s.MEDICINE_ID).ToList();
@@ -90,7 +91,7 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
                 {
                     throw new Exception("Ket thuc nghiep vu.");
                 }
-                string deleteMedicinePaty = DAOWorker.SqlDAO.AddInClause(listMedicineId, "DELETE HIS_MEDICINE_PATY WHERE %IN_CLAUSE% ", "MEDICINE_ID");
+                string deleteMedicinePaty = "DELETE HIS_MEDICINE_PATY WHERE " + SqlBind.AddIn(sqlParams, "MEDICINE_ID", listMedicineId);
                 executeSqls.Add(deleteMedicinePaty);
             }
 
@@ -111,7 +112,7 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
             {
                 throw new Exception("Ket thuc nghiep vu");
             }
-            string deleteMedicine = DAOWorker.SqlDAO.AddInClause(listMedicineId, "DELETE HIS_MEDICINE WHERE %IN_CLAUSE% ", "ID");
+            string deleteMedicine = "DELETE HIS_MEDICINE WHERE " + SqlBind.AddIn(sqlParams, "ID", listMedicineId);
             executeSqls.Add(deleteMedicine);
         }
 

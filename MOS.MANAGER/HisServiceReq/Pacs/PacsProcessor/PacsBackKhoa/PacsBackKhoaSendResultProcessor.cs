@@ -79,6 +79,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
                 if (IsNotNullOrEmpty(sereServExts) && IsNotNullOrEmpty(sereServs) && IsNotNullOrEmpty(treatments))
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     foreach (var ext in sereServExts)
                     {
                         HIS_SERE_SERV ss = sereServs.FirstOrDefault(o => o.ID == ext.SERE_SERV_ID);
@@ -108,8 +109,9 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 
                         if (sendSuccess)
                         {
-                            string sql = "UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = 'studyID:{0}' WHERE ID = {1}";
-                            sqls.Add(string.Format(sql, studyID, ext.ID));
+                            //studyID do PACS tra ve -> bind
+                            string sql = "UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = :" + SqlBind.AddP(sqlParams, "studyID:" + studyID) + " WHERE ID = :" + SqlBind.AddP(sqlParams, ext.ID);
+                            sqls.Add(sql);
                         }
                         else
                         {
@@ -118,7 +120,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
                         }
                     }
 
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
                         LogAction.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
@@ -195,25 +197,25 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
         {
             try
             {
-                string sql = "SELECT * FROM HIS_SERE_SERV_EXT EXT WHERE EXT.JSON_PRINT_ID IS NULL AND CREATE_TIME >= {0} AND EXISTS (SELECT 1 FROM HIS_SERE_SERV SS WHERE EXT.SERE_SERV_ID = SS.ID AND SS.IS_DELETE = 0 AND SS.IS_SENT_EXT IS NULL AND SS.TDL_TREATMENT_ID IS NOT NULL AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE SS.SERVICE_REQ_ID = ID AND IS_SENT_EXT IS NULL AND PACS_STT_ID IS NULL AND PACS_STT_ID IS NULL AND ALLOW_SEND_PACS = 1))";
-                sql = string.Format(sql, Convert.ToInt64(DateTime.Now.AddDays(-HisServiceReqCFG.INTEGRATE_SYSTEM_DAY_NUM_SYNC).ToString("yyyyMMdd") + "000000"));
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string sql = "SELECT * FROM HIS_SERE_SERV_EXT EXT WHERE EXT.JSON_PRINT_ID IS NULL AND CREATE_TIME >= :" + SqlBind.AddP(sqlParams, Convert.ToInt64(DateTime.Now.AddDays(-HisServiceReqCFG.INTEGRATE_SYSTEM_DAY_NUM_SYNC).ToString("yyyyMMdd") + "000000")) + " AND EXISTS (SELECT 1 FROM HIS_SERE_SERV SS WHERE EXT.SERE_SERV_ID = SS.ID AND SS.IS_DELETE = 0 AND SS.IS_SENT_EXT IS NULL AND SS.TDL_TREATMENT_ID IS NOT NULL AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE SS.SERVICE_REQ_ID = ID AND IS_SENT_EXT IS NULL AND PACS_STT_ID IS NULL AND PACS_STT_ID IS NULL AND ALLOW_SEND_PACS = 1))";
 
-                sereServExts = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql);
+                sereServExts = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql, sqlParams);
                 if (IsNotNullOrEmpty(sereServExts))
                 {
-                    string ssSql = "SELECT * FROM HIS_SERE_SERV WHERE %IN_CLAUSE%";
-                    ssSql = DAOWorker.SqlDAO.AddInClause(sereServExts.Select(s => s.SERE_SERV_ID).ToList(), ssSql, "ID");
-                    sereServs = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(ssSql);
+                    Dictionary<string, object> ssPs = new Dictionary<string, object>();
+                    string ssSql = "SELECT * FROM HIS_SERE_SERV WHERE " + SqlBind.AddIn(ssPs, "ID", sereServExts.Select(s => s.SERE_SERV_ID).ToList());
+                    sereServs = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(ssSql, ssPs);
 
                     if (IsNotNullOrEmpty(sereServs))
                     {
-                        string treatSql = "SELECT * FROM HIS_TREATMENT WHERE %IN_CLAUSE%";
-                        treatSql = DAOWorker.SqlDAO.AddInClause(sereServs.Select(s => s.TDL_TREATMENT_ID ?? 0).Distinct().ToList(), treatSql, "ID");
-                        treatments = DAOWorker.SqlDAO.GetSql<HIS_TREATMENT>(treatSql);
+                        Dictionary<string, object> treatPs = new Dictionary<string, object>();
+                        string treatSql = "SELECT * FROM HIS_TREATMENT WHERE " + SqlBind.AddIn(treatPs, "ID", sereServs.Select(s => s.TDL_TREATMENT_ID ?? 0).Distinct().ToList());
+                        treatments = DAOWorker.SqlDAO.GetSql<HIS_TREATMENT>(treatSql, treatPs);
 
-                        string reqSql = "SELECT * FROM HIS_SERVICE_REQ WHERE %IN_CLAUSE%";
-                        reqSql = DAOWorker.SqlDAO.AddInClause(sereServs.Select(s => s.SERVICE_REQ_ID ?? 0).Distinct().ToList(), reqSql, "ID");
-                        serviceReqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(reqSql);
+                        Dictionary<string, object> reqPs = new Dictionary<string, object>();
+                        string reqSql = "SELECT * FROM HIS_SERVICE_REQ WHERE " + SqlBind.AddIn(reqPs, "ID", sereServs.Select(s => s.SERVICE_REQ_ID ?? 0).Distinct().ToList());
+                        serviceReqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(reqSql, reqPs);
                     }
                 }
             }

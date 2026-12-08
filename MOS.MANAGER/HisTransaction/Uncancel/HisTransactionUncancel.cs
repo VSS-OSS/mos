@@ -122,10 +122,10 @@ namespace MOS.MANAGER.HisTransaction.Uncancel
                 {
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    this.ProcessTransaction(raw, ref sqls);
-                    this.ProcessSereServBill(hisSereServBills, ref sqls);
-                    this.ProcessSereServDeposit(hisSereServDeposits, ref sqls);
-                    this.ProcessSeseDepoRepay(hisSeseDepoRepays, ref sqls);
+                    this.ProcessTransaction(raw, ref sqls, ref sqlParams);
+                    this.ProcessSereServBill(hisSereServBills, ref sqls, sqlParams);
+                    this.ProcessSereServDeposit(hisSereServDeposits, ref sqls, sqlParams);
+                    this.ProcessSeseDepoRepay(hisSeseDepoRepays, ref sqls, sqlParams);
                     this.ProcessExpMest(raw, hisExpMests, ref sqls, ref sqlParams);
 
                     if (IsNotNullOrEmpty(sqls) && DAOWorker.SqlDAO.Execute(sqls, sqlParams))
@@ -155,49 +155,48 @@ namespace MOS.MANAGER.HisTransaction.Uncancel
         {
             if (IsNotNullOrEmpty(hisExpMests))
             {
-                //IN-list ID noi bo giu inline qua AddInClause
                 List<long> ids = hisExpMests.Select(o => o.ID).ToList();
-                string sql = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_EXP_MEST SET BILL_ID = :" + SqlBind.AddP(sqlParams, transaction.ID)
+                string sql = "UPDATE HIS_EXP_MEST SET BILL_ID = :" + SqlBind.AddP(sqlParams, transaction.ID)
                     + ", CASHIER_LOGINNAME = :" + SqlBind.AddP(sqlParams, transaction.CASHIER_LOGINNAME)
                     + ", CASHIER_USERNAME = :" + SqlBind.AddP(sqlParams, transaction.CASHIER_USERNAME)
-                    + " WHERE %IN_CLAUSE% ", "ID");
+                    + " WHERE " + SqlBind.AddIn(sqlParams, "ID", ids);
                 sqls.Add(sql);
             }
         }
 
-        private void ProcessSeseDepoRepay(List<HIS_SESE_DEPO_REPAY> hisSeseDepoRepays, ref List<string> sqls)
+        private void ProcessSeseDepoRepay(List<HIS_SESE_DEPO_REPAY> hisSeseDepoRepays, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(hisSeseDepoRepays))
             {
                 List<long> ids = hisSeseDepoRepays.Select(o => o.ID).ToList();
-                string sql = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_SESE_DEPO_REPAY SET IS_CANCEL = NULL WHERE %IN_CLAUSE% ", "ID");
+                string sql = "UPDATE HIS_SESE_DEPO_REPAY SET IS_CANCEL = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", ids);
                 sqls.Add(sql);
             }
         }
 
-        private void ProcessSereServBill(List<HIS_SERE_SERV_BILL> sereServBills, ref List<string> sqls)
+        private void ProcessSereServBill(List<HIS_SERE_SERV_BILL> sereServBills, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(sereServBills))
             {
                 List<long> ids = sereServBills.Select(o => o.ID).ToList();
-                string sql = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_SERE_SERV_BILL SET IS_CANCEL = NULL WHERE %IN_CLAUSE% ", "ID");
+                string sql = "UPDATE HIS_SERE_SERV_BILL SET IS_CANCEL = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", ids);
                 sqls.Add(sql);
             }
         }
 
-        private void ProcessSereServDeposit(List<HIS_SERE_SERV_DEPOSIT> sereServDeposits, ref List<string> sqls)
+        private void ProcessSereServDeposit(List<HIS_SERE_SERV_DEPOSIT> sereServDeposits, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(sereServDeposits))
             {
                 List<long> ids = sereServDeposits.Select(o => o.ID).ToList();
-                string sql = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_SERE_SERV_DEPOSIT SET IS_CANCEL = NULL WHERE %IN_CLAUSE% ", "ID");
+                string sql = "UPDATE HIS_SERE_SERV_DEPOSIT SET IS_CANCEL = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", ids);
                 sqls.Add(sql);
             }
         }
 
-        private void ProcessTransaction(HIS_TRANSACTION transaction, ref List<string> sqls)
+        private void ProcessTransaction(HIS_TRANSACTION transaction, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            string sql = string.Format("UPDATE HIS_TRANSACTION SET IS_CANCEL = NULL, CANCEL_REASON = NULL, CANCEL_CASHIER_ROOM_ID = NULL, CANCEL_LOGINNAME = NULL, CANCEL_USERNAME = NULL, CANCEL_TIME = NULL WHERE ID = {0} ", transaction.ID);
+            string sql = "UPDATE HIS_TRANSACTION SET IS_CANCEL = NULL, CANCEL_REASON = NULL, CANCEL_CASHIER_ROOM_ID = NULL, CANCEL_LOGINNAME = NULL, CANCEL_USERNAME = NULL, CANCEL_TIME = NULL WHERE ID = :" + SqlBind.AddP(sqlParams, transaction.ID) + " ";
             sqls.Add(sql);
         }
     }

@@ -19,7 +19,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -38,7 +38,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
                                 return false;
                             }
                         }
-                        string deleteMetyReq = new StringBuilder().Append("DELETE HIS_EXP_MEST_METY_REQ WHERE EXP_MEST_ID = ").Append(expMest.ID).ToString();
+                        string deleteMetyReq = "DELETE HIS_EXP_MEST_METY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
                         listSql.Add(deleteMetyReq);
                     }
                 }

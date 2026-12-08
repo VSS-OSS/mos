@@ -156,7 +156,10 @@ namespace MOS.MANAGER.HisServiceReq.Test
                     List<HIS_PATIENT_TYPE_ALTER> patientTypeAlters = new HisPatientTypeAlterGet().GetByTreatmentIds(treatmentIds);
 
                     //Sinh hieu cua cac ho so (cung cap chieu cao, can nang, huyet ap cho LIS Labconn - viec 62057)
-                    //Phieu xet nghiem khong gan DHST_ID nen lay theo cac lan do cua ho so, moi nhat truoc
+                    //Phieu xet nghiem khong gan DHST_ID nen lay theo cac lan do cua ho so, moi nhat truoc.
+                    //Thoi gian do = EXECUTE_TIME, trong thi lay CREATE_TIME: nhap tren may tram de trong o thoi gian do,
+                    //sinh hieu luu tu Ki-ot, dang ky truc tuyen, kham suc khoe, phieu khang sinh khong co EXECUTE_TIME
+                    //nhung van la lan do co nhap gia tri
                     Dictionary<long, List<HIS_DHST>> dhstDict = new Dictionary<long, List<HIS_DHST>>();
                     if (IsNotNullOrEmpty(treatmentIds))
                     {
@@ -164,9 +167,9 @@ namespace MOS.MANAGER.HisServiceReq.Test
                         if (IsNotNullOrEmpty(dhsts))
                         {
                             dhstDict = dhsts
-                                .Where(t => t.IS_DELETE != Constant.IS_TRUE && t.EXECUTE_TIME.HasValue)
+                                .Where(t => t.IS_DELETE != Constant.IS_TRUE)
                                 .GroupBy(t => t.TREATMENT_ID)
-                                .ToDictionary(g => g.Key, g => g.OrderByDescending(t => t.EXECUTE_TIME.Value).ThenByDescending(t => t.ID).ToList());
+                                .ToDictionary(g => g.Key, g => g.OrderByDescending(t => t.EXECUTE_TIME ?? t.CREATE_TIME ?? 0).ThenByDescending(t => t.ID).ToList());
                         }
                     }
 
@@ -466,10 +469,12 @@ namespace MOS.MANAGER.HisServiceReq.Test
             tdo.AssignReason = o.DESCRIPTION ?? "";
             if (treatmentDhsts != null)
             {
-                //Danh sach da sap xep lan do moi nhat truoc; moi truong lay lan do gan nhat co gia tri cua truong do
-                HIS_DHST heightDhst = treatmentDhsts.FirstOrDefault(t => t.HEIGHT.HasValue);
-                HIS_DHST weightDhst = treatmentDhsts.FirstOrDefault(t => t.WEIGHT.HasValue);
-                HIS_DHST bloodPressureDhst = treatmentDhsts.FirstOrDefault(t => t.BLOOD_PRESSURE_MAX.HasValue && t.BLOOD_PRESSURE_MIN.HasValue);
+                //Danh sach da sap xep lan do moi nhat truoc; moi truong lay lan do gan nhat co nhap gia tri cua truong do.
+                //Gia tri <= 0 coi nhu chua nhap (cung quy uoc voi kiem tra sinh hieu khi ket thuc dieu tri)
+                HIS_DHST heightDhst = treatmentDhsts.FirstOrDefault(t => t.HEIGHT.HasValue && t.HEIGHT.Value > 0);
+                HIS_DHST weightDhst = treatmentDhsts.FirstOrDefault(t => t.WEIGHT.HasValue && t.WEIGHT.Value > 0);
+                HIS_DHST bloodPressureDhst = treatmentDhsts.FirstOrDefault(t => t.BLOOD_PRESSURE_MAX.HasValue && t.BLOOD_PRESSURE_MAX.Value > 0
+                    && t.BLOOD_PRESSURE_MIN.HasValue && t.BLOOD_PRESSURE_MIN.Value > 0);
                 if (heightDhst != null)
                 {
                     tdo.Height = heightDhst.HEIGHT.Value.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);

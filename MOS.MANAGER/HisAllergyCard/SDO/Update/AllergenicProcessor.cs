@@ -34,7 +34,7 @@ namespace MOS.MANAGER.HisAllergyCard.SDO.Update
             this.hisAllergenicUpdate = new HisAllergenicUpdate(param);
         }
 
-        internal bool Run(HIS_ALLERGY_CARD allergyCard, List<HIS_ALLERGENIC> allergenicss, List<HIS_ALLERGENIC> olds, ref List<HIS_ALLERGENIC> updatesData, ref List<HIS_ALLERGENIC> insertsData, ref List<HIS_ALLERGENIC> deletesData, ref List<HIS_ALLERGENIC> beforesData, ref List<string> sqls)
+        internal bool Run(HIS_ALLERGY_CARD allergyCard, List<HIS_ALLERGENIC> allergenicss, List<HIS_ALLERGENIC> olds, ref List<HIS_ALLERGENIC> updatesData, ref List<HIS_ALLERGENIC> insertsData, ref List<HIS_ALLERGENIC> deletesData, ref List<HIS_ALLERGENIC> beforesData, ref List<string> sqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list (thay AddInClause)
         {
             bool result = false;
             try
@@ -89,7 +89,7 @@ namespace MOS.MANAGER.HisAllergyCard.SDO.Update
                     if (IsNotNullOrEmpty(deletes))
                     {
                         if (sqls == null) sqls = new List<string>();
-                        string sqlDelete = DAOWorker.SqlDAO.AddInClause(deletes.Select(s => s.ID).ToList(), "DELETE HIS_ALLERGENIC WHERE %IN_CLAUSE% ", "ID");
+                        string sqlDelete = "DELETE HIS_ALLERGENIC WHERE " + SqlBind.AddIn(sqlParams, "ID", deletes.Select(s => s.ID).ToList());
                         sqls.Add(sqlDelete);
                     }
 

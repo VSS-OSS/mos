@@ -20,6 +20,7 @@ using MOS.MANAGER.HisImpMestMaterial;
 using MOS.MANAGER.HisImpMestMedicine;
 using MOS.MANAGER.HisImpMestUser;
 using MOS.MANAGER.HisMaterial;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 using MOS.MANAGER.HisMaterialPaty;
 using MOS.MANAGER.HisMedicine;
 using MOS.MANAGER.HisMedicinePaty;
@@ -118,6 +119,7 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
                 valid = valid && this.CheckMobaPrescription(raw, ref expMest, ref expMestMedicines, ref expMestMaterials, ref expMestBloods, ref hisSereServs);
                 valid = valid && this.CheckChms(raw, ref expMest, ref expMestMedicines, ref expMestMaterials, ref expMestBloods, ref serviceReq);
                 valid = valid && this.ValidDataTransaction(expMest, ref oldTransaction, ref expMestForTrans, ref cancelTime, ref accountBook);
+                valid = valid && this.CheckPastMonthAutoUnexport(raw, expMest, expMestMedicines, expMestMaterials, expMestBloods);//60759
                 valid = valid && (isAuto || new CongMuaSamCheck(param).CheckDelete(raw, null, null));
 
                 if (valid)
@@ -132,17 +134,17 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
                     Dictionary<HIS_EXP_MEST_MEDICINE, decimal> dicMedicineThAmount = new Dictionary<HIS_EXP_MEST_MEDICINE, decimal>();
                     Dictionary<HIS_EXP_MEST_MATERIAL, decimal> dicMaterialThAmount = new Dictionary<HIS_EXP_MEST_MATERIAL, decimal>();
 
-                    if (!this.materialProcessor.Run(raw, impMestMaterials, expMestMaterials, ref sqls, ref dicMaterialThAmount))
+                    if (!this.materialProcessor.Run(raw, impMestMaterials, expMestMaterials, ref sqls, ref sqlParams, ref dicMaterialThAmount))
                     {
                         throw new Exception("materialProcessor: Ket thuc nghiep vu");
                     }
 
-                    if (!this.medicineProcessor.Run(raw, impMestMedicines, expMestMedicines, ref sqls, ref dicMedicineThAmount))
+                    if (!this.medicineProcessor.Run(raw, impMestMedicines, expMestMedicines, ref sqls, ref sqlParams, ref dicMedicineThAmount))
                     {
                         throw new Exception("medicineProcessor: Ket thuc nghiep vu");
                     }
 
-                    if (!this.bloodProcessor.Run(raw, impMestBloods, expMestBloods, ref sqls))
+                    if (!this.bloodProcessor.Run(raw, impMestBloods, expMestBloods, ref sqls, ref sqlParams))
                     {
                         throw new Exception("bloodProcessor: Ket thuc nghiep vu");
                     }
@@ -172,7 +174,7 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
                     result = true;
 
                     //Xu ly du tong huy thuc xuat cac phieu xuat chuyen kho theo cau hinh
-                    this.ProcessAuto(expMest);
+                    this.ProcessAuto(expMest, raw.IMP_MEST_CODE);//60759: truyen ma phieu nhap lam ly do huy thuc xuat tu dong
                 }
             }
             catch (Exception ex)
@@ -457,11 +459,42 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
             return valid;
         }
 
-        private void ProcessAuto(HIS_EXP_MEST expMest)
+        /// <summary>
+        /// 60759: xoa phieu nhap chuyen kho (kho nhap tu tao phieu nhap) se TU DONG huy thuc xuat phieu xuat chuyen kho
+        /// (AutoProcessor, chay sau khi da xoa). Kiem tra gioi han phieu cua thang da qua TRUOC khi xoa, de khong xoa
+        /// phieu nhap trong khi phieu xuat van o trang thai da thuc xuat. Ly do tu gan nen chi xet quyen.
+        /// </summary>
+        private bool CheckPastMonthAutoUnexport(HIS_IMP_MEST raw, HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, List<HIS_EXP_MEST_BLOOD> expMestBloods)
         {
             try
             {
-                this.autoProcessor.Run(expMest);
+                if (!HisMediStockCFG.IS_RESTRICT_CANCEL_PAST_MONTH_SLIP || raw == null || expMest == null
+                    || !HisImpMestContanst.TYPE_CHMS_IDS.Contains(raw.IMP_MEST_TYPE_ID)
+                    || expMest.EXP_MEST_STT_ID != IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__DONE
+                    || !AutoProcessor.IsAutoUnexport(expMest)
+                    || HisMediStockPastMonthSlipCheck.HasExportedRowInPeriod(expMestMedicines, expMestMaterials, expMestBloods))//da chot ky: tu huy thuc xuat se bi khoa ky chan, khong xet thang da qua
+                {
+                    return true;
+                }
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                return new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_XUAT,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByExportTime(expMest, expMestMedicines, expMestMaterials, expMestBloods) },
+                    AutoProcessor.BuildCancelReason(raw.IMP_MEST_CODE), ref pastSlips, ref pastReason);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                return false;
+            }
+        }
+
+        private void ProcessAuto(HIS_EXP_MEST expMest, string impMestCode)//60759: them impMestCode
+        {
+            try
+            {
+                this.autoProcessor.Run(expMest, impMestCode);//60759
             }
             catch (Exception ex)
             {

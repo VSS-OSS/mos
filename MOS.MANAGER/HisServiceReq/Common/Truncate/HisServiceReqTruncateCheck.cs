@@ -45,7 +45,7 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                     bool valid = true;
                     valid = valid && sereServCheck.IsUnLock(deleteSereServs);
                     valid = valid && sereServCheck.HasNoInvoice(deleteSereServs);//Chi cho phep xoa doi voi cac sere_serv chua co invoice
-                    valid = valid && sereServCheck.HasNoBill(deleteSereServs);//Chi cho phep xoa doi voi cac sere_serv chua co invoice
+                    valid = valid && this.IsNotPaidSereServ(deleteSereServs);//Chi cho phep xoa doi voi cac sere_serv chua co hoa don thanh toan
                     valid = valid && sereServCheck.HasNoHeinApproval(deleteSereServs); //da duyet ho so Bao hiem thi ko cho phep sua
                     valid = valid && sereServCheck.HasNoDeposit(deleteSereServIds, false);
                     valid = valid && sereServCheck.HasNoDebt(deleteSereServIds);
@@ -68,34 +68,30 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
             }
         }
 
+        //QT15 - huy dich vu da len hoa don: he thong goc DA CHAN SAN cho moi vien,
+        //bang HasNoInvoice (xet INVOICE_ID) va HIS_SERE_SERV_BILL chua huy
+        //goi trong IsValidSereServ o tren. Vien chi xac nhan lai hanh vi nay chu khong
+        //yeu cau them gi, nen o day khong can kiem tra rieng cho tinh nang.
+
         /// <summary>
-        /// Chan huy dich vu da nam trong hoa don con hieu luc (QT15).
-        /// Phai huy hoa don truoc roi moi huy duoc dich vu.
-        /// Chi chay khi khoa MOS.HIS_TREATMENT.PAY_BEFORE_FINISH_OPTION duoc bat.
+        /// Giong HisSereServCheck.HasNoBill (xet HIS_SERE_SERV_BILL chua huy) nhung dung cau thong bao
+        /// theo thiet ke 3.1.5 (Hoan tat vien phi truoc ket thuc): "Dich vu da duoc thanh toan: {ten}. Vui long huy hoa don truoc khi huy dich vu."
         /// </summary>
-        internal bool IsNotPaidSereServ(List<HIS_SERE_SERV> sereServsToDelete)
+        private bool IsNotPaidSereServ(List<HIS_SERE_SERV> sereServs)
         {
             try
             {
-                if (!HisTreatmentCFG.IS_PAY_BEFORE_FINISH)
+                if (IsNotNullOrEmpty(sereServs))
                 {
-                    return true;
+                    List<HIS_SERE_SERV_BILL> hasBills = new MOS.MANAGER.HisSereServBill.HisSereServBillGet().GetNoCancelBySereServIds(sereServs.Select(o => o.ID).ToList());
+                    if (IsNotNullOrEmpty(hasBills))
+                    {
+                        string names = string.Join(",", sereServs.Where(o => hasBills.Exists(t => t.SERE_SERV_ID == o.ID)).Select(o => o.TDL_SERVICE_NAME).Distinct().ToList());
+                        MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSereServ_DichVuDaThanhToan___PhaiHuyHoaDonTruoc, names);
+                        return false;
+                    }
                 }
-
-                if (!IsNotNullOrEmpty(sereServsToDelete))
-                {
-                    return true;
-                }
-
-                List<HIS_SERE_SERV> paidSereServs = sereServsToDelete.Where(o => o.INVOICE_ID.HasValue).ToList();
-                if (!IsNotNullOrEmpty(paidSereServs))
-                {
-                    return true;
-                }
-
-                string serviceNames = string.Join(", ", paidSereServs.Select(o => o.TDL_SERVICE_NAME).Where(o => !string.IsNullOrWhiteSpace(o)).Distinct());
-                MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSereServ_DichVuDaThanhToan___PhaiHuyHoaDonTruoc, serviceNames);
-                return false;
+                return true;
             }
             catch (Exception ex)
             {

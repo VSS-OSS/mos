@@ -141,13 +141,14 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
 
                 List<HIS_SERVICE_REQ> successList = new List<HIS_SERVICE_REQ>();
                 List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                 foreach (HIS_SERVICE_REQ sr in listToSends)
                 {
                     if (sr.IS_NO_EXECUTE.HasValue && sr.IS_NO_EXECUTE.Value == Constant.IS_TRUE)
                     {
                         if (LisCFG.LIS_INTEGRATE_OPTION == (int)LisCFG.LisIntegrateOption.LIS)
                         {
-                            new LisUtil().SendDeleteOrderToLis(sr, ref sqls);
+                            new LisUtil().SendDeleteOrderToLis(sr, ref sqls, ref sqlParams);
                         }
                     }
                     else
@@ -164,7 +165,7 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                                 {
                                     contract = kskContracts != null ? kskContracts.FirstOrDefault(o => o.ID == fee.TDL_KSK_CONTRACT_ID.Value) : null;
                                 }
-                                new LisUtil().SendOrderToLis(sr, ss, contract, ref sqls);
+                                new LisUtil().SendOrderToLis(sr, ss, contract, ref sqls, ref sqlParams);
                             }
                             if (success)
                             {
@@ -192,7 +193,7 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                 }
                 else if (sqls.Count > 0)
                 {
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         LogSystem.Warn("Cap nhat trang thai da gui sang LIS that bai");
                     }

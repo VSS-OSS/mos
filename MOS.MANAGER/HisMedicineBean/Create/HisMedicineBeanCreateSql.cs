@@ -138,9 +138,10 @@ namespace MOS.MANAGER.HisMedicineBean
                 {
                     List<long> ids = this.recentHisMedicineBeans.Select(o => o.ID).ToList();
                     List<string> sqls = new List<string>();
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1 WHERE %IN_CLAUSE%", "ID"));
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(ids, "DELETE HIS_MEDICINE_BEAN WHERE %IN_CLAUSE%", "ID"));
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    sqls.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(ps, "ID", ids));
+                    sqls.Add("DELETE HIS_MEDICINE_BEAN WHERE " + SqlBind.AddIn(ps, "ID", ids));
+                    if (!DAOWorker.SqlDAO.Execute(sqls, ps))
                     {
                         LogSystem.Error("Rollback du lieu that bai");
                     }

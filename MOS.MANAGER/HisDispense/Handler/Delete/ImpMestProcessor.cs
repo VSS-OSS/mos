@@ -27,19 +27,20 @@ namespace MOS.MANAGER.HisDispense.Handler.Delete
 
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST impMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
                 List<HIS_IMP_MEST_MEDICINE> impMestMedicines = new HisImpMestMedicineGet().GetByImpMestId(impMest.ID);
                 if (IsNotNullOrEmpty(impMestMedicines))
                 {
-                    this.ProcessImpMestMedicine(impMest, impMestMedicines, ref sqls);
-                    this.ProcessMedicineBean(impMestMedicines, ref sqls);
-                    this.ProcessMedicine(impMestMedicines, ref sqls);
+                    this.ProcessImpMestMedicine(impMest, impMestMedicines, ref sqls, sqlParams);
+                    this.ProcessMedicineBean(impMestMedicines, ref sqls, sqlParams);
+                    this.ProcessMedicine(impMestMedicines, ref sqls, sqlParams);
                 }
-                sqls.Add(String.Format("DELETE HIS_IMP_MEST WHERE ID = {0}", impMest.ID));
+                sqls.Add("DELETE HIS_IMP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, impMest.ID));
                 result = true;
             }
             catch (Exception ex)
@@ -51,7 +52,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Delete
         }
 
 
-        private void ProcessImpMestMedicine(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls)
+        private void ProcessImpMestMedicine(HIS_IMP_MEST impMest, List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             bool valid = true;
             HisImpMestMedicineCheck checker = new HisImpMestMedicineCheck(param);
@@ -63,17 +64,17 @@ namespace MOS.MANAGER.HisDispense.Handler.Delete
             {
                 throw new Exception("HisImpMestMedicineCheck. Ket thuc nghiep vu.");
             }
-            string sqlDelete = String.Format("DELETE HIS_IMP_MEST_MEDICINE WHERE IMP_MEST_ID = {0}", impMest.ID);
+            string sqlDelete = "DELETE HIS_IMP_MEST_MEDICINE WHERE IMP_MEST_ID = :" + SqlBind.AddP(sqlParams, impMest.ID);
             sqls.Add(sqlDelete);
         }
 
-        private void ProcessMedicineBean(List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls)
+        private void ProcessMedicineBean(List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
-            string deleteMedicineBean = DAOWorker.SqlDAO.AddInClause(impMestMedicines.Select(s => s.MEDICINE_ID).ToList(), "DELETE HIS_MEDICINE_BEAN WHERE %IN_CLAUSE% ", "MEDICINE_ID");
+            string deleteMedicineBean = "DELETE HIS_MEDICINE_BEAN WHERE " + SqlBind.AddIn(sqlParams, "MEDICINE_ID", impMestMedicines.Select(s => s.MEDICINE_ID).ToList());
             sqls.Add(deleteMedicineBean);
         }
 
-        private void ProcessMedicine(List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls)
+        private void ProcessMedicine(List<HIS_IMP_MEST_MEDICINE> impMestMedicines, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             bool valid = true;
             List<long> listMedicineId = impMestMedicines.Select(s => s.MEDICINE_ID).ToList();
@@ -90,7 +91,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Delete
                 {
                     throw new Exception("Ket thuc nghiep vu.");
                 }
-                string deleteMedicinePaty = DAOWorker.SqlDAO.AddInClause(listMedicineId, "DELETE HIS_MEDICINE_PATY WHERE %IN_CLAUSE% ", "MEDICINE_ID");
+                string deleteMedicinePaty = "DELETE HIS_MEDICINE_PATY WHERE " + SqlBind.AddIn(sqlParams, "MEDICINE_ID", listMedicineId);
                 sqls.Add(deleteMedicinePaty);
             }
 
@@ -111,7 +112,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Delete
             {
                 throw new Exception("Ket thuc nghiep vu");
             }
-            string deleteMedicine = DAOWorker.SqlDAO.AddInClause(listMedicineId, "DELETE HIS_MEDICINE WHERE %IN_CLAUSE% ", "ID");
+            string deleteMedicine = "DELETE HIS_MEDICINE WHERE " + SqlBind.AddIn(sqlParams, "ID", listMedicineId);
             sqls.Add(deleteMedicine);
         }
 

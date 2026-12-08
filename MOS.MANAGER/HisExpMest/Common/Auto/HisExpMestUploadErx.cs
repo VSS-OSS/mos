@@ -282,10 +282,12 @@ namespace MOS.MANAGER.HisExpMest.Common.Auto
                 sbSqlTransaction.Append("AND (IS_ACTIVE IS NOT NULL AND IS_ACTIVE = 1) ");
                 sbSqlTransaction.Append("AND INVOICE_CODE IS NOT NULL ");
                 sbSqlTransaction.Append("AND INVOICE_SYS IS NOT NULL ");
-                sbSqlTransaction.Append(" AND %IN_CLAUSE% ");
-                string sbSqlTransactionExtand = DAOWorker.SqlDAO.AddInClause(lstBillId, sbSqlTransaction.ToString(), "ID");
+                //bind IN-list, chay GetSql overload Dictionary
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                sbSqlTransaction.Append(" AND ").Append(SqlBind.AddIn(ps, "ID", lstBillId));
+                string sbSqlTransactionExtand = sbSqlTransaction.ToString();
 
-                List<HIS_TRANSACTION> lstTransaction = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION>(sbSqlTransactionExtand.ToString(), string.Join(", ", lstBillId));
+                List<HIS_TRANSACTION> lstTransaction = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION>(sbSqlTransactionExtand, ps);
                 if (!IsNotNullOrEmpty(lstTransaction))
                 {
                     return;

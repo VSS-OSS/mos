@@ -30,6 +30,15 @@ namespace MOS.MANAGER.HisImpMest
 
         internal bool Create(HIS_IMP_MEST data)
         {
+            return this.Create(data, false);
+        }
+
+        /// <summary>
+        /// isKeepRequestUser = true: giu REQ_LOGINNAME/REQ_USERNAME ben goi da gan (vd phieu tra le tach tu phieu tra goc khi tong hop phieu tra),
+        /// khong ghi de theo tai khoan dang thao tac. Phong/khoa yeu cau van lay theo phong dang lam viec.
+        /// </summary>
+        internal bool Create(HIS_IMP_MEST data, bool isKeepRequestUser)
+        {
             bool result = false;
             try
             {
@@ -42,8 +51,11 @@ namespace MOS.MANAGER.HisImpMest
                 valid = valid && checker.CheckRequestRoomPermission(data, ref workPlace);
                 if (valid)
                 {
-                    data.REQ_LOGINNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
-                    data.REQ_USERNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();
+                    if (!isKeepRequestUser || String.IsNullOrWhiteSpace(data.REQ_LOGINNAME))
+                    {
+                        data.REQ_LOGINNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
+                        data.REQ_USERNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();
+                    }
                     data.REQ_ROOM_ID = workPlace != null ? new Nullable<long>(workPlace.RoomId) : null;
                     data.REQ_DEPARTMENT_ID = workPlace != null ? new Nullable<long>(workPlace.DepartmentId) : null;
                     if (!DAOWorker.HisImpMestDAO.Create(data))

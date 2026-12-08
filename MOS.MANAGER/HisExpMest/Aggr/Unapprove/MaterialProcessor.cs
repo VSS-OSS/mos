@@ -25,11 +25,11 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
         {
         }
 
-        internal bool Run(long aggrExpMestId, ref List<string> sqls)
+        internal bool Run(long aggrExpMestId, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
-                string sql = string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE TDL_AGGR_EXP_MEST_ID = {0} ", aggrExpMestId);
+                string sql = "UPDATE HIS_EXP_MEST_MATERIAL SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, aggrExpMestId);
                 sqls.Add(sql);
                 return true;
             }

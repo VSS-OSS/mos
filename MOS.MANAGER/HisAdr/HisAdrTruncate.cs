@@ -41,11 +41,10 @@ namespace MOS.MANAGER.HisAdr
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
-                    string sqlAdr = String.Format("DELETE HIS_ADR WHERE ID = {0}", id);
-                    string sqlMety = String.Format("DELETE HIS_ADR_MEDICINE_TYPE WHERE ADR_ID = {0}", id);
-                    sqls.Add(sqlMety);
-                    sqls.Add(sqlAdr);
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    sqls.Add("DELETE HIS_ADR_MEDICINE_TYPE WHERE ADR_ID = :" + SqlBind.AddP(sqlParams, id));
+                    sqls.Add("DELETE HIS_ADR WHERE ID = :" + SqlBind.AddP(sqlParams, id));
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Xoa HIS_ADR that bai");
                     }

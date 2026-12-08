@@ -69,6 +69,7 @@ namespace MOS.MANAGER.HisImpMest.Aggr
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<long> idDeletes = new List<long>();
 
                     if (!this.oddMedicineProcessor.Process(data, this.childHisImpMests, ref allImpMedicines, ref deleteImpMedicines))
@@ -81,7 +82,7 @@ namespace MOS.MANAGER.HisImpMest.Aggr
                         throw new Exception("oddMaterialProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!this.deleteImpMestProcessor.Run(allImpMedicines, allImpMaterials, deleteImpMedicines, deleteImpMaterials, ref idDeletes, ref sqls))
+                    if (!this.deleteImpMestProcessor.Run(allImpMedicines, allImpMaterials, deleteImpMedicines, deleteImpMaterials, ref idDeletes, ref sqls, ref sqlParams))
                     {
                         throw new Exception("deleteImpMestProcessor. Ket thuc nghiep vu");
                     }
@@ -92,7 +93,7 @@ namespace MOS.MANAGER.HisImpMest.Aggr
 
                     this.ProcessChildHisImpMest();
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls: " + sqls.ToString());
                     }

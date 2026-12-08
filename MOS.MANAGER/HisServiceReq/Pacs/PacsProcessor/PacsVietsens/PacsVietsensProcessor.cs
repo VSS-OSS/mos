@@ -54,7 +54,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsVietsens
             }
         }
 
-        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls)
+        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -81,7 +81,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsVietsens
                         {
                             if (!valid.HasValue) valid = true;
                             sereServ.IS_SENT_EXT = Constant.IS_TRUE;
-                            sqls.Add(String.Format("UPDATE HIS_SERE_SERV SET IS_SENT_EXT = {0} WHERE ID = {1} AND IS_SENT_EXT IS NULL", Constant.IS_TRUE, sereServ.ID));
+                            sqls.Add("UPDATE HIS_SERE_SERV SET IS_SENT_EXT = " + Constant.IS_TRUE + " WHERE ID = :" + SqlBind.AddP(sqlParams, sereServ.ID) + " AND IS_SENT_EXT IS NULL");
                         }
                         else
                         {
@@ -99,7 +99,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsVietsens
                         {
                             if (!valid.HasValue) valid = true;
                             sereServ.IS_SENT_EXT = Constant.IS_TRUE;
-                            sqls.Add(String.Format("UPDATE HIS_SERE_SERV SET IS_SENT_EXT = {0} WHERE ID = {1} AND IS_SENT_EXT IS NULL", Constant.IS_TRUE, sereServ.ID));
+                            sqls.Add("UPDATE HIS_SERE_SERV SET IS_SENT_EXT = " + Constant.IS_TRUE + " WHERE ID = :" + SqlBind.AddP(sqlParams, sereServ.ID) + " AND IS_SENT_EXT IS NULL");
                         }
                         else
                         {
@@ -288,10 +288,15 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsVietsens
             return string.Format("{0}-{1}", tmp, serviceCode);
         }
 
-        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls)
+        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
+                //sqlParams dung chung voi cac cau SendOrder da them vao sqls
+                if (sqlParams == null)
+                {
+                    sqlParams = new Dictionary<string, object>();
+                }
                 foreach (PacsOrderData item in listData)
                 {
                     if (!item.IsSuccess.HasValue) continue;
@@ -299,19 +304,20 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsVietsens
                     {
                         if (!item.ServiceReq.IS_SENT_EXT.HasValue)
                         {
-                            sqls.Add(String.Format("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1 WHERE ID = {0}", item.ServiceReq.ID));
+                            sqls.Add("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, item.ServiceReq.ID));
                         }
                         else if (item.ServiceReq.IS_SENT_EXT == Constant.IS_TRUE
                             && item.ServiceReq.IS_UPDATED_EXT == Constant.IS_TRUE)
                         {
-                            sqls.Add(String.Format("UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL ID = {0}", item.ServiceReq.ID));
+                            //Cau goc thieu "AND" truoc "ID =" -> ORA-00933 hong ca lo; da bo sung
+                            sqls.Add("UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND ID = :" + SqlBind.AddP(sqlParams, item.ServiceReq.ID));
                         }
                     }
                 }
 
                 if (IsNotNullOrEmpty(sqls))
                 {
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
                     }

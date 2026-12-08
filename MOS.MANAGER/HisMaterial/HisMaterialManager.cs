@@ -4,6 +4,7 @@ using MOS.EFMODEL.DataModels;
 using MOS.Filter;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.CongMuaSam;
+using MOS.MANAGER.HisImpMestMaterial;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
@@ -224,9 +225,23 @@ namespace MOS.MANAGER.HisMaterial
                 valid = valid && IsNotNull(data);
                 valid = valid && new CongMuaSamCheck(param).CheckEditMaterialLot(data.ID);
                 HIS_MATERIAL resultData = null;
-                if (valid && new HisMaterialUpdate(param).Update(data))
+                if (valid)
                 {
-                    resultData = data;
+                    HisMaterialUpdate materialUpdate = new HisMaterialUpdate(param);
+                    if (materialUpdate.Update(data))
+                    {
+                        //Dong bo don gia dong nhap goc theo gia lo, tranh chi tiet phieu nhap lech voi bao cao
+                        HisImpMestMaterialSyncPrice syncPrice = new HisImpMestMaterialSyncPrice(param);
+                        if (syncPrice.Run(data))
+                        {
+                            resultData = data;
+                        }
+                        else
+                        {
+                            syncPrice.RollbackData();
+                            materialUpdate.RollbackData();
+                        }
+                    }
                 }
                 result = this.PackSingleResult(resultData);
             }

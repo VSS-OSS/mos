@@ -244,7 +244,11 @@ namespace MOS.MANAGER.HisServiceReq.Update.Status
                 }
                 serviceReq.EXE_WORKING_SHIFT_ID = TokenManager.GetWorkingShift();
 
-                if (serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL && serviceReq.START_TIME != startTime)
+                //Truoc day so START_TIME SAU khi vua gan bang now() nen voi Start thuong (khong truyen gio) dieu kien luon dung
+                //=> y lenh dang xu ly (ca y lenh kham) van "bat dau lai" duoc, ghi de gio bat dau va nguoi thuc hien.
+                //Nay chi bo qua kiem tra khi y lenh dang xu ly ma CHUA co gio bat dau (vd GPB sau khi lay mau) va goi Start thuong, giu hanh vi cu cho truong hop nay.
+                //Y lenh khong phai kham dang xu ly da duoc noi o tren (mustVerifyStart = false); y lenh kham dang xu ly phai qua IsAllowedForStart => bi chan.
+                if (serviceReq.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL && !startTime.HasValue && before != null && !before.START_TIME.HasValue)
                 {
                     valid = true;
                 }

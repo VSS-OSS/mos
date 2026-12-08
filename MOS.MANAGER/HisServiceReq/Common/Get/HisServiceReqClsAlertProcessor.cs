@@ -140,14 +140,10 @@ namespace MOS.MANAGER.HisServiceReq
                 for (int i = 0; i < titles.Count; i += MAX_IN)
                 {
                     List<string> chunk = titles.Skip(i).Take(MAX_IN).ToList();
-                    StringBuilder inClause = new StringBuilder();
-                    for (int j = 0; j < chunk.Count; j++)
-                    {
-                        if (j > 0) inClause.Append(",");
-                        inClause.Append("N'").Append(EscapeSql(chunk[j])).Append("'");
-                    }
-                    string sql = "SELECT TITLE FROM HIS_ALERT WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND TITLE IN (" + inClause + ")";
-                    List<string> existing = DAOWorker.SqlDAO.GetSql<string>(sql);
+                    //Bind tung TITLE (khong escape thu cong)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    string sql = "SELECT TITLE FROM HIS_ALERT WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND " + SqlBind.AddIn(sqlParams, "TITLE", chunk);
+                    List<string> existing = DAOWorker.SqlDAO.GetSql<string>(sql, sqlParams);
                     if (IsNotNullOrEmpty(existing))
                     {
                         foreach (string t in existing)

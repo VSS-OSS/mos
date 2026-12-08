@@ -43,7 +43,8 @@ namespace MOS.MANAGER.HisMediOrg
         {
             try
             {
-                return HisMediOrgCFG.DATA != null && HisMediOrgCFG.DATA.Exists(o => o.MEDI_ORG_CODE == code);
+                //Ma vua khai bao sau khi MOS nap danh sach thi GetByCode kiem tra lai DB, khong bat phai khoi dong lai MOS
+                return HisMediOrgCFG.GetByCode(code) != null;
             }
             catch (Exception ex)
             {

@@ -138,5 +138,35 @@ namespace MOS.MANAGER.HisImpMest
             return result;
         }
 
+        /// <summary>
+        /// AggrUnimportWithReason: huy thuc nhap kem ly do (60759)
+        /// </summary>
+        [Logger]
+        public ApiResultObject<HIS_IMP_MEST> AggrUnimportWithReason(HisImpMestCancelImportSDO data)
+        {
+            ApiResultObject<HIS_IMP_MEST> result = new ApiResultObject<HIS_IMP_MEST>(null);
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                valid = valid && IsGreaterThanZero(data.ImpMestId);
+                HIS_IMP_MEST resultData = null;
+                if (valid)
+                {
+                    HIS_IMP_MEST imp = new HIS_IMP_MEST();
+                    imp.ID = data.ImpMestId;
+                    new HisImpMestAggrUnimport(param).Run(imp, data.CancelReason, ref resultData);
+                }
+                result = this.PackSingleResult(resultData);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
     }
 }

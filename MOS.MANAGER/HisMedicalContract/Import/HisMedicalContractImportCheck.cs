@@ -146,7 +146,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
             return valid;
         }
 
-
         internal bool IsDuplicateOrExists(List<HIS_MEDICAL_CONTRACT> data)
         {
             bool valid = true;
@@ -273,7 +272,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                                 continue;
                             }
 
-
                             if (g.Any(a => (type.IMP_VAT_RATIO ?? 0) < (a.IMP_VAT_RATIO ?? 0)))
                             {
                                 HIS_MATERIAL_TYPE mate = HisMaterialTypeCFG.DATA.FirstOrDefault(o => o.ID == g.First().MATERIAL_TYPE_ID);
@@ -325,7 +323,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                                 throw new Exception("MedicineTypeId khac MEDICINE_TYPE_ID trong HIS_BID_MEDICINE_TYPE: " + LogUtil.TraceData("sdo", g.ToList()));
                             }
 
-
                             decimal contractAmount = ((type.TDL_CONTRACT_AMOUNT ?? 0) + g.Sum(s => s.AMOUNT));
 
                             if (type.AMOUNT < contractAmount)
@@ -336,7 +333,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                                 continue;
                             }
 
-
                             if (g.Any(a => (type.IMP_PRICE ?? 0) < (a.IMP_PRICE ?? 0)))
                             {
                                 HIS_MEDICINE_TYPE medi = HisMedicineTypeCFG.DATA.FirstOrDefault(o => o.ID == g.First().MEDICINE_TYPE_ID);
@@ -344,7 +340,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                                 metyErrorPrices.Add(String.Format(MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisMedicalContract_GiaNhapHopDongVaThau, param.LanguageCode), name, (type.IMP_PRICE ?? 0), (g.First().IMP_PRICE ?? 0)));
                                 continue;
                             }
-
 
                             if (g.Any(a => (type.IMP_VAT_RATIO ?? 0) < (a.IMP_VAT_RATIO ?? 0)))
                             {
@@ -383,7 +378,10 @@ namespace MOS.MANAGER.HisMedicalContract.Import
             return valid;
         }
 
-        internal bool VerifyType(HIS_MEDICAL_CONTRACT data, ref List<HIS_MATERIAL_TYPE> materialTypes, ref List<HIS_MEDICINE_TYPE> medicineTypes, ref List<string> sqls)
+        /// <summary>
+        /// Bind gia tri vao sqlParams (ben goi Execute(sqls, sqlParams)).
+        /// </summary>
+        internal bool VerifyType(HIS_MEDICAL_CONTRACT data, ref List<HIS_MATERIAL_TYPE> materialTypes, ref List<HIS_MEDICINE_TYPE> medicineTypes, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool valid = true;
             try
@@ -409,7 +407,7 @@ namespace MOS.MANAGER.HisMedicalContract.Import
 
                         if (sdo.BID_MATERIAL_TYPE_ID.HasValue)
                         {
-                            sqls.Add(String.Format("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+{0}) WHERE ID = {1}", sdo.AMOUNT, sdo.BID_MATERIAL_TYPE_ID.Value));
+                            sqls.Add("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+:" + SqlBind.AddP(sqlParams, sdo.AMOUNT) + ") WHERE ID = :" + SqlBind.AddP(sqlParams, sdo.BID_MATERIAL_TYPE_ID.Value));
                         }
                     }
                 }
@@ -435,7 +433,7 @@ namespace MOS.MANAGER.HisMedicalContract.Import
 
                         if (sdo.BID_MEDICINE_TYPE_ID.HasValue)
                         {
-                            sqls.Add(String.Format("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+{0}) WHERE ID = {1}", sdo.AMOUNT, sdo.BID_MEDICINE_TYPE_ID.Value));
+                            sqls.Add("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+:" + SqlBind.AddP(sqlParams, sdo.AMOUNT) + ") WHERE ID = :" + SqlBind.AddP(sqlParams, sdo.BID_MEDICINE_TYPE_ID.Value));
                         }
                     }
                 }

@@ -65,10 +65,27 @@ namespace MOS.MANAGER.HisTransReq.UpdateCancel
             try
             {
                 HisTransReqCFG.VPBankConfigInfo config = HisTransReqCFG.CONFIG_VPB_INFO;
-                if (config == null)
+                V_HIS_ROOM requestRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == data.REQUEST_ROOM_ID);
+                if (config == null && (requestRoom == null || string.IsNullOrWhiteSpace(requestRoom.QR_CONFIG_JSON)))
                 {
                     Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
-                    this.LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, HEADLINE + ": chưa cấu hình tài khoản VPBank (cấu hình hệ thống HIS.Desktop.Plugins.PaymentQrCode.VPBInfo)"));
+                    this.LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, HEADLINE + ": chưa cấu hình tài khoản VPBank (cấu hình hệ thống HIS.Desktop.Plugins.PaymentQrCode.VPBInfo hoặc thông tin QR của phòng tạo yêu cầu)"));
+                    return false;
+                }
+                if (requestRoom != null && !string.IsNullOrWhiteSpace(requestRoom.QR_CONFIG_JSON))
+                {
+                    // QR_CONFIG_JSON la object boc ngoai {"BANK":"VPBank","VALUE":"<config that>"} - phai boc lay VALUE giong luong generate
+                    QR_CONFIG_SDO qrConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<QR_CONFIG_SDO>(requestRoom.QR_CONFIG_JSON);
+                    if (qrConfig != null && !string.IsNullOrWhiteSpace(qrConfig.VALUE))
+                        config = Newtonsoft.Json.JsonConvert.DeserializeObject<HisTransReqCFG.VPBankConfigInfo>(qrConfig.VALUE);
+                }
+
+                // Huy QR chi can type va tid (uu tien TERMINAL_ID da luu khi sinh QR, khong co moi lay terminalId trong cau hinh)
+                if (config == null || string.IsNullOrWhiteSpace(config.type)
+                    || (string.IsNullOrWhiteSpace(data.TERMINAL_ID) && string.IsNullOrWhiteSpace(config.terminalId)))
+                {
+                    Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng VPBank (type/terminalId) khi hủy QR");
+                    this.LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, HEADLINE + ": cấu hình tài khoản VPBank thiếu type/terminalId"));
                     return false;
                 }
 
@@ -100,7 +117,11 @@ namespace MOS.MANAGER.HisTransReq.UpdateCancel
                 param.HasException = true;
                 this.Rollback();
                 Inventec.Common.Logging.LogSystem.Error(ex);
-                if (!this.errorLogged && calledBank)
+                if (!this.errorLogged && ex is JsonException)
+                {
+                    this.LogError(data, IntegrationErrorMessage.ConfigError(PARTNER, HEADLINE + ": thông tin QR cấu hình tại phòng tạo yêu cầu thanh toán không đúng định dạng (" + ex.Message + ")"));
+                }
+                else if (!this.errorLogged && calledBank)
                 {
                     this.LogError(data, IntegrationErrorMessage.FromException(ex, PARTNER, null, HEADLINE));
                 }

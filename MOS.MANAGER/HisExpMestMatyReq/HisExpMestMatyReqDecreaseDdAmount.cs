@@ -39,13 +39,14 @@ namespace MOS.MANAGER.HisExpMestMatyReq
                 if (decreaseDic != null && decreaseDic.Count > 0)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     foreach (long k in decreaseDic.Keys)
                     {
-                        string sql = string.Format("UPDATE HIS_EXP_MEST_MATY_REQ SET DD_AMOUNT = NVL(DD_AMOUNT, 0) - {0} WHERE ID = {1}", CommonUtil.ToString(decreaseDic[k]), k);
+                        string sql = "UPDATE HIS_EXP_MEST_MATY_REQ SET DD_AMOUNT = NVL(DD_AMOUNT, 0) - :" + SqlBind.AddP(sqlParams, decreaseDic[k]) + " WHERE ID = :" + SqlBind.AddP(sqlParams, k);
                         sqls.Add(sql);
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         LogSystem.Warn("Giam so luong DD_AMOUNT that bai.");
                         return false;
@@ -68,15 +69,15 @@ namespace MOS.MANAGER.HisExpMestMatyReq
             {
                 if (this.recentDecreaseDic != null && this.recentDecreaseDic.Count > 0)
                 {
-                    StringBuilder sqlBuilder = new StringBuilder();
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     foreach (long k in this.recentDecreaseDic.Keys)
                     {
-                        sqlBuilder.Append(string.Format("UPDATE HIS_EXP_MEST_MATY_REQ SET DD_AMOUNT = NVL(DD_AMOUNT, 0) + {0} WHERE ID = {1};", CommonUtil.ToString(this.recentDecreaseDic[k]), k));
+                        sqls.Add("UPDATE HIS_EXP_MEST_MATY_REQ SET DD_AMOUNT = NVL(DD_AMOUNT, 0) + :" + SqlBind.AddP(sqlParams, this.recentDecreaseDic[k]) + " WHERE ID = :" + SqlBind.AddP(sqlParams, k));
                     }
-                    string sql = string.Format("BEGIN {0} END;", sqlBuilder.ToString());
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
-                        LogSystem.Warn("Tang rollback so luong DD_AMOUNT that bai. Sql:" + sql.ToString());
+                        LogSystem.Warn("Tang rollback so luong DD_AMOUNT that bai. Sql:" + string.Join("; ", sqls));
                     }
                     this.recentDecreaseDic = null; //tranh truong hop goi rollback 2 lan
                 }

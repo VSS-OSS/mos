@@ -40,15 +40,16 @@ namespace MOS.MANAGER.HisDispense.Handler.Confirm
             this.hisMedicineUpdate = new HisMedicineUpdate(param);
         }
 
-        internal bool Run(HIS_DISPENSE dispense, HIS_IMP_MEST impMest, string loginname, string username, ref HIS_MEDICINE medicine, ref List<string> sqls)
+        internal bool Run(HIS_DISPENSE dispense, HIS_IMP_MEST impMest, string loginname, string username, ref HIS_MEDICINE medicine, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
                 HIS_MEDICINE hisMedicine = null;
                 this.ProcessHisImpMest(dispense, impMest, loginname, username);
                 this.ProcessMedicine(impMest, ref hisMedicine);
-                this.ProcessMedicineBean(impMest, hisMedicine, ref sqls);
+                this.ProcessMedicineBean(impMest, hisMedicine, ref sqls, sqlParams);
                 medicine = hisMedicine;
                 result = true;
             }
@@ -98,7 +99,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Confirm
             medicine = hisMedicine;
         }
 
-        private void ProcessMedicineBean(HIS_IMP_MEST impMest, HIS_MEDICINE medicine, ref List<string> sqls)
+        private void ProcessMedicineBean(HIS_IMP_MEST impMest, HIS_MEDICINE medicine, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             HIS_MEDICINE_BEAN bean = new HIS_MEDICINE_BEAN();
             bean.MEDICINE_ID = medicine.ID;
@@ -112,7 +113,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Confirm
             }
 
             if (sqls == null) sqls = new List<string>();
-            sqls.Add(String.Format("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1 WHERE ID = {0}", bean.ID));
+            sqls.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, bean.ID));
         }
 
         internal void RollbackData()

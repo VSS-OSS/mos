@@ -108,6 +108,13 @@ namespace MOS.MANAGER.HisTransaction.Deposit
                             return false;
                         }
 
+                        //Dong bo voi CreateDeposit: dich vu da co hoa don thanh toan thi khong cho tam ung.
+                        //Man tam ung bang the goi CheckDeposit truoc khi tru tien the, nen phai chan tu day.
+                        if (!new HisSereServCheck(param).HasNoBill(sereServs))
+                        {
+                            return false;
+                        }
+
                         decimal totalAmount = data.SereServDeposits.Sum(s => s.AMOUNT);
 
                         if (totalAmount != data.Transaction.AMOUNT)

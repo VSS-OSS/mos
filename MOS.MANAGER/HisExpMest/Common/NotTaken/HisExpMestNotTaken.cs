@@ -81,21 +81,23 @@ namespace MOS.MANAGER.HisExpMest.Common.NotTaken
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     this.ProcessExpMest(raw, treatment,data);
 
-                    if (!medicineProcessor.Run(raw, medicines, ref sqls))
+                    if (!medicineProcessor.Run(raw, medicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!materialProcessor.Run(raw, materials, ref sqls))
+                    if (!materialProcessor.Run(raw, materials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Ket thuc nghiep vu");
                     }
 
                     //Xu ly sql de duoi cung de tranh rollback du lieu
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }

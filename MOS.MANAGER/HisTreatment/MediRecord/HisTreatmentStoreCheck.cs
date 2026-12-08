@@ -34,18 +34,19 @@ namespace MOS.MANAGER.HisTreatment.MediRecord
             bool valid = true;
             try
             {
-                if (data == null) new ArgumentNullException("data");
-                if (!IsNotNullOrEmpty(data.TreatmentIds)) new ArgumentNullException("data.TreatmentIds");
-                if (data.DataStoreId <= 0) new ArgumentNullException("data.DataStoreId");
-                if (data.StoreTime <= 0) new ArgumentNullException("data.StoreTime");
-                if (!data.IsOutPatient.HasValue) new ArgumentNullException("data.IsOutPatient");
-                if (data.IsOutPatient.Value && !data.ProgramId.HasValue) new ArgumentNullException("data.IsOutPatient && data.ProgramId");
+                if (data == null) throw new ArgumentNullException("data");
+                if (!IsNotNullOrEmpty(data.TreatmentIds)) throw new ArgumentNullException("data.TreatmentIds");
+                if (data.DataStoreId <= 0) throw new ArgumentNullException("data.DataStoreId");
+                if (data.StoreTime <= 0) throw new ArgumentNullException("data.StoreTime");
+                if (!data.IsOutPatient.HasValue) throw new ArgumentNullException("data.IsOutPatient");
+                //Khong bat buoc ProgramId khi luu BA ngoai tru: man Tu benh an (MedicalStoreV2) cho luu BA ngoai tru khong chon chuong trinh
+                //va ProcessMediRecord da xu ly ProgramId null (gom theo BN + nam luu tru). Bat buoc o day se chan luong dang dung.
                 if (IsNotNullOrEmpty(data.StoreCode) && IsNotNullOrEmpty(data.TreatmentIds) && data.TreatmentIds.Count > 1)
                 {
-                    new ArgumentException("data.TreatmentIds, data.StoreCode: chi cho phep nhap ma luu tru khi luu tung ho so");
+                    throw new ArgumentException("data.TreatmentIds, data.StoreCode: chi cho phep nhap ma luu tru khi luu tung ho so");
                 }
             }
-            catch (ArgumentNullException ex)
+            catch (ArgumentException ex)
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
                 BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);

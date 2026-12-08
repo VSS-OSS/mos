@@ -66,6 +66,7 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<string> changePriceLogs = new List<string>();
                     List<HIS_SALE_PROFIT_CFG> saleProfitCfgs = null;
 
@@ -74,17 +75,17 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
                         throw new Exception("medicalContractProcessor. Rollback du lieu");
                     }
 
-                    if (!this.materialProcessor.Run(raw, data.MaterialTypes, lstMaterialType, materials, lstOldMaty, ref sqls, ref changePriceLogs, ref saleProfitCfgs))
+                    if (!this.materialProcessor.Run(raw, data.MaterialTypes, lstMaterialType, materials, lstOldMaty, ref sqls, ref sqlParams, ref changePriceLogs, ref saleProfitCfgs))
                     {
                         throw new Exception("materialProcessor. Rollback du lieu");
                     }
 
-                    if (!this.medicineProcessor.Run(raw, data.MedicineTypes, lstMedicineType, medicines, lstOldMety, ref sqls, ref changePriceLogs, ref saleProfitCfgs))
+                    if (!this.medicineProcessor.Run(raw, data.MedicineTypes, lstMedicineType, medicines, lstOldMety, ref sqls, ref sqlParams, ref changePriceLogs, ref saleProfitCfgs))
                     {
                         throw new Exception("medicineProcessor. Rollback du lieu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls: " + sqls.ToString());
                     }

@@ -27,25 +27,26 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Unapprove
         /// Cap nhat trang thai cua cac don noi tru va service_req tuong ung
         /// </summary>
         /// <param name="expMest"></param>
-        internal bool Run(long parentId, ref List<string> sqls)
+        internal bool Run(long parentId, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
                 //Cap nhat trang thai cua service-req tuong ung voi cac don phong kham
+                //thu tu AddP phai trung thu tu placeholder, sqls.Add ngay sau khi sinh (DAO bind theo vi tri)
                 string sqlServiceReq = "UPDATE HIS_SERVICE_REQ SR "
-                                        + " SET SR.EXECUTE_LOGINNAME = NULL, SR.EXECUTE_USERNAME = NULL, SR.START_TIME = NULL, SR.SERVICE_REQ_STT_ID = {0} "
+                                        + " SET SR.EXECUTE_LOGINNAME = NULL, SR.EXECUTE_USERNAME = NULL, SR.START_TIME = NULL, SR.SERVICE_REQ_STT_ID = " + IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL + " "
                                         + " WHERE EXISTS (SELECT 1 FROM HIS_EXP_MEST EXP "
-                                        + "              WHERE EXP.AGGR_EXP_MEST_ID = {1} "
-                                        + "                AND EXP.EXP_MEST_TYPE_ID = {2} "
+                                        + "              WHERE EXP.AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, parentId) + " "
+                                        + "                AND EXP.EXP_MEST_TYPE_ID = " + IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK + " "
                                         + "                AND EXP.SERVICE_REQ_ID = SR.ID)";
 
-                sqls.Add(string.Format(sqlServiceReq, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL, parentId, IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK));
+                sqls.Add(sqlServiceReq);
 
                 //Cap nhat trang thai cua cac don phong kham
-                string sqlExpMest = "UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = {0} "
-                                    + " WHERE AGGR_EXP_MEST_ID = {1} AND EXP_MEST_TYPE_ID = {2} ";
+                string sqlExpMest = "UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = " + IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__REQUEST + " "
+                                    + " WHERE AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, parentId) + " AND EXP_MEST_TYPE_ID = " + IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK + " ";
 
-                sqls.Add(string.Format(sqlExpMest, IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__REQUEST, parentId, IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK));
+                sqls.Add(sqlExpMest);
                 
                 return true;
             }

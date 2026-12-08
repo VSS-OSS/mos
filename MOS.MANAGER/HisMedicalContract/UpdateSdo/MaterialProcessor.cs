@@ -29,7 +29,10 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
             this.mediContractMatyUpdate = new HisMediContractMatyUpdate(param);
         }
 
-        internal bool Run(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMatySDO> materialSdos, List<HIS_MATERIAL_TYPE> materialTypes, List<HIS_MATERIAL> existMaterials, List<HIS_MEDI_CONTRACT_MATY> lstOld, ref List<string> sqls, ref List<string> changePriceLogs, ref List<HIS_SALE_PROFIT_CFG> saleProfitCfgs)
+        /// <summary>
+        /// Bind gia tri vao sqlParams (ben goi Execute(sqls, sqlParams)).
+        /// </summary>
+        internal bool Run(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMatySDO> materialSdos, List<HIS_MATERIAL_TYPE> materialTypes, List<HIS_MATERIAL> existMaterials, List<HIS_MEDI_CONTRACT_MATY> lstOld, ref List<string> sqls, ref Dictionary<string, object> sqlParams, ref List<string> changePriceLogs, ref List<HIS_SALE_PROFIT_CFG> saleProfitCfgs)
         {
             bool result = false;
             try
@@ -41,7 +44,7 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
                     List<HIS_MEDI_CONTRACT_MATY> befores = new List<HIS_MEDI_CONTRACT_MATY>();
                     List<HIS_MEDI_CONTRACT_MATY> deletes = new List<HIS_MEDI_CONTRACT_MATY>();
 
-                    this.MakeMediContractMaty(contract, materialSdos, lstOld, materialTypes, existMaterials, ref inserts, ref updates, ref deletes, ref befores, ref sqls, ref changePriceLogs, ref saleProfitCfgs);
+                    this.MakeMediContractMaty(contract, materialSdos, lstOld, materialTypes, existMaterials, ref inserts, ref updates, ref deletes, ref befores, ref sqls, sqlParams, ref changePriceLogs, ref saleProfitCfgs);
 
                     if (IsNotNullOrEmpty(updates) && !this.mediContractMatyUpdate.UpdateList(updates, befores))
                     {
@@ -55,7 +58,7 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
 
                     if (IsNotNullOrEmpty(deletes))
                     {
-                        sqls.Add(DAOWorker.SqlDAO.AddInClause(deletes.Select(s => s.ID).ToList(), "DELETE HIS_MEDI_CONTRACT_MATY WHERE %IN_CLAUSE% ", "ID"));
+                        sqls.Add("DELETE HIS_MEDI_CONTRACT_MATY WHERE " + SqlBind.AddIn(sqlParams, "ID", deletes.Select(s => s.ID).ToList()));
                     }
 
                 }
@@ -70,8 +73,7 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
             return result;
         }
 
-
-        private void MakeMediContractMaty(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMatySDO> materialSdos, List<HIS_MEDI_CONTRACT_MATY> lstOld, List<HIS_MATERIAL_TYPE> materialTypes, List<HIS_MATERIAL> existMaterials, ref List<HIS_MEDI_CONTRACT_MATY> inserts, ref List<HIS_MEDI_CONTRACT_MATY> updates, ref List<HIS_MEDI_CONTRACT_MATY> deletes, ref List<HIS_MEDI_CONTRACT_MATY> befores, ref List<string> sqls, ref List<string> changePriceLogs, ref List<HIS_SALE_PROFIT_CFG> saleProfits)
+        private void MakeMediContractMaty(HIS_MEDICAL_CONTRACT contract, List<HisMediContractMatySDO> materialSdos, List<HIS_MEDI_CONTRACT_MATY> lstOld, List<HIS_MATERIAL_TYPE> materialTypes, List<HIS_MATERIAL> existMaterials, ref List<HIS_MEDI_CONTRACT_MATY> inserts, ref List<HIS_MEDI_CONTRACT_MATY> updates, ref List<HIS_MEDI_CONTRACT_MATY> deletes, ref List<HIS_MEDI_CONTRACT_MATY> befores, ref List<string> sqls, Dictionary<string, object> sqlParams, ref List<string> changePriceLogs, ref List<HIS_SALE_PROFIT_CFG> saleProfits)
         {
             List<HIS_MEDI_CONTRACT_MATY> lstNotDelete = new List<HIS_MEDI_CONTRACT_MATY>();
 
@@ -125,7 +127,7 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
                             decimal diffAmount = exists.AMOUNT - before.AMOUNT;
                             if (diffAmount != 0 && sdo.BidMaterialTypeId.HasValue)
                             {
-                                sqls.Add(String.Format("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+ {0}) WHERE ID = {1}", diffAmount, sdo.BidMaterialTypeId.Value));
+                                sqls.Add("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+ " + SqlValue(sqlParams, diffAmount) + ") WHERE ID = " + SqlValue(sqlParams, sdo.BidMaterialTypeId.Value));
                             }
 
                             //Tu dong cap nhat lai chinh sach gia ban trong truong hop thay doi gia hop dong
@@ -148,14 +150,14 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
                                         decimal newProfitRatio = HisSaleProfitRatioUtil.GetProfitRatio(exists.CONTRACT_PRICE.Value, type.TDL_SERVICE_UNIT_ID, saleProfits, true);
                                         string packageNumber = m.PACKAGE_NUMBER != null ? m.PACKAGE_NUMBER : "";
 
-                                        string sql = String.Format("UPDATE HIS_MATERIAL_PATY MP SET EXP_PRICE = {0} * (1 + {1}) / (1 + EXP_VAT_RATIO) WHERE MATERIAL_ID = {2}", exists.CONTRACT_PRICE, newProfitRatio, m.ID);
+                                        string sql = "UPDATE HIS_MATERIAL_PATY MP SET EXP_PRICE = " + SqlValue(sqlParams, exists.CONTRACT_PRICE.Value) + " * (1 + " + SqlValue(sqlParams, newProfitRatio) + ") / (1 + EXP_VAT_RATIO) WHERE MATERIAL_ID = " + SqlValue(sqlParams, m.ID);
                                         sqls.Add(sql);
 
                                         //Luu lai nhat ky tac dong thay doi gia
                                         string changePriceLog = "";
                                         if (oldProfitRatio != newProfitRatio)
                                         {
-                                            string updateMaterialSql = String.Format("UPDATE HIS_MATERIAL M SET PROFIT_RATIO = {0} WHERE ID = {1}", newProfitRatio, m.ID);
+                                            string updateMaterialSql = "UPDATE HIS_MATERIAL M SET PROFIT_RATIO = " + SqlValue(sqlParams, newProfitRatio) + " WHERE ID = " + SqlValue(sqlParams, m.ID);
                                             sqls.Add(updateMaterialSql);
 
                                             changePriceLog = string.Format("{0} - {1} ({2}: {3}): {4}: {5} --> {6}, {7}: {8} --> {9}", type.MATERIAL_TYPE_CODE, type.MATERIAL_TYPE_NAME, solo, packageNumber, gia, before.CONTRACT_PRICE.Value, exists.CONTRACT_PRICE.Value, loiNhuan, oldProfitRatio * 100, newProfitRatio * 100);
@@ -199,7 +201,7 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
 
                         if (sdo.BidMaterialTypeId.HasValue)
                         {
-                            sqls.Add(String.Format("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+ {0}) WHERE ID = {1}", sdo.Amount, sdo.BidMaterialTypeId.Value));
+                            sqls.Add("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+ " + SqlValue(sqlParams, sdo.Amount) + ") WHERE ID = " + SqlValue(sqlParams, sdo.BidMaterialTypeId.Value));
                         }
                     }
                 }
@@ -209,9 +211,19 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
                 deletes = lstOld.Where(o => !lstNotDelete.Any(a => a.ID == o.ID)).ToList();
                 foreach (var toDel in deletes)
                 {
-                    sqls.Add(String.Format("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)- {0}) WHERE ID = {1}", toDel.AMOUNT, toDel.BID_MATERIAL_TYPE_ID.Value));
+                    //Dong hop dong khong gan goi thau -> khong co BID_*_TYPE de tru (truoc day .Value nem InvalidOperationException)
+                    if (!toDel.BID_MATERIAL_TYPE_ID.HasValue) continue;
+                    sqls.Add("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)- " + SqlValue(sqlParams, toDel.AMOUNT) + ") WHERE ID = " + SqlValue(sqlParams, toDel.BID_MATERIAL_TYPE_ID.Value));
                 }
             }
+        }
+
+        /// <summary>
+        /// Bind gia tri vao sqlParams, tra ve placeholder (":pN") de noi vao cau SQL.
+        /// </summary>
+        private static string SqlValue(Dictionary<string, object> sqlParams, object value)
+        {
+            return ":" + SqlBind.AddP(sqlParams, value);
         }
 
         internal void Rollback()
@@ -226,6 +238,5 @@ namespace MOS.MANAGER.HisMedicalContract.UpdateSdo
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
-
     }
 }

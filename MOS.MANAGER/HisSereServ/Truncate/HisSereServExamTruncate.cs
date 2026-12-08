@@ -138,17 +138,18 @@ namespace MOS.MANAGER.HisSereServ.Truncate
 
 
                     //pttt co the co voi cac loai dv nen ko check loai
-                    string sqlSereServPttt = String.Format("UPDATE HIS_SERE_SERV_PTTT SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE SERE_SERV_ID = {0}", delete.ID);
-                    string sqlSereServFile = String.Format("UPDATE HIS_SERE_SERV_FILE SET IS_DELETE = 1 WHERE SERE_SERV_ID = {0} ", delete.ID);
-                    string sqlSereServExt = String.Format("UPDATE HIS_SERE_SERV_EXT SET IS_DELETE = 1, BED_LOG_ID = NULL, TDL_SERVICE_REQ_ID = NULL, TDL_TREATMENT_ID = NULL WHERE SERE_SERV_ID = {0} ", delete.ID);
-                    string sqlserviceReq = String.Format("UPDATE HIS_SERVICE_REQ SET TDL_SERVICE_IDS = NULL WHERE ID = {0}", req.ID);
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    string sqlSereServPttt = "UPDATE HIS_SERE_SERV_PTTT SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE SERE_SERV_ID = :" + SqlBind.AddP(sqlParams, delete.ID);
+                    string sqlSereServFile = "UPDATE HIS_SERE_SERV_FILE SET IS_DELETE = 1 WHERE SERE_SERV_ID = :" + SqlBind.AddP(sqlParams, delete.ID) + " ";
+                    string sqlSereServExt = "UPDATE HIS_SERE_SERV_EXT SET IS_DELETE = 1, BED_LOG_ID = NULL, TDL_SERVICE_REQ_ID = NULL, TDL_TREATMENT_ID = NULL WHERE SERE_SERV_ID = :" + SqlBind.AddP(sqlParams, delete.ID) + " ";
+                    string sqlserviceReq = "UPDATE HIS_SERVICE_REQ SET TDL_SERVICE_IDS = NULL WHERE ID = :" + SqlBind.AddP(sqlParams, req.ID);
 
                     sqls.Add(sqlSereServPttt);
                     sqls.Add(sqlSereServFile);
                     sqls.Add(sqlSereServExt);
                     sqls.Add(sqlserviceReq);
 
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Update is_delete = 1 voi HIS_SERE_SERV_PTTT, HIS_SERE_SERV_FILE, HIS_SERE_SERV_EXT that bai.");
                     }

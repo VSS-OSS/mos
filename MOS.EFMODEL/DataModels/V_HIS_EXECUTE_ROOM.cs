@@ -50,6 +50,10 @@ namespace MOS.EFMODEL.DataModels
         public string HOSP_SUBS_DIRECTOR_LOGINNAME { get; set; }
         public string HOSP_SUBS_DIRECTOR_USERNAME { get; set; }
         public Nullable<short> MUST_BE_APPROVED_SURGERY { get; set; }
+        public string ADD_EXAM_ICD_CODES { get; set; }
+        public string ADD_EXAM_WARNING_ROOM_IDS { get; set; }
+        public Nullable<short> ADD_EXAM_ICD_OPTION { get; set; }
+        public string ADD_EXAM_TIMES { get; set; }
         public long DEPARTMENT_ID { get; set; }
         public long ROOM_TYPE_ID { get; set; }
         public Nullable<short> IS_PAUSE { get; set; }

@@ -18,23 +18,22 @@ namespace MOS.MANAGER.HisServiceReq.Test.SendResultToLabconn
             try
             {
                 List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                 if (reqIds != null && reqIds.Count > 0)
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = null WHERE %IN_CLAUSE%";
-                    sql = DAOWorker.SqlDAO.AddInClause(reqIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = null WHERE " + SqlBind.AddIn(sqlParams, "ID", reqIds);
                     sqls.Add(sql);
                 }
                 if (sereservIds != null && sereservIds.Count > 0)
                 {
-                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE %IN_CLAUSE%";
-                    sql = DAOWorker.SqlDAO.AddInClause(sereservIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE " + SqlBind.AddIn(sqlParams, "ID", sereservIds);
                     sqls.Add(sql);
                 }
 
                 LogSystem.Info(LogUtil.TraceData("sqls to update serviceReqs and sereServs__:", sqls));
                 if (sqls != null && sqls.Count > 0)
                 {
-                    return DAOWorker.SqlDAO.Execute(sqls);
+                    return DAOWorker.SqlDAO.Execute(sqls, sqlParams);
                 }
             }
             catch (Exception ex)

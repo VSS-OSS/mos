@@ -92,20 +92,15 @@ namespace MOS.MANAGER.HisTransReq.CreateByService
             if (IsNotNullOrEmpty(serviceReqs))
             {
                 List<string> querys = new List<string>();
-                string sql = "UPDATE HIS_SERVICE_REQ SET TRANS_REQ_ID = {0} WHERE ID = {1}";
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                 foreach (var item in serviceReqs)
                 {
-                    if (dicServiceReq.ContainsKey(item.ID))
-                    {
-                        querys.Add(string.Format(sql, dicServiceReq[item.ID].ID, item.ID));
-                    }
-                    else
-                    {
-                        querys.Add(string.Format(sql, "NULL", item.ID));
-                    }
+                    //Khong co yeu cau thanh toan -> bind null (TRANS_REQ_ID = NULL)
+                    object transReqId = dicServiceReq.ContainsKey(item.ID) ? (object)dicServiceReq[item.ID].ID : null;
+                    querys.Add("UPDATE HIS_SERVICE_REQ SET TRANS_REQ_ID = :" + SqlBind.AddP(sqlParams, transReqId) + " WHERE ID = :" + SqlBind.AddP(sqlParams, item.ID));
                 }
 
-                if (IsNotNullOrEmpty(querys) && !DAOWorker.SqlDAO.Execute(querys))
+                if (IsNotNullOrEmpty(querys) && !DAOWorker.SqlDAO.Execute(querys, sqlParams))
                 {
                     throw new Exception("Cap nhat y lenh that bai. Rollback du lieu. Ket thuc nghiep vu");
                 }
@@ -131,6 +126,9 @@ namespace MOS.MANAGER.HisTransReq.CreateByService
         private void ProgressTranReq(HIS_TREATMENT treatment, List<HIS_SERVICE_REQ> serviceReqs, List<HIS_SERE_SERV> executeSereServ, Dictionary<long, HIS_TRANS_REQ> dicServiceReq, Dictionary<HIS_TRANS_REQ, List<HIS_SESE_TRANS_REQ>> dicTranReq, long reqRoomId)
         {
             List<HIS_TRANS_REQ> tranReqs = new List<HIS_TRANS_REQ>();
+            //Ghi nguoi yeu cau: khoa QR_PAYMENT.CASHIER_OPTION lay nguoi nay lam nguoi thu, de trong thi giao dich QR mat ten nguoi thu
+            string requestLoginname = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
+            string requestUsername = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();
 
             if (IsNotNullOrEmpty(serviceReqs))
             {
@@ -145,6 +143,8 @@ namespace MOS.MANAGER.HisTransReq.CreateByService
                         tran.TREATMENT_ID = treatment.ID;
                         tran.TRANS_REQ_STT_ID = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST;
                         tran.REQUEST_ROOM_ID = reqRoomId;
+                        tran.REQUEST_LOGINNAME = requestLoginname;
+                        tran.REQUEST_USERNAME = requestUsername;
                         tran.AMOUNT = HisTransReqUtil.RoundAmount(ssGroup.Sum(s => s.VIR_TOTAL_PATIENT_PRICE.Value));
                         tran.TRANS_REQ_TYPE = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_SERVICE_REQ;
                         tran.TDL_TREATMENT_CODE = treatment.TREATMENT_CODE;
@@ -171,6 +171,8 @@ namespace MOS.MANAGER.HisTransReq.CreateByService
             tranTotal.TREATMENT_ID = treatment.ID;
             tranTotal.TRANS_REQ_STT_ID = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST;
             tranTotal.REQUEST_ROOM_ID = reqRoomId;
+            tranTotal.REQUEST_LOGINNAME = requestLoginname;
+            tranTotal.REQUEST_USERNAME = requestUsername;
             tranTotal.AMOUNT = HisTransReqUtil.RoundAmount(executeSereServ.Sum(s => s.VIR_TOTAL_PATIENT_PRICE.Value));
             tranTotal.TRANS_REQ_TYPE = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_SERVICE;
             tranTotal.TDL_TREATMENT_CODE = treatment.TREATMENT_CODE;

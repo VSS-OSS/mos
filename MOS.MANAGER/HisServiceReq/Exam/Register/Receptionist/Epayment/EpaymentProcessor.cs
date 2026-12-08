@@ -50,10 +50,16 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Epayment
                     if (yttResult != null && yttResult.ResultCode == YttDepositCreate.SUCCESS)
                     {
                         List<long> transactionIds = forPayments.Select(o => o.ID).Distinct().ToList();
-                        string idStr = string.Join(",", transactionIds);
-                        string sql = string.Format("UPDATE HIS_TRANSACTION SET PAY_FORM_ID = :param1, TIG_TRANSACTION_CODE = :param2, TIG_TRANSACTION_TIME = :param3, CARD_ID = :param4, TDL_CARD_CODE = :param5, TDL_BANK_CARD_CODE = :param6  WHERE ID IN ({0})", idStr);
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                        string sql = "UPDATE HIS_TRANSACTION SET PAY_FORM_ID = :" + SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__THE)
+                            + ", TIG_TRANSACTION_CODE = :" + SqlBind.AddP(sqlParams, yttResult.TransactionCode)
+                            + ", TIG_TRANSACTION_TIME = :" + SqlBind.AddP(sqlParams, yttResult.TransactionTime)
+                            + ", CARD_ID = :" + SqlBind.AddP(sqlParams, hisCard.ID)
+                            + ", TDL_CARD_CODE = :" + SqlBind.AddP(sqlParams, hisCard.CARD_CODE)
+                            + ", TDL_BANK_CARD_CODE = :" + SqlBind.AddP(sqlParams, hisCard.BANK_CARD_CODE)
+                            + "  WHERE " + SqlBind.AddIn(sqlParams, "ID", transactionIds);
 
-                        if (!DAOWorker.SqlDAO.Execute(sql, IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__THE, yttResult.TransactionCode, yttResult.TransactionTime, hisCard.ID, hisCard.CARD_CODE, hisCard.BANK_CARD_CODE))
+                        if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
                         {
                             LogSystem.Warn("Cap nhat hinh thuc (pay_form_id) cua giao dich that bai");
                         }

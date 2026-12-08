@@ -24,7 +24,10 @@ namespace MOS.MANAGER.HisImpMest.Chms
             this.hisImpMestMaterialCreate = new HisImpMestMaterialCreate(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MATERIAL> hisExpMestMaterials, ref List<HIS_IMP_MEST_MATERIAL> hisImpMestMaterials, ref List<string> sqls)
+        /// <summary>
+        /// Bind ID vao sqlParams (ben goi Execute(sqls, sqlParams)).
+        /// </summary>
+        internal bool Run(HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MATERIAL> hisExpMestMaterials, ref List<HIS_IMP_MEST_MATERIAL> hisImpMestMaterials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -62,7 +65,7 @@ namespace MOS.MANAGER.HisImpMest.Chms
                             List<HIS_EXP_MEST_MATERIAL> listGroup = hisExpMestMaterials.Where(o => o.MATERIAL_ID == item.MATERIAL_ID && o.SERIAL_NUMBER == item.SERIAL_NUMBER).ToList();
                             listGroup.ForEach(o => o.CK_IMP_MEST_MATERIAL_ID = item.ID);
 
-                            string sql = DAOWorker.SqlDAO.AddInClause(listGroup.Select(s => s.ID).ToList(), String.Format("UPDATE HIS_EXP_MEST_MATERIAL SET CK_IMP_MEST_MATERIAL_ID = {0} WHERE %IN_CLAUSE%", item.ID), "ID");
+                            string sql = "UPDATE HIS_EXP_MEST_MATERIAL SET CK_IMP_MEST_MATERIAL_ID = :" + SqlBind.AddP(sqlParams, item.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listGroup.Select(s => s.ID).ToList());
                             sqls.Add(sql);
                         }
                         hisImpMestMaterials = impMestMaterials;

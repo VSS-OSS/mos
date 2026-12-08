@@ -29,6 +29,16 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
             this.hisBedLogCreate = new HisBedLogCreate(param);
         }
 
+        /// <summary>
+        /// Viec 63227: bo qua chot chan giu giuong (khoa 01412 = 2) khi tao ban ghi nam giuong kem lan vao buong.
+        /// Dung cho nghiep vu noi bo khong phai nguoi dung chon giuong (tao ho so moi khi ket thuc dieu tri).
+        /// </summary>
+        internal bool IsSkipHeldBedCheck
+        {
+            get { return this.hisBedLogCreate.IsSkipHeldBedCheck; }
+            set { this.hisBedLogCreate.IsSkipHeldBedCheck = value; }
+        }
+
         internal bool Create(HIS_TREATMENT_BED_ROOM data)
         {
             return this.Create(data, null, null, null, null);
@@ -60,12 +70,12 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
                         MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisTreatmentBedRoom_ThemMoiThatBai);
                         throw new Exception("Them moi thong tin HisTreatmentBedRoom that bai." + LogUtil.TraceData("data", data));
                     }
-                    else
-                    {
-                        this.ProcessBedLog(data, treatment, bedServiceTypeId, shareCount, patientTypeId, primaryPatientTypeId);
-                    }
 
+                    //Viec 63227: ghi nhan ngay sau khi them, truoc khi tao ban ghi nam giuong. Truoc day gan sau ProcessBedLog nen
+                    //tao ban ghi nam giuong that bai (vd giuong da du nguoi) thi RollbackData khong xoa duoc lan vao buong vua them.
                     this.recentHisTreatmentBedRoom = data;
+                    this.ProcessBedLog(data, treatment, bedServiceTypeId, shareCount, patientTypeId, primaryPatientTypeId);
+
                     result = true;
                 }
             }
@@ -103,7 +113,12 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
         {
             if (this.recentHisTreatmentBedRoom != null)
             {
-                if (!DAOWorker.HisTreatmentBedRoomDAO.Truncate(this.recentHisTreatmentBedRoom))
+                if (DAOWorker.HisTreatmentBedRoomDAO.Truncate(this.recentHisTreatmentBedRoom))
+                {
+                    //Viec 63227: da xoa thi bo ghi nhan, tranh rollback lan hai (vd CreateSdo goi lai RollbackData) bao loi gia
+                    this.recentHisTreatmentBedRoom = null;
+                }
+                else
                 {
                     LogSystem.Warn("Rollback du lieu HisTreatmentBedRoom that bai, can kiem tra lai." + LogUtil.TraceData("HisTreatmentBedRoom", this.recentHisTreatmentBedRoom));
                 }

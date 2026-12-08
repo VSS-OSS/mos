@@ -265,15 +265,16 @@ namespace MOS.MANAGER.HisMediStockPeriod
             if (this.recentHisMediStockPeriod != null)
             {
                 List<string> sqls = new List<string>();
-                sqls.Add(string.Format("DELETE HIS_MEST_PERIOD_BLOOD WHERE MEDI_STOCK_PERIOD_ID = {0}", recentHisMediStockPeriod.ID));
-                sqls.Add(string.Format("DELETE HIS_MEST_PERIOD_BLTY WHERE MEDI_STOCK_PERIOD_ID = {0}", recentHisMediStockPeriod.ID));
-                sqls.Add(string.Format("DELETE HIS_MEST_PERIOD_MATE WHERE MEDI_STOCK_PERIOD_ID = {0}", recentHisMediStockPeriod.ID));
-                sqls.Add(string.Format("DELETE HIS_MEST_PERIOD_MATY WHERE MEDI_STOCK_PERIOD_ID = {0}", recentHisMediStockPeriod.ID));
-                sqls.Add(string.Format("DELETE HIS_MEST_PERIOD_MEDI WHERE MEDI_STOCK_PERIOD_ID = {0}", recentHisMediStockPeriod.ID));
-                sqls.Add(string.Format("DELETE HIS_MEST_PERIOD_METY WHERE MEDI_STOCK_PERIOD_ID = {0}", recentHisMediStockPeriod.ID));
-                sqls.Add(string.Format("DELETE HIS_MEDI_STOCK_PERIOD WHERE ID = {0}", recentHisMediStockPeriod.ID));
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                sqls.Add("DELETE HIS_MEST_PERIOD_BLOOD WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_BLTY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_MATE WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_MATY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_MEDI WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEST_PERIOD_METY WHERE MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
+                sqls.Add("DELETE HIS_MEDI_STOCK_PERIOD WHERE ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID));
 
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     LogSystem.Warn("Rollback du lieu HisMediStockPeriod that bai." + LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => this.recentHisMediStockPeriod), this.recentHisMediStockPeriod));
                     throw new Exception("Sql: " + sqls.ToString());
@@ -288,6 +289,7 @@ namespace MOS.MANAGER.HisMediStockPeriod
         private void ProcessImpExpMest()
         {
             List<string> sqls = new List<string>();
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
             //do so luong id rat lon nen can tach nhieu cau sql thay vi tao 1 cau co nhieu id
             if (IsNotNullOrEmpty(listImpId))
             {
@@ -296,7 +298,7 @@ namespace MOS.MANAGER.HisMediStockPeriod
                 {
                     List<long> listIds = listImpId.Skip(skip).Take(MAX_IN_CLAUSE_SIZE).ToList();
                     skip += MAX_IN_CLAUSE_SIZE;
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(listIds, string.Format("UPDATE HIS_IMP_MEST SET MEDI_STOCK_PERIOD_ID = {0} WHERE %IN_CLAUSE%", recentHisMediStockPeriod.ID), "ID"));
+                    sqls.Add("UPDATE HIS_IMP_MEST SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listIds));
                 }
             }
 
@@ -308,7 +310,7 @@ namespace MOS.MANAGER.HisMediStockPeriod
                 {
                     List<long> listIds = expMestMaterialIds.Skip(skip).Take(MAX_IN_CLAUSE_SIZE).ToList();
                     skip += MAX_IN_CLAUSE_SIZE;
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(listIds, string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET MEDI_STOCK_PERIOD_ID = {0} WHERE %IN_CLAUSE%", recentHisMediStockPeriod.ID), "ID"));
+                    sqls.Add("UPDATE HIS_EXP_MEST_MATERIAL SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listIds));
                 }
             }
 
@@ -320,7 +322,7 @@ namespace MOS.MANAGER.HisMediStockPeriod
                 {
                     List<long> listIds = expMestMedicineIds.Skip(skip).Take(MAX_IN_CLAUSE_SIZE).ToList();
                     skip += MAX_IN_CLAUSE_SIZE;
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(listIds, string.Format("UPDATE HIS_EXP_MEST_MEDICINE SET MEDI_STOCK_PERIOD_ID = {0} WHERE %IN_CLAUSE%", recentHisMediStockPeriod.ID), "ID"));
+                    sqls.Add("UPDATE HIS_EXP_MEST_MEDICINE SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listIds));
                 }
             }
 
@@ -332,11 +334,11 @@ namespace MOS.MANAGER.HisMediStockPeriod
                 {
                     List<long> listIds = expMestBloodIds.Skip(skip).Take(MAX_IN_CLAUSE_SIZE).ToList();
                     skip += MAX_IN_CLAUSE_SIZE;
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(listIds, string.Format("UPDATE HIS_EXP_MEST_BLOOD SET MEDI_STOCK_PERIOD_ID = {0} WHERE %IN_CLAUSE%", recentHisMediStockPeriod.ID), "ID"));
+                    sqls.Add("UPDATE HIS_EXP_MEST_BLOOD SET MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, recentHisMediStockPeriod.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listIds));
                 }
             }
 
-            if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+            if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
             {
                 throw new Exception("Cap nhat HIS_IMP_MEST, HIS_EXP_MEST_BLOOD, HIS_EXP_MEST_MATERIAL, HIS_EXP_MEST_MEDICINE that bai");
             }

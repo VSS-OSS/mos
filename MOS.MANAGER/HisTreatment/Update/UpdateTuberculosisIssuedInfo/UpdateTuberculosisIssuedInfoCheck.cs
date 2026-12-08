@@ -58,7 +58,11 @@ namespace MOS.MANAGER.HisTreatment.Update.UpdateTuberculosisIssuedInfo
             try
             {
 
-                mediOrg = HisMediOrgCFG.DATA != null ? HisMediOrgCFG.DATA.Where(o => o.MEDI_ORG_CODE == data.TuberculosisIssuedOrgCode && o.IS_ACTIVE == Constant.IS_TRUE).FirstOrDefault() : null;
+                mediOrg = HisMediOrgCFG.GetByCode(data.TuberculosisIssuedOrgCode);
+                if (mediOrg != null && mediOrg.IS_ACTIVE != Constant.IS_TRUE)
+                {
+                    mediOrg = null;
+                }
                 if (mediOrg == null)
                 {
                     MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisTreatment_MaCoSoKhamChuaBenhKhongTonTaiTrenHeThong);

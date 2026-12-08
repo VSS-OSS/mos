@@ -409,36 +409,42 @@ namespace MOS.LibraryHein.Bhyt.HeinRatio
             new HeinRatioData("4", null, HeinLevelCode.PROVINCE, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0.8),
             new HeinRatioData("5", null, HeinLevelCode.PROVINCE, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)1),
 
-            //   Cap TW (NATIONAL) + NOI TRU + TRAI TUYEN => KHONG DUOC QUY BHYT CHI TRA (0%).
-            //   Chot theo nghiep vu ngay 18/08/2026: nguoi benh tu den KCB tai co so cap chuyen sau ma
-            //   truoc 01/01/2025 la tuyen trung uong thi KHONG duoc huong BHYT khi dieu tri NOI TRU,
-            //   khong phan biet chi phi tren/duoi 15% luong co so, khong phan biet the da dat
-            //   "5 nam lien tuc + cung chi tra > 6 thang luong co so" hay chua.
-            //   (NGOAI TRU o cap nay cung 0%, xu ly bang nhanh chan som trong BhytHeinProcessor.)
-            //   LUU Y: van phai khai TUONG MINH ca 2 dong (notOverLimit = true va wildcard) cho tung ma the.
-            //   Neu xoa bot, dong catch-all "notOverLimit = true -> 1" ben duoi se BANG DIEM specificity (5)
-            //   voi dong wildcard theo cap, tie-break ThenByDescending(Ratio) chon 1.0 => ca duoi 15% LCS
-            //   se nhay len 100%. Dong true o day co specificity 6 nen luon thang.
-            new HeinRatioData("1", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0),
-            new HeinRatioData("1", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0),
-            new HeinRatioData("2", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0),
-            new HeinRatioData("2", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0),
-            new HeinRatioData("3", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0),
-            new HeinRatioData("3", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0),
-            new HeinRatioData("4", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0),
-            new HeinRatioData("4", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0),
-            new HeinRatioData("5", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0),
-            new HeinRatioData("5", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0),
-            new HeinRatioData("1", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0),
-            new HeinRatioData("1", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0),
-            new HeinRatioData("2", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0),
-            new HeinRatioData("2", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0),
-            new HeinRatioData("3", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0),
-            new HeinRatioData("3", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0),
-            new HeinRatioData("4", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0),
-            new HeinRatioData("4", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0),
-            new HeinRatioData("5", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0),
-            new HeinRatioData("5", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0),
+            //   Cap TW (NATIONAL): NOI TRU TRAI TUYEN = 40% x MUC HUONG THE.
+            //   Can cu: Luat BHYT Dieu 22 khoan 4 diem g (sua doi boi Luat 51/2024/QH15) - "40% muc huong khi
+            //   kham benh, chua benh noi tru tai co so kham benh, chua benh cap chuyen sau".
+            //   Viec 63040 (13/11/2026): r148257 tung dat khoi nay ve 0% lam Bach Mai mat tien quy BHYT cua
+            //   noi tru trai tuyen -> da tra lai 40% x muc huong the. KHONG dat 0% cho NOI TRU o cap nay
+            //   (0% chi dung cho NGOAI TRU, da xu ly bang nhanh chan som trong BhytHeinProcessor).
+            //   Bang muc huong BHYT ma 3.1 - tu den KCB tai co so cap chuyen sau ma truoc 01/01/2025 da duoc
+            //   xac dinh la tuyen trung uong: 40% chi phi KCB NOI TRU theo pham vi quyen loi, muc huong;
+            //   0% chi phi KCB NGOAI TRU (ngoai tru xu ly bang nhanh chan som trong BhytHeinProcessor).
+            //   => ma 1/2/5: 40% x 100% = 40%; ma 3: 40% x 95% = 38%; ma 4: 40% x 80% = 32%.
+            //   KHONG co ngoai le nao nang muc huong o cap nay: chi phi mot lan KCB DUOI 15% luong co so,
+            //   hay the da dat "5 nam lien tuc + cung chi tra > 6 thang luong co so", deu GIU NGUYEN ti le tren.
+            //   BAT BUOC khai tuong minh ca 2 dong (notOverLimit = true va wildcard) cho tung ma the, du hai
+            //   dong cung gia tri: dong wildcard theo cap (specificity 5) BANG DIEM voi dong catch-all
+            //   "notOverLimit = true -> 1" ben duoi, tie-break ThenByDescending(Ratio) se chon 1.0
+            //   => phai co dong true (specificity 6) de thang.
+            new HeinRatioData("1", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0.4),
+            new HeinRatioData("1", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0.4),
+            new HeinRatioData("2", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0.4),
+            new HeinRatioData("2", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0.4),
+            new HeinRatioData("3", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0.38),
+            new HeinRatioData("3", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0.38),
+            new HeinRatioData("4", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0.32),
+            new HeinRatioData("4", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0.32),
+            new HeinRatioData("5", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, true, (decimal)0.4),
+            new HeinRatioData("5", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)0.4),
+            new HeinRatioData("1", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0.4),
+            new HeinRatioData("1", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0.4),
+            new HeinRatioData("2", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0.4),
+            new HeinRatioData("2", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0.4),
+            new HeinRatioData("3", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0.38),
+            new HeinRatioData("3", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0.38),
+            new HeinRatioData("4", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0.32),
+            new HeinRatioData("4", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0.32),
+            new HeinRatioData("5", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, true, (decimal)0.4),
+            new HeinRatioData("5", null, HeinLevelCode.NATIONAL, HeinTreatmentTypeCode.TREAT, null, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)0.4),
 
             //   Cap khong co dong rieng ben tren (LEVEL_CODE rong/khong hop le) -> 40% muc the ben duoi.
             //   Ca 4 cap 1/2/3/4 deu da co dong rieng, nen khoi nay chi con phuc vu du lieu cap bi thieu:
@@ -557,10 +563,12 @@ namespace MOS.LibraryHein.Bhyt.HeinRatio
             new HeinRatioData("5", null, HeinLevelCode.PROVINCE,  HeinTreatmentTypeCode.TREAT, HeinUpToStandardCode.TRUE, HeinRightRouteCode.FALSE, HeinFacilityClassCode.SPECIALIZED, null, null, null, (decimal)1),
 
             //   Cap TW: KHONG co dong rieng cho DAT CHUAN, va day la CO Y.
-            //   Noi tru trai tuyen o cap TW khong duoc quy BHYT chi tra, nen the da dat
-            //   "5 nam lien tuc + cung chi tra > 6 thang luong co so" cung khong lam thay doi dieu do.
-            //   => Bo cac dong UpToStandard=TRUE o cap TW de roi xuong khoi NATIONAL ben tren (= 0%),
-            //      ap dung cho CA HAI nhanh tren/duoi 15% LCS.
+            //   Bang muc huong BHYT ma 3.1 (tu den KCB tai co so cap chuyen sau ma truoc 01/01/2025 da duoc
+            //   xac dinh la tuyen trung uong): 40% chi phi KCB NOI TRU theo pham vi quyen loi, muc huong;
+            //   0% chi phi KCB NGOAI TRU. Muc nay KHONG phan biet chi phi tren/duoi 15% luong co so, cung
+            //   KHONG phan biet the da dat "5 nam lien tuc + cung chi tra > 6 thang luong co so" hay chua.
+            //   => Bo cac dong UpToStandard=TRUE o cap TW de roi xuong khoi NATIONAL ben tren:
+            //      ma 1/2/5 = 40%, ma 3 = 38%, ma 4 = 32% cho CA HAI nhanh tren/duoi 15% LCS.
 
             // --- OVERRIDE: DAT CHUAN (UpToStandard=TRUE) + NGOAI TRU (EXAM) + TRAI TUYEN -> phan cap ro rang ---
             new HeinRatioData("3", null, HeinLevelCode.COMMUNE,  HeinTreatmentTypeCode.EXAM, HeinUpToStandardCode.TRUE, HeinRightRouteCode.FALSE, HeinFacilityClassCode.BASIC,       null, null, null, (decimal)1),

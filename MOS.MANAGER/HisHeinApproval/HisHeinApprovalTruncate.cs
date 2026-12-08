@@ -56,11 +56,10 @@ namespace MOS.MANAGER.HisHeinApproval
 
                 if (result)
                 {
-                    string sql = "UPDATE HIS_TREATMENT SET XML4210_URL = null WHERE ID = {0}";
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_TREATMENT SET XML4210_URL = null WHERE ID = :" + SqlBind.AddP(sqlParams, treatment.ID);
 
-                    string query = String.Format(sql, treatment.ID);
-
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    if (!DAOWorker.SqlDAO.Execute(query, sqlParams))
                     {
                         LogSystem.Error("Cap nhat XML4210 URL cho HIS_TREATMENT that bai");
                     }

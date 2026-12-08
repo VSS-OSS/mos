@@ -58,23 +58,24 @@ namespace MOS.MANAGER.HisExpMest.AggrExam.Delete
                     }
 
                     List<string> sqls = new List<string>();
+                    //thu tu AddP phai trung thu tu placeholder, sqls.Add ngay sau khi sinh (DAO bind theo vi tri)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     //update exp_mest con
-                    string sqlExpMest = string.Format("UPDATE HIS_EXP_MEST SET AGGR_EXP_MEST_ID = NULL, TDL_AGGR_EXP_MEST_CODE = NULL WHERE AGGR_EXP_MEST_ID = {0}", id);
+                    string sqlExpMest = "UPDATE HIS_EXP_MEST SET AGGR_EXP_MEST_ID = NULL, TDL_AGGR_EXP_MEST_CODE = NULL WHERE AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(sqlExpMest);
                     //update exp_mest_medicine
-                    string sqlMedicine = string.Format("UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = {0} ", id);
+                    string sqlMedicine = "UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(sqlMedicine);
                     //update exp_mest_material
-                    string sqlMaterial = string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = {0} ", id);
+                    string sqlMaterial = "UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(sqlMaterial);
 
                     //Xoa phieu linh
-                    string sqlDelete = string.Format("DELETE HIS_EXP_MEST WHERE ID = {0} ", id);
-
-                    sqls.Add(sqlExpMest);
-                    sqls.Add(sqlMedicine);
-                    sqls.Add(sqlMaterial);
+                    string sqlDelete = "DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, id);
                     sqls.Add(sqlDelete);
 
-                    result = DAOWorker.SqlDAO.Execute(sqls);
+                    result = DAOWorker.SqlDAO.Execute(sqls, sqlParams);
 
                     if (result)
                     {

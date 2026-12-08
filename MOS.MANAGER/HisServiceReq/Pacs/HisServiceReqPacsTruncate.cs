@@ -40,7 +40,8 @@ namespace MOS.MANAGER.HisServiceReq.Pacs
                     order.Treatment = treatment;
                     order.Deletes = sereServs.Where(o => o.IS_SENT_EXT == Constant.IS_TRUE).ToList();
                     List<string> sqls = new List<string>();
-                    result = processor != null ? processor.SendOrder(order, ref sqls) : false;
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    result = processor != null ? processor.SendOrder(order, ref sqls, ref sqlParams) : false;
                     if (!result)
                     {
                         this.ReportPacsError(processor, pacsParam, data);
@@ -76,9 +77,10 @@ namespace MOS.MANAGER.HisServiceReq.Pacs
                         order.Treatment = treatment;
                         order.Deletes = sereServs.Where(o => o.IS_SENT_EXT == Constant.IS_TRUE && o.SERVICE_REQ_ID == data.ID).ToList();
                         List<string> sqls = new List<string>();
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                         if (result)
                         {
-                            bool sent = processor != null ? processor.SendOrder(order, ref sqls) : false;
+                            bool sent = processor != null ? processor.SendOrder(order, ref sqls, ref sqlParams) : false;
                             if (!sent)
                             {
                                 this.ReportPacsError(processor, pacsParam, data);

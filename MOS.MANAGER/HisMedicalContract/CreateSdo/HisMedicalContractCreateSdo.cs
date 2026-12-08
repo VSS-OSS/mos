@@ -67,23 +67,24 @@ namespace MOS.MANAGER.HisMedicalContract.CreateSdo
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     if (!this.medicalContractProcessor.Run(data, ref this.recentContract))
                     {
                         throw new Exception("medicalContractProcessor. Rollback du lieu");
                     }
 
-                    if (!this.materialProcessor.Run(this.recentContract, data.MaterialTypes, lstMaterialType, ref sqls))
+                    if (!this.materialProcessor.Run(this.recentContract, data.MaterialTypes, lstMaterialType, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Rollback du lieu");
                     }
 
-                    if (!this.medicineProcessor.Run(this.recentContract, data.MedicineTypes, lstMedicineType, ref sqls))
+                    if (!this.medicineProcessor.Run(this.recentContract, data.MedicineTypes, lstMedicineType, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Rollback du lieu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls: " + sqls.ToString());
                     }

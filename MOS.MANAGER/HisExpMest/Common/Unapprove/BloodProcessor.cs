@@ -41,7 +41,8 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
             this.hisExpMestBloodUpdate = new HisExpMestBloodUpdate(param);
         }
 
-        internal bool Run(List<HIS_EXP_MEST_BLOOD> expMestBloods, HIS_EXP_MEST expMest, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause)
+        internal bool Run(List<HIS_EXP_MEST_BLOOD> expMestBloods, HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -51,7 +52,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                     //Nguoc lai, chi xoa thong tin duyet chu khong xoa toan bo lenh
                     if (HisExpMestConstant.HAS_REQ_EXP_MEST_TYPE_IDs.Contains(expMest.EXP_MEST_TYPE_ID))
                     {
-                        this.DeleteExpMestBlood(expMest.ID, expMestBloods, ref sqls);
+                        this.DeleteExpMestBlood(expMest.ID, expMestBloods, ref sqls, sqlParams);
                     }
                     else
                     {
@@ -93,7 +94,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
             }
         }
 
-        private void DeleteExpMestBlood(long expMestId, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> sqls)
+        private void DeleteExpMestBlood(long expMestId, List<HIS_EXP_MEST_BLOOD> expMestBloods, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(expMestBloods))
             {
@@ -108,7 +109,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                         sqls = new List<string>();
                     }
 
-                    string sqlDeleteExpMestBlood = DAOWorker.SqlDAO.AddInClause(expMestBloodIds, "DELETE HIS_EXP_MEST_BLOOD WHERE %IN_CLAUSE% ", "ID");
+                    string sqlDeleteExpMestBlood = "DELETE HIS_EXP_MEST_BLOOD WHERE " + SqlBind.AddIn(sqlParams, "ID", expMestBloodIds);
                     sqls.Add(sqlDeleteExpMestBlood);
                 }
             }

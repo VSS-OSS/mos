@@ -99,9 +99,10 @@ namespace MOS.MANAGER.HisTransaction.Debt.DrugStoreCreate
 
         private void ProcessExpMest(HisTransactionDrugStoreDebtSDO data, HIS_TRANSACTION debt)
         {
-            string ids = string.Join(",", data.ExpMestIds);
-            string sql = string.Format("UPDATE HIS_EXP_MEST SET DEBT_ID = :param1 WHERE ID IN ({0})", ids);
-            if (!DAOWorker.SqlDAO.Execute(sql, debt.ID))
+            //DEBT_ID va danh sach ID (tu request) deu bind; SqlBind.AddIn tu tach khoi 1000 phan tu
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            string sql = "UPDATE HIS_EXP_MEST SET DEBT_ID = :" + SqlBind.AddP(sqlParams, debt.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", data.ExpMestIds);
+            if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
             {
                 throw new Exception("Cap nhat du lieu DEBT_ID cho HIS_EXP_MEST that bai");
             }

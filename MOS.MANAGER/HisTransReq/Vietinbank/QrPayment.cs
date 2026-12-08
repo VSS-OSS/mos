@@ -132,8 +132,9 @@ namespace MOS.MANAGER.HisTransReq.Vietinbank
                             {
                                 if (raw.TRANS_REQ_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_TRANSACTION)
                                 {
-                                    string sql = DAOWorker.SqlDAO.AddInClause(transactions.Select(o => o.ID).ToList(), "UPDATE HIS_TRANSACTION SET BANK_TRANSACTION_CODE = :param1, BANK_TRANSACTION_TIME = :param2, IS_ACTIVE = 1 WHERE %IN_CLAUSE%", "ID");
-                                    if (!DAOWorker.SqlDAO.Execute(sql, data.requestId, Inventec.Common.TypeConvert.Parse.ToInt64(data.transactionDate)))
+                                    Dictionary<string, object> ps = new Dictionary<string, object>(); //bind IN-list qua SqlBind.AddIn (thay AddInClause)
+                                    string sql = "UPDATE HIS_TRANSACTION SET BANK_TRANSACTION_CODE = :" + SqlBind.AddP(ps, data.requestId) + ", BANK_TRANSACTION_TIME = :" + SqlBind.AddP(ps, Inventec.Common.TypeConvert.Parse.ToInt64(data.transactionDate)) + ", IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(ps, "ID", transactions.Select(o => o.ID).ToList());
+                                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                                     {
                                         throw new Exception("Cap nhat thong tin cho bang HIS_TRANSACTION that bai");
                                     }
@@ -248,7 +249,8 @@ namespace MOS.MANAGER.HisTransReq.Vietinbank
                 //vi neu xay ra nghiep vu hoan ung thi dong nghia voi viec tat ca da duoc thanh toan het
                 //So tien can thu them
                 decimal? unpaid = new HisTreatmentGet().GetUnpaid(treatmentFee);
-                isPaid = unpaid - raw.AMOUNT <= Constant.PRICE_DIFFERENCE;
+                //Cho phep sai so lam tron toi da 1d (QR theo ho so lam tron so tien)
+                isPaid = unpaid - raw.AMOUNT <= Constant.BANK_PRICE_DIFFERENCE;
 
                 //Neu so tien can thu them = 0 thi tu dong duyet khoa
                 if (isPaid)
@@ -293,7 +295,7 @@ namespace MOS.MANAGER.HisTransReq.Vietinbank
                         loginname = raw.REQUEST_LOGINNAME;
                         username = raw.REQUEST_USERNAME;
                     }
-                    if (HisTransReqCFG.QRPAYMENT_CASHIER_OPTION)
+                    if (HisTransReqCFG.QRPAYMENT_CASHIER_OPTION && !String.IsNullOrWhiteSpace(raw.REQUEST_LOGINNAME))
                     {
                         loginname = raw.REQUEST_LOGINNAME;
                         username = raw.REQUEST_USERNAME;

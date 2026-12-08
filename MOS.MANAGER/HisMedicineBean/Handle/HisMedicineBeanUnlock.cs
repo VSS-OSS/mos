@@ -33,8 +33,9 @@ namespace MOS.MANAGER.HisMedicineBean.Handle
         {
             if (IsNotNullOrEmpty(ids))
             {
-                string query = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
-                if (!DAOWorker.SqlDAO.Execute(query))
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string query = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE " + SqlBind.AddIn(ps, "ID", ids);
+                if (!DAOWorker.SqlDAO.Execute(query, ps))
                 {
                     LogSystem.Error("unlock medicine_bean that bai");
                     return false;
@@ -50,8 +51,9 @@ namespace MOS.MANAGER.HisMedicineBean.Handle
             {
                 if (IsNotNullOrEmpty(this.recentMedicineBeanIds))
                 {
-                    string query = DAOWorker.SqlDAO.AddInClause(this.recentMedicineBeanIds, "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0 WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0 WHERE " + SqlBind.AddIn(ps, "ID", this.recentMedicineBeanIds);
+                    if (!DAOWorker.SqlDAO.Execute(query, ps))
                     {
                         LogSystem.Warn("Rollback unlock medicine_bean that bai");
                     }

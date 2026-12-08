@@ -292,6 +292,27 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
                 patientProfile.CardServiceCode = sdo.CardServiceCode;
                 patientProfile.DepartmentId = room.DEPARTMENT_ID;
 
+                //Cac co BN (man tinh, lao, HIV, CAPD): chi bat co khi client truyen true, khong xoa co dang luu cua BN cu
+                if (sdo.IsChronic)
+                {
+                    hisPatient.IS_CHRONIC = Constant.IS_TRUE;
+                    patientProfile.IsChronic = true; //HisPatientRegister se gan HIS_TREATMENT.IS_CHRONIC
+                }
+                if (sdo.IsTuberculosis)
+                {
+                    hisPatient.IS_TUBERCULOSIS = Constant.IS_TRUE;
+                }
+                if (sdo.IsHiv)
+                {
+                    hisPatient.IS_HIV = Constant.IS_TRUE;
+                    treatment.IS_HIV = Constant.IS_TRUE;
+                }
+                if (sdo.IsCapd)
+                {
+                    hisPatient.IS_CAPD = Constant.IS_TRUE;
+                    patientProfile.IsCAPD = true; //HisPatientRegister se gan HIS_TREATMENT.IS_CAPD
+                }
+
                 result = new HisServiceReqExamRegisterSDO();
                 result.InstructionTimes = new List<long>() { treatmentTime };
                 result.InstructionTime = treatmentTime;
@@ -331,8 +352,8 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
             {
                 if (IsNotNullOrEmpty(mediOrgCode))
                 {
-                    var mediOrg = HisMediOrgCFG.DATA.Where(o => o.MEDI_ORG_CODE == mediOrgCode && o.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE).FirstOrDefault();
-                    if (mediOrg != null) result = mediOrg.MEDI_ORG_NAME;
+                    var mediOrg = HisMediOrgCFG.GetByCode(mediOrgCode);
+                    if (mediOrg != null && mediOrg.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE) result = mediOrg.MEDI_ORG_NAME;
                 }
             }
             catch (Exception ex)
@@ -345,6 +366,13 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
 
         private void ProcessUpadatePatientInfo(HisExamRegisterDkkSDO sdo, ref HIS_PATIENT hisPatient)
         {
+            //Thong tin nguoi nha: chi gan khi co truyen gia tri (BN cu khong bi xoa thong tin da nhap truoc do)
+            if (!String.IsNullOrWhiteSpace(sdo.RelativeName)) hisPatient.RELATIVE_NAME = sdo.RelativeName.Trim();
+            if (!String.IsNullOrWhiteSpace(sdo.RelativeType)) hisPatient.RELATIVE_TYPE = sdo.RelativeType.Trim();
+            if (!String.IsNullOrWhiteSpace(sdo.RelativeAddress)) hisPatient.RELATIVE_ADDRESS = sdo.RelativeAddress.Trim();
+            if (!String.IsNullOrWhiteSpace(sdo.RelativePhone)) hisPatient.RELATIVE_PHONE = sdo.RelativePhone.Trim();
+            if (!String.IsNullOrWhiteSpace(sdo.RelativeCmndNumber)) hisPatient.RELATIVE_CMND_NUMBER = sdo.RelativeCmndNumber.Trim();
+
             if ((String.IsNullOrWhiteSpace(hisPatient.REGISTER_CODE) && !String.IsNullOrWhiteSpace(sdo.PeopleRegisterCode))
                 || (!String.IsNullOrWhiteSpace(hisPatient.REGISTER_CODE) && !String.IsNullOrWhiteSpace(sdo.PeopleRegisterCode) && hisPatient.REGISTER_CODE != sdo.PeopleRegisterCode))
             {

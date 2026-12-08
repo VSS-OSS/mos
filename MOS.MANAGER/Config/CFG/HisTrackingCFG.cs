@@ -12,6 +12,25 @@ namespace MOS.MANAGER.Config
         private const string SERVICE_REQ_ICD_OPTION_CFG = "HIS.HIS_TRACKING.SERVICE_REQ_ICD_OPTION";
         private const string READ_ONLY_SHEET_ORDER_CFG = "MOS.HIS_TRACKING.IS_READ_ONLY_SHEET_ORDER";
         private const string CREATE_FOR_EXAM_DEPARTMENT_CFG = "MOS.HIS_TRACKING.CREATE_FOR_EXAM_DEPARTMENT";
+        private const string APPROVALE_DEBATE__WRITE_TRACKING_OPTION_CFG = "HIS.Desktop.Plugins.ApprovaleDebate.WriteTrackingOption";
+        private const int APPROVALE_DEBATE__WRITE_TRACKING_OPTION__EXAM_ONLY = 3;
+
+        /// <summary>
+        /// HIS.Desktop.Plugins.ApprovaleDebate.WriteTrackingOption = 3: duyet hoi chan chi luu Dien bien/PP xu ly tren phieu,
+        /// khong ghi vao to dieu tri (khong sua to moi, khong tao to moi)
+        /// </summary>
+        private static bool? isDebateContentExamOnly;
+        public static bool IS_DEBATE_CONTENT_EXAM_ONLY
+        {
+            get
+            {
+                if (!isDebateContentExamOnly.HasValue)
+                {
+                    isDebateContentExamOnly = ConfigUtil.GetIntConfig(APPROVALE_DEBATE__WRITE_TRACKING_OPTION_CFG) == APPROVALE_DEBATE__WRITE_TRACKING_OPTION__EXAM_ONLY;
+                }
+                return isDebateContentExamOnly.Value;
+            }
+        }
 
         private static bool? isCreateForExamDepartment;
         public static bool IS_CREATE_FOR_EXAM_DEPARTMENT
@@ -88,6 +107,7 @@ namespace MOS.MANAGER.Config
             ServiceReqIcdOption = ConfigUtil.GetIntConfig(SERVICE_REQ_ICD_OPTION_CFG) == 1;
             isReadOnlySheetOrder = ConfigUtil.GetIntConfig(READ_ONLY_SHEET_ORDER_CFG) == 1;
             isCreateForExamDepartment = ConfigUtil.GetIntConfig(CREATE_FOR_EXAM_DEPARTMENT_CFG) == 1;
+            isDebateContentExamOnly = ConfigUtil.GetIntConfig(APPROVALE_DEBATE__WRITE_TRACKING_OPTION_CFG) == APPROVALE_DEBATE__WRITE_TRACKING_OPTION__EXAM_ONLY;
 
         }
     }

@@ -63,21 +63,23 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
-                    if (!this.matyReqProcessor.Run(raw, ref sqls))
+                    if (!this.matyReqProcessor.Run(raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("matyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.metyReqProcessor.Run(raw, ref sqls))
+                    if (!this.metyReqProcessor.Run(raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("metyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestProcessor.Run(raw, ref sqls))
+                    if (!this.expMestProcessor.Run(raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls:" + sqls.ToString());
                     }

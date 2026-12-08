@@ -28,6 +28,7 @@ namespace MOS.MANAGER.HisServiceReq.Common.Update.Status
                 {
                     List<HIS_SERE_SERV> ss = new HisSereServGet().GetByServiceReqId(serviceReq.ID);
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     PacsOrderData data = new PacsOrderData();
                     data.ServiceReq = serviceReq;
@@ -44,10 +45,10 @@ namespace MOS.MANAGER.HisServiceReq.Common.Update.Status
                     }
 
                     IPacsProcessor processor = PacsFactory.GetProcessor(param);
-                    result = processor.SendOrder(data, ref sqls);
+                    result = processor.SendOrder(data, ref sqls, ref sqlParams);
                     if (result)
                     {
-                        processor.UpdateStatus(new List<PacsOrderData>() { data }, sqls);
+                        processor.UpdateStatus(new List<PacsOrderData>() { data }, sqls, ref sqlParams);
                     }
                 }
             }

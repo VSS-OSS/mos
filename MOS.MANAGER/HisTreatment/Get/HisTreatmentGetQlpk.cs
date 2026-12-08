@@ -18,6 +18,13 @@ namespace MOS.MANAGER.HisTreatment
     {
         private const int MaxReqCount = 100;
 
+        //thay %IN_CLAUSE% dau tien trong query bang dieu kien IN bind (SqlBind.AddIn ghi tham so vao ps)
+        private static string BindIn(string query, Dictionary<string, object> ps, string col, List<long> ids)
+        {
+            int i = query.IndexOf("%IN_CLAUSE%");
+            return query.Substring(0, i) + SqlBind.AddIn(ps, col, ids) + query.Substring(i + "%IN_CLAUSE%".Length);
+        }
+
         internal List<ThongTinBenhNhanQlpkSDO> GetThongTinBenhNhanQlpk(string id, string tukhoa)
         {
             List<ThongTinBenhNhanQlpkSDO> result = new List<ThongTinBenhNhanQlpkSDO>();
@@ -42,15 +49,14 @@ namespace MOS.MANAGER.HisTreatment
                 else
                 {
                     string kw = "%" + tukhoa.ToLower() + "%";
-                    // cùng 1 giá trị kw dùng nhiều chỗ -> bind theo tên chỉ cần 1 key :kw
-                    paramSql["kw"] = kw;
-                    query += " WHERE LOWER(VIR_PATIENT_NAME) LIKE :kw";
-                    query += " OR LOWER(MOBILE) LIKE :kw";
-                    query += " OR LOWER(PHONE) LIKE :kw";
-                    query += " OR LOWER(PROVINCE_NAME) LIKE :kw";
-                    query += " OR LOWER(DISTRICT_NAME) LIKE :kw";
-                    query += " OR LOWER(COMMUNE_NAME) LIKE :kw";
-                    query += " OR LOWER(ADDRESS) LIKE :kw";
+                    //DAO bind theo vi tri (khong BindByName) -> moi lan xuat hien placeholder phai co 1 khoa rieng
+                    query += " WHERE LOWER(VIR_PATIENT_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(MOBILE) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(PHONE) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(PROVINCE_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(DISTRICT_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(COMMUNE_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(ADDRESS) LIKE :" + SqlBind.AddP(paramSql, kw);
                 }
 
                 result = DAOWorker.SqlDAO.GetSql<ThongTinBenhNhanQlpkSDO>(query, paramSql);
@@ -116,15 +122,14 @@ namespace MOS.MANAGER.HisTreatment
                 if (IsNotNull(tukhoa))
                 {
                     string kw = "%" + tukhoa.ToLower() + "%";
-                    // cùng 1 giá trị kw dùng nhiều chỗ -> bind theo tên chỉ cần 1 key :kw
-                    paramSql["kw"] = kw;
-                    query += " AND (LOWER(P.VIR_PATIENT_NAME) LIKE :kw";
-                    query += " OR LOWER(P.MOBILE) LIKE :kw";
-                    query += " OR LOWER(P.PHONE) LIKE :kw";
-                    query += " OR LOWER(P.PROVINCE_NAME) LIKE :kw";
-                    query += " OR LOWER(P.DISTRICT_NAME) LIKE :kw";
-                    query += " OR LOWER(P.COMMUNE_NAME) LIKE :kw";
-                    query += " OR LOWER(P.ADDRESS) LIKE :kw)";
+                    //DAO bind theo vi tri (khong BindByName) -> moi lan xuat hien placeholder phai co 1 khoa rieng
+                    query += " AND (LOWER(P.VIR_PATIENT_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.MOBILE) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.PHONE) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.PROVINCE_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.DISTRICT_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.COMMUNE_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.ADDRESS) LIKE :" + SqlBind.AddP(paramSql, kw) + ")";
                 }
 
                 result = DAOWorker.SqlDAO.GetSql<DanhSachDangKyKhamQlpkSDO>(query, paramSql);
@@ -182,7 +187,8 @@ namespace MOS.MANAGER.HisTreatment
                     string querryExpMest = string.Format("SELECT * FROM HIS_EXP_MEST WHERE TDL_PATIENT_CODE IN ({0}) AND SERVICE_REQ_ID IS NOT NULL", inClause);
                     Inventec.Common.Logging.LogSystem.Debug("GetDuLieuDonThuocQlpk__________2");
 
-                    List<HIS_EXP_MEST> listExpMest = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST>(querryExpMest, expMestParams);
+                    //Khong co ho so nao -> inClause rong, "IN ()" la ORA-00936 (ban truoc bind sinh "IN ('')" hop le) -> bo qua truy van
+                    List<HIS_EXP_MEST> listExpMest = listPatientCodes.Count > 0 ? DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST>(querryExpMest, expMestParams) : null;
 
                     if (IsNotNullOrEmpty(listExpMest))
                     {
@@ -202,29 +208,34 @@ namespace MOS.MANAGER.HisTreatment
                             List<HIS_EXP_MEST> lstExp = listExpMest.Skip(skip).Take(MaxReqCount).ToList();
                             skip += MaxReqCount;
 
-                            string sqlExpMedicine = DAOWorker.SqlDAO.AddInClause(lstExp.Select(s => s.ID).ToList(), queryExpMedicine, "EXP_MEST_ID");
-                            List<HIS_EXP_MEST_MEDICINE> expMedicines = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST_MEDICINE>(sqlExpMedicine);
+                            List<long> expIds = lstExp.Select(s => s.ID).ToList();
+                            Dictionary<string, object> psExpMedicine = new Dictionary<string, object>();
+                            string sqlExpMedicine = BindIn(queryExpMedicine, psExpMedicine, "EXP_MEST_ID", expIds);
+                            List<HIS_EXP_MEST_MEDICINE> expMedicines = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST_MEDICINE>(sqlExpMedicine, psExpMedicine);
                             if (IsNotNullOrEmpty(expMedicines))
                             {
                                 listExpMestMedicine.AddRange(expMedicines);
                             }
 
-                            string sqlReqMety = DAOWorker.SqlDAO.AddInClause(lstExp.Select(s => s.ID).ToList(), queryReqMety, "SERVICE_REQ_ID");
-                            List<HIS_SERVICE_REQ_METY> reqMetys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_METY>(sqlReqMety);
+                            Dictionary<string, object> psReqMety = new Dictionary<string, object>();
+                            string sqlReqMety = BindIn(queryReqMety, psReqMety, "SERVICE_REQ_ID", expIds);
+                            List<HIS_SERVICE_REQ_METY> reqMetys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_METY>(sqlReqMety, psReqMety);
                             if (IsNotNullOrEmpty(reqMetys))
                             {
                                 listReqMety.AddRange(reqMetys);
                             }
 
-                            string sqlExpMaterial = DAOWorker.SqlDAO.AddInClause(lstExp.Select(s => s.ID).ToList(), queryExpMaterial, "EXP_MEST_ID");
-                            List<HIS_EXP_MEST_MATERIAL> expMaterials = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST_MATERIAL>(sqlExpMaterial);
+                            Dictionary<string, object> psExpMaterial = new Dictionary<string, object>();
+                            string sqlExpMaterial = BindIn(queryExpMaterial, psExpMaterial, "EXP_MEST_ID", expIds);
+                            List<HIS_EXP_MEST_MATERIAL> expMaterials = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST_MATERIAL>(sqlExpMaterial, psExpMaterial);
                             if (IsNotNullOrEmpty(expMaterials))
                             {
                                 listExpMestMaterial.AddRange(expMaterials);
                             }
 
-                            string sqlReqMaty = DAOWorker.SqlDAO.AddInClause(lstExp.Select(s => s.ID).ToList(), queryReqMaty, "SERVICE_REQ_ID");
-                            List<HIS_SERVICE_REQ_MATY> reqMatys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_MATY>(sqlReqMaty);
+                            Dictionary<string, object> psReqMaty = new Dictionary<string, object>();
+                            string sqlReqMaty = BindIn(queryReqMaty, psReqMaty, "SERVICE_REQ_ID", expIds);
+                            List<HIS_SERVICE_REQ_MATY> reqMatys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_MATY>(sqlReqMaty, psReqMaty);
                             if (IsNotNullOrEmpty(reqMatys))
                             {
                                 listReqMaty.AddRange(reqMatys);
@@ -509,7 +520,8 @@ namespace MOS.MANAGER.HisTreatment
                             default:
                                 break;
                         }
-                        listService = DAOWorker.SqlDAO.GetSql<HIS_SERVICE>(string.Format("SELECT * FROM HIS_SERVICE WHERE SERVICE_TYPE_ID = {0} AND TEST_TYPE_ID = {1}", IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN, testTypeId));
+                        Dictionary<string, object> serviceParams = new Dictionary<string, object>();
+                        listService = DAOWorker.SqlDAO.GetSql<HIS_SERVICE>(string.Format("SELECT * FROM HIS_SERVICE WHERE SERVICE_TYPE_ID = {0} AND TEST_TYPE_ID = :{1}", IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN, SqlBind.AddP(serviceParams, testTypeId)), serviceParams);
                     }
 
                     string queryServiceReq = string.Format("SELECT * FROM HIS_SERVICE_REQ WHERE %IN_CLAUSE% AND IS_DELETE = 0 AND SERVICE_REQ_TYPE_ID = {0}", IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN);
@@ -517,9 +529,11 @@ namespace MOS.MANAGER.HisTreatment
                     string querySereServTein = "SELECT * FROM V_HIS_SERE_SERV_TEIN WHERE %IN_CLAUSE%";
                     string queryPatientTypeAlter = "SELECT * FROM HIS_PATIENT_TYPE_ALTER WHERE %IN_CLAUSE%";
 
+                    //loc theo dich vu: %IN_CLAUSE% dau = SERVICE_ID, %IN_CLAUSE% thu 2 = TDL_TREATMENT_ID (bind trong vong lap theo dung thu tu)
+                    List<long> filterServiceIds = null;
                     if (IsNotNull(loaidulieu))
                     {
-                        querySereServ = DAOWorker.SqlDAO.AddInClause(listService.Select(s => s.ID).ToList(), querySereServ, "SERVICE_ID");
+                        filterServiceIds = listService != null ? listService.Select(s => s.ID).ToList() : new List<long>();
                         querySereServ += " AND  %IN_CLAUSE% ";
                     }
 
@@ -529,15 +543,19 @@ namespace MOS.MANAGER.HisTreatment
                         List<HIS_TREATMENT> lstTreat = listTreatment.Skip(skip).Take(MaxReqCount).ToList();
                         skip += MaxReqCount;
 
-                        string sqlReq = DAOWorker.SqlDAO.AddInClause(lstTreat.Select(s => s.ID).ToList(), queryServiceReq, "TREATMENT_ID");
-                        List<HIS_SERVICE_REQ> reqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(sqlReq);
+                        List<long> treatIds = lstTreat.Select(s => s.ID).ToList();
+                        Dictionary<string, object> psReq = new Dictionary<string, object>();
+                        string sqlReq = BindIn(queryServiceReq, psReq, "TREATMENT_ID", treatIds);
+                        List<HIS_SERVICE_REQ> reqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(sqlReq, psReq);
                         if (IsNotNullOrEmpty(reqs))
                         {
                             listServiceReq.AddRange(reqs);
                         }
 
-                        string sqlSereServ = DAOWorker.SqlDAO.AddInClause(lstTreat.Select(s => s.ID).ToList(), querySereServ, "TDL_TREATMENT_ID");
-                        List<HIS_SERE_SERV> sereServs = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sqlSereServ);
+                        Dictionary<string, object> psSereServ = new Dictionary<string, object>();
+                        string sqlSereServ = filterServiceIds != null ? BindIn(querySereServ, psSereServ, "SERVICE_ID", filterServiceIds) : querySereServ;
+                        sqlSereServ = BindIn(sqlSereServ, psSereServ, "TDL_TREATMENT_ID", treatIds);
+                        List<HIS_SERE_SERV> sereServs = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sqlSereServ, psSereServ);
                         if (IsNotNullOrEmpty(sereServs))
                         {
                             listSereServ.AddRange(sereServs);
@@ -548,8 +566,9 @@ namespace MOS.MANAGER.HisTreatment
                                 List<HIS_SERE_SERV> lstSs = sereServs.Skip(skip2).Take(MaxReqCount).ToList();
                                 skip2 += MaxReqCount;
 
-                                string sqlSsTein = DAOWorker.SqlDAO.AddInClause(lstSs.Select(s => s.ID).ToList(), querySereServTein, "SERE_SERV_ID");
-                                List<V_HIS_SERE_SERV_TEIN> ssTeins = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV_TEIN>(sqlSsTein);
+                                Dictionary<string, object> psSsTein = new Dictionary<string, object>();
+                                string sqlSsTein = BindIn(querySereServTein, psSsTein, "SERE_SERV_ID", lstSs.Select(s => s.ID).ToList());
+                                List<V_HIS_SERE_SERV_TEIN> ssTeins = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV_TEIN>(sqlSsTein, psSsTein);
                                 if (IsNotNullOrEmpty(ssTeins))
                                 {
                                     listSereServTein.AddRange(ssTeins);
@@ -557,8 +576,9 @@ namespace MOS.MANAGER.HisTreatment
                             }
                         }
 
-                        string sqlPta = DAOWorker.SqlDAO.AddInClause(lstTreat.Select(s => s.ID).ToList(), queryPatientTypeAlter, "TREATMENT_ID");
-                        List<HIS_PATIENT_TYPE_ALTER> patyAlter = DAOWorker.SqlDAO.GetSql<HIS_PATIENT_TYPE_ALTER>(sqlPta);
+                        Dictionary<string, object> psPta = new Dictionary<string, object>();
+                        string sqlPta = BindIn(queryPatientTypeAlter, psPta, "TREATMENT_ID", treatIds);
+                        List<HIS_PATIENT_TYPE_ALTER> patyAlter = DAOWorker.SqlDAO.GetSql<HIS_PATIENT_TYPE_ALTER>(sqlPta, psPta);
                         if (IsNotNullOrEmpty(patyAlter))
                         {
                             listPatientTypeAlter.AddRange(patyAlter);

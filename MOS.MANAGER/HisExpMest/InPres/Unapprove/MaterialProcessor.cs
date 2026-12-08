@@ -22,11 +22,11 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unapprove
 
         }
 
-        internal bool Run(long expMestId, ref List<string> sqls)
+        internal bool Run(long expMestId, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
-                string sql = string.Format("UPDATE HIS_EXP_MEST_MATERIAL SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE EXP_MEST_ID = {0} ", expMestId);
+                string sql = "UPDATE HIS_EXP_MEST_MATERIAL SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMestId);
                 sqls.Add(sql);
                 return true;
             }

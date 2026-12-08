@@ -576,11 +576,18 @@ namespace MOS.MANAGER.HisServiceReq
             {
                 bed = HisBedCFG.DATA.Where(o => o.ID == bedId).FirstOrDefault();
             }
+            //Viec 63227: HisBedCFG.DATA chi co giuong dang hoat dong; giuong da khoa thi doc DB de nhat ky / thong bao co ten giuong
+            if (bed == null)
+            {
+                bed = new MOS.MANAGER.HisBed.HisBedGet().GetById(bedId);
+            }
             return bed;
         }
 
         /// <summary>
-        /// Kiem tra giuong duoc chon da du so nguoi nam toi da hay chua
+        /// Kiem tra giuong duoc chon da du so nguoi nam toi da hay chua.
+        /// Khoa 01412 = 1: chi kiem giuong da khai bao MAX_CAPACITY, dem nguoi co ban ghi nam giuong giao khoang.
+        /// Khoa 01412 = 2 (viec 63227): tinh ca nguoi dang giu giuong, giuong chua khai bao MAX_CAPACITY coi la 1 nguoi.
         /// </summary>
         /// <param name="treatmentId">Ho so dang thao tac, dung de loai tru chinh benh nhan nay</param>
         /// <param name="serviceReqDetails">Danh sach dong dich vu</param>
@@ -588,173 +595,22 @@ namespace MOS.MANAGER.HisServiceReq
         /// <returns></returns>
         private bool IsValidBedMaxCapacity(long treatmentId, List<ServiceReqDetailSDO> serviceReqDetails, List<HIS_BED> beds)
         {
-            bool valid = true;
-            try
+            List<MOS.MANAGER.HisBedLog.HeldBed.BedUsingRange> ranges = new List<MOS.MANAGER.HisBedLog.HeldBed.BedUsingRange>();
+            foreach (ServiceReqDetailSDO sdo in serviceReqDetails)
             {
-                //Chi kiem tra cac giuong da duoc khai bao MAX_CAPACITY. Neu MAX_CAPACITY null
-                //la vien chua khai bao gioi han cho giuong do thi bo qua.
-                List<long> checkBedIds = new List<long>();
-                foreach (ServiceReqDetailSDO sdo in serviceReqDetails)
+                if (sdo.BedId.HasValue && sdo.BedStartTime.HasValue && sdo.BedFinishTime.HasValue)
                 {
-                    if (sdo.BedId.HasValue && sdo.BedStartTime.HasValue && sdo.BedFinishTime.HasValue)
-                    {
-                        HIS_BED bed = this.GetBedById(beds, sdo.BedId.Value);
-                        if (bed != null && bed.MAX_CAPACITY.HasValue && !checkBedIds.Contains(bed.ID))
-                        {
-                            checkBedIds.Add(bed.ID);
-                        }
-                    }
-                }
-
-                if (!IsNotNullOrEmpty(checkBedIds))
-                {
-                    return valid;
-                }
-
-                //Lay mot lan cho tat ca cac giuong can kiem tra, tranh truy van trong vong lap
-                HisBedLogFilterQuery bedLogFilter = new HisBedLogFilterQuery();
-                bedLogFilter.BED_IDs = checkBedIds;
-                List<HIS_BED_LOG> bedLogs = new HisBedLogGet(param).Get(bedLogFilter);
-
-                //Tang DAO tra ve danh sach rong ca khi truy van loi, phai phan biet "khong co ai nam"
-                //voi "khong doc duoc du lieu". Day la buoc kiem tra an toan nen loi truy van phai chan.
-                if (param.HasException)
-                {
-                    LogSystem.Warn("IsValidBedMaxCapacity => khong doc duoc HIS_BED_LOG, khong cho luu.");
-                    valid = false;
-                    return valid;
-                }
-
-                if (!IsNotNullOrEmpty(bedLogs))
-                {
-                    return valid;
-                }
-
-                //Ban ghi nam giuong noi ve ho so qua TREATMENT_BED_ROOM_ID, lay mot lan de loai tru
-                //ho so dang thao tac va de lay ten nguoi benh dang nam
-                List<long> treatmentBedRoomIds = new List<long>();
-                foreach (HIS_BED_LOG bedLog in bedLogs)
-                {
-                    if (!treatmentBedRoomIds.Contains(bedLog.TREATMENT_BED_ROOM_ID))
-                    {
-                        treatmentBedRoomIds.Add(bedLog.TREATMENT_BED_ROOM_ID);
-                    }
-                }
-
-                HisTreatmentBedRoomFilterQuery treatmentBedRoomFilter = new HisTreatmentBedRoomFilterQuery();
-                treatmentBedRoomFilter.IDs = treatmentBedRoomIds;
-                List<HIS_TREATMENT_BED_ROOM> treatmentBedRooms = new HisTreatmentBedRoomGet(param).Get(treatmentBedRoomFilter);
-
-                //Da co ban ghi nam giuong thi bat buoc phai co ban ghi vao buong tuong ung.
-                //Lay ve rong o day nghia la truy van loi chu khong phai giuong dang trong,
-                //neu cho qua thi buoc chan so nguoi toi da bi bo qua trong im lang.
-                if (param.HasException || !IsNotNullOrEmpty(treatmentBedRooms))
-                {
-                    LogSystem.Warn("IsValidBedMaxCapacity => khong doc duoc HIS_TREATMENT_BED_ROOM cua cac ban ghi nam giuong, khong cho luu.");
-                    valid = false;
-                    return valid;
-                }
-
-                List<long> otherTreatmentIds = new List<long>();
-                if (IsNotNullOrEmpty(treatmentBedRooms))
-                {
-                    foreach (HIS_TREATMENT_BED_ROOM treatmentBedRoom in treatmentBedRooms)
-                    {
-                        if (treatmentBedRoom.TREATMENT_ID != treatmentId && !otherTreatmentIds.Contains(treatmentBedRoom.TREATMENT_ID))
-                        {
-                            otherTreatmentIds.Add(treatmentBedRoom.TREATMENT_ID);
-                        }
-                    }
-                }
-
-                //Lay ten nguoi benh mot lan. Neu khong lay duoc ten thi van chan, chi de rong phan ten.
-                List<HIS_TREATMENT> treatments = IsNotNullOrEmpty(otherTreatmentIds) ? new HisTreatmentGet(param).GetByIds(otherTreatmentIds) : null;
-
-                foreach (ServiceReqDetailSDO sdo in serviceReqDetails)
-                {
-                    if (!sdo.BedId.HasValue || !sdo.BedStartTime.HasValue || !sdo.BedFinishTime.HasValue)
-                    {
-                        continue;
-                    }
-
-                    HIS_BED bed = this.GetBedById(beds, sdo.BedId.Value);
-                    if (bed == null || !bed.MAX_CAPACITY.HasValue)
-                    {
-                        continue;
-                    }
-
-                    //Dem so nguoi dang nam giuong nay co khoang thoi gian giao voi khoang cua dong dich vu.
-                    //Ban ghi co FINISH_TIME null la con dang nam.
-                    //Dem theo DAU NGUOI chu khong theo so ban ghi: mot nguoi benh nam ngat quang
-                    //hoac sua so luong nam ghep se sinh nhieu ban ghi HIS_BED_LOG cung giao khoang,
-                    //cong don tung ban ghi se chan oan va lech voi danh sach ten hien thi.
-                    List<string> patientNames = new List<string>();
-                    List<long> countedTreatmentIds = new List<long>();
-                    long usingCount = 0;
-                    foreach (HIS_BED_LOG bedLog in bedLogs)
-                    {
-                        if (bedLog.BED_ID != bed.ID)
-                        {
-                            continue;
-                        }
-                        if (bedLog.START_TIME > sdo.BedFinishTime.Value)
-                        {
-                            continue;
-                        }
-                        if (bedLog.FINISH_TIME.HasValue && bedLog.FINISH_TIME.Value < sdo.BedStartTime.Value)
-                        {
-                            continue;
-                        }
-
-                        HIS_TREATMENT_BED_ROOM treatmentBedRoomTmp = treatmentBedRooms.Where(o => o.ID == bedLog.TREATMENT_BED_ROOM_ID).FirstOrDefault();
-                        //Khong tra cuu duoc ban ghi vao buong thi khong the ket luan giuong con cho,
-                        //phai chan chu khong duoc coi nhu khong co ai nam.
-                        if (treatmentBedRoomTmp == null)
-                        {
-                            LogSystem.Warn("IsValidBedMaxCapacity => khong tra cuu duoc ban ghi vao buong cua ban ghi nam giuong, khong cho luu. TREATMENT_BED_ROOM_ID: " + bedLog.TREATMENT_BED_ROOM_ID);
-                            valid = false;
-                            return valid;
-                        }
-
-                        //Loai tru chinh ho so dang thao tac, neu khong benh nhan chi dinh tiep giuong
-                        //minh dang nam se tu bi tinh la mot nguoi chiem cho
-                        if (treatmentBedRoomTmp.TREATMENT_ID == treatmentId)
-                        {
-                            continue;
-                        }
-
-                        //Cung mot nguoi benh co nhieu ban ghi nam giuong thi chi tinh la mot nguoi
-                        if (countedTreatmentIds.Contains(treatmentBedRoomTmp.TREATMENT_ID))
-                        {
-                            continue;
-                        }
-                        countedTreatmentIds.Add(treatmentBedRoomTmp.TREATMENT_ID);
-
-                        usingCount = usingCount + 1;
-
-                        HIS_TREATMENT treatment = treatments != null ? treatments.Where(o => o.ID == treatmentBedRoomTmp.TREATMENT_ID).FirstOrDefault() : null;
-                        if (treatment != null && !String.IsNullOrWhiteSpace(treatment.TDL_PATIENT_NAME) && !patientNames.Contains(treatment.TDL_PATIENT_NAME))
-                        {
-                            patientNames.Add(treatment.TDL_PATIENT_NAME);
-                        }
-                    }
-
-                    if (usingCount + 1 > bed.MAX_CAPACITY.Value)
-                    {
-                        string patientNameStr = string.Join(",", patientNames);
-                        MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_GiuongDaDuSoNguoiNamToiDa, bed.BED_NAME, usingCount.ToString(), bed.MAX_CAPACITY.Value.ToString(), patientNameStr);
-                        return false;
-                    }
+                    ranges.Add(new MOS.MANAGER.HisBedLog.HeldBed.BedUsingRange(sdo.BedId.Value, sdo.BedStartTime.Value, sdo.BedFinishTime.Value));
                 }
             }
-            catch (Exception ex)
-            {
-                LogSystem.Error(ex);
-                valid = false;
-                param.HasException = true;
-            }
-            return valid;
+            return new MOS.MANAGER.HisBedLog.HeldBed.HisBedCapacityCheck(param).IsValid(treatmentId, ranges, beds);
         }
+
+        /// <summary>
+        /// Cac lan doi giuong nguoi dung da xac nhan (ten giuong cu, ten giuong moi), dung de ghi nhat ky tac dong
+        /// HisBedLog_XacNhanChuyenGiuong sau khi chi dinh thanh cong (viec 63227)
+        /// </summary>
+        internal List<string[]> ConfirmedChangeBeds = new List<string[]>();
 
         /// <summary>
         /// Kiem tra nguoi dung da xac nhan doi sang giuong khac giuong duoc chi dinh gan nhat hay chua
@@ -777,11 +633,7 @@ namespace MOS.MANAGER.HisServiceReq
                     {
                         continue;
                     }
-                    //Nguoi dung da xac nhan tu phia Desktop thi khong hoi lai
-                    if (sdo.IsConfirmedChangeBed.HasValue && sdo.IsConfirmedChangeBed.Value == Constant.IS_TRUE)
-                    {
-                        continue;
-                    }
+                    bool isConfirmed = sdo.IsConfirmedChangeBed.HasValue && sdo.IsConfirmedChangeBed.Value == Constant.IS_TRUE;
 
                     //Chi lay mot lan cho ca danh sach, tranh truy van trong vong lap
                     if (!loadedLastBedLog)
@@ -811,10 +663,21 @@ namespace MOS.MANAGER.HisServiceReq
                         continue;
                     }
 
-                    HIS_BED oldBed = HisBedCFG.DATA.Where(o => o.ID == lastBedLog.BED_ID).FirstOrDefault();
+                    HIS_BED oldBed = this.GetBedById(null, lastBedLog.BED_ID);
                     HIS_BED newBed = this.GetBedById(beds, sdo.BedId.Value);
                     string oldBedName = oldBed != null ? oldBed.BED_NAME : "";
                     string newBedName = newBed != null ? newBed.BED_NAME : "";
+
+                    //Nguoi dung da xac nhan tu phia Desktop thi khong hoi lai, ghi nhan de ghi nhat ky sau khi luu thanh cong
+                    if (isConfirmed)
+                    {
+                        string changeKey = oldBedName + " ==> " + newBedName;
+                        if (!this.ConfirmedChangeBeds.Exists(o => o[0] + " ==> " + o[1] == changeKey))
+                        {
+                            this.ConfirmedChangeBeds.Add(new string[] { oldBedName, newBedName });
+                        }
+                        continue;
+                    }
 
                     MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_XacNhanChuyenGiuong, oldBedName, newBedName);
                     return false;

@@ -32,15 +32,15 @@ namespace MOS.MANAGER.HisExpMestMedicine
             {
                 if (dicData != null && dicData.Count > 0)
                 {
-                    StringBuilder sb = new StringBuilder();
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     foreach (var dic in dicData)
                     {
-                        sb.Append(String.Format("UPDATE HIS_EXP_MEST_MEDICINE SET TH_AMOUNT = NVL(TH_AMOUNT,0) + {0} WHERE ID = {1};", CommonUtil.ToString(dic.Value), dic.Key));
+                        sqls.Add("UPDATE HIS_EXP_MEST_MEDICINE SET TH_AMOUNT = NVL(TH_AMOUNT,0) + :" + SqlBind.AddP(sqlParams, dic.Value) + " WHERE ID = :" + SqlBind.AddP(sqlParams, dic.Key));
                     }
-                    string sql = String.Format("BEGIN {0} END;", sb.ToString());
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
-                        LogSystem.Warn("Tang so luong TH_AMOUNT that bai. Sql:" + sql.ToString());
+                        LogSystem.Warn("Tang so luong TH_AMOUNT that bai. Sql:" + string.Join("; ", sqls));
                         return false;
                     }
                     result = true;
@@ -60,15 +60,15 @@ namespace MOS.MANAGER.HisExpMestMedicine
         {
             if (dicIncrease != null && dicIncrease.Count > 0)
             {
-                StringBuilder sbRollback = new StringBuilder();
+                List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                 foreach (var dic in dicIncrease)
                 {
-                    sbRollback.Append(String.Format("UPDATE HIS_EXP_MEST_MEDICINE SET TH_AMOUNT = NVL(TH_AMOUNT,0) - {0} WHERE ID = {1};", CommonUtil.ToString(dic.Value), dic.Key));
+                    sqls.Add("UPDATE HIS_EXP_MEST_MEDICINE SET TH_AMOUNT = NVL(TH_AMOUNT,0) - :" + SqlBind.AddP(sqlParams, dic.Value) + " WHERE ID = :" + SqlBind.AddP(sqlParams, dic.Key));
                 }
-                string sql = String.Format("BEGIN {0} END;", sbRollback.ToString());
-                if (!DAOWorker.SqlDAO.Execute(sql))
+                if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
-                    LogSystem.Warn("Rollback tang so luong TH_AMOUNT that bai. Sql:" + sql.ToString());
+                    LogSystem.Warn("Rollback tang so luong TH_AMOUNT that bai. Sql:" + string.Join("; ", sqls));
                 }
                 this.dicIncrease = null; //tranh truong hop goi rollback 2 lan
             }

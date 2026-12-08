@@ -44,17 +44,36 @@ namespace MOS.MANAGER.HisTreatment
                 {
                     List<string> errorTreatments = new List<string>();
                     List<string> errorMessages = new List<string>();
+                    List<string> notBhytCodes = new List<string>();
                     foreach (var treatment in listData)
                     {
                         if (!sendData.Run(treatment))
                         {
                             errorTreatments.Add(treatment.TREATMENT_CODE);
                             //vCong 62522: ly do loi da phan loai nguon (cau hinh/dang nhap, ket noi, he thong nhan tra loi)
-                            if (!String.IsNullOrWhiteSpace(sendData.LastErrorMessage) && !errorMessages.Contains(sendData.LastErrorMessage))
+                            string reason = sendData.LastErrorMessage;
+                            if (String.IsNullOrWhiteSpace(reason))
                             {
-                                errorMessages.Add(sendData.LastErrorMessage);
+                                //Cac truong hop Run tra false ma khong co ly do (chua khai cau hinh, ho so khong thuoc dien gui) => neu ro cho nguoi dung
+                                if (String.IsNullOrWhiteSpace(Config.HisHeinApprovalCFG.SYNC_XML_FPT_OPTION))
+                                {
+                                    reason = "Chưa khai báo cấu hình MOS.HIS_HEIN_APPROVAL.SYNC_XML_FPT_OPTION (thông tin kết nối hệ thống dữ liệu XML)";
+                                }
+                                else if (treatment.TDL_PATIENT_TYPE_ID != Config.HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
+                                {
+                                    //Gom lai bao 1 dong cho tat ca ho so khong phai BHYT
+                                    notBhytCodes.Add(treatment.TREATMENT_CODE);
+                                }
+                            }
+                            if (!String.IsNullOrWhiteSpace(reason) && !errorMessages.Contains(reason))
+                            {
+                                errorMessages.Add(reason);
                             }
                         }
+                    }
+                    if (IsNotNullOrEmpty(notBhytCodes))
+                    {
+                        errorMessages.Add(String.Format("Các hồ sơ không phải đối tượng BHYT, không thuộc diện đồng bộ dữ liệu XML: {0}", String.Join(", ", notBhytCodes)));
                     }
 
                     if (IsNotNullOrEmpty(errorTreatments))

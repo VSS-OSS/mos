@@ -10305,6 +10305,10 @@
           <Property Name="HOSP_SUBS_DIRECTOR_LOGINNAME" Type="varchar2" MaxLength="50" />
           <Property Name="HOSP_SUBS_DIRECTOR_USERNAME" Type="varchar2" MaxLength="100" />
           <Property Name="MUST_BE_APPROVED_SURGERY" Type="number" Precision="2" />
+          <Property Name="ADD_EXAM_ICD_CODES" Type="varchar2" MaxLength="4000" />
+          <Property Name="ADD_EXAM_WARNING_ROOM_IDS" Type="varchar2" MaxLength="4000" />
+          <Property Name="ADD_EXAM_ICD_OPTION" Type="number" Precision="2" />
+          <Property Name="ADD_EXAM_TIMES" Type="varchar2" MaxLength="4000" />
           <Property Name="DEPARTMENT_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="ROOM_TYPE_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="IS_PAUSE" Type="number" Precision="2" />
@@ -17788,6 +17792,7 @@
           <Property Name="IS_NUTRITION_FOOD" Type="number" Precision="2" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="varchar2" MaxLength="10" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="number" Precision="2" />
+          <Property Name="VEN_CODE" Type="varchar2" MaxLength="1" />
           <Property Name="SERVICE_UNIT_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="SERVICE_TYPE_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="HEIN_SERVICE_TYPE_ID" Type="number" Precision="19" />
@@ -44639,6 +44644,10 @@
           <Property Name="HOSP_SUBS_DIRECTOR_LOGINNAME" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
           <Property Name="HOSP_SUBS_DIRECTOR_USERNAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="MUST_BE_APPROVED_SURGERY" Type="Int16" />
+          <Property Name="ADD_EXAM_ICD_CODES" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="ADD_EXAM_WARNING_ROOM_IDS" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="ADD_EXAM_ICD_OPTION" Type="Int16" />
+          <Property Name="ADD_EXAM_TIMES" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
           <Property Name="DEPARTMENT_ID" Type="Int64" Nullable="false" />
           <Property Name="ROOM_TYPE_ID" Type="Int64" Nullable="false" />
           <Property Name="IS_PAUSE" Type="Int16" />
@@ -52101,6 +52110,7 @@
           <Property Name="IS_NUTRITION_FOOD" Type="Int16" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="String" MaxLength="10" Unicode="false" FixedLength="false" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="Int16" />
+          <Property Name="VEN_CODE" Type="String" MaxLength="1" Unicode="false" FixedLength="false" />
           <Property Name="SERVICE_UNIT_ID" Type="Int64" Nullable="false" />
           <Property Name="SERVICE_TYPE_ID" Type="Int64" Nullable="false" />
           <Property Name="HEIN_SERVICE_TYPE_ID" Type="Int64" />
@@ -78384,6 +78394,10 @@
                 <ScalarProperty Name="HOSP_SUBS_DIRECTOR_LOGINNAME" ColumnName="HOSP_SUBS_DIRECTOR_LOGINNAME" />
                 <ScalarProperty Name="HOSP_SUBS_DIRECTOR_USERNAME" ColumnName="HOSP_SUBS_DIRECTOR_USERNAME" />
                 <ScalarProperty Name="MUST_BE_APPROVED_SURGERY" ColumnName="MUST_BE_APPROVED_SURGERY" />
+                <ScalarProperty Name="ADD_EXAM_ICD_CODES" ColumnName="ADD_EXAM_ICD_CODES" />
+                <ScalarProperty Name="ADD_EXAM_WARNING_ROOM_IDS" ColumnName="ADD_EXAM_WARNING_ROOM_IDS" />
+                <ScalarProperty Name="ADD_EXAM_ICD_OPTION" ColumnName="ADD_EXAM_ICD_OPTION" />
+                <ScalarProperty Name="ADD_EXAM_TIMES" ColumnName="ADD_EXAM_TIMES" />
                 <ScalarProperty Name="DEPARTMENT_ID" ColumnName="DEPARTMENT_ID" />
                 <ScalarProperty Name="ROOM_TYPE_ID" ColumnName="ROOM_TYPE_ID" />
                 <ScalarProperty Name="IS_PAUSE" ColumnName="IS_PAUSE" />
@@ -85934,6 +85948,7 @@
                 <ScalarProperty Name="IS_NUTRITION_FOOD" ColumnName="IS_NUTRITION_FOOD" />
                 <ScalarProperty Name="TRANSFER_MEDI_ORG_CODE" ColumnName="TRANSFER_MEDI_ORG_CODE" />
                 <ScalarProperty Name="IS_HOME_PRES_MEDICINE" ColumnName="IS_HOME_PRES_MEDICINE" />
+                <ScalarProperty Name="VEN_CODE" ColumnName="VEN_CODE" />
                 <ScalarProperty Name="SERVICE_UNIT_ID" ColumnName="SERVICE_UNIT_ID" />
                 <ScalarProperty Name="SERVICE_TYPE_ID" ColumnName="SERVICE_TYPE_ID" />
                 <ScalarProperty Name="HEIN_SERVICE_TYPE_ID" ColumnName="HEIN_SERVICE_TYPE_ID" />

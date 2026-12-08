@@ -199,6 +199,15 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
                         //tao tien trinh moi de update thong tin treatment
                         this.UpdateTreatmentThreadInit(treatment, data, updateDepartmentId);
 
+                        //Viec 63227: ghi nhat ky nguoi dung da xac nhan chuyen sang giuong khac giuong duoc chi dinh gan nhat
+                        if (IsNotNullOrEmpty(serviceReqChecker.ConfirmedChangeBeds))
+                        {
+                            foreach (string[] change in serviceReqChecker.ConfirmedChangeBeds)
+                            {
+                                new EventLogGenerator(LibraryEventLog.EventLog.Enum.HisBedLog_XacNhanChuyenGiuong, change[0], change[1]).TreatmentCode(treatment.TREATMENT_CODE).Run();
+                            }
+                        }
+
                         result = true;
                     }
                 }

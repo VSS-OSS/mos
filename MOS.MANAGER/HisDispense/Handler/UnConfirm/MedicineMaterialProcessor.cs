@@ -23,12 +23,13 @@ namespace MOS.MANAGER.HisDispense.Handler.UnConfirm
             
         }
 
-        internal bool Run(HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls)
+        internal bool Run(HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
-                string sqlDelete = String.Format("DELETE HIS_MEDICINE_MATERIAL WHERE MEDICINE_ID = {0}", impMestMedicine.MEDICINE_ID);
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
+                string sqlDelete = "DELETE HIS_MEDICINE_MATERIAL WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, impMestMedicine.MEDICINE_ID);
                 sqls.Add(sqlDelete);
                 result = true;
             }

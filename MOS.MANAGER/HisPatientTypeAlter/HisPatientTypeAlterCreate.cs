@@ -229,15 +229,7 @@ namespace MOS.MANAGER.HisPatientTypeAlter
         {
             if (data.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
             {
-                HIS_BRANCH branch = null;
-                if (setWorkPlaceInfo)
-                {
-                    branch = new TokenManager(param).GetBranch();
-                }
-                else
-                {
-                    branch = HisBranchCFG.DATA.Where(o => o.ID == patient.BRANCH_ID).FirstOrDefault();
-                }
+                HIS_BRANCH branch = this.GetBranchForHein(patient, setWorkPlaceInfo);
                 data.LEVEL_CODE = branch.HEIN_LEVEL_CODE;
                 data.CLASSIFY_POINT = branch.BHYT_CLASSIFY_POINT.HasValue ? (long?)Math.Round(branch.BHYT_CLASSIFY_POINT.Value, 0) : null;
                 data.FACILITY_CLASS = branch.HEIN_FACILITY_CLASS;
@@ -501,17 +493,43 @@ namespace MOS.MANAGER.HisPatientTypeAlter
             return new HisPatientTypeAlterGet().Get(filter);
         }
 
-        private void SetBranchInfo(HIS_PATIENT_TYPE_ALTER pta, HIS_PATIENT patient, bool setWorkPlaceInfo)
+        /// <summary>
+        /// Lay chi nhanh de gan thong tin tuyen/hang the cho dien doi tuong BHYT.
+        /// Uu tien chi nhanh cua phien dang nhap. Cac luong KHONG co phien goi API (vi du tien trinh
+        /// chay nen Quartz) thi TokenManager nem loi; khi do lui ve chi nhanh cua ho so benh nhan -
+        /// dung nguon ma nhanh "setWorkPlaceInfo = false" van dung. Luong co phien dang nhap di duong cu,
+        /// khong doi hanh vi.
+        /// </summary>
+        private HIS_BRANCH GetBranchForHein(HIS_PATIENT patient, bool setWorkPlaceInfo)
         {
-            HIS_BRANCH b = null;
+            HIS_BRANCH branch = null;
+            bool tokenFailed = false;
+
             if (setWorkPlaceInfo)
             {
-                b = new TokenManager(param).GetBranch();
+                try
+                {
+                    branch = new TokenManager(param).GetBranch();
+                }
+                catch (Exception ex)
+                {
+                    tokenFailed = true;
+                    LogSystem.Warn("Khong lay duoc chi nhanh tu phien dang nhap (luong khong co token),"
+                        + " lui ve chi nhanh cua ho so benh nhan. " + ex.Message);
+                }
             }
-            else
+
+            if ((!setWorkPlaceInfo || tokenFailed) && patient != null && HisBranchCFG.DATA != null)
             {
-                b = HisBranchCFG.DATA.Where(o => o.ID == patient.BRANCH_ID).FirstOrDefault();
+                branch = HisBranchCFG.DATA.Where(o => o.ID == patient.BRANCH_ID).FirstOrDefault();
             }
+
+            return branch;
+        }
+
+        private void SetBranchInfo(HIS_PATIENT_TYPE_ALTER pta, HIS_PATIENT patient, bool setWorkPlaceInfo)
+        {
+            HIS_BRANCH b = this.GetBranchForHein(patient, setWorkPlaceInfo);
 
             if (pta != null && pta.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT
                 && b != null)

@@ -31,7 +31,7 @@ namespace MOS.MANAGER.HisVaccination.React
             this.hisVaccinationVrtyCreate = new HisVaccinationVrtyCreate(param);
         }
 
-        internal bool Run(List<HIS_VACCINATION_VRTY> hisVaccinationVrtys, HIS_VACCINATION raw, ref List<string> sqls)
+        internal bool Run(List<HIS_VACCINATION_VRTY> hisVaccinationVrtys, HIS_VACCINATION raw, ref List<string> sqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list (thay AddInClause)
         {
             bool result = false;
             try
@@ -70,7 +70,7 @@ namespace MOS.MANAGER.HisVaccination.React
 
                     if (IsNotNullOrEmpty(deleteList))
                     {
-                        string sql = DAOWorker.SqlDAO.AddInClause(deleteList.Select(s => s.ID).ToList(), "DELETE HIS_VACCINATION_VRTY WHERE %IN_CLAUSE% ", "ID");
+                        string sql = "DELETE HIS_VACCINATION_VRTY WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteList.Select(s => s.ID).ToList());
                         sqls.Add(sql);
                     }
                 }

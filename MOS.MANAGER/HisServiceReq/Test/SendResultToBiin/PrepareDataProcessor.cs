@@ -27,22 +27,23 @@ namespace MOS.MANAGER.HisServiceReq.Test.SendResultToBiin
                     List<HIS_CARD> listCard = new List<HIS_CARD>();
                     List<HIS_PATIENT> listPatient = new List<HIS_PATIENT>();
 
-                    string sqlSereServ = "SELECT * FROM HIS_SERE_SERV WHERE IS_DELETE = 0 AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND (IS_EXPEND IS NULL OR IS_EXPEND <> 1) AND %IN_CLAUSE% ";
-                    sqlSereServ = DAOWorker.SqlDAO.AddInClause(listServiceReq.Select(s => s.ID).ToList(), sqlSereServ, "SERVICE_REQ_ID");
-                    listSereServ = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sqlSereServ);
+                    Dictionary<string, object> ssPs = new Dictionary<string, object>();
+                    string sqlSereServ = "SELECT * FROM HIS_SERE_SERV WHERE IS_DELETE = 0 AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND (IS_EXPEND IS NULL OR IS_EXPEND <> 1) AND " + SqlBind.AddIn(ssPs, "SERVICE_REQ_ID", listServiceReq.Select(s => s.ID).ToList());
+                    listSereServ = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sqlSereServ, ssPs);
                     if (listSereServ == null || listSereServ.Count == 0)
                     {
                         return result;
                     }
 
                     int skip = 0;
-                    string sqlSsTein = "SELECT * FROM V_HIS_SERE_SERV_TEIN WHERE %IN_CLAUSE%";
+                    string sqlSsTein = "SELECT * FROM V_HIS_SERE_SERV_TEIN WHERE ";
                     while (listSereServ.Count - skip > 0)
                     {
                         var listIds = listSereServ.Skip(skip).Take(100).ToList();
                         skip += 100;
 
-                        var sereServTeins = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV_TEIN>(DAOWorker.SqlDAO.AddInClause(listIds.Select(s => s.ID).ToList(), sqlSsTein, "SERE_SERV_ID"));
+                        Dictionary<string, object> teinPs = new Dictionary<string, object>();
+                        var sereServTeins = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV_TEIN>(sqlSsTein + SqlBind.AddIn(teinPs, "SERE_SERV_ID", listIds.Select(s => s.ID).ToList()), teinPs);
                         if (sereServTeins != null && sereServTeins.Count > 0)
                         {
                             listSereServTein.AddRange(sereServTeins);
@@ -54,15 +55,18 @@ namespace MOS.MANAGER.HisServiceReq.Test.SendResultToBiin
                         return result;
                     }
 
-                    string sqlPatient = "SELECT * FROM HIS_PATIENT WHERE %IN_CLAUSE%";
-                    string sqlCard = "SELECT * FROM HIS_CARD WHERE %IN_CLAUSE%";
+                    List<long> patientIds = listServiceReq.Select(s => s.TDL_PATIENT_ID).Distinct().ToList();
+                    Dictionary<string, object> cardPs = new Dictionary<string, object>();
+                    Dictionary<string, object> patientPs = new Dictionary<string, object>();
+                    string sqlPatient = "SELECT * FROM HIS_PATIENT WHERE " + SqlBind.AddIn(patientPs, "ID", patientIds);
+                    string sqlCard = "SELECT * FROM HIS_CARD WHERE " + SqlBind.AddIn(cardPs, "PATIENT_ID", patientIds);
 
-                    var cards = DAOWorker.SqlDAO.GetSql<HIS_CARD>(DAOWorker.SqlDAO.AddInClause(listServiceReq.Select(s => s.TDL_PATIENT_ID).Distinct().ToList(), sqlCard, "PATIENT_ID"));
+                    var cards = DAOWorker.SqlDAO.GetSql<HIS_CARD>(sqlCard, cardPs);
                     if (cards != null && cards.Count > 0)
                     {
                         listCard.AddRange(cards);
                     }
-                    var patients = DAOWorker.SqlDAO.GetSql<HIS_PATIENT>(DAOWorker.SqlDAO.AddInClause(listServiceReq.Select(s => s.TDL_PATIENT_ID).Distinct().ToList(), sqlPatient, "ID"));
+                    var patients = DAOWorker.SqlDAO.GetSql<HIS_PATIENT>(sqlPatient, patientPs);
                     if (patients != null && patients.Count > 0)
                     {
                         listPatient.AddRange(patients);

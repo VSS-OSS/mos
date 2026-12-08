@@ -254,5 +254,49 @@ namespace MOS.MANAGER.HisBedLog
 
             return result;
         }
+
+        /// <summary>
+        /// Viec 63227: lay benh nhan dang giu giuong (con nam buong, chua chuyen khoa, chua ra vien) theo danh sach
+        /// giuong hoac danh sach ho so. Khoa MOS.HIS_SERVICE_REQ.DEFAULT_BED_BY_LAST_ASSIGNED tat thi tra danh sach rong.
+        /// </summary>
+        [Logger]
+        public ApiResultObject<List<HisBedHeldSDO>> TakeBedsHeld(TakeBedsHeldSDO data)
+        {
+            ApiResultObject<List<HisBedHeldSDO>> result = new ApiResultObject<List<HisBedHeldSDO>>(null);
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                if (valid && !IsNotNullOrEmpty(data.BedIds) && !IsNotNullOrEmpty(data.TreatmentIds))
+                {
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.DuLieuDauVaoKhongHopLe);
+                    valid = false;
+                }
+                List<HisBedHeldSDO> resultData = null;
+                bool isSuccess = false;
+                if (valid)
+                {
+                    if (!MOS.MANAGER.Config.HisServiceReqCFG.DEFAULT_BED_BY_LAST_ASSIGNED)
+                    {
+                        resultData = new List<HisBedHeldSDO>();
+                        isSuccess = true;
+                    }
+                    else
+                    {
+                        resultData = new MOS.MANAGER.HisBedLog.HeldBed.HisBedHeldGet(param).Get(data.BedIds, data.TreatmentIds);
+                        isSuccess = resultData != null && !param.HasException;
+                    }
+                }
+                result = this.PackResult(resultData, isSuccess);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+
+            return result;
+        }
     }
 }

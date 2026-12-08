@@ -1256,6 +1256,12 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                     string.IsNullOrWhiteSpace(data.TransferOutMediOrgCode) || string.IsNullOrWhiteSpace(data.TransferOutMediOrgName))
                 {
                     MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.ThieuThongTinBatBuoc);
+                    //Neu ro truong con thieu cho nguoi dung (truoc day chi tra BugCode MOS013)
+                    List<string> missing = new List<string>();
+                    if (string.IsNullOrWhiteSpace(data.TransferOutMediOrgCode) || string.IsNullOrWhiteSpace(data.TransferOutMediOrgName)) missing.Add("nơi chuyển đến");
+                    if (!data.TranPatiFormId.HasValue) missing.Add("hình thức chuyển");
+                    if (!data.TranPatiReasonId.HasValue) missing.Add("lý do chuyển");
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisTreatment_KetThucChuyenVienBatBuocNhap, string.Join(", ", missing));
                     throw new Exception("Chuyen vien bat buoc nhap noi chuyen den, hinh thuc chuyen, ly do chuyen");
                 }
                 //cap nhat thong tin chuyen di vao treatment
@@ -2209,7 +2215,8 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
             try
             {
                 ThreadExportXmlData d = (ThreadExportXmlData)data;
-                new AutoExportXml4210Collinear().Run(d.TreatmentId, d.TreatmentCode, d.PatientCode, d.Branch, d.PatientTypeAlter);
+                //vCong 64225: xuat XML thong tuyen theo chuan 3176 (thu vien XML 130) thay cho mau 4210
+                new AutoExportXml130Collinear().Run(d.TreatmentId, d.TreatmentCode, d.PatientCode, d.Branch, d.PatientTypeAlter);
             }
             catch (Exception ex)
             {

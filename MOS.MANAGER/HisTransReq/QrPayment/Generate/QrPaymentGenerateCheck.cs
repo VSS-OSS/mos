@@ -245,6 +245,15 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
                         return false;
                     }
+                    //Chi kiem tra khi co cau hinh TransContent, khong anh huong cau hinh cu
+                    string transContentError = null;
+                    if (!TransContentUtil.IsValidTemplate(mbbBankConfig.TransContent, out transContentError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(param, LibraryMessage.Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank),
+                            "Cấu hình QR của phòng (QR_CONFIG_JSON): " + transContentError);
+                        Inventec.Common.Logging.LogSystem.Error("Cấu hình MBB TransContent không hợp lệ: " + mbbBankConfig.TransContent);
+                        return false;
+                    }
                 }
                 else if (data.Bank == BankUtil.BANK_VCB_STR)
                 {
@@ -351,6 +360,15 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
                         return false;
                     }
+                    //Chi kiem tra khi co cau hinh TransContent, khong anh huong cau hinh cu
+                    string transContentError = null;
+                    if (!TransContentUtil.IsValidTemplate(ctgBankConfig.TransContent, out transContentError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(param, LibraryMessage.Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank),
+                            "Cấu hình QR của phòng (QR_CONFIG_JSON): " + transContentError);
+                        Inventec.Common.Logging.LogSystem.Error("Cấu hình CTG TransContent không hợp lệ: " + ctgBankConfig.TransContent);
+                        return false;
+                    }
                 }
                 else if (data.Bank == BankUtil.BANK_SHB_STR)
                 {
@@ -410,6 +428,15 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         Inventec.Common.Logging.LogSystem.Error("Cấu hình VPBank type phải là QR động (12). Giá trị hiện tại: " + vpBankConfig.type);
                         return false;
                     }
+                    //Chi kiem tra khi co cau hinh TransContent, khong anh huong cau hinh cu
+                    string transContentError = null;
+                    if (!TransContentUtil.IsValidTemplate(vpBankConfig.TransContent, out transContentError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(param, LibraryMessage.Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank),
+                            "Cấu hình QR của phòng (QR_CONFIG_JSON): " + transContentError);
+                        Inventec.Common.Logging.LogSystem.Error("Cấu hình VPBank TransContent không hợp lệ: " + vpBankConfig.TransContent);
+                        return false;
+                    }
                 }
                 else if (data.Bank == BankUtil.BANK_BIDV_STR)
                 {
@@ -427,6 +454,15 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         }
                         this.SetAccountConfigError(data.Bank, missing);
                         Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng BIDV");
+                        return false;
+                    }
+                    //Chi kiem tra khi co cau hinh TransContent, khong anh huong cau hinh cu
+                    string transContentError = null;
+                    if (!TransContentUtil.IsValidTemplate(bidvBankConfig.TransContent, out transContentError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(param, LibraryMessage.Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank),
+                            "Cấu hình QR của phòng (QR_CONFIG_JSON): " + transContentError);
+                        Inventec.Common.Logging.LogSystem.Error("Cấu hình BIDV TransContent không hợp lệ: " + bidvBankConfig.TransContent);
                         return false;
                     }
                 }
@@ -487,6 +523,15 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         }
                         this.SetAccountConfigError(data.Bank, missing);
                         Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng Techcombank (MerchantCode/MerchantId/TerminalId)");
+                        return false;
+                    }
+                    //Chi kiem tra khi co cau hinh TransContent, khong anh huong cau hinh cu
+                    string transContentError = null;
+                    if (!TransContentUtil.IsValidTemplate(tcbBankConfig.TransContent, out transContentError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(param, LibraryMessage.Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank),
+                            "Cấu hình QR của phòng (QR_CONFIG_JSON): " + transContentError);
+                        Inventec.Common.Logging.LogSystem.Error("Cấu hình TCB TransContent không hợp lệ: " + tcbBankConfig.TransContent);
                         return false;
                     }
                 }

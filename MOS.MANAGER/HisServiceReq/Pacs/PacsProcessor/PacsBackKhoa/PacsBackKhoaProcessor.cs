@@ -46,7 +46,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 
         }
 
-        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls)
+        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             this.errorReported = false;
@@ -141,15 +141,17 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
                             if (!valid.HasValue) valid = true;
                             successIds.Add(sereServ.ID);
 
+                            //studyID do PACS tra ve -> bind
                             if (ext != null && !String.IsNullOrWhiteSpace(studyID))
                             {
-                                string sql = "UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = 'studyID:{0}' WHERE ID = {1}";
-                                sqls.Add(string.Format(sql, studyID, ext.ID));
+                                sqls.Add("UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = :" + SqlBind.AddP(sqlParams, "studyID:" + studyID) + " WHERE ID = :" + SqlBind.AddP(sqlParams, ext.ID));
                             }
                             else if (!IsNotNull(ext))
                             {
-                                string sql = "INSERT INTO HIS_SERE_SERV_EXT(SERE_SERV_ID, JSON_PRINT_ID, TDL_SERVICE_REQ_ID, TDL_TREATMENT_ID) VALUES({0},'studyID:{1}',{2},{3})";
-                                sqls.Add(string.Format(sql, sereServ.ID, studyID, sereServ.SERVICE_REQ_ID, sereServ.TDL_TREATMENT_ID));
+                                sqls.Add("INSERT INTO HIS_SERE_SERV_EXT(SERE_SERV_ID, JSON_PRINT_ID, TDL_SERVICE_REQ_ID, TDL_TREATMENT_ID) VALUES(:" + SqlBind.AddP(sqlParams, sereServ.ID)
+                                    + ", :" + SqlBind.AddP(sqlParams, "studyID:" + studyID)
+                                    + ", :" + SqlBind.AddP(sqlParams, sereServ.SERVICE_REQ_ID)
+                                    + ", :" + SqlBind.AddP(sqlParams, sereServ.TDL_TREATMENT_ID) + ")");
                             }
                             if (PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE)
                                 new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, exeRoom.ROOM_NAME, ".Kết quả: Thành công.")
@@ -226,8 +228,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 
                 if (IsNotNullOrEmpty(successIds))
                 {
-                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
-                    sql = DAOWorker.SqlDAO.AddInClause(successIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND " + SqlBind.AddIn(sqlParams, "ID", successIds);
                     sqls.Add(sql);
                 }
 
@@ -319,9 +320,9 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
                 if (IsNotNullOrEmpty(listSereServ))
                 {
                     List<long> sereServIds = listSereServ.Select(s => s.ID).Distinct().ToList();
-                    string sql = "SELECT * FROM HIS_SERE_SERV_EXT WHERE %IN_CLAUSE%";
-                    sql = DAOWorker.SqlDAO.AddInClause(sereServIds, sql, "SERE_SERV_ID");
-                    result = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql);
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "SELECT * FROM HIS_SERE_SERV_EXT WHERE " + SqlBind.AddIn(ps, "SERE_SERV_ID", sereServIds);
+                    result = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql, ps);
                 }
             }
             catch (Exception ex)
@@ -332,7 +333,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
             return result;
         }
 
-        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls)
+        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -358,18 +359,16 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 
                 if (IsNotNullOrEmpty(newIds))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = NULL WHERE %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(newIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", newIds);
                     sqls.Add(sql);
                 }
                 if (IsNotNullOrEmpty(updateIds))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(updateIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND " + SqlBind.AddIn(sqlParams, "ID", updateIds);
                     sqls.Add(sql);
                 }
 
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     LogSystem.Warn("Update Status Pacs that bai sql: " + string.Join("\r\n", sqls));
                     LogAction.Warn("Update Status Pacs that bai sql: " + string.Join("\r\n", sqls));

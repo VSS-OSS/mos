@@ -40,15 +40,16 @@ namespace MOS.MANAGER.HisDispense.Packing.Confirm
             this.hisMaterialUpdate = new HisMaterialUpdate(param);
         }
 
-        internal bool Run(HIS_DISPENSE dispense, HIS_IMP_MEST impMest, string loginname, string username, ref HIS_MATERIAL material, ref List<string> sqls)
+        internal bool Run(HIS_DISPENSE dispense, HIS_IMP_MEST impMest, string loginname, string username, ref HIS_MATERIAL material, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
                 HIS_MATERIAL hisMaterial = null;
                 this.ProcessHisImpMest(dispense, impMest, loginname, username);
                 this.ProcessMaterial(impMest, ref hisMaterial);
-                this.ProcessMaterialBean(impMest, hisMaterial, ref sqls);
+                this.ProcessMaterialBean(impMest, hisMaterial, ref sqls, sqlParams);
                 material = hisMaterial;
                 result = true;
             }
@@ -98,7 +99,7 @@ namespace MOS.MANAGER.HisDispense.Packing.Confirm
             material = hisMaterial;
         }
 
-        private void ProcessMaterialBean(HIS_IMP_MEST impMest, HIS_MATERIAL material, ref List<string> sqls)
+        private void ProcessMaterialBean(HIS_IMP_MEST impMest, HIS_MATERIAL material, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             HIS_MATERIAL_BEAN bean = new HIS_MATERIAL_BEAN();
             bean.MATERIAL_ID = material.ID;
@@ -112,7 +113,7 @@ namespace MOS.MANAGER.HisDispense.Packing.Confirm
             }
 
             if (sqls == null) sqls = new List<string>();
-            sqls.Add(String.Format("UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1 WHERE ID = {0}", bean.ID));
+            sqls.Add("UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, bean.ID));
         }
 
         internal void RollbackData()

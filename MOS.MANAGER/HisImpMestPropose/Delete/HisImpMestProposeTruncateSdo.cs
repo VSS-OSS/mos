@@ -46,10 +46,11 @@ namespace MOS.MANAGER.HisImpMestPropose.Delete
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     this.ProcessHisImpMest(raw);
-                    this.ProcessHisImpMestPropose(raw, ref sqls);
+                    this.ProcessHisImpMestPropose(raw, ref sqls, ref sqlParams);
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls. Xoa HIS_IMP_MEST_PROPOSE that bai. Rollback du lieu. Sql: " + sqls.ToString());
                     }
@@ -66,9 +67,9 @@ namespace MOS.MANAGER.HisImpMestPropose.Delete
             return result;
         }
 
-        private void ProcessHisImpMestPropose(HIS_IMP_MEST_PROPOSE raw, ref List<string> sqls)
+        private void ProcessHisImpMestPropose(HIS_IMP_MEST_PROPOSE raw, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            string sql = String.Format("DELETE HIS_IMP_MEST_PROPOSE WHERE ID = {0}", raw.ID);
+            string sql = "DELETE HIS_IMP_MEST_PROPOSE WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID);
             sqls.Add(sql);
         }
 

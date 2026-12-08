@@ -7121,6 +7121,24 @@ namespace MOS.LibraryEventLog {
                 return ResourceManager.GetString("HisTreatment_BoDuyetDuDieuKienRaVien", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Xác nhận chuyển giường. %TREATMENT_CODE%. Giường: {0} ==> {1}.
+        /// </summary>
+        internal static string HisBedLog_XacNhanChuyenGiuong {
+            get {
+                return ResourceManager.GetString("HisBedLog_XacNhanChuyenGiuong", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Điều chỉnh phiếu của tháng đã qua. Thao tác: {0}. Phiếu: {1} ({2}). Kho: {3}. {4}: {5}. Lý do: {6}. %EXP_MEST_CODE%%IMP_MEST_CODE%.
+        /// </summary>
+        internal static string HisMediStock_DieuChinhPhieuThangDaQua {
+            get {
+                return ResourceManager.GetString("HisMediStock_DieuChinhPhieuThangDaQua", resourceCulture);
+            }
+        }
 
     }
 }

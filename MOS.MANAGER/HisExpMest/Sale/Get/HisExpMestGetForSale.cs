@@ -60,42 +60,46 @@ namespace MOS.MANAGER.HisExpMest.Sale.Get
                         }
                     }
 
-                    string sqlServiceReq = "SELECT * FROM HIS_SERVICE_REQ WHERE (SERVICE_REQ_TYPE_ID = :param1 OR SERVICE_REQ_TYPE_ID = :param2 OR SERVICE_REQ_TYPE_ID = :param3) AND ";
+                    //Chuyen ca cau sang Dictionary (bind IN-list SERVICE_REQ_IDs tu request), AddP dung thu tu placeholder
+                    Dictionary<string, object> psReq = new Dictionary<string, object>();
+                    string sqlServiceReq = "SELECT * FROM HIS_SERVICE_REQ WHERE (SERVICE_REQ_TYPE_ID = :" + SqlBind.AddP(psReq, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__DONDT)
+                        + " OR SERVICE_REQ_TYPE_ID = :" + SqlBind.AddP(psReq, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__DONK)
+                        + " OR SERVICE_REQ_TYPE_ID = :" + SqlBind.AddP(psReq, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__DONTT) + ") AND ";
 
-                    string code = "";
                     if (filter.SERVICE_REQ_IDs != null && filter.SERVICE_REQ_IDs.Count > 0)
                     {
-                        code = "1";
-                        sqlServiceReq += DAOWorker.SqlDAO.AddInClause(filter.SERVICE_REQ_IDs, " %IN_CLAUSE% ", "ID") + " AND 1 = :param4";
+                        sqlServiceReq += SqlBind.AddIn(psReq, "ID", filter.SERVICE_REQ_IDs);
                     }
                     else if (!String.IsNullOrWhiteSpace(serviceReqCodeExact))
                     {
-                        code = serviceReqCodeExact;
-                        sqlServiceReq = sqlServiceReq + "SERVICE_REQ_CODE = :param4";
+                        sqlServiceReq = sqlServiceReq + "SERVICE_REQ_CODE = :" + SqlBind.AddP(psReq, serviceReqCodeExact);
                     }
                     else
                     {
-                        code = filter.TREATMENT_CODE__EXACT;
-                        sqlServiceReq = sqlServiceReq + "TDL_TREATMENT_CODE = :param4";
+                        sqlServiceReq = sqlServiceReq + "TDL_TREATMENT_CODE = :" + SqlBind.AddP(psReq, filter.TREATMENT_CODE__EXACT);
                     }
 
-                    List<HIS_SERVICE_REQ> serviceReqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(sqlServiceReq, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__DONDT, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__DONK, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__DONTT, code);
+                    List<HIS_SERVICE_REQ> serviceReqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(sqlServiceReq, psReq);
                     if (IsNotNullOrEmpty(serviceReqs))
                     {
                         result = new HisExpMestForSaleSDO();
                         result.ServiceReqs = serviceReqs;
                         List<long> serviceReqIds = serviceReqs.Select(s => s.ID).ToList();
 
-                        string sqlReqMety = DAOWorker.SqlDAO.AddInClause(serviceReqIds, "SELECT * FROM HIS_SERVICE_REQ_METY WHERE %IN_CLAUSE%", "SERVICE_REQ_ID");
-                        string sqlReqMaty = DAOWorker.SqlDAO.AddInClause(serviceReqIds, "SELECT * FROM HIS_SERVICE_REQ_MATY WHERE %IN_CLAUSE%", "SERVICE_REQ_ID");
+                        //moi cau 1 Dictionary rieng (GetSql bind theo thu tu them vao Dictionary)
+                        Dictionary<string, object> psReqMety = new Dictionary<string, object>();
+                        Dictionary<string, object> psReqMaty = new Dictionary<string, object>();
+                        string sqlReqMety = "SELECT * FROM HIS_SERVICE_REQ_METY WHERE " + SqlBind.AddIn(psReqMety, "SERVICE_REQ_ID", serviceReqIds);
+                        string sqlReqMaty = "SELECT * FROM HIS_SERVICE_REQ_MATY WHERE " + SqlBind.AddIn(psReqMaty, "SERVICE_REQ_ID", serviceReqIds);
 
-                        result.ServiceReqMetys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_METY>(sqlReqMety);
-                        result.ServiceReqMatys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_MATY>(sqlReqMaty);
+                        result.ServiceReqMetys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_METY>(sqlReqMety, psReqMety);
+                        result.ServiceReqMatys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_MATY>(sqlReqMaty, psReqMaty);
 
                         if (IsNotNullOrEmpty(result.ServiceReqMetys) || IsNotNullOrEmpty(result.ServiceReqMatys))
                         {
-                            string sqlExpMest = DAOWorker.SqlDAO.AddInClause(serviceReqIds, "SELECT * FROM V_HIS_EXP_MEST WHERE PRESCRIPTION_ID IS NOT NULL AND %IN_CLAUSE%", "PRESCRIPTION_ID");
-                            result.ExpMests = DAOWorker.SqlDAO.GetSql<V_HIS_EXP_MEST>(sqlExpMest);
+                            Dictionary<string, object> psExpMest = new Dictionary<string, object>();
+                            string sqlExpMest = "SELECT * FROM V_HIS_EXP_MEST WHERE PRESCRIPTION_ID IS NOT NULL AND " + SqlBind.AddIn(psExpMest, "PRESCRIPTION_ID", serviceReqIds);
+                            result.ExpMests = DAOWorker.SqlDAO.GetSql<V_HIS_EXP_MEST>(sqlExpMest, psExpMest);
 
                             if (IsNotNullOrEmpty(result.ExpMests))
                             {
@@ -103,20 +107,7 @@ namespace MOS.MANAGER.HisExpMest.Sale.Get
                                 if (IsNotNullOrEmpty(expMestReqs))
                                 {
                                     List<long> expMestReqIds = expMestReqs.Select(s => s.ID).ToList();
-                                    string sqlMedicine = DAOWorker.SqlDAO.AddInClause(expMestReqIds, "SELECT * FROM V_HIS_EXP_MEST_MEDICINE WHERE IS_DELETE = 0 AND %IN_CLAUSE%", "EXP_MEST_ID");
-                                    string sqlMaterial = DAOWorker.SqlDAO.AddInClause(expMestReqIds, "SELECT * FROM V_HIS_EXP_MEST_MATERIAL WHERE IS_DELETE = 0 AND %IN_CLAUSE%", "EXP_MEST_ID");
-                                    result.ViewMedicines = DAOWorker.SqlDAO.GetSql<V_HIS_EXP_MEST_MEDICINE>(sqlMedicine);
-                                    result.ViewMaterials = DAOWorker.SqlDAO.GetSql<V_HIS_EXP_MEST_MATERIAL>(sqlMaterial);
-                                    if (IsNotNullOrEmpty(result.ViewMedicines))
-                                    {
-                                        string sqlMediBean = DAOWorker.SqlDAO.AddInClause(result.ViewMedicines.Select(s => s.ID).ToList(), "SELECT * FROM HIS_MEDICINE_BEAN WHERE EXP_MEST_MEDICINE_ID IS NOT NULL AND %IN_CLAUSE%", "EXP_MEST_MEDICINE_ID");
-                                        result.MedicineBeans = DAOWorker.SqlDAO.GetSql<HIS_MEDICINE_BEAN>(sqlMediBean);
-                                    }
-                                    if (IsNotNullOrEmpty(result.ViewMaterials))
-                                    {
-                                        string sqlMateBean = DAOWorker.SqlDAO.AddInClause(result.ViewMaterials.Select(s => s.ID).ToList(), "SELECT * FROM HIS_MATERIAL_BEAN WHERE EXP_MEST_MATERIAL_ID IS NOT NULL AND %IN_CLAUSE%", "EXP_MEST_MATERIAL_ID");
-                                        result.MaterialBeans = DAOWorker.SqlDAO.GetSql<HIS_MATERIAL_BEAN>(sqlMateBean);
-                                    }
+                                    this.GetDetailAndBean(result, expMestReqIds);
                                 }
                                 else
                                 {
@@ -126,20 +117,7 @@ namespace MOS.MANAGER.HisExpMest.Sale.Get
                                     if (IsNotNullOrEmpty(expMestDones) && expMestDones.Count == result.ExpMests.Count)
                                     {
                                         List<long> expMestDoneIds = expMestDones.Select(s => s.ID).ToList();
-                                        string sqlMedicine = DAOWorker.SqlDAO.AddInClause(expMestDoneIds, "SELECT * FROM V_HIS_EXP_MEST_MEDICINE WHERE IS_DELETE = 0 AND %IN_CLAUSE%", "EXP_MEST_ID");
-                                        string sqlMaterial = DAOWorker.SqlDAO.AddInClause(expMestDoneIds, "SELECT * FROM V_HIS_EXP_MEST_MATERIAL WHERE IS_DELETE = 0 AND %IN_CLAUSE%", "EXP_MEST_ID");
-                                        result.ViewMedicines = DAOWorker.SqlDAO.GetSql<V_HIS_EXP_MEST_MEDICINE>(sqlMedicine);
-                                        result.ViewMaterials = DAOWorker.SqlDAO.GetSql<V_HIS_EXP_MEST_MATERIAL>(sqlMaterial);
-                                        if (IsNotNullOrEmpty(result.ViewMedicines))
-                                        {
-                                            string sqlMediBean = DAOWorker.SqlDAO.AddInClause(result.ViewMedicines.Select(s => s.ID).ToList(), "SELECT * FROM HIS_MEDICINE_BEAN WHERE EXP_MEST_MEDICINE_ID IS NOT NULL AND %IN_CLAUSE%", "EXP_MEST_MEDICINE_ID");
-                                            result.MedicineBeans = DAOWorker.SqlDAO.GetSql<HIS_MEDICINE_BEAN>(sqlMediBean);
-                                        }
-                                        if (IsNotNullOrEmpty(result.ViewMaterials))
-                                        {
-                                            string sqlMateBean = DAOWorker.SqlDAO.AddInClause(result.ViewMaterials.Select(s => s.ID).ToList(), "SELECT * FROM HIS_MATERIAL_BEAN WHERE EXP_MEST_MATERIAL_ID IS NOT NULL AND %IN_CLAUSE%", "EXP_MEST_MATERIAL_ID");
-                                            result.MaterialBeans = DAOWorker.SqlDAO.GetSql<HIS_MATERIAL_BEAN>(sqlMateBean);
-                                        }
+                                        this.GetDetailAndBean(result, expMestDoneIds);
                                     }
                                     else if (IsNotNullOrEmpty(expMestDones))
                                     {
@@ -160,6 +138,31 @@ namespace MOS.MANAGER.HisExpMest.Sale.Get
                 param.HasException = true;
             }
             return result;
+        }
+
+        /// <summary>
+        /// Lay chi tiet thuoc/vat tu (view) va bean cua cac phieu xuat; gom 2 nhanh trung lap cu, moi cau 1 Dictionary bind IN-list
+        /// </summary>
+        private void GetDetailAndBean(HisExpMestForSaleSDO result, List<long> expMestIds)
+        {
+            Dictionary<string, object> psMedicine = new Dictionary<string, object>();
+            Dictionary<string, object> psMaterial = new Dictionary<string, object>();
+            string sqlMedicine = "SELECT * FROM V_HIS_EXP_MEST_MEDICINE WHERE IS_DELETE = 0 AND " + SqlBind.AddIn(psMedicine, "EXP_MEST_ID", expMestIds);
+            string sqlMaterial = "SELECT * FROM V_HIS_EXP_MEST_MATERIAL WHERE IS_DELETE = 0 AND " + SqlBind.AddIn(psMaterial, "EXP_MEST_ID", expMestIds);
+            result.ViewMedicines = DAOWorker.SqlDAO.GetSql<V_HIS_EXP_MEST_MEDICINE>(sqlMedicine, psMedicine);
+            result.ViewMaterials = DAOWorker.SqlDAO.GetSql<V_HIS_EXP_MEST_MATERIAL>(sqlMaterial, psMaterial);
+            if (IsNotNullOrEmpty(result.ViewMedicines))
+            {
+                Dictionary<string, object> psMediBean = new Dictionary<string, object>();
+                string sqlMediBean = "SELECT * FROM HIS_MEDICINE_BEAN WHERE EXP_MEST_MEDICINE_ID IS NOT NULL AND " + SqlBind.AddIn(psMediBean, "EXP_MEST_MEDICINE_ID", result.ViewMedicines.Select(s => s.ID).ToList());
+                result.MedicineBeans = DAOWorker.SqlDAO.GetSql<HIS_MEDICINE_BEAN>(sqlMediBean, psMediBean);
+            }
+            if (IsNotNullOrEmpty(result.ViewMaterials))
+            {
+                Dictionary<string, object> psMateBean = new Dictionary<string, object>();
+                string sqlMateBean = "SELECT * FROM HIS_MATERIAL_BEAN WHERE EXP_MEST_MATERIAL_ID IS NOT NULL AND " + SqlBind.AddIn(psMateBean, "EXP_MEST_MATERIAL_ID", result.ViewMaterials.Select(s => s.ID).ToList());
+                result.MaterialBeans = DAOWorker.SqlDAO.GetSql<HIS_MATERIAL_BEAN>(sqlMateBean, psMateBean);
+            }
         }
 
         /// <summary>

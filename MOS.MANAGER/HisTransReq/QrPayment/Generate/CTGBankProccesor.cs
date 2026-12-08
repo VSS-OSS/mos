@@ -41,14 +41,14 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         {
         }
 
-        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, CTGConfigInfo cTGConfigInfo, ref HIS_TRANS_REQ updateTransReq)
+        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, CTGConfigInfo cTGConfigInfo, HIS_BRANCH branch, ref HIS_TRANS_REQ updateTransReq)
         {
             bool result = true;
             QrPaymentCreateOrderCTGTDO createOrderTdo = null;
             QrPaymentCreateOrderCTGResultTDO orderResult = null;
             try
             {
-                createOrderTdo = MakeData(hisTransReq, cTGConfigInfo);
+                createOrderTdo = MakeData(hisTransReq, cTGConfigInfo, branch);
                 if (!this.CreateOrder(createOrderTdo, cTGConfigInfo, ref orderResult))
                 {
                     throw new Exception("Gọi ngân hàng sinh mã qr thất bại.");
@@ -84,8 +84,20 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             return req;
         }
 
-        private QrPaymentCreateOrderCTGTDO MakeData(HIS_TRANS_REQ hisTransReq, CTGConfigInfo cTGConfigInfo)
+        private QrPaymentCreateOrderCTGTDO MakeData(HIS_TRANS_REQ hisTransReq, CTGConfigInfo cTGConfigInfo, HIS_BRANCH branch)
         {
+            //Noi dung giao dich dong: co cau hinh TransContent thi dung tu mau (toi da 25 ky tu),
+            //khong co hoac dung ra rong thi giu nguyen nhu cu (ma dieu tri)
+            string purpose = hisTransReq.TDL_TREATMENT_CODE;
+            if (!string.IsNullOrWhiteSpace(cTGConfigInfo.TransContent))
+            {
+                string content = TransContentUtil.Build(cTGConfigInfo.TransContent, hisTransReq, branch, BankUtil.CTG_PURPOSE_MAX_LENGTH);
+                if (!string.IsNullOrWhiteSpace(content))
+                {
+                    purpose = content;
+                }
+            }
+
             QrPaymentCreateOrderCTGTDO tdo = new QrPaymentCreateOrderCTGTDO();
             tdo.requestId = Guid.NewGuid().ToString();
             tdo.merchantId = cTGConfigInfo.MerchantCode;
@@ -102,7 +114,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             tdo.data.referenceLabel = "";
             tdo.data.customerLabel = "";
             tdo.data.terminalId = cTGConfigInfo.TeriminalId;
-            tdo.data.purposeOfTrans = hisTransReq.TDL_TREATMENT_CODE;
+            //purposeOfTrans khong nam trong chuoi ky (MakeSign) nen khong anh huong chu ky
+            tdo.data.purposeOfTrans = purpose;
             tdo.signature = MakeSign(tdo);
             return tdo;
         }

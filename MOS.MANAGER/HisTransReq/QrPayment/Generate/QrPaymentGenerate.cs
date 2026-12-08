@@ -103,7 +103,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                 //valid = valid && checkLiciense.VerifyLicense(branch.HEIN_MEDI_ORG_CODE, VerifyLicenseCheck.AppCode.QRPAY_STR + tdo.Bank);
                 if (valid)
                 {
-                    if (!this.mBBankProccesor.Run(tdo, transReq, mbbBankConfig, ref updateTransReq))
+                    if (!this.mBBankProccesor.Run(tdo, transReq, mbbBankConfig, branch, ref updateTransReq))
                     {
                         throw new Exception("Gọi ngân hàng sinh mã qr thất bại.");
                     }
@@ -118,7 +118,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                     {
                         throw new Exception("Gọi ngân hàng sinh mã qr thất bại.");
                     }
-                    if (tdo.Bank == BankUtil.BANK_CTG_STR && !this.cTGBankProccesor.Run(tdo, transReq, cTGConfigInfo, ref updateTransReq))
+                    if (tdo.Bank == BankUtil.BANK_CTG_STR && !this.cTGBankProccesor.Run(tdo, transReq, cTGConfigInfo, branch, ref updateTransReq))
                     {
                         throw new Exception("Gọi ngân hàng Vietinbank sinh mã qr thất bại.");
                     }
@@ -130,11 +130,11 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                     {
                         throw new Exception("Gọi ngân hàng Vietinbank sinh mã qr thất bại.");
                     }
-                    if (tdo.Bank == BankUtil.BANK_VPBank_STR && !this.vpBankProccesor.Run(tdo, transReq, vpBankConfig, token, ref updateTransReq))
+                    if (tdo.Bank == BankUtil.BANK_VPBank_STR && !this.vpBankProccesor.Run(tdo, transReq, vpBankConfig, token, branch, ref updateTransReq))
                     {
                         throw new Exception("Gọi ngân hàng VPbank sinh mã qr thất bại.");
                     }
-                    if (tdo.Bank == BankUtil.BANK_BIDV_STR && !this.bidvBankProccesor.Run(tdo, transReq, bidvBankConfig, ref updateTransReq))
+                    if (tdo.Bank == BankUtil.BANK_BIDV_STR && !this.bidvBankProccesor.Run(tdo, transReq, bidvBankConfig, branch, ref updateTransReq))
                     {
                         throw new Exception("Gọi ngân hàng BIDVBank sinh mã qr thất bại.");
                     }
@@ -154,7 +154,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                     {
                         throw new Exception("Gọi ngân hàng sinh mã qr thất bại.");
                     }
-                    if (tdo.Bank == BankUtil.BANK_TCB_STR && !this.tcbBankProccesor.Run(tdo, transReq, tcbBankConfig, ref updateTransReq))
+                    if (tdo.Bank == BankUtil.BANK_TCB_STR && !this.tcbBankProccesor.Run(tdo, transReq, tcbBankConfig, branch, ref updateTransReq))
                     {
                         throw new Exception("Gọi ngân hàng Techcombank sinh mã qr thất bại.");
                     }

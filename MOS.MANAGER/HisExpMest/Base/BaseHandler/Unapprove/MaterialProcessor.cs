@@ -29,13 +29,13 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
             this.decreaseDdAmount = new HisExpMestMatyReqDecreaseDdAmount(param);
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMaterials, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMaterials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
                 this.ProcessMatyReq(expMest, expMaterials);
-                this.ProcessMaterialBean(expMaterials, expMest.MEDI_STOCK_ID, ref sqls);
-                this.ProcessExpMestMaterial(expMest, expMaterials, ref sqls);
+                this.ProcessMaterialBean(expMaterials, expMest.MEDI_STOCK_ID, ref sqls, sqlParams);
+                this.ProcessExpMestMaterial(expMest, expMaterials, ref sqls, ref sqlParams);
                 return true;
             }
             catch (Exception ex)
@@ -67,11 +67,11 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
         /// Cap nhat his_medicine_bean
         /// </summary>
         /// <param name="hisExpMestMaterials"></param>
-        private void ProcessMaterialBean(List<HIS_EXP_MEST_MATERIAL> expMaterials, long mediStockId, ref List<string> sqls)
+        private void ProcessMaterialBean(List<HIS_EXP_MEST_MATERIAL> expMaterials, long mediStockId, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(expMaterials))
             {
-                string sqlUpdate = this.beanUnlock.GenSql(expMaterials.Select(s => s.ID).ToList());
+                string sqlUpdate = this.beanUnlock.GenSql(expMaterials.Select(s => s.ID).ToList(), sqlParams);
                 sqls.Add(sqlUpdate);
             }
         }
@@ -83,11 +83,11 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unapprove
         /// <param name="loginName"></param>
         /// <param name="userName"></param>
         /// <param name="expTime"></param>
-        private void ProcessExpMestMaterial(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMaterials, ref List<string> sqls)
+        private void ProcessExpMestMaterial(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATERIAL> expMaterials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(expMaterials))
             {
-                string sqlDelete = String.Format("UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE EXP_MEST_ID = {0}", expMest.ID);
+                string sqlDelete = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
 
                 sqls.Add(sqlDelete);
             }

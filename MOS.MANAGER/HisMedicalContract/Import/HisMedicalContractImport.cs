@@ -43,6 +43,7 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                 HIS_BID bid = null;
                 HIS_SUPPLIER supplier = null;
                 List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                 List<HIS_BID_MATERIAL_TYPE> lstBidMaterialType = null;
                 List<HIS_BID_MEDICINE_TYPE> lstBidMedicineType = null;
@@ -67,7 +68,7 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                         valid = valid && (!data.BID_ID.HasValue || bidChecker.VerifyId(data.BID_ID.Value, ref bid));
                         valid = valid && (!data.BID_ID.HasValue || bidChecker.IsUnLock(bid));
                         valid = valid && checker.VerifyBid(data, ref lstBidMaterialType, ref lstBidMedicineType);
-                        valid = valid && checker.VerifyType(data, ref lstMaterialType, ref lstMedicineType, ref sqls);
+                        valid = valid && checker.VerifyType(data, ref lstMaterialType, ref lstMedicineType, ref sqls, ref sqlParams);
                     }
 
                     if (valid)
@@ -80,7 +81,7 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                         }
                         if (IsNotNullOrEmpty(sqls))
                         {
-                            if (!DAOWorker.SqlDAO.Execute(sqls))
+                            if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                             {
                                 throw new Exception("Nhap khau hop dong duoc update db that bai sqls: " + sqls.ToString());
                             }

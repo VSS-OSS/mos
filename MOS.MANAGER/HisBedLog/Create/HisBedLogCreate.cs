@@ -4,6 +4,7 @@ using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.Config;
 using MOS.MANAGER.HisBed;
+using MOS.MANAGER.HisBedLog.HeldBed;
 using MOS.MANAGER.HisPatientTypeAlter;
 using MOS.MANAGER.HisSereServ;
 using MOS.MANAGER.HisServiceReq.Bed.CreateTempByBedLog;
@@ -19,6 +20,12 @@ namespace MOS.MANAGER.HisBedLog
 	{
 		private List<HIS_BED_LOG> recentHisBedLogs = new List<HIS_BED_LOG>();
 		private HisServiceReqCreateTempByBedLogProcessor hisServiceReqCreateTempByBedLogProcessor;
+
+		/// <summary>
+		/// Viec 63227: bo qua chot chan giu giuong (khoa 01412 = 2). Dung cho nghiep vu noi bo, vd tao ho so moi khi ket thuc
+		/// dieu tri chep giuong cua ho so cu: chan o day se lam hong ca nghiep vu ket thuc dieu tri.
+		/// </summary>
+		internal bool IsSkipHeldBedCheck { get; set; }
 
 		internal HisBedLogCreate()
 			: base()
@@ -57,6 +64,11 @@ namespace MOS.MANAGER.HisBedLog
 					data.BED_SERVICE_TYPE_ID = sdo.BedServiceTypeId;
 					data.BED_ID = sdo.BedId;
                     data.SERVICE_CONDITION_ID = sdo.ServiceConditionId;
+
+					//Viec 63227: lay giuong gan nhat truoc khi luu de ghi nhat ky xac nhan chuyen giuong
+					ConfirmChangeBedLog confirmChangeBedLog = new ConfirmChangeBedLog();
+					confirmChangeBedLog.Prepare(sdo.IsConfirmedChangeBed, treatment.ID, sdo.BedId);
+
 					if (this.Create(data, treatment, sdo.WorkingRoomId))
 					{
 						resultData = data;
@@ -64,8 +76,13 @@ namespace MOS.MANAGER.HisBedLog
 						//Chinh sach BB 2885: tinh lai so luong tam tinh cho toan dot (muc B.3.1.4).
 						//That bai chi sinh canh bao, khong lam hong nghiep vu tao lich su giuong
 						new MOS.MANAGER.HisSereServ.BedTemp.BedTempRecalcHook(param).Run(treatment);
+
+						confirmChangeBedLog.Run(treatment.TREATMENT_CODE);
+						result = true;
 					}
-					return true;
+					//Truoc day luon tra ve true ke ca khi khong tao duoc (vd giuong da du nguoi),
+					//API bao thanh cong nhung khong co du lieu. Tra dung ket qua tao.
+					return result;
 				}
 			}
 			catch (Exception ex)
@@ -90,6 +107,8 @@ namespace MOS.MANAGER.HisBedLog
 				valid = valid && checker.VerifyRequireField(data);
 				valid = valid && treatmentBedRoomChecker.VerifyId(data.TREATMENT_BED_ROOM_ID, ref treatmentBedRoom);
 				valid = valid && checker.IsValidTime(data, treatmentBedRoom, treatment);
+				//Viec 63227: khoa 01412 = 2 thi chan giuong da du nguoi, tinh ca nguoi dang giu giuong
+				valid = valid && (this.IsSkipHeldBedCheck || new HisBedCapacityCheck(param).IsValidHeldBedCapacity(data, treatmentBedRoom.TREATMENT_ID));
 				if (valid)
 				{
 					if (!DAOWorker.HisBedLogDAO.Create(data))
@@ -149,6 +168,8 @@ namespace MOS.MANAGER.HisBedLog
 				valid = valid && checker.VerifyRequireField(data);
 				valid = valid && treatmentBedRoomChecker.VerifyId(data.TREATMENT_BED_ROOM_ID, ref treatmentBedRoom);
 				valid = valid && checker.IsValidTime(data, treatmentBedRoom, treatment);
+				//Viec 63227: khoa 01412 = 2 thi chan giuong da du nguoi, tinh ca nguoi dang giu giuong
+				valid = valid && (this.IsSkipHeldBedCheck || new HisBedCapacityCheck(param).IsValidHeldBedCapacity(data, treatmentBedRoom.TREATMENT_ID));
 				if (valid)
 				{
 					if (!DAOWorker.HisBedLogDAO.Create(data))

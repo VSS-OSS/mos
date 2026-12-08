@@ -360,6 +360,10 @@ namespace MOS.MANAGER.Config
 
         private const string DO_NOT_FINISH_TEST_SERVICE_REQ_WHEN_RECEIVING_RESULT_CFG = "MOS.HIS_SERVICE_REQ.DO_NOT_FINISH_TEST_SERVICE_REQ_WHEN_RECEIVING_RESULT";
 
+        //1: y lenh xet nghiem bo qua dich vu "khong thuc hien" khi xet du ket qua de tu hoan thanh,
+        //va tu hoan thanh y lenh khi tich "khong thuc hien" ma cac dich vu con lai da co ket qua
+        private const string AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE_CFG = "MOS.HIS_SERVICE_REQ.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE";
+
         private const string LIS_SID_LENGTH_CFG = "MOS.HIS_SERVICE_REQ.LIS_SID_LENGTH";
 
         private const string DO_NOT_ALLOW_TO_EDIT_IF_PAID_CFG = "MOS.HIS_SERVICE_REQ.DO_NOT_ALLOW_TO_EDIT_IF_PAID";
@@ -430,6 +434,10 @@ namespace MOS.MANAGER.Config
         private const string FILL_SUBCLINICAL_RESULT_BY_APPROVER_WHEN_RECEIVING_TEST_RESULT_CFG = "MOS.HIS_SERVICE_REQ.FILL_SUBCLINICAL_RESULT_BY_APPROVER_WHEN_RECEIVING_TEST_RESULT";
 
         //Tu dong dien giuong duoc chi dinh gan nhat trong buong benh nhan dang nam khi chi dinh dich vu giuong
+        //  1: tu dien giuong gan nhat, hoi xac nhan khi doi giuong, chan giuong da du so nguoi nam toi da (nhu cu)
+        //  2: nhu 1, them giu giuong (viec 63227): benh nhan con nam buong, chua chuyen khoa, chua ra vien thi giu
+        //     giuong duoc chi dinh gan nhat, benh nhan khac khong ke vao duoc khi giuong da du nguoi
+        //  Khac 1, 2: tat
         private const string DEFAULT_BED_BY_LAST_ASSIGNED_CFG = "MOS.HIS_SERVICE_REQ.DEFAULT_BED_BY_LAST_ASSIGNED";
 
         //1: nguoi lam viec cung khoa chi dinh duoc xoa y lenh do nguoi khac chi dinh (chua xu ly, chua thanh toan, chua ky so)
@@ -500,6 +508,19 @@ namespace MOS.MANAGER.Config
                     isUpdateResultAfterFinish = ConfigUtil.GetIntConfig(MOS_INTEGRATED_SYSTEM_UPDATE_RESULT_AFTER_FINISH_CFG) == 1;
                 }
                 return isUpdateResultAfterFinish.Value;
+            }
+        }
+
+        private static bool? autoFinishTestServiceReqIgnoringNoExecute;
+        public static bool AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE
+        {
+            get
+            {
+                if (!autoFinishTestServiceReqIgnoringNoExecute.HasValue)
+                {
+                    autoFinishTestServiceReqIgnoringNoExecute = ConfigUtil.GetIntConfig(AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE_CFG) == 1;
+                }
+                return autoFinishTestServiceReqIgnoringNoExecute.Value;
             }
         }
 
@@ -1678,9 +1699,26 @@ namespace MOS.MANAGER.Config
             {
                 if (!defaultBedByLastAssigned.HasValue)
                 {
-                    defaultBedByLastAssigned = ConfigUtil.GetIntConfig(DEFAULT_BED_BY_LAST_ASSIGNED_CFG) == 1;
+                    int value = ConfigUtil.GetIntConfig(DEFAULT_BED_BY_LAST_ASSIGNED_CFG);
+                    defaultBedByLastAssigned = value == 1 || value == 2;
                 }
                 return defaultBedByLastAssigned.Value;
+            }
+        }
+
+        private static bool? holdBedUntilLeave;
+        /// <summary>
+        /// Khoa 01412 = 2: giu giuong cho benh nhan toi khi roi buong, chuyen khoa hoac ra vien
+        /// </summary>
+        public static bool HOLD_BED_UNTIL_LEAVE
+        {
+            get
+            {
+                if (!holdBedUntilLeave.HasValue)
+                {
+                    holdBedUntilLeave = ConfigUtil.GetIntConfig(DEFAULT_BED_BY_LAST_ASSIGNED_CFG) == 2;
+                }
+                return holdBedUntilLeave.Value;
             }
         }
 
@@ -1789,12 +1827,15 @@ namespace MOS.MANAGER.Config
             assignRoomByPatientType = ConfigUtil.GetIntConfig(ASSIGN_ROOM_BY_PATIENT_TYPE_CFG) == 1;
             mustFinishAllServiceBeforeExamAddition = (MustFinishAllServicesBeforeExamAddition)ConfigUtil.GetIntConfig(MUST_FINISH_ALL_SERVICES_BEFORE_EXAM_ADDITION_CFG);
             isUpdateResultAfterFinish = ConfigUtil.GetIntConfig(MOS_INTEGRATED_SYSTEM_UPDATE_RESULT_AFTER_FINISH_CFG) == 1;
+            autoFinishTestServiceReqIgnoringNoExecute = ConfigUtil.GetIntConfig(AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE_CFG) == 1;
             autoApprovedWhenAssignInProcessSugery = ConfigUtil.GetIntConfig(MOS_AUTO_APPROVED_WHEN_ASSIGN_IN_PROCESS_SURGERY_CFG);
             NotUpdateExecuteLoginnameWhenFinishExam = ConfigUtil.GetIntConfig(NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_FINISH_EXAM_CFG);
             notUpdateExecuteLoginnameWhenResultingSubclinical = ConfigUtil.GetIntConfig(NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_RESULTING_SUBCLINICAL_CFG) == 1;
             AllowNotifyWhenTestValueWarning = ConfigUtil.GetIntConfig(ALLOW_NOTIFY_WHEN_TEST_VALUE_WARNING_CFG) == 1;
             unfinishUnstartPermissionMode = (UnfinishUnstartPermissionOption)ConfigUtil.GetIntConfig(UNFINISH_UNSTART_PERMISSION_MODE_CFG);
-            defaultBedByLastAssigned = ConfigUtil.GetIntConfig(DEFAULT_BED_BY_LAST_ASSIGNED_CFG) == 1;
+            int defaultBedByLastAssignedValue = ConfigUtil.GetIntConfig(DEFAULT_BED_BY_LAST_ASSIGNED_CFG);
+            defaultBedByLastAssigned = defaultBedByLastAssignedValue == 1 || defaultBedByLastAssignedValue == 2;
+            holdBedUntilLeave = defaultBedByLastAssignedValue == 2;
             allowDeleteBySameRequestDepartment = ConfigUtil.GetIntConfig(ALLOW_DELETE_BY_SAME_REQUEST_DEPARTMENT_CFG) == 1;
 
         }

@@ -98,6 +98,7 @@ namespace MOS.MANAGER.HisSereServExt
                             return result;
                         }
                         List<string> sqls = new List<string>();
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                         //truong hop ket noi qua file thi khong co api de gui ket qua
                         //=> tao du lieu FHIR result va ghi ra folder cua he thong PACS (MOS.PACS.FILE_ADDRESS)
@@ -121,10 +122,10 @@ namespace MOS.MANAGER.HisSereServExt
                                 }
 
                                 IPacsProcessor processor = PacsFactory.GetProcessor(param);
-                                result = processor.SendOrder(data, ref sqls);
+                                result = processor.SendOrder(data, ref sqls, ref sqlParams);
                                 if (result)
                                 {
-                                    processor.UpdateStatus(new List<PacsOrderData>() { data }, sqls);
+                                    processor.UpdateStatus(new List<PacsOrderData>() { data }, sqls, ref sqlParams);
                                 }
                             }
 
@@ -145,8 +146,9 @@ namespace MOS.MANAGER.HisSereServExt
                         V_HIS_ROOM reqRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == serviceReq.REQUEST_ROOM_ID);
                         if (fhirProcessor.SendResult(treatment, serviceReq, sereServ, reqRoom, sereServExt, ref studyID))
                         {
-                            string sql = "UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = 'studyID:{0}' WHERE ID = {1}";
-                            sqls.Add(string.Format(sql, studyID, sereServExt.ID));
+                            //studyID do PACS tra ve -> bind, khong noi suy
+                            string sql = "UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = :" + SqlBind.AddP(sqlParams, "studyID:" + studyID) + " WHERE ID = :" + SqlBind.AddP(sqlParams, sereServExt.ID);
+                            sqls.Add(sql);
                             new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, reqRoom.ROOM_CODE, ". Kết quả trả: Thành công.")
                             .ServiceReqCode(serviceReq.SERVICE_REQ_CODE)
                             .Run();
@@ -159,7 +161,7 @@ namespace MOS.MANAGER.HisSereServExt
                             Inventec.Common.Logging.LogSystem.Warn(string.Format("Khong gui dc ket qua SERE_SERV_EXT_ID: {0} SERE_SERV_ID: {1} ", sereServExt.ID, sereServ.ID));
                         }
 
-                        if (!DAOWorker.SqlDAO.Execute(sqls))
+                        if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                         {
                             LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
                         }

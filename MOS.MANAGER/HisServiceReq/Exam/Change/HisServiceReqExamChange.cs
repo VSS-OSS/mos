@@ -196,6 +196,7 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Change
                         }
 
                         this.ProcessDepartmentTran(patientTypeAlters, beforeUpdateSr, resultServiceReq);
+                        this.ProcessTreatmentFirstExamRoom(treatment, beforeUpdateSr, resultServiceReq);
                     }
                     result = true;
                     this.PassResult(resultServiceReq, ref resultData);
@@ -323,6 +324,42 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Change
             if (!this.hisDepartmentTranUpdate.Update(currentDepartmentTran, beforeUpdate))
             {
                 LogSystem.Warn("Tu dong cap nhat thong tin khoa that bai. beforeUpdate: " + LogUtil.TraceData("beforeUpdate", beforeUpdate));
+            }
+        }
+
+        /// <summary>
+        /// Cap nhat TDL_FIRST_EXAM_ROOM_ID cua ho so khi sua yeu cau kham chinh sang phong khac
+        /// (giong HisServiceReqUpdateChangeRoom.ProcessTreatment). Cap nhat dung 1 cot bang SQL
+        /// de khong ghi de cac cot khac cua ho so bang ban treatment doc tu dau nghiep vu.
+        /// </summary>
+        private void ProcessTreatmentFirstExamRoom(HIS_TREATMENT treatment, HIS_SERVICE_REQ beforeServiceReq, HIS_SERVICE_REQ serviceReq)
+        {
+            try
+            {
+                //Chi doi khi phong thuc su doi va phong kham dau tien cua ho so dang tro dung phong cu cua y lenh nay
+                //(khong ghi de khi ho so dang luu phong khac, vd phong cap cuu tiep nhan dung cho quy tac 4 gio)
+                if (treatment != null && serviceReq != null && beforeServiceReq != null
+                    && serviceReq.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH
+                    && serviceReq.IS_MAIN_EXAM == Constant.IS_TRUE
+                    && beforeServiceReq.EXECUTE_ROOM_ID != serviceReq.EXECUTE_ROOM_ID
+                    && (!treatment.TDL_FIRST_EXAM_ROOM_ID.HasValue || treatment.TDL_FIRST_EXAM_ROOM_ID == beforeServiceReq.EXECUTE_ROOM_ID)
+                    && treatment.TDL_FIRST_EXAM_ROOM_ID != serviceReq.EXECUTE_ROOM_ID)
+                {
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    string sql = String.Format("UPDATE HIS_TREATMENT SET TDL_FIRST_EXAM_ROOM_ID = :{0} WHERE ID = :{1}", SqlBind.AddP(sqlParams, serviceReq.EXECUTE_ROOM_ID), SqlBind.AddP(sqlParams, treatment.ID));
+                    if (!DAOWorker.SqlDAO.Execute(new List<string>() { sql }, sqlParams))
+                    {
+                        LogSystem.Warn("Cap nhat TDL_FIRST_EXAM_ROOM_ID cho HIS_TREATMENT that bai. TreatmentId: " + treatment.ID);
+                    }
+                    else
+                    {
+                        treatment.TDL_FIRST_EXAM_ROOM_ID = serviceReq.EXECUTE_ROOM_ID;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
             }
         }
 

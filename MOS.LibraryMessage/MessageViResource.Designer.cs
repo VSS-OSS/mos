@@ -18703,6 +18703,105 @@ namespace MOS.LibraryMessage
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Điều trị kết hợp đã kết thúc lúc {0}, không cho phép kết thúc lại.
+        /// </summary>
+        internal static string HisCoTreatment_DieuTriKetHopDaKetThuc
+        {
+            get
+            {
+                return ResourceManager.GetString("HisCoTreatment_DieuTriKetHopDaKetThuc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loại vỏ bệnh án không tồn tại.
+        /// </summary>
+        internal static string HisTreatment_LoaiVoBenhAnKhongTonTai
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_LoaiVoBenhAnKhongTonTai", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loại vỏ bệnh án {0} đang bị khóa.
+        /// </summary>
+        internal static string HisTreatment_LoaiVoBenhAnDangBiKhoa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_LoaiVoBenhAnDangBiKhoa", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Kết thúc chuyển viện bắt buộc nhập: {0}.
+        /// </summary>
+        internal static string HisTreatment_KetThucChuyenVienBatBuocNhap
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_KetThucChuyenVienBatBuocNhap", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu xuất {0} thực xuất lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực xuất phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.
+        /// </summary>
+        internal static string HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu xuất {0} duyệt lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy duyệt phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.
+        /// </summary>
+        internal static string HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực nhập phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.
+        /// </summary>
+        internal static string HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap
+        {
+            get
+            {
+                return ResourceManager.GetString("HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu xuất {0} {1} lúc {2} thuộc tháng đã qua. Vui lòng nhập lý do {3}.
+        /// </summary>
+        internal static string HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Vui lòng nhập lý do hủy thực nhập.
+        /// </summary>
+        internal static string HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy
+        {
+            get
+            {
+                return ResourceManager.GetString("HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy", resourceCulture);
+            }
+        }
+
     }
 }
 

@@ -56,11 +56,10 @@ namespace MOS.MANAGER.HisDepartmentTran.Create
                     && HisSereServCFG.IS_USING_BED_TEMP)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
-                    string sqlTmp = "UPDATE HIS_BED_LOG B SET B.FINISH_TIME = {0} "
-                        + " WHERE B.FINISH_TIME IS NULL AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ REQ WHERE REQ.BED_LOG_ID = B.ID AND REQ.REQUEST_DEPARTMENT_ID = {1})";
-
-                    string sqlUpdateFinishTime = string.Format(sqlTmp, data.Time, workPlace.DepartmentId);
+                    string sqlUpdateFinishTime = "UPDATE HIS_BED_LOG B SET B.FINISH_TIME = :" + SqlBind.AddP(sqlParams, data.Time)
+                        + " WHERE B.FINISH_TIME IS NULL AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ REQ WHERE REQ.BED_LOG_ID = B.ID AND REQ.REQUEST_DEPARTMENT_ID = :" + SqlBind.AddP(sqlParams, workPlace.DepartmentId) + ")";
                     sqls.Add(sqlUpdateFinishTime);
 
                     //Lay ra cac ban ghi chi dinh giuong chua duoc xu ly cua khoa nay
@@ -142,12 +141,12 @@ namespace MOS.MANAGER.HisDepartmentTran.Create
                             //Neu co thay doi so luong thi tao sql de cap nhat lai vao DB
                             if (s.AMOUNT_TEMP > 0)
                             {
-                                string sql = string.Format("UPDATE HIS_SERE_SERV SET AMOUNT_TEMP = {0} WHERE ID = {1}", s.AMOUNT_TEMP.Value, s.ID);
+                                string sql = "UPDATE HIS_SERE_SERV SET AMOUNT_TEMP = :" + SqlBind.AddP(sqlParams, s.AMOUNT_TEMP.Value) + " WHERE ID = :" + SqlBind.AddP(sqlParams, s.ID);
                                 sqls.Add(sql);
                             }
                         }
                     }
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Cap nhat lai thoi gian ket thuc giuong + so luong giuong tam that bai");
                     }

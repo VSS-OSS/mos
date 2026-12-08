@@ -48,7 +48,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
 
         }
 
-        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls)
+        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -123,8 +123,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
                 }
                 if (IsNotNullOrEmpty(successIds))
                 {
-                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
-                    sql = DAOWorker.SqlDAO.AddInClause(successIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND " + SqlBind.AddIn(sqlParams, "ID", successIds);
                     sqls.Add(sql);
                 }
                 data.IsSuccess = valid;
@@ -702,7 +701,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
             return hl7PACS;
         }
 
-        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls)
+        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -728,20 +727,18 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
 
                 if (IsNotNullOrEmpty(newIds))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1 WHERE %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(newIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1 WHERE " + SqlBind.AddIn(sqlParams, "ID", newIds);
                     sqls.Add(sql);
                 }
                 if (IsNotNullOrEmpty(updateIds))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(updateIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND " + SqlBind.AddIn(sqlParams, "ID", updateIds);
                     sqls.Add(sql);
                 }
 
                 if (IsNotNullOrEmpty(sqls))
                 {
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
                     }

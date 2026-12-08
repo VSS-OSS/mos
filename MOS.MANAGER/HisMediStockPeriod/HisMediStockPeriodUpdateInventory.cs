@@ -38,10 +38,11 @@ namespace MOS.MANAGER.HisMediStockPeriod
             try
             {
                 List<string> sqls = new List<string>();
-                this.GenSql(sdo.MediStockPeriodId, sdo.Materials, ref sqls);
-                this.GenSql(sdo.MediStockPeriodId, sdo.Medicines, ref sqls);
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                this.GenSql(sdo.MediStockPeriodId, sdo.Materials, ref sqls, ref sqlParams);
+                this.GenSql(sdo.MediStockPeriodId, sdo.Medicines, ref sqls, ref sqlParams);
 
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     LogSystem.Warn("Cap nhat so luong kiem ke that bai");
                 }
@@ -59,25 +60,25 @@ namespace MOS.MANAGER.HisMediStockPeriod
             return result;
         }
 
-        private void GenSql(long mediStockPeriodId, List<HisMestPeriodMateSDO> materials, ref List<string> sqls)
+        private void GenSql(long mediStockPeriodId, List<HisMestPeriodMateSDO> materials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(materials))
             {
                 foreach (HisMestPeriodMateSDO sdo in materials)
                 {
-                    string sql = string.Format(System.Globalization.CultureInfo.InvariantCulture, "UPDATE HIS_MEST_PERIOD_MATE S SET S.INVENTORY_AMOUNT = {0} WHERE S.ID = {1} AND S.MEDI_STOCK_PERIOD_ID = {2}", sdo.InventoryAmount, sdo.Id, mediStockPeriodId);
+                    string sql = "UPDATE HIS_MEST_PERIOD_MATE S SET S.INVENTORY_AMOUNT = :" + SqlBind.AddP(sqlParams, sdo.InventoryAmount) + " WHERE S.ID = :" + SqlBind.AddP(sqlParams, sdo.Id) + " AND S.MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, mediStockPeriodId);
                     sqls.Add(sql);
                 }
             }
         }
 
-        private void GenSql(long mediStockPeriodId, List<HisMestPeriodMediSDO> materials, ref List<string> sqls)
+        private void GenSql(long mediStockPeriodId, List<HisMestPeriodMediSDO> materials, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(materials))
             {
                 foreach (HisMestPeriodMediSDO sdo in materials)
                 {
-                    string sql = string.Format(System.Globalization.CultureInfo.InvariantCulture,"UPDATE HIS_MEST_PERIOD_MEDI S SET S.INVENTORY_AMOUNT = {0} WHERE S.ID = {1} AND S.MEDI_STOCK_PERIOD_ID = {2}", sdo.InventoryAmount, sdo.Id, mediStockPeriodId);
+                    string sql = "UPDATE HIS_MEST_PERIOD_MEDI S SET S.INVENTORY_AMOUNT = :" + SqlBind.AddP(sqlParams, sdo.InventoryAmount) + " WHERE S.ID = :" + SqlBind.AddP(sqlParams, sdo.Id) + " AND S.MEDI_STOCK_PERIOD_ID = :" + SqlBind.AddP(sqlParams, mediStockPeriodId);
                     sqls.Add(sql);
 
                 }

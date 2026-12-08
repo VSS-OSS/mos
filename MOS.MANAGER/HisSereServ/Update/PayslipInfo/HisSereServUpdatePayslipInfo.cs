@@ -31,9 +31,9 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
     class UpdateData
     {
         public string FieldName { get; set; }
-        public string Value { get; set; }
+        public object Value { get; set; } //gia tri bind (null -> DBNull)
 
-        public UpdateData(string fieldName, string value)
+        public UpdateData(string fieldName, object value)
         {
             this.FieldName = fieldName;
             this.Value = value;
@@ -206,15 +206,16 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
                                 }
                             }
                             List<string> sqls = new List<string>();
+                            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                             List<long> changeHeinCardNumberOrPatientTypeIdServiceReqIds = new List<long>();
 
                             //Thuc hien xu ly exp_mest cuoi cung de ko phai rollback (xu ly exp_mest su dung sql)
-                            this.UpdateServiceReq(data.TreatmentId, changes, oldOfChanges, ref changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref sqls);
+                            this.UpdateServiceReq(data.TreatmentId, changes, oldOfChanges, ref changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref sqls, ref sqlParams);
 
                             //Thuc hien xu ly exp_mest cuoi cung de ko phai rollback (xu ly exp_mest su dung sql)
-                            this.UpdateExpMest(data, oldOfChanges, changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref sqls);
+                            this.UpdateExpMest(data, oldOfChanges, changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref sqls, ref sqlParams);
 
-                            if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                            if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                             {
                                 throw new Exception("Rollback du lieu");
                             }
@@ -223,6 +224,13 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
                             //Bo sung dong bo GPBL sang PACS Sancy (option=2): NEW khi bo "Khong thuc hien", CANCEL khi bat "Khong thuc hien"
                             //Chi log warn neu PACS that bai, KHONG rollback DB
                             this.SyncGpblToPacs(changes, oldOfChanges, treatment);
+
+                            //Co cau hinh: y lenh xet nghiem vua co dich vu chuyen "khong thuc hien" ma cac dich vu
+                            //co thuc hien con lai da co ket qua thi tu dong hoan thanh. Loi chi ghi log, ko rollback DB
+                            if (data.Field == UpdateField.IS_NO_EXECUTE && HisServiceReqCFG.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE)
+                            {
+                                new HisServiceReqTestAutoFinishByNoExecute().Run(changes, oldOfChanges);
+                            }
                         }
                     }
                     else
@@ -275,7 +283,7 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
             return result;
         }
 
-        private void UpdateServiceReq(long treatmentId, List<HIS_SERE_SERV> changes, List<HIS_SERE_SERV> olds, ref List<long> changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref List<string> sqls)
+        private void UpdateServiceReq(long treatmentId, List<HIS_SERE_SERV> changes, List<HIS_SERE_SERV> olds, ref List<long> changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             List<long> toNoExecuteServiceReqIds = new List<long>();
             List<long> toExecuteServiceReqIds = new List<long>();
@@ -336,11 +344,11 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
 
             if (IsNotNullOrEmpty(toExecuteServiceReqIds))
             {
-                sqls.AddRange(HisServiceReqUpdateNoExecuteUtil.GenSql(toExecuteServiceReqIds, ServiceReqUpdateExecuteOption.EXECUTE, hasExecuteExam, treatmentId));
+                sqls.AddRange(HisServiceReqUpdateNoExecuteUtil.GenSql(toExecuteServiceReqIds, ServiceReqUpdateExecuteOption.EXECUTE, hasExecuteExam, treatmentId, ref sqlParams));
             }
             if (IsNotNullOrEmpty(toNoExecuteServiceReqIds))
             {
-                sqls.AddRange(HisServiceReqUpdateNoExecuteUtil.GenSql(toNoExecuteServiceReqIds, ServiceReqUpdateExecuteOption.CHECK_SERE_SERV, hasNoExecuteExam, treatmentId));
+                sqls.AddRange(HisServiceReqUpdateNoExecuteUtil.GenSql(toNoExecuteServiceReqIds, ServiceReqUpdateExecuteOption.CHECK_SERE_SERV, hasNoExecuteExam, treatmentId, ref sqlParams));
             }
 
             //Neu co cap nhat ko thuc hien service_req XN/PACS thi can update lai LIS_STT_ID de danh dau phuc vu tien trinh gui lai sang he thong LIS/PACS
@@ -348,14 +356,14 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
             {
                 lisServiceReqIds = lisServiceReqIds.Distinct().ToList();
 
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(lisServiceReqIds, String.Format("UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = {0}, IS_UPDATED_EXT = 1 WHERE %IN_CLAUSE% AND IS_SENT_EXT = 1", LisUtil.LIS_STT_ID__UPDATE), "ID"));
+                sqls.Add(String.Format("UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = {0}, IS_UPDATED_EXT = 1 WHERE ", LisUtil.LIS_STT_ID__UPDATE) + SqlBind.AddIn(sqlParams, "ID", lisServiceReqIds) + " AND IS_SENT_EXT = 1");
             }
             //Cap nhat thong tin TDL_HEIN_CARD_NUMBER trong his_service_req khi co thay doi thong tin sere_serv
             if (IsNotNullOrEmpty(changeHeinCardNumberOrPatientTypeIdServiceReqIds))
             {
                 changeHeinCardNumberOrPatientTypeIdServiceReqIds = changeHeinCardNumberOrPatientTypeIdServiceReqIds.Distinct().ToList();
 
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(changeHeinCardNumberOrPatientTypeIdServiceReqIds, "UPDATE HIS_SERVICE_REQ REQ SET REQ.TDL_HEIN_CARD_NUMBER = (SELECT HEIN_CARD_NUMBER FROM HIS_SERE_SERV S WHERE S.SERVICE_REQ_ID = REQ.ID ORDER BY S.HEIN_CARD_NUMBER, S.ID FETCH FIRST ROWS ONLY), REQ.TDL_PATIENT_TYPE_ID = (SELECT PATIENT_TYPE_ID FROM HIS_SERE_SERV S WHERE S.SERVICE_REQ_ID = REQ.ID ORDER BY S.HEIN_CARD_NUMBER, S.ID FETCH FIRST ROWS ONLY) WHERE %IN_CLAUSE% ", "ID"));
+                sqls.Add("UPDATE HIS_SERVICE_REQ REQ SET REQ.TDL_HEIN_CARD_NUMBER = (SELECT HEIN_CARD_NUMBER FROM HIS_SERE_SERV S WHERE S.SERVICE_REQ_ID = REQ.ID ORDER BY S.HEIN_CARD_NUMBER, S.ID FETCH FIRST ROWS ONLY), REQ.TDL_PATIENT_TYPE_ID = (SELECT PATIENT_TYPE_ID FROM HIS_SERE_SERV S WHERE S.SERVICE_REQ_ID = REQ.ID ORDER BY S.HEIN_CARD_NUMBER, S.ID FETCH FIRST ROWS ONLY) WHERE " + SqlBind.AddIn(sqlParams, "ID", changeHeinCardNumberOrPatientTypeIdServiceReqIds));
             }
         }
 
@@ -572,12 +580,13 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
                     try
                     {
                         List<string> pacsSqls = new List<string>();
-                        if (!processor.SendOrder(orderData, ref pacsSqls))
+                        Dictionary<string, object> pacsSqlParams = new Dictionary<string, object>();
+                        if (!processor.SendOrder(orderData, ref pacsSqls, ref pacsSqlParams))
                         {
                             LogSystem.Warn(string.Format("Dong bo GPBL sang PACS that bai. service_req_id={0}", orderData.ServiceReq != null ? orderData.ServiceReq.ID : 0));
                             continue;
                         }
-                        if (IsNotNullOrEmpty(pacsSqls) && !DAOWorker.SqlDAO.Execute(pacsSqls))
+                        if (IsNotNullOrEmpty(pacsSqls) && !DAOWorker.SqlDAO.Execute(pacsSqls, pacsSqlParams))
                         {
                             LogSystem.Warn(string.Format("Cap nhat trang thai sau khi dong bo GPBL sang PACS that bai. service_req_id={0}", orderData.ServiceReq != null ? orderData.ServiceReq.ID : 0));
                         }
@@ -596,7 +605,7 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
         }
 
         //Cap nhat thong tin exp_mest tuong ung
-        private void UpdateExpMest(HisSereServPayslipSDO sdo, List<HIS_SERE_SERV> olds, List<long> changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref List<string> sqls)
+        private void UpdateExpMest(HisSereServPayslipSDO sdo, List<HIS_SERE_SERV> olds, List<long> changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(olds) && sdo.Field != UpdateField.IS_NO_EXECUTE) //thuoc/vat tu/mau ko cap nhat truong ko thuc hien
             {
@@ -605,17 +614,17 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
 
                 if (IsNotNullOrEmpty(checkLists))
                 {
-                    this.UpdateExpMestMedicine(sdo, checkLists, ref sqls);
-                    this.UpdateExpMestMaterial(sdo, checkLists, ref sqls);
+                    this.UpdateExpMestMedicine(sdo, checkLists, ref sqls, ref sqlParams);
+                    this.UpdateExpMestMaterial(sdo, checkLists, ref sqls, ref sqlParams);
 
-                    string updateExpMestSql = DAOWorker.SqlDAO.AddInClause(changeHeinCardNumberOrPatientTypeIdServiceReqIds, "UPDATE HIS_EXP_MEST EXP SET EXP.TDL_HEIN_CARD_NUMBER = (SELECT TDL_HEIN_CARD_NUMBER FROM HIS_SERVICE_REQ REQ WHERE EXP.SERVICE_REQ_ID = REQ.ID), EXP.TDL_PATIENT_TYPE_ID = (SELECT TDL_PATIENT_TYPE_ID FROM HIS_SERVICE_REQ REQ WHERE EXP.SERVICE_REQ_ID = REQ.ID) WHERE %IN_CLAUSE% ", "SERVICE_REQ_ID");
+                    string updateExpMestSql = "UPDATE HIS_EXP_MEST EXP SET EXP.TDL_HEIN_CARD_NUMBER = (SELECT TDL_HEIN_CARD_NUMBER FROM HIS_SERVICE_REQ REQ WHERE EXP.SERVICE_REQ_ID = REQ.ID), EXP.TDL_PATIENT_TYPE_ID = (SELECT TDL_PATIENT_TYPE_ID FROM HIS_SERVICE_REQ REQ WHERE EXP.SERVICE_REQ_ID = REQ.ID) WHERE " + SqlBind.AddIn(sqlParams, "SERVICE_REQ_ID", changeHeinCardNumberOrPatientTypeIdServiceReqIds);
                     sqls.Add(updateExpMestSql);
                 }
             }
         }
 
         //Cap nhat thong tin exp_mest_medicine tuong ung
-        private void UpdateExpMestMedicine(HisSereServPayslipSDO sdo, List<HIS_SERE_SERV> oldOfchangeSereServs, ref List<string> sqls)
+        private void UpdateExpMestMedicine(HisSereServPayslipSDO sdo, List<HIS_SERE_SERV> oldOfchangeSereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             List<long> medicineIds = oldOfchangeSereServs.Where(o => o.MEDICINE_ID.HasValue).Select(o => o.MEDICINE_ID.Value).ToList();
             if (IsNotNullOrEmpty(medicineIds))
@@ -689,8 +698,8 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
                         foreach (UpdateData val in updateDic.Keys)
                         {
                             List<long> toUpdateIds = updateDic[val];
-                            string sql = DAOWorker.SqlDAO.AddInClause(toUpdateIds, "UPDATE HIS_EXP_MEST_MEDICINE SET {0} = {1} WHERE %IN_CLAUSE%", "ID");
-                            sql = string.Format(sql, val.FieldName, val.Value);
+                            //FieldName la ten cot co dinh trong code; gia tri bind
+                            string sql = "UPDATE HIS_EXP_MEST_MEDICINE SET " + val.FieldName + " = :" + SqlBind.AddP(sqlParams, val.Value) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", toUpdateIds);
                             sqls.Add(sql);
                         }
                     }
@@ -699,7 +708,7 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
         }
 
         //Cap nhat thong tin exp_mest_material tuong ung
-        private void UpdateExpMestMaterial(HisSereServPayslipSDO sdo, List<HIS_SERE_SERV> oldOfchangeSereServs, ref List<string> sqls)
+        private void UpdateExpMestMaterial(HisSereServPayslipSDO sdo, List<HIS_SERE_SERV> oldOfchangeSereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             List<long> materialIds = oldOfchangeSereServs.Where(o => o.MATERIAL_ID.HasValue).Select(o => o.MATERIAL_ID.Value).ToList();
             if (IsNotNullOrEmpty(materialIds))
@@ -775,8 +784,8 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
                         foreach (UpdateData val in updateDic.Keys)
                         {
                             List<long> toUpdateIds = updateDic[val];
-                            string sql = DAOWorker.SqlDAO.AddInClause(toUpdateIds, "UPDATE HIS_EXP_MEST_MATERIAL SET {0} = {1} WHERE %IN_CLAUSE%", "ID");
-                            sql = string.Format(sql, val.FieldName, val.Value);
+                            //FieldName la ten cot co dinh trong code; gia tri bind
+                            string sql = "UPDATE HIS_EXP_MEST_MATERIAL SET " + val.FieldName + " = :" + SqlBind.AddP(sqlParams, val.Value) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", toUpdateIds);
                             sqls.Add(sql);
                         }
                     }
@@ -825,9 +834,10 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
             return null;
         }
 
-        private string Value(object val)
+        private object Value(object val)
         {
-            return val == null ? "NULL" : val.ToString();
+            //Tra ve gia tri goc de bind (null -> DBNull, tuong duong "NULL" cu)
+            return val;
         }
 
         private bool GetNewValue(HIS_SERE_SERV newSereServ, HIS_SERE_SERV oldSereServ, UpdateField field, ref List<UpdateData> updateData)

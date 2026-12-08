@@ -65,19 +65,20 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unapprove
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     //Can xu ly phieu hoan truoc khi xu ly phieu tong hop tra
-                    if (!this.rejectImpMestProcessor.Run(rejectedItemImpMests, ref sqls))
+                    if (!this.rejectImpMestProcessor.Run(rejectedItemImpMests, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Tao sql huy phieu hoan thuoc/vat tu bi tu choi duyet that bai");
                     }
 
-                    if (!this.impMestProcessor.Run(raw, ref sqls))
+                    if (!this.impMestProcessor.Run(raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Tao sql cap nhat tong hop tra that bai");
                     }
 
-                    if (DAOWorker.SqlDAO.Execute(sqls))
+                    if (DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         if (IsNotNullOrEmpty(rejectedItemImpMests))
                         {

@@ -23,12 +23,12 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensationByBase.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST raw, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST raw, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
-                sqls.Add(String.Format("DELETE HIS_EXP_MEST WHERE ID = {0} ", raw.ID));
+                sqls.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID));
                 result = true;
             }
             catch (Exception ex)

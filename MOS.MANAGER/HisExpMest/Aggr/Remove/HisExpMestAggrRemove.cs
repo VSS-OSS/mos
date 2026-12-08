@@ -75,9 +75,10 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Remove
                     this.ProcessParent(expMest, parent, allChilds);
 
                     List<string> sqls = new List<string>();
-                    sqls.Add(String.Format("UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE EXP_MEST_ID = {0} ", expMest.ID));
-                    sqls.Add(String.Format("UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE EXP_MEST_ID = {0} ", expMest.ID));
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    sqls.Add("UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
+                    sqls.Add("UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sqls: " + sqls.ToString());
                     }

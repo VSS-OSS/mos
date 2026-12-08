@@ -75,45 +75,46 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     if (!this.mediStockPeriodProcessor.Run(raw))
                     {
                         throw new Exception("mediStockPeriodProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMedicineProcessor.Run(expMest, ref sqls))
+                    if (!this.expMedicineProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMedicineProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMaterialProcessor.Run(expMest, ref sqls))
+                    if (!this.expMaterialProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMaterialProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestMetyReqProcessor.Run(expMest, ref sqls))
+                    if (!this.expMestMetyReqProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMetyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestMatyReqProcessor.Run(expMest, ref sqls))
+                    if (!this.expMestMatyReqProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMetyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.expMestProcessor.Run(expMest, ref sqls))
+                    if (!this.expMestProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.impMedicineProcessor.Run(impMest, ref sqls))
+                    if (!this.impMedicineProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMedicineProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.impMaterialProcessor.Run(impMest, ref sqls))
+                    if (!this.impMaterialProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMaterialProcessor. Ket thuc nghiep vu");
                     }
-                    if (!this.impMestProcessor.Run(impMest, ref sqls))
+                    if (!this.impMestProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls)&&!DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls)&&!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sql: " + sqls.ToString());
                     }

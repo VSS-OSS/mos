@@ -17,14 +17,15 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
                 if (expMest != null)
                 {
-                    string sql = String.Format("DELETE HIS_EXP_MEST WHERE ID = {0}", expMest.ID);
+                    if (sqlParams == null) sqlParams = new Dictionary<string, object>();
+                    string sql = "DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
                     sqls.Add(sql);
                 }
                 result = true;

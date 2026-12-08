@@ -21,7 +21,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
             
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -51,8 +51,8 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
 
                         }
 
-                        string deleteBlood = new StringBuilder().Append("DELETE HIS_EXP_MEST_BLOOD WHERE EXP_MEST_ID = ").Append(expMest.ID).ToString();
-                        string updateBlood = new StringBuilder().Append(DAOWorker.SqlDAO.AddInClause(this.BloodIds, "UPDATE HIS_BLOOD SET IS_ACTIVE = 1 WHERE %IN_CLAUSE% ", "ID")).ToString();
+                        string deleteBlood = "DELETE HIS_EXP_MEST_BLOOD WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
+                        string updateBlood = "UPDATE HIS_BLOOD SET IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(sqlParams, "ID", this.BloodIds);
                         listSql.Add(deleteBlood);
                         listSql.Add(updateBlood);
                     }

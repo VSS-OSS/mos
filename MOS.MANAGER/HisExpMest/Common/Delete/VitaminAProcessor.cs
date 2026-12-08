@@ -20,7 +20,8 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql)
+        //them sqlParams: bind IN-list (thay AddInClause)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -38,7 +39,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
 
                             List<long> vitaminAIds = hisVitaminAs.Select(o => o.ID).ToList();
 
-                            string updateVitaminA = DAOWorker.SqlDAO.AddInClause(vitaminAIds, "UPDATE HIS_VITAMIN_A SET EXP_MEST_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                            string updateVitaminA = "UPDATE HIS_VITAMIN_A SET EXP_MEST_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", vitaminAIds);
                             listSql.Add(updateVitaminA);
                         }
                         else

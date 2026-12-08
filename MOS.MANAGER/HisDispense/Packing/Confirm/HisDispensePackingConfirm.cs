@@ -83,7 +83,7 @@ namespace MOS.MANAGER.HisDispense.Packing.Confirm
                         throw new Exception("expMestMaterialProcesor. Rollback du lieu");
                     }
 
-                    if (!this.impMestProcessor.Run(dispense, impMest, loginname, username, ref material, ref sqls))
+                    if (!this.impMestProcessor.Run(dispense, impMest, loginname, username, ref material, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Rollback du lieu");
                     }

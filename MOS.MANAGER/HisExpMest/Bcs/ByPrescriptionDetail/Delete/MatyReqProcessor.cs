@@ -26,7 +26,7 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
             this.materialDecrease = new HisExpMestMaterialDecreaseBcsReqAmount(param);
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -36,9 +36,10 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
                     List<HIS_EXP_MEST_MATY_REQ> matyReqs = new HisExpMestMatyReqGet().GetByExpMestId(expMest.ID);
                     if (IsNotNullOrEmpty(matyReqs))
                     {
-                        this.ProcessDecreaseMatyReq(matyReqs, ref sqls);
-                        this.ProcessDecreaseMaterial(matyReqs, ref sqls);
-                        this.ProcessMetyReq(expMest, matyReqs, ref sqls);
+                        //truyen sqlParams de bind IN-list (thay AddInClause)
+                        this.ProcessDecreaseMatyReq(matyReqs, ref sqls, sqlParams);
+                        this.ProcessDecreaseMaterial(matyReqs, ref sqls, sqlParams);
+                        this.ProcessMetyReq(expMest, matyReqs, ref sqls, ref sqlParams);
                     }
                 }
                 result = true;
@@ -52,7 +53,7 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
             return result;
         }
 
-        private void ProcessDecreaseMatyReq(List<HIS_EXP_MEST_MATY_REQ> matyReqs, ref List<string> sqls)
+        private void ProcessDecreaseMatyReq(List<HIS_EXP_MEST_MATY_REQ> matyReqs, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_BCS_MATY_REQ_REQ> bcsReqs = new HisBcsMatyReqReqGet().GetByExpMestMatyReqIds(matyReqs.Select(s => s.ID).ToList());
             if (IsNotNullOrEmpty(bcsReqs))
@@ -69,12 +70,12 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
                     throw new Exception("matyReqDecrease. Ket thuc nghiep vu");
                 }
 
-                string sql = DAOWorker.SqlDAO.AddInClause(bcsReqs.Select(s => s.ID).ToList(), "DELETE HIS_BCS_MATY_REQ_REQ WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_BCS_MATY_REQ_REQ WHERE " + SqlBind.AddIn(sqlParams, "ID", bcsReqs.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
         }
 
-        private void ProcessDecreaseMaterial(List<HIS_EXP_MEST_MATY_REQ> matyReqs, ref List<string> sqls)
+        private void ProcessDecreaseMaterial(List<HIS_EXP_MEST_MATY_REQ> matyReqs, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_BCS_MATY_REQ_DT> bcsReqs = new HisBcsMatyReqDtGet().GetByExpMestMatyReqIds(matyReqs.Select(s => s.ID).ToList());
             if (IsNotNullOrEmpty(bcsReqs))
@@ -91,12 +92,12 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
                     throw new Exception("materialDecrease. Ket thuc nghiep vu");
                 }
 
-                string sql = DAOWorker.SqlDAO.AddInClause(bcsReqs.Select(s => s.ID).ToList(), "DELETE HIS_BCS_MATY_REQ_DT WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_BCS_MATY_REQ_DT WHERE " + SqlBind.AddIn(sqlParams, "ID", bcsReqs.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
         }
 
-        private void ProcessMetyReq(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATY_REQ> metyReqs, ref List<string> sqls)
+        private void ProcessMetyReq(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATY_REQ> metyReqs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             foreach (var matyReq in metyReqs)
             {
@@ -106,7 +107,7 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
                     throw new Exception("Ton tai HIS_EXP_MEST_MATY_REQ dang bi khoa" + LogUtil.TraceData("matyReq", matyReq));
                 }
             }
-            sqls.Add(String.Format("DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = {0}", expMest.ID));
+            sqls.Add("DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
         }
 
         internal void Rollback()

@@ -47,6 +47,10 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
             this.hisPatientTypeAlterCreate = new HisPatientTypeAlterCreate(param);
             this.hisDepartmentTranCreate = new HisDepartmentTranCreate(param);
             this.hisTreatmentBedRoomCreate = new HisTreatmentBedRoomCreate(param);
+            //Viec 63227: ho so moi chep giuong cua ho so cu (BED_ID cua lan vao buong cu), khong phai nguoi dung chon giuong.
+            //Khong ap chot chan giu giuong (khoa 01412 = 2), neu khong ban ghi nam giuong cua chinh ho so cu (ket thuc dung luc
+            //vao ho so moi) hoac nguoi giu giuong khac se lam that bai ca nghiep vu ket thuc dieu tri.
+            this.hisTreatmentBedRoomCreate.IsSkipHeldBedCheck = true;
             this.tdlCodeUpdater = new HisMediRecordTdlCodeUpdater(param);
         }
 

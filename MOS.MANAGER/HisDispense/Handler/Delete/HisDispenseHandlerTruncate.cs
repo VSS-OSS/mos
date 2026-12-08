@@ -64,32 +64,33 @@ namespace MOS.MANAGER.HisDispense.Handler.Delete
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
-                    if (!this.impMestProcessor.Run(impMest, ref sqls))
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    if (!this.impMestProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Rollback du lieu");
                     }
 
-                    if (!this.expMestMaterialProcessor.Run(expMest, ref sqls))
+                    if (!this.expMestMaterialProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMaterialProcessor. Rollback du lieu");
                     }
 
-                    if (!this.expMestMedicineProcessor.Run(expMest, ref sqls))
+                    if (!this.expMestMedicineProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMedicineProcessor. Rollback du lieu");
                     }
 
-                    if (!this.expMestProcessor.Run(expMest, ref sqls))
+                    if (!this.expMestProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestProcessor. Rollback du lieu");
                     }
 
-                    if (!this.dispenseProcessor.Run(dispense, ref sqls))
+                    if (!this.dispenseProcessor.Run(dispense, ref sqls, ref sqlParams))
                     {
                         throw new Exception("dispenseProcessor. Rollback du lieu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls. Rollback du lieu");
                     }

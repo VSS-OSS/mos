@@ -3,6 +3,7 @@ using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.Filter;
 using MOS.MANAGER.Base;
+using MOS.MANAGER.HisImpMestMedicine;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
@@ -221,9 +222,23 @@ namespace MOS.MANAGER.HisMedicine
                 valid = valid && IsNotNull(param);
                 valid = valid && IsNotNull(data);
                 HIS_MEDICINE resultData = null;
-                if (valid && new HisMedicineUpdate(param).Update(data))
+                if (valid)
                 {
-                    resultData = data;
+                    HisMedicineUpdate medicineUpdate = new HisMedicineUpdate(param);
+                    if (medicineUpdate.Update(data))
+                    {
+                        //Dong bo don gia dong nhap goc theo gia lo, tranh chi tiet phieu nhap lech voi bao cao
+                        HisImpMestMedicineSyncPrice syncPrice = new HisImpMestMedicineSyncPrice(param);
+                        if (syncPrice.Run(data))
+                        {
+                            resultData = data;
+                        }
+                        else
+                        {
+                            syncPrice.RollbackData();
+                            medicineUpdate.RollbackData();
+                        }
+                    }
                 }
                 result = this.PackSingleResult(resultData);
             }

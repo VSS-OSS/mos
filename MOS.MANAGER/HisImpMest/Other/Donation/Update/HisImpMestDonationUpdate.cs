@@ -63,6 +63,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Donation.Update
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     HisBloodGiverFilterQuery bloodGiverFilter = new HisBloodGiverFilterQuery();
                     bloodGiverFilter.IMP_MEST_ID = data.ImpMest.ID;
                     List<HIS_BLOOD_GIVER> oldData = new HisBloodGiverGet().Get(bloodGiverFilter);
@@ -121,7 +122,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Donation.Update
                         listBloods.AddRange(item.Bloods);
                     }
 
-                    if (!this.bloodProcessor.Run(this.recentHisImpMest, listBloods, ref this.recentBloods, ref sqls))
+                    if (!this.bloodProcessor.Run(this.recentHisImpMest, listBloods, ref this.recentBloods, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Ket thuc nghiep vu. Rollback du lieu");
                     }
@@ -129,11 +130,11 @@ namespace MOS.MANAGER.HisImpMest.Other.Donation.Update
                     //xóa sau khi xóa máu
                     if (IsNotNullOrEmpty(deletesData))
                     {
-                        string sql = DAOWorker.SqlDAO.AddInClause(deletesData.Select(s => s.ID).ToList(), "DELETE HIS_BLOOD_GIVER WHERE %IN_CLAUSE% ", "ID");
+                        string sql = "DELETE HIS_BLOOD_GIVER WHERE " + SqlBind.AddIn(sqlParams, "ID", deletesData.Select(s => s.ID).ToList());
                         sqls.Add(sql);
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sql Execute. sql: " + sqls.ToString());
                     }

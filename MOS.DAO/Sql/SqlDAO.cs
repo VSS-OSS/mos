@@ -289,6 +289,7 @@ namespace MOS.DAO.Sql
         /// </summary>
         /// <param name="ids"></param>
         /// <returns></returns>
+        [System.Obsolete("Noi suy gia tri vao SQL, khong bind. Dung SqlBind.AddIn (MOS.MANAGER.Base) + overload Dictionary")] //dot 4 sql bind: danh dau helper cu
         public string AddInClause(List<long> elements, string query, string property)
         {
             return SqlWorker.AddInClause(elements, query, property);
@@ -297,6 +298,7 @@ namespace MOS.DAO.Sql
         /**
          * Bo sung menh de NOT IN trong cau truy van
          */
+        [System.Obsolete("Noi suy gia tri vao SQL, khong bind. Dung SqlBind.AddNotIn (MOS.MANAGER.Base) + overload Dictionary")] //dot 4 sql bind: danh dau helper cu
         public string AddNotInClause(List<long> elements, string query, string property)
         {
             return SqlWorker.AddNotInClause(elements, query, property);

@@ -3,6 +3,7 @@ using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.CongMuaSam;
+using MOS.MANAGER.HisImpMestMedicine;
 using MOS.SDO;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -17,16 +18,19 @@ namespace MOS.MANAGER.HisMedicine
     class HisMedicineUpdateSdo : BusinessBase
     {
         private HisMedicineUpdate hisMedicineUpdate;
+        private HisImpMestMedicineSyncPrice hisImpMestMedicineSyncPrice;
         internal HisMedicineUpdateSdo()
             : base()
         {
             this.hisMedicineUpdate = new HisMedicineUpdate(param);
+            this.hisImpMestMedicineSyncPrice = new HisImpMestMedicineSyncPrice(param);
         }
 
         internal HisMedicineUpdateSdo(CommonParam param)
             : base(param)
         {
             this.hisMedicineUpdate = new HisMedicineUpdate(param);
+            this.hisImpMestMedicineSyncPrice = new HisImpMestMedicineSyncPrice(param);
         }
 
         internal bool Run(HisMedicineSDO data, ref HIS_MEDICINE resultData)
@@ -49,6 +53,12 @@ namespace MOS.MANAGER.HisMedicine
                     {
                         MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisMedicine_CapNhatThatBai);
                         throw new Exception("Cap nhat thong tin HisMedicine that bai." + LogUtil.TraceData("data", data));
+                    }
+
+                    //Dong bo don gia dong nhap goc theo gia lo, tranh chi tiet phieu nhap lech voi bao cao
+                    if (!this.hisImpMestMedicineSyncPrice.Run(data.HisMedicine))
+                    {
+                        throw new Exception("Dong bo gia dong nhap theo gia lo thuoc that bai." + LogUtil.TraceData("data", data));
                     }
 
                     this.ProcessUpdateSereServ(data, raw);
@@ -147,6 +157,7 @@ namespace MOS.MANAGER.HisMedicine
         {
             try
             {
+                this.hisImpMestMedicineSyncPrice.RollbackData();
                 this.hisMedicineUpdate.RollbackData();
             }
             catch (Exception ex)

@@ -287,7 +287,10 @@ namespace MOS.MANAGER.HisMaterial
                         mediStockIds = filter.MEDI_STOCK_IDs;
                     }
 
-                    List<V_HIS_MATERIAL_TYPE> materialTypes = DAOWorker.SqlDAO.GetSql<V_HIS_MATERIAL_TYPE>(string.Format("SELECT * FROM V_HIS_MATERIAL_TYPE MATY WHERE EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MATERIAL IMMA WHERE IMMA.MATERIAL_TYPE_ID = MATY.ID AND IMMA.MEDI_STOCK_ID IN ({0}))", string.Join(", ", mediStockIds)));
+                    //Luu y (loi cu, chua sua): GROUP_BY_MEDI_STOCK ma MEDI_STOCK_IDs null -> mediStockIds null (truoc day string.Join nem loi, nay AddIn tra "1 = 0") va dong filter.MEDI_STOCK_IDs.Count ben duoi van NRE
+                    Dictionary<string, object> sqlParamsMaty = new Dictionary<string, object>();
+                    string sqlMaty = "SELECT * FROM V_HIS_MATERIAL_TYPE MATY WHERE EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MATERIAL IMMA WHERE IMMA.MATERIAL_TYPE_ID = MATY.ID AND " + SqlBind.AddIn(sqlParamsMaty, "IMMA.MEDI_STOCK_ID", mediStockIds) + ")";
+                    List<V_HIS_MATERIAL_TYPE> materialTypes = DAOWorker.SqlDAO.GetSql<V_HIS_MATERIAL_TYPE>(sqlMaty, sqlParamsMaty);
 
 
                     if (filter.MEDI_STOCK_IDs.Count > 1)
@@ -298,7 +301,10 @@ namespace MOS.MANAGER.HisMaterial
                     List<V_HIS_MATERIAL> materials = null;
                     if (filter.INCLUDE_EMPTY_MATERIAL == true && IsNotNullOrEmpty(mediStockIds) && mediStockIds.Count == 1)
                     {
-                        materials = DAOWorker.SqlDAO.GetSql<V_HIS_MATERIAL>(string.Format("SELECT * FROM V_HIS_MATERIAL MATE WHERE (EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MATERIAL IMME WHERE IMME.MATERIAL_ID = MATE.ID AND IMME.MEDI_STOCK_ID IN ({0}) AND IMME.IMP_MEST_STT_ID = {1}) AND (NOT EXISTS (SELECT 1 FROM HIS_MATERIAL_BEAN BEA WHERE BEA.MATERIAL_ID = MATE.ID AND BEA.MEDI_STOCK_ID IN ({0}))))", string.Join(", ", mediStockIds), IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__IMPORT));
+                        //mediStockIds chi co 1 phan tu (dieu kien if) -> bind; can AddP 2 lan vi 2 placeholder
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                        string sqlEmpty = "SELECT * FROM V_HIS_MATERIAL MATE WHERE (EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MATERIAL IMME WHERE IMME.MATERIAL_ID = MATE.ID AND IMME.MEDI_STOCK_ID IN (:" + SqlBind.AddP(sqlParams, mediStockIds[0]) + ") AND IMME.IMP_MEST_STT_ID = " + IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__IMPORT + ") AND (NOT EXISTS (SELECT 1 FROM HIS_MATERIAL_BEAN BEA WHERE BEA.MATERIAL_ID = MATE.ID AND BEA.MEDI_STOCK_ID IN (:" + SqlBind.AddP(sqlParams, mediStockIds[0]) + "))))";
+                        materials = DAOWorker.SqlDAO.GetSql<V_HIS_MATERIAL>(sqlEmpty, sqlParams);
 
                     }
 

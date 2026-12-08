@@ -1718,6 +1718,15 @@
             HisKskSytHcmM2_KhongTimThayHoSoKskDuoi18Tuoi,
             HisKskSytHcmM2_HoSoDaCoDuLieuMau02,
             HisKskSytHcmM2_KhongChoPhepDoiHoSoKsk,
+            HisCoTreatment_DieuTriKetHopDaKetThuc,
+            HisTreatment_LoaiVoBenhAnKhongTonTai,
+            HisTreatment_LoaiVoBenhAnDangBiKhoa,
+            HisTreatment_KetThucChuyenVienBatBuocNhap,
+            HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat,
+            HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet,
+            HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap,
+            HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy,
+            HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy,
 
         }
     }

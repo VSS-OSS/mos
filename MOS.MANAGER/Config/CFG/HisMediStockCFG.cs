@@ -46,6 +46,26 @@ namespace MOS.MANAGER.Config
         private const string DONT_PRES_EXPIRED_ITEM_CFG = "MOS.HIS_MEDI_STOCK.DONT_PRES_EXPIRED_ITEM";
         private const string IS_AUTO_STOCK_TRANSFER_CFG = "MOS.HIS_MEDI_STOCK.IS_AUTO_TRANSFER";
         private const string MEDI_STOCK_PERIOD_AUTO_CREATE = "MOS.HIS_MEDI_STOCK_PERIOD.AUTO_CREATE_OPTION";
+        //Gioi han huy duyet, huy thuc xuat, huy thuc nhap phieu cua thang da qua (60759)
+        private const string RESTRICT_CANCEL_PAST_MONTH_SLIP_CFG = "MOS.HIS_MEDI_STOCK.RESTRICT_CANCEL_PAST_MONTH_SLIP";
+
+        /// <summary>
+        /// Quyen nut "Huy duyet, huy thuc xuat, huy thuc nhap phieu cua thang da qua" (60759)
+        /// </summary>
+        public const string ControlCode_CancelPastMonthSlip = "HIS000066";
+
+        private static bool? isRestrictCancelPastMonthSlip;
+        public static bool IS_RESTRICT_CANCEL_PAST_MONTH_SLIP
+        {
+            get
+            {
+                if (!isRestrictCancelPastMonthSlip.HasValue)
+                {
+                    isRestrictCancelPastMonthSlip = ConfigUtil.GetStrConfig(RESTRICT_CANCEL_PAST_MONTH_SLIP_CFG) == "1";
+                }
+                return isRestrictCancelPastMonthSlip.Value;
+            }
+        }
 
         private static int exportOption;
         public static int EXPORT_OPTION
@@ -172,6 +192,7 @@ namespace MOS.MANAGER.Config
             isUseBaseAmountCabinet = ConfigUtil.GetStrConfig(IS_USE_BASE_AMOUNT_CABINET_CFG) == "1";
             dontPresExpiredItem = ConfigUtil.GetStrConfig(DONT_PRES_EXPIRED_ITEM_CFG) == "1";
             isAutoStockTransfer = ConfigUtil.GetStrConfig(IS_AUTO_STOCK_TRANSFER_CFG) == "1";
+            isRestrictCancelPastMonthSlip = ConfigUtil.GetStrConfig(RESTRICT_CANCEL_PAST_MONTH_SLIP_CFG) == "1";
             isExpend = DATA != null ? DATA.Where(o => o.IS_EXPEND == Constant.IS_TRUE).ToList() : null;
 
             data = tmp;

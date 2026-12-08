@@ -1,6 +1,7 @@
 ﻿using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.LibraryEventLog;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.EventLogUtil;
 using MOS.MANAGER.HisExpMest.Common;
@@ -83,9 +84,17 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unexport
                 valid = valid && impChecker.HasNotInAggrImpMest(impMest);
                 valid = valid && impChecker.HasNotMediStockPeriod(impMest);
                 valid = valid && checker.CheckExistsExpMestBase(expMest);
+                //60759: gioi han huy phieu cua thang da qua
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_XUAT,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByExportTime(expMest, expMedicines, expMaterials, null) },
+                    data.CancelReason, ref pastSlips, ref pastReason);
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     if (!this.mediStockMatyProcessor.Run(expMest, expMaterials))
                     {
@@ -95,15 +104,15 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unexport
                     {
                         throw new Exception("mediStockMetyProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!this.impMaterialProcessor.Run(impMest, impMaterials, ref sqls))
+                    if (!this.impMaterialProcessor.Run(impMest, impMaterials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMaterialProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!this.impMedicineProcessor.Run(impMest, impMedicines, ref sqls))
+                    if (!this.impMedicineProcessor.Run(impMest, impMedicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMedicineProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!this.impMestProcessor.Run(impMest, ref sqls))
+                    if (!this.impMestProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Ket thuoc nghiep vu");
                     }
@@ -120,13 +129,14 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unexport
                         throw new Exception("expMedicineProcessor. Ket thuoc nghiep vu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sqls: " + sqls.ToString());
                     }
                     result = true;
                     resultData = expMest;
                     new EventLogGenerator(EventLog.Enum.HisExpMest_HuyThucXuatPhieuThayDoiCoSo).ExpMestCode(expMest.EXP_MEST_CODE).ImpMestCode(impMest.IMP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_THUC_XUAT, pastSlips, pastReason);
                 }
             }
             catch (Exception ex)

@@ -23,7 +23,10 @@ namespace MOS.MANAGER.HisImpMest.Chms
         }
 
 
-        internal bool Run(HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MEDICINE> hisExpMestMedicines, ref List<HIS_IMP_MEST_MEDICINE> hisImpMestMedicines, ref List<string> sqls)
+        /// <summary>
+        /// Bind ID vao sqlParams (ben goi Execute(sqls, sqlParams)).
+        /// </summary>
+        internal bool Run(HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MEDICINE> hisExpMestMedicines, ref List<HIS_IMP_MEST_MEDICINE> hisImpMestMedicines, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -52,13 +55,12 @@ namespace MOS.MANAGER.HisImpMest.Chms
                             throw new Exception("Tao HIS_EXP_MEST_MEDICINE that bai");
                         }
 
-
                         foreach (var item in impMestMedicines)
                         {
                             List<HIS_EXP_MEST_MEDICINE> listGroup = dicExpMestMedicine[item.MEDICINE_ID];
                             listGroup.ForEach(o => o.CK_IMP_MEST_MEDICINE_ID = item.ID);
 
-                            string sql = DAOWorker.SqlDAO.AddInClause(listGroup.Select(s => s.ID).ToList(), String.Format("UPDATE HIS_EXP_MEST_MEDICINE SET CK_IMP_MEST_MEDICINE_ID = {0} WHERE %IN_CLAUSE%", item.ID), "ID");
+                            string sql = "UPDATE HIS_EXP_MEST_MEDICINE SET CK_IMP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, item.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", listGroup.Select(s => s.ID).ToList());
                             sqls.Add(sql);
                         }
                         hisImpMestMedicines = impMestMedicines;

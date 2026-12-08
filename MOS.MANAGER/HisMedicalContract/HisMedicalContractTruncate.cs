@@ -45,6 +45,7 @@ namespace MOS.MANAGER.HisMedicalContract
                     if (valid)
                     {
                         List<string> sqls = new List<string>();
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                         if (raw.BID_ID.HasValue)
                         {
                             if (IsNotNullOrEmpty(matys))
@@ -52,7 +53,7 @@ namespace MOS.MANAGER.HisMedicalContract
                                 foreach (HIS_MEDI_CONTRACT_MATY item in matys)
                                 {
                                     if (item.BID_MATERIAL_TYPE_ID.HasValue)
-                                        sqls.Add(String.Format("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = NVL(TDL_CONTRACT_AMOUNT, 0) - {0} WHERE ID = {1}", item.AMOUNT, item.BID_MATERIAL_TYPE_ID.Value));
+                                        sqls.Add("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = NVL(TDL_CONTRACT_AMOUNT, 0) - :" + SqlBind.AddP(sqlParams, item.AMOUNT) + " WHERE ID = :" + SqlBind.AddP(sqlParams, item.BID_MATERIAL_TYPE_ID.Value));
                                 }
                             }
 
@@ -61,16 +62,16 @@ namespace MOS.MANAGER.HisMedicalContract
                                 foreach (HIS_MEDI_CONTRACT_METY item in metys)
                                 {
                                     if (item.BID_MEDICINE_TYPE_ID.HasValue)
-                                        sqls.Add(String.Format("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = NVL(TDL_CONTRACT_AMOUNT, 0) - {0} WHERE ID = {1}", item.AMOUNT, item.BID_MEDICINE_TYPE_ID.Value));
+                                        sqls.Add("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = NVL(TDL_CONTRACT_AMOUNT, 0) - :" + SqlBind.AddP(sqlParams, item.AMOUNT) + " WHERE ID = :" + SqlBind.AddP(sqlParams, item.BID_MEDICINE_TYPE_ID.Value));
                                 }
                             }
                         }
 
-                        sqls.Add(String.Format("DELETE HIS_MEDI_CONTRACT_MATY WHERE MEDICAL_CONTRACT_ID = {0}", raw.ID));
-                        sqls.Add(String.Format("DELETE HIS_MEDI_CONTRACT_METY WHERE MEDICAL_CONTRACT_ID = {0}", raw.ID));
-                        sqls.Add(String.Format("DELETE HIS_MEDICAL_CONTRACT WHERE ID = {0}", raw.ID));
+                        sqls.Add("DELETE HIS_MEDI_CONTRACT_MATY WHERE MEDICAL_CONTRACT_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
+                        sqls.Add("DELETE HIS_MEDI_CONTRACT_METY WHERE MEDICAL_CONTRACT_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
+                        sqls.Add("DELETE HIS_MEDICAL_CONTRACT WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID));
 
-                        if (!DAOWorker.SqlDAO.Execute(sqls))
+                        if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                         {
                             throw new Exception("Xoa hop dong duoc that bai. Sqls: " + sqls.ToString());
                         }

@@ -3,6 +3,7 @@ using MOS.EFMODEL.DataModels;
 using MOS.LibraryEventLog;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.EventLogUtil;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
@@ -62,10 +63,17 @@ namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
                 valid = valid && checker.CheckExpMest(dispense, ref expMest, ref expMestMaterials);
                 valid = valid && checker.CheckImpMest(dispense, ref impMest, ref impMestMaterial);
                 valid = valid && checker.CheckWorkPlace(data, dispense);
+                //60759: huy xac nhan dong goi lam dao nguoc phieu xuat (va phieu nhap thanh pham) -> gioi han phieu cua thang da qua theo ngay thuc xuat
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_XUAT,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByExportTime(expMest, null, expMestMaterials, null) },
+                    data.CancelReason, ref pastSlips, ref pastReason);
 
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     if (!this.packingProcessor.Run(dispense))
                     {
                         throw new Exception("packingProcessor. Rollback du lieu");
@@ -81,17 +89,17 @@ namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
                         throw new Exception("expMestMaterialProcessor. Rollback du lieu");
                     }
 
-                    if (!this.impMestProcessor.Run(impMest, impMestMaterial, ref sqls))
+                    if (!this.impMestProcessor.Run(impMest, impMestMaterial, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Rollback du lieu");
                     }
 
-                    if (!this.materialMaterialProcessor.Run(impMestMaterial, ref sqls))
+                    if (!this.materialMaterialProcessor.Run(impMestMaterial, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialMaterialProcessor. Rollback du lieu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sqls. Rollback du lieu");
                     }
@@ -99,6 +107,7 @@ namespace MOS.MANAGER.HisDispense.Packing.Unconfirm
                     this.ParseResult(ref resultData, dispense, expMest, impMest);
 
                     new EventLogGenerator(EventLog.Enum.HisDispense_HuyXacNhanPhieuDongGoi).DispenseCode(dispense.DISPENSE_CODE).ExpMestCode(expMest.EXP_MEST_CODE).ImpMestCode(impMest.IMP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_THUC_XUAT, pastSlips, pastReason);//60759
 
                     result = true;
                 }

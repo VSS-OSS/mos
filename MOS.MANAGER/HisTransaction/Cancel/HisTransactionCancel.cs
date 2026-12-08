@@ -107,14 +107,15 @@ namespace MOS.MANAGER.HisTransaction.Cancel
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     this.ProcessTransaction(data, raw, cashierRoom);
-                    this.ProcessSereServBill(raw, ref sqls);
+                    this.ProcessSereServBill(raw, ref sqls, ref sqlParams);
                     this.ProcessSereServDeposit(raw, hisSereServDeposits);
                     this.ProcessServiceReq(raw, hisSereServDeposits);
                     this.ProcessSereServDept(raw);
                     this.ProcessDebt(raw);
                     this.ProcessSeseDepoRepay(raw);
-                    this.ProcessSeseBillRepay(raw, ref sqls);
+                    this.ProcessSeseBillRepay(raw, ref sqls, ref sqlParams);
                     this.ProcessSaleExpMest(raw);
                     this.ProcessVaccination(raw);
 
@@ -122,9 +123,9 @@ namespace MOS.MANAGER.HisTransaction.Cancel
                     //buoc nao truoc do loi thi dong quy van con nguyen
                     foreach (long billId in billIdsHasFund)
                     {
-                        sqls.Add(String.Format("DELETE FROM HIS_BILL_FUND WHERE BILL_ID = {0}", billId));
+                        sqls.Add("DELETE FROM HIS_BILL_FUND WHERE BILL_ID = :" + SqlBind.AddP(sqlParams, billId));
                     }
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls faild. sqls: " + sqls.ToString());
                     }
@@ -250,6 +251,7 @@ namespace MOS.MANAGER.HisTransaction.Cancel
 
                 //Huy tung giao dich. Cap nhat HIS_SERE_SERV_BILL va xoa HIS_BILL_FUND (khong hoan tac duoc) gom chay 1 lan sau cung
                 List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                 foreach (HIS_TRANSACTION raw in transactions)
                 {
                     processing = raw;
@@ -264,13 +266,13 @@ namespace MOS.MANAGER.HisTransaction.Cancel
 
                     List<HIS_SERE_SERV_DEPOSIT> hisSereServDeposits = dicSereServDeposits[raw.ID];
                     this.ProcessTransaction(sdo, raw, cashierRoom);
-                    this.ProcessSereServBill(raw, ref sqls);
+                    this.ProcessSereServBill(raw, ref sqls, ref sqlParams);
                     this.ProcessSereServDeposit(raw, hisSereServDeposits);
                     this.ProcessServiceReq(raw, hisSereServDeposits);
                     this.ProcessSereServDept(raw);
                     this.ProcessDebt(raw);
                     this.ProcessSeseDepoRepay(raw);
-                    this.ProcessSeseBillRepay(raw, ref sqls);
+                    this.ProcessSeseBillRepay(raw, ref sqls, ref sqlParams);
                     this.ProcessSaleExpMest(raw);
                     this.ProcessVaccination(raw);
                 }
@@ -278,9 +280,9 @@ namespace MOS.MANAGER.HisTransaction.Cancel
 
                 foreach (long billId in billIdsHasFund)
                 {
-                    sqls.Add(String.Format("DELETE FROM HIS_BILL_FUND WHERE BILL_ID = {0}", billId));
+                    sqls.Add("DELETE FROM HIS_BILL_FUND WHERE BILL_ID = :" + SqlBind.AddP(sqlParams, billId));
                 }
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     throw new Exception("sqls faild. sqls: " + String.Join(";", sqls));
                 }
@@ -509,7 +511,7 @@ namespace MOS.MANAGER.HisTransaction.Cancel
             this.beforeUpdateHisTransactions.Add(before);
         }
 
-        private void ProcessSereServBill(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessSereServBill(HIS_TRANSACTION data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             //Lay ra cac sereServ co billId
             if (data.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT
@@ -558,7 +560,7 @@ namespace MOS.MANAGER.HisTransaction.Cancel
                 {
                     throw new Exception("HisSereServBillCheck.IsUnLock. ket thuc nghiep vu");
                 }
-                string sql = String.Format("UPDATE HIS_SERE_SERV_BILL SET IS_CANCEL = 1 WHERE BILL_ID = {0}", data.ID);
+                string sql = "UPDATE HIS_SERE_SERV_BILL SET IS_CANCEL = 1 WHERE BILL_ID = :" + SqlBind.AddP(sqlParams, data.ID);
                 sqls.Add(sql);
             }
         }
@@ -612,7 +614,7 @@ namespace MOS.MANAGER.HisTransaction.Cancel
         /// Huy hoan ung theo dich vu thanh toan: danh dau huy HIS_SESE_BILL_REPAY, gom vao khoi lenh sqls chay cuoi
         /// (cung khoi lenh voi cap nhat HIS_SERE_SERV_BILL, xoa HIS_BILL_FUND)
         /// </summary>
-        private void ProcessSeseBillRepay(HIS_TRANSACTION data, ref List<string> sqls)
+        private void ProcessSeseBillRepay(HIS_TRANSACTION data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             if (data.TRANSACTION_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__HU)
             {
@@ -621,7 +623,7 @@ namespace MOS.MANAGER.HisTransaction.Cancel
             List<HIS_SESE_BILL_REPAY> hisSeseBillRepays = new HisSeseBillRepayGet().GetByRepayId(data.ID);
             if (IsNotNullOrEmpty(hisSeseBillRepays))
             {
-                sqls.Add(String.Format("UPDATE HIS_SESE_BILL_REPAY SET IS_CANCEL = 1 WHERE REPAY_ID = {0}", data.ID));
+                sqls.Add("UPDATE HIS_SESE_BILL_REPAY SET IS_CANCEL = 1 WHERE REPAY_ID = :" + SqlBind.AddP(sqlParams, data.ID));
             }
         }
 
@@ -665,7 +667,10 @@ namespace MOS.MANAGER.HisTransaction.Cancel
 
                 if (IsNotNullOrEmpty(hisSaleExpMests))
                 {
-                    if (((data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT && data.SALE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SALE_TYPE.ID__SALE_EXP)
+                    //Cau hinh DONOT_ALLOW_UNEXPORT_SALE_WHEN_HAS_TRANSACTION bat buoc huy giao dich thanh toan TRUOC roi moi huy thuc xuat
+                    //--> khong chan huy giao dich thanh toan theo MUST_BILL nua, neu khong 2 chot khoa lan nhau (phieu ket vinh vien)
+                    //Giao dich chot no (DEBT_ID) khong bi chot ben huy thuc xuat nen giu nguyen
+                    if (((data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT && data.SALE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SALE_TYPE.ID__SALE_EXP && !HisExpMestCFG.DONOT_ALLOW_UNEXPORT_SALE_WHEN_HAS_TRANSACTION)
                         || data.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__NO)
                         && HisExpMestCFG.EXPORT_SALE_MUST_BILL)
                     {

@@ -43,23 +43,24 @@ namespace MOS.MANAGER.HisPrepare
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<HIS_PREPARE_MATY> materials = new HisPrepareMatyGet().GetByPrepareId(raw.ID);
                     List<HIS_PREPARE_METY> medicines = new HisPrepareMetyGet().GetByPrepareId(raw.ID);
                     if (IsNotNullOrEmpty(materials))
                     {
                         valid = valid && matyChecker.IsUnLock(materials);
-                        sqls.Add(String.Format("DELETE HIS_PREPARE_MATY WHERE PREPARE_ID = {0}", raw.ID));
+                        sqls.Add("DELETE HIS_PREPARE_MATY WHERE PREPARE_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
                     }
                     if (IsNotNullOrEmpty(medicines))
                     {
                         valid = valid && metyChecker.IsUnLock(medicines);
-                        sqls.Add(String.Format("DELETE HIS_PREPARE_METY WHERE PREPARE_ID = {0}", raw.ID));
+                        sqls.Add("DELETE HIS_PREPARE_METY WHERE PREPARE_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
                     }
 
                     if (valid)
                     {
-                        sqls.Add(String.Format("DELETE HIS_PREPARE WHERE ID = {0}", raw.ID));
-                        result = DAOWorker.SqlDAO.Execute(sqls);
+                        sqls.Add("DELETE HIS_PREPARE WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID));
+                        result = DAOWorker.SqlDAO.Execute(sqls, sqlParams);
                     }
                 }
             }

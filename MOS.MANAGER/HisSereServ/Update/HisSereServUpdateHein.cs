@@ -339,8 +339,18 @@ namespace MOS.MANAGER.HisSereServ
                     foreach (long parentId in parentIds)
                     {
                         HIS_SERE_SERV parent = sereServs.Where(o => o.ID == parentId).FirstOrDefault();
-                        //kiem tra xem da co dich vu nao de luu so tien vuot hao phi chua
-                        HIS_SERE_SERV overExpendService = sereServs.Where(o => o.SERVICE_ID == HisServiceCFG.SERVICE_ID__OVER_EXPEND && o.PARENT_ID == parentId).FirstOrDefault();
+                        //kiem tra xem da co dich vu nao de luu so tien vuot hao phi chua.
+                        //Moi dich vu cha chi duoc co 1 dong OVER_EXPEND. Neu ton tai nhieu dong (2 luot luu gan nhau cung sinh)
+                        //thi giu dong co ID nho nhat de tinh lai, cac dong con lai danh xoa.
+                        List<HIS_SERE_SERV> overExpendServices = sereServs
+                            .Where(o => o.SERVICE_ID == HisServiceCFG.SERVICE_ID__OVER_EXPEND && o.PARENT_ID == parentId)
+                            .OrderBy(o => o.ID)
+                            .ToList();
+                        HIS_SERE_SERV overExpendService = overExpendServices.FirstOrDefault();
+                        for (int i = 1; i < overExpendServices.Count; i++)
+                        {
+                            overExpendServices[i].IS_DELETE = 1;
+                        }
                         V_HIS_SERVICE parentService = parent != null ? HisServiceCFG.DATA_VIEW.Where(o => o.ID == parent.SERVICE_ID).FirstOrDefault() : null;
                         if (parent != null && parentService != null && parentService.MAX_EXPEND.HasValue)
                         {

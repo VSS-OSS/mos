@@ -18,16 +18,16 @@ namespace MOS.MANAGER.HisExpMest.Common.NotTaken
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MEDICINE> medicines, ref List<string> sqls)
+        internal bool Run(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MEDICINE> medicines, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
                 if (IsNotNullOrEmpty(medicines))
                 {
-                    string query = DAOWorker.SqlDAO.AddInClause(medicines.Select(s => s.ID).ToList(), "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE MEDI_STOCK_ID = {0} AND %IN_CLAUSE% ", "EXP_MEST_MEDICINE_ID");
-                    string sql= string.Format(query, expMest.MEDI_STOCK_ID);
-                    sqls.Add(sql);
+                    //AddP truoc AddIn: dung thu tu placeholder trong cau
+                    string query = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, expMest.MEDI_STOCK_ID) + " AND " + SqlBind.AddIn(sqlParams, "EXP_MEST_MEDICINE_ID", medicines.Select(s => s.ID).ToList());
+                    sqls.Add(query);
                 }
                 result = true;
             }

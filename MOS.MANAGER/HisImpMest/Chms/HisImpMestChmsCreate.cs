@@ -73,15 +73,16 @@ namespace MOS.MANAGER.HisImpMest.Chms
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     this.ProcessHisImpMest(data, expMest);
 
-                    if (!this.materialProcessor.Run(this.recentHisImpMest, hisExpMestMaterials, ref this.recentHisImpMestMaterials, ref sqls))
+                    if (!this.materialProcessor.Run(this.recentHisImpMest, hisExpMestMaterials, ref this.recentHisImpMestMaterials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Rollback du lieu");
                     }
 
-                    if (!this.medicineProcessor.Run(this.recentHisImpMest, hisExpMestMedicines, ref this.recentHisImpMestMedicines, ref sqls))
+                    if (!this.medicineProcessor.Run(this.recentHisImpMest, hisExpMestMedicines, ref this.recentHisImpMestMedicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Rollback du lieu");
                     }
@@ -91,7 +92,7 @@ namespace MOS.MANAGER.HisImpMest.Chms
                         throw new Exception("bloodProcessor. Rollback du lieu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls: " + sqls.ToString());
                     }

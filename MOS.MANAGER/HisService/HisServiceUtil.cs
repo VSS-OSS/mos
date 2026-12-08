@@ -51,11 +51,11 @@ namespace MOS.MANAGER.HisService
             string serviceName = data.SERVICE_NAME.Trim();
             string prefix = GetFirst3LettersPrefix(serviceName);
 
-            string sql = String.Format(
-                "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like '{2}%' and REGEXP_LIKE(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}), '^[[:digit:]]+$')",
-                prefix.Length + 1, prefix.Length, prefix);
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            string sql = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,:" + SqlBind.AddP(sqlParams, prefix.Length + 1) + ",length(SERVICE_CODE)-:" + SqlBind.AddP(sqlParams, prefix.Length) + "))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like :" + SqlBind.AddP(sqlParams, prefix + "%")
+                + " and REGEXP_LIKE(SUBSTR(SERVICE_CODE,:" + SqlBind.AddP(sqlParams, prefix.Length + 1) + ",length(SERVICE_CODE)-:" + SqlBind.AddP(sqlParams, prefix.Length) + "), '^[[:digit:]]+$')";
 
-            int max = DAOWorker.SqlDAO.GetSqlSingle<int>(sql);
+            int max = DAOWorker.SqlDAO.GetSqlSingle<int>(sql, sqlParams);
             max++;
 
             string numberPart = max.ToString("0000");

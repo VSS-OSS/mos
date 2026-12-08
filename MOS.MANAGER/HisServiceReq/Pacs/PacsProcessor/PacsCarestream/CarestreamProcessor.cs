@@ -42,7 +42,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsCarestream
         {
         }
 
-        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls)
+        bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -137,8 +137,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsCarestream
 
                 if (IsNotNullOrEmpty(successIds))
                 {
-                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
-                    sql = DAOWorker.SqlDAO.AddInClause(successIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND " + SqlBind.AddIn(sqlParams, "ID", successIds);
                     sqls.Add(sql);
                 }
 
@@ -259,9 +258,9 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsCarestream
                     return null;
                 }
                 List<long> sereServIds = listSereServ.Select(s => s.ID).Distinct().ToList();
-                string sql = "SELECT * FROM HIS_SERE_SERV_EXT WHERE %IN_CLAUSE%";
-                sql = DAOWorker.SqlDAO.AddInClause(sereServIds, sql, "SERE_SERV_ID");
-                return DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql);
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string sql = "SELECT * FROM HIS_SERE_SERV_EXT WHERE " + SqlBind.AddIn(ps, "SERE_SERV_ID", sereServIds);
+                return DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql, ps);
             }
             catch (Exception ex)
             {
@@ -270,7 +269,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsCarestream
             }
         }
 
-        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls)
+        void IPacsProcessor.UpdateStatus(List<PacsOrderData> listData, List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -294,18 +293,16 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsCarestream
 
                 if (IsNotNullOrEmpty(newIds))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = NULL WHERE %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(newIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", newIds);
                     sqls.Add(sql);
                 }
                 if (IsNotNullOrEmpty(updateIds))
                 {
-                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND %IN_CLAUSE% ";
-                    sql = DAOWorker.SqlDAO.AddInClause(updateIds, sql, "ID");
+                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND " + SqlBind.AddIn(sqlParams, "ID", updateIds);
                     sqls.Add(sql);
                 }
 
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     LogSystem.Warn("Update Status Pacs Carestream that bai sql: " + String.Join("\r\n", sqls));
                     LogAction.Warn("Update Status Pacs Carestream that bai sql: " + String.Join("\r\n", sqls));

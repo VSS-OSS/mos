@@ -65,6 +65,7 @@ namespace MOS.MANAGER.HisServiceReq
                 if (this.IsAllowToSend(serviceReqId, ref sr, ref ss))
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
                     //Neu la xet nghiem
                     if (sr.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN)
@@ -116,10 +117,10 @@ namespace MOS.MANAGER.HisServiceReq
                         {
                             if (LisCFG.LIS_INTEGRATE_OPTION == (int)LisCFG.LisIntegrateOption.LIS)
                             {
-                                result = (new LisUtil(param)).SendOrderToLis(serviceReqId, ss, ref sqls);
+                                result = (new LisUtil(param)).SendOrderToLis(serviceReqId, ss, ref sqls, ref sqlParams);
                                 if (result && IsNotNullOrEmpty(sqls))
                                 {
-                                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                                     {
                                         LogSystem.Warn("Cap nhat trang thai 'Da gui sang LIS/PACS' that bai");
                                     }
@@ -139,10 +140,10 @@ namespace MOS.MANAGER.HisServiceReq
                             data.Treatment = sr != null ? new HisTreatmentGet().GetById(sr.TREATMENT_ID) : null;
 
                             IPacsProcessor processor = PacsFactory.GetProcessor(param);
-                            result = processor.SendOrder(data, ref sqls);
+                            result = processor.SendOrder(data, ref sqls, ref sqlParams);
                             if (result)
                             {
-                                processor.UpdateStatus(new List<PacsOrderData>() { data }, sqls);
+                                processor.UpdateStatus(new List<PacsOrderData>() { data }, sqls, ref sqlParams);
                             }
                         }
                         else

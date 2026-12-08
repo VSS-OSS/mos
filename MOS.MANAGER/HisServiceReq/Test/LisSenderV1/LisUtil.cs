@@ -51,7 +51,8 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
 
         }
 
-        public bool SendOrderToLis(long serviceReqId, List<HIS_SERE_SERV> hisSereServs, ref List<string> sqls)
+
+        public bool SendOrderToLis(long serviceReqId, List<HIS_SERE_SERV> hisSereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -78,7 +79,7 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                         contract = new HisKskContractGet().GetById(treatment.TDL_KSK_CONTRACT_ID.Value);
                     }
 
-                    result = (new LisUtil(param)).SendOrderToLis(serviceReq, hisSereServs, contract, ref sqls);
+                    result = (new LisUtil(param)).SendOrderToLis(serviceReq, hisSereServs, contract, ref sqls, ref sqlParams);
                 }
             }
             catch (Exception ex)
@@ -88,7 +89,7 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
             return result;
         }
 
-        public bool SendOrderToLis(HIS_SERVICE_REQ serviceReq, List<HIS_SERE_SERV> hisSereServs, HIS_KSK_CONTRACT contract, ref List<string> sqls)
+        public bool SendOrderToLis(HIS_SERVICE_REQ serviceReq, List<HIS_SERE_SERV> hisSereServs, HIS_KSK_CONTRACT contract, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             this.errorReported = false;
@@ -266,7 +267,7 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                     {
                         if (ro.Param != null && ro.Param.BugCodes != null && ro.Param.BugCodes.Contains("LIS015"))
                         {
-                            sqlUpdate = String.Format("UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = {0} WHERE ID = {1}", LIS_STT_ID__UPDATE_FAILED, serviceReq.ID);
+                            sqlUpdate = "UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = " + LIS_STT_ID__UPDATE_FAILED + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
                             LogSystem.Warn("Cap nhat y/c xet nghiem sang he thong LIS that bai: " + LogUtil.TraceData("ro", ro));
                             IntegrationErrorUtil.Add(param, LisIntegrationErrorHelper.FromApiResult(ro, PARTNER, HEADLINE_UPDATE));
                         }
@@ -281,11 +282,11 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                     {
                         if (serviceReq.LIS_STT_ID.HasValue && serviceReq.LIS_STT_ID.Value == LIS_STT_ID__UPDATE)
                         {
-                            sqlUpdate = String.Format("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = {0} WHERE ID = {1}", LIS_STT_ID__SUCCESS, serviceReq.ID);
+                            sqlUpdate = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = " + LIS_STT_ID__SUCCESS + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
                         }
                         else
                         {
-                            sqlUpdate = String.Format("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = {0} WHERE ID = {1} AND (LIS_STT_ID IS NULL OR LIS_STT_ID <> {2})", LIS_STT_ID__SUCCESS, serviceReq.ID, LIS_STT_ID__UPDATE);
+                            sqlUpdate = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = " + LIS_STT_ID__SUCCESS + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID) + " AND (LIS_STT_ID IS NULL OR LIS_STT_ID <> " + LIS_STT_ID__UPDATE + ")";
                         }
                     }
                     if (!String.IsNullOrEmpty(sqlUpdate))
@@ -378,7 +379,7 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
             return result;
         }
 
-        public bool SendDeleteOrderToLis(HIS_SERVICE_REQ serviceReq, ref List<string> sqls)
+        public bool SendDeleteOrderToLis(HIS_SERVICE_REQ serviceReq, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             this.errorReported = false;
@@ -419,14 +420,14 @@ namespace MOS.MANAGER.HisServiceReq.Test.LisSenderV1
                     string updateSql = "";
                     if (!ro.Success)
                     {
-                        updateSql = String.Format("UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = {0} WHERE ID = {1}", LisUtil.LIS_STT_ID__UPDATE_FAILED, serviceReq.ID);
+                        updateSql = "UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = " + LisUtil.LIS_STT_ID__UPDATE_FAILED + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
                         LogSystem.Error(string.Format("Gui huy y/c xet nghiem (ma: {0}) sang he thong LIS cua Lis that bai. Ket qua: {1} ", serviceReq.SERVICE_REQ_CODE, LogUtil.TraceData("ro", ro)));
                         //vCong 62522: tien trinh nen -> chi ghi log da gan nguon loi
                         IntegrationErrorUtil.Add(param, LisIntegrationErrorHelper.FromApiResult(ro, PARTNER, HEADLINE_DELETE));
                     }
                     else
                     {
-                        updateSql = String.Format("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = {0} WHERE ID = {1}", LisUtil.LIS_STT_ID__SUCCESS, serviceReq.ID);
+                        updateSql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, LIS_STT_ID = " + LisUtil.LIS_STT_ID__SUCCESS + " WHERE ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
                     }
                     result = true;
                     if (!String.IsNullOrWhiteSpace(updateSql))

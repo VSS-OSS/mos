@@ -92,12 +92,16 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register
                 if (valid)
                 {
                     bool isOldPatient = data.HisPatientProfile.HisPatient.ID > 0;
-                    ServiceReqDetailSDO sdo = data.ServiceReqDetails.Where(o => o.RoomId.HasValue).FirstOrDefault();
+                    ServiceReqDetailSDO sdo = data.ServiceReqDetails != null ? data.ServiceReqDetails.Where(o => o.RoomId.HasValue).FirstOrDefault() : null;
                     long roomId = sdo != null ? sdo.RoomId.Value : 0;
                     long serviceId = sdo != null ? sdo.ServiceId : 0;
 
                     //Cap nhat du lieu dich vu kham gan nhat
-                    data.HisPatientProfile.HisPatient.RECENT_ROOM_ID = roomId;
+                    //Khong co phong (dang ky khong kem dich vu) thi khong gan, tranh RECENT_ROOM_ID = 0 vi pham khoa ngoai HIS_PATIENT_FK12
+                    if (roomId != 0)
+                    {
+                        data.HisPatientProfile.HisPatient.RECENT_ROOM_ID = roomId;
+                    }
 
                     //Cho phep ko chon dich vu nen chi update neu co thong tin dich vu, tranh bi update ve 0
                     if (serviceId != 0)
@@ -132,7 +136,7 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register
                         }
                     }
                     treatment = data.HisPatientProfile.HisTreatment;
-                    treatment.TDL_FIRST_EXAM_ROOM_ID = roomId; //luu du thua du lieu phong kham dau tien
+                    treatment.TDL_FIRST_EXAM_ROOM_ID = roomId != 0 ? (long?)roomId : null; //luu du thua du lieu phong kham dau tien
                     if (data.IsExamOnline)
                     {
                         treatment.IS_REGISTER_BY_APP = Constant.IS_TRUE;

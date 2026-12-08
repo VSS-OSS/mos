@@ -27,6 +27,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsThread
 
                 List<PacsOrderData> data = GetDataProcessor.Run();
                 List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                 if (data != null && data.Count > 0)
                 {
                     CommonParam param = new CommonParam();
@@ -35,10 +36,10 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsThread
                     {
                         foreach (PacsOrderData order in data)
                         {
-                            processor.SendOrder(order, ref sqls);
+                            processor.SendOrder(order, ref sqls, ref sqlParams);
                         }
 
-                        processor.UpdateStatus(data, sqls);
+                        processor.UpdateStatus(data, sqls, ref sqlParams);
                     }
                 }
             }

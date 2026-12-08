@@ -63,6 +63,12 @@ namespace MOS.TDO
         public string DON_VI_CHUYEN_TUYEN { get; set; }
         public int? BN_UU_TIEN { get; set; }
         public int? BN_THU_SAU { get; set; }
+        public int? DANG_KY_QUA_APP { get; set; }//1: Dang ky qua app (IsRegisterByApp = true). Khong truyen hoac khac 1: false
+        //Cac co BN: 1 = danh dau. Khong truyen hoac khac 1: giu nguyen co dang luu cua BN (khong xoa co)
+        public int? BN_MAN_TINH { get; set; }//Man tinh: HIS_PATIENT.IS_CHRONIC, HIS_TREATMENT.IS_CHRONIC
+        public int? BN_LAO { get; set; }//BN lao: HIS_PATIENT.IS_TUBERCULOSIS
+        public int? BN_HIV { get; set; }//BN HIV/AIDS: HIS_PATIENT.IS_HIV, HIS_TREATMENT.IS_HIV
+        public int? BN_CAPD { get; set; }//BN CAPD: HIS_PATIENT.IS_CAPD, HIS_TREATMENT.IS_CAPD
     }
 
     public class KIOSKDANGKYKCBKETQUA
@@ -89,6 +95,10 @@ namespace MOS.TDO
         public string DON_VI_CHUYEN_TUYEN { get; set; }
         public int? BN_UU_TIEN { get; set; }
         public int? BN_THU_SAU { get; set; }
+        public int? BN_MAN_TINH { get; set; }//1: Man tinh
+        public int? BN_LAO { get; set; }//1: BN lao
+        public int? BN_HIV { get; set; }//1: BN HIV/AIDS
+        public int? BN_CAPD { get; set; }//1: BN CAPD
     }
 
     public class KIOSKDANGKYKCBKETQUAV2
@@ -141,6 +151,14 @@ namespace MOS.TDO
         public string MA_KQ { get; set; }
         public string TEN_KQ { get; set; }
         public int? TIEP_NHAN_BHYT { get; set; }
+        public string MA_KHUVUC { get; set; }//Ma noi song (khu vuc) tren the BHYT: K1, K2, K3. Luu vao HIS_PATIENT_TYPE_ALTER.LIVE_AREA_CODE
+
+        //Thong tin nguoi nha. Luu vao HIS_PATIENT.RELATIVE_*; voi BN cu chi ghi de khi co truyen gia tri
+        public string HO_TEN_NGUOI_NHA { get; set; }//RELATIVE_NAME
+        public string QUAN_HE_NGUOI_NHA { get; set; }//RELATIVE_TYPE (vd: Bo, Me, Vo, Chong, Con...)
+        public string DIA_CHI_NGUOI_NHA { get; set; }//RELATIVE_ADDRESS
+        public string DIEN_THOAI_NGUOI_NHA { get; set; }//RELATIVE_PHONE
+        public string CCCD_NGUOI_NHA { get; set; }//RELATIVE_CMND_NUMBER
 
         public string CS_CAN_NANG { get; set; }
         public string CS_CHIEU_CAO { get; set; }

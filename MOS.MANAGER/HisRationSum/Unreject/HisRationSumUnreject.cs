@@ -52,6 +52,7 @@ namespace MOS.MANAGER.HisRationSum.Unreject
                         throw new Exception("hisRationSumUpdate. Ket thuc nghiep vu");
                     }
                     resultData = raw;
+                    result = true;
                 }
             }
             catch (Exception ex)

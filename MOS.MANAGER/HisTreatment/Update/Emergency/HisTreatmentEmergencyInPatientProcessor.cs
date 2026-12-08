@@ -1,4 +1,4 @@
-using Inventec.Common.Logging;
+﻿using Inventec.Common.Logging;
 using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
@@ -27,6 +27,14 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
         /// chan luot ke tiep. Tap du lieu that te rat nho (vai ho so, thuong la khong co).
         /// </summary>
         private const int MAX_TREATMENT_PER_TURN = 200;
+
+        /// <summary>
+        /// So ho so LECH (da co dong dien Noi tru nhung cot tong hop con la dien Kham) duoc dong bo lai
+        /// moi luot. Ngan sach RIENG, nho hon han ngan sach chuyen dien: neu gop chung mot ngan sach,
+        /// mot dong ho so lech ma dong bo lai khong thanh (vi bat ky ly do gi) se chiem het cho moi luot
+        /// va ho so moi khong bao gio den luot - dung cai 'ket vinh vien' ma buoc nay sinh ra de sua.
+        /// </summary>
+        private const int MAX_RESYNC_PER_TURN = 20;
 
         public static void Run()
         {
@@ -98,17 +106,41 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
                 return;
             }
 
-            //Loai ngay cac ho so da co dong dien do quy tac Cap cuu sinh
-            treatments = treatments
-                .Where(o => !EmergencyInPatientUtil.HasEmergencyPta(o.ID, new CommonParam()))
-                .Take(MAX_TREATMENT_PER_TURN)
-                .ToList();
+            //Chia hai nhom viec, KHONG gop ngan sach:
+            //  - Chua co dong dien Cap cuu: ho so can CHUYEN DIEN. Day la viec chinh, uu tien tuyet doi.
+            //  - Da co dong dien Cap cuu nhung bo loc tren van lay ra (tuc cot tong hop con la dien Kham):
+            //    ho so bi LECH du lieu, can dong bo lai cot tong hop.
+            //Ho so da chuyen dien dung thi bo loc TDL_TREATMENT_TYPE_ID da loai tu truoc, khong vao day.
+            CommonParam checkParam = new CommonParam();
+            List<HIS_TREATMENT> needConvert = new List<HIS_TREATMENT>();
+            List<HIS_TREATMENT> needResync = new List<HIS_TREATMENT>();
+            foreach (HIS_TREATMENT treatment in treatments)
+            {
+                if (needConvert.Count >= MAX_TREATMENT_PER_TURN && needResync.Count >= MAX_RESYNC_PER_TURN)
+                {
+                    break;
+                }
+                if (EmergencyInPatientUtil.HasEmergencyPta(treatment.ID, checkParam))
+                {
+                    if (needResync.Count < MAX_RESYNC_PER_TURN)
+                    {
+                        needResync.Add(treatment);
+                    }
+                }
+                else if (needConvert.Count < MAX_TREATMENT_PER_TURN)
+                {
+                    needConvert.Add(treatment);
+                }
+            }
+
+            treatments = needConvert.Concat(needResync).ToList();
             if (treatments.Count == 0)
             {
                 return;
             }
 
-            LogSystem.Info(string.Format("Tien trinh chuyen dien Cap cuu: co {0} ho so can xu ly", treatments.Count));
+            LogSystem.Info(string.Format("Tien trinh chuyen dien Cap cuu: {0} ho so can chuyen dien,"
+                + " {1} ho so can dong bo lai cot tong hop", needConvert.Count, needResync.Count));
 
             foreach (HIS_TREATMENT treatment in treatments)
             {
@@ -132,8 +164,9 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
 
         /// <summary>
         /// Lop kiem tra TAI CHO cho MOT ho so. Goi o dau luong truoc khi luong do doc hoac chot so tien.
-        /// Thoat som theo thu tu re tien dan: chua khai cau hinh -> khong phai benh nhan Cap cuu ->
-        /// da co dong dien Noi tru do quy tac Cap cuu sinh.
+        /// Thoat som theo thu tu re tien dan: chua khai cau hinh -> khong phai benh nhan Cap cuu.
+        /// Ho so da co dong dien Noi tru thi VAN goi Apply, vi con phai doi chieu xem cot tong hop
+        /// tren ho so da dung chua.
         /// Khong bao gio nem exception ra ngoai: luong goc khong duoc hong vi buoc ra soat nay.
         /// </summary>
         public static void Ensure(long treatmentId)
@@ -148,10 +181,6 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
                 CommonParam param = new CommonParam();
                 HIS_TREATMENT treatment = new HisTreatmentGet().GetById(treatmentId);
                 if (treatment == null || !EmergencyInPatientUtil.IsEmergencyTreatment(treatment))
-                {
-                    return;
-                }
-                if (EmergencyInPatientUtil.HasEmergencyPta(treatmentId, param))
                 {
                     return;
                 }

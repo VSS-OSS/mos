@@ -47,31 +47,26 @@ namespace MOS.MANAGER.HisMaterialBean.Handle
         {
             try
             {
+                //bind IN-list BeanIds tu request: chuyen ca cau sang Dictionary (thu tu them khoa = thu tu placeholder)
+                Dictionary<string, object> ps = new Dictionary<string, object>();
                 string sql = null;
-                long id = 0;
                 if (sdo.MameId.HasValue)
                 {
                     sql = "UPDATE HIS_MATERIAL_BEAN "
                         + " SET SESSION_KEY = NULL, IS_ACTIVE = 1 "
-                        + " WHERE MATERIAL_ID = :param1 "
-                        + " AND MEDI_STOCK_ID = :param2 "
-                        + " AND SESSION_KEY = :param3 "
-                        + " AND %IN_CLAUSE% ";
-                    id = sdo.MameId.Value;
+                        + " WHERE MATERIAL_ID = :" + SqlBind.AddP(ps, sdo.MameId.Value);
                 }
                 else
                 {
                     sql = "UPDATE HIS_MATERIAL_BEAN "
                         + " SET SESSION_KEY = NULL, IS_ACTIVE = 1 "
-                        + " WHERE TDL_MATERIAL_TYPE_ID = :param1 "
-                        + " AND MEDI_STOCK_ID = :param2 "
-                        + " AND SESSION_KEY = :param3 "
-                        + " AND %IN_CLAUSE% ";
-                    id = sdo.TypeId;
+                        + " WHERE TDL_MATERIAL_TYPE_ID = :" + SqlBind.AddP(ps, sdo.TypeId);
                 }
-                
-                sql = DAOWorker.SqlDAO.AddInClause(sdo.BeanIds, sql, "ID");
-                if (!DAOWorker.SqlDAO.Execute(sql, id, sdo.MediStockId, SessionUtil.SessionKey(sdo.ClientSessionKey)))
+                sql += " AND MEDI_STOCK_ID = :" + SqlBind.AddP(ps, sdo.MediStockId)
+                    + " AND SESSION_KEY = :" + SqlBind.AddP(ps, SessionUtil.SessionKey(sdo.ClientSessionKey))
+                    + " AND " + SqlBind.AddIn(ps, "ID", sdo.BeanIds);
+
+                if (!DAOWorker.SqlDAO.Execute(sql, ps))
                 {
                     LogSystem.Warn("Release bean that bai. sql: " + sql + LogUtil.TraceData("sdo", sdo));
                     return false;
