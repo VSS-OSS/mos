@@ -70,6 +70,14 @@ namespace MOS.API
                  defaults: new { controller = "CongMuaSam" }
              );
 
+            //tich hop BIDV Thu ho qua tai khoan dinh danh (Outbound) - path bidv/dpp/... theo dung dac ta BIDV
+            //(get-payment: van tin, notify-payment: bao co). Context-root rieng (VD bidv-his) khai bao o proxy/IIS.
+            config.Routes.MapHttpRoute(
+                 name: "BidvDppApi",
+                 routeTemplate: "bidv/dpp/{action}",
+                 defaults: new { controller = "BidvDpp" }
+             );
+
             //tich hop iHanoi dat lich kham (vCong 62017) - path web_api/... theo dung dac ta Swagger cua DLK Gateway
             config.Routes.MapHttpRoute(
                  name: "IHanoiTokenTake",

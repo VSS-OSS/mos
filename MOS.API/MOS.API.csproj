@@ -238,6 +238,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Controllers\CongMuaSamController.cs" />
+    <Compile Include="Controllers\BidvDppController.cs" />
     <Compile Include="Controllers\IHanoiController.cs" />
     <Compile Include="Controllers\HisAppointmentApproveController.cs" />
     <Compile Include="Controllers\HisImpMestControllerCongMuaSam.cs" />
