@@ -1719,6 +1719,7 @@
                     case Enum.HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap: message = MessageViResource.HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap; break;
                     case Enum.HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy: message = MessageViResource.HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy; break;
                     case Enum.HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy: message = MessageViResource.HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy; break;
+                    case Enum.HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe: message = MessageViResource.HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe; break;
                     default: message = defaultViMessage; break;
                 }
             }

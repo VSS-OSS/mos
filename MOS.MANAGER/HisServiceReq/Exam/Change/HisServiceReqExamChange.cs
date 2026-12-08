@@ -279,35 +279,6 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Change
             }
         }
 
-        private void ProcessTreatmentFirstExamRoom(HIS_TREATMENT treatment, HIS_SERVICE_REQ beforeServiceReq, HIS_SERVICE_REQ serviceReq)
-        {
-            try
-            {
-                if (treatment != null && serviceReq != null && beforeServiceReq != null
-                    && serviceReq.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH
-                    && serviceReq.IS_MAIN_EXAM == Constant.IS_TRUE
-                    && beforeServiceReq.EXECUTE_ROOM_ID != serviceReq.EXECUTE_ROOM_ID
-                    && (!treatment.TDL_FIRST_EXAM_ROOM_ID.HasValue || treatment.TDL_FIRST_EXAM_ROOM_ID == beforeServiceReq.EXECUTE_ROOM_ID)
-                    && treatment.TDL_FIRST_EXAM_ROOM_ID != serviceReq.EXECUTE_ROOM_ID)
-                {
-                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    string sql = string.Format("UPDATE HIS_TREATMENT SET TDL_FIRST_EXAM_ROOM_ID = :{0} WHERE ID = :{1}", SqlBind.AddP(sqlParams, serviceReq.EXECUTE_ROOM_ID), SqlBind.AddP(sqlParams, treatment.ID));
-                    if (!DAOWorker.SqlDAO.Execute(new List<string> { sql }, sqlParams))
-                    {
-                        LogSystem.Warn("Cap nhat TDL_FIRST_EXAM_ROOM_ID cho HIS_TREATMENT that bai. TreatmentId: " + treatment.ID);
-                    }
-                    else
-                    {
-                        treatment.TDL_FIRST_EXAM_ROOM_ID = serviceReq.EXECUTE_ROOM_ID;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogSystem.Error(ex);
-            }
-        }
-
         /// <summary>
         /// Xu ly cap nhat lai thong tin vao khoa neu dap ung cac dieu kien sau:
         /// - Khoa cua phieu chi dinh moi khac phieu chi dinh cu

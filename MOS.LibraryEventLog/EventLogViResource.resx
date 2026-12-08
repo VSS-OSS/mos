@@ -2472,4 +2472,10 @@
   <data name="HisMediStock_DieuChinhPhieuThangDaQua" xml:space="preserve">
     <value>Điều chỉnh phiếu của tháng đã qua. Thao tác: {0}. Phiếu: {1} ({2}). Kho: {3}. {4}: {5}. Lý do: {6}. %EXP_MEST_CODE%%IMP_MEST_CODE%</value>
   </data>
+  <data name="HisExpMest_ChuyenCoSoTuTrucDoDuyetThayThe" xml:space="preserve">
+    <value>Chuyển cơ số tủ trực do duyệt thay thế. %EXP_MEST_CODE%. Tủ trực: {0}. {1}</value>
+  </data>
+  <data name="HisExpMest_TraCoSoTuTrucDoHuyDuyetThayThe" xml:space="preserve">
+    <value>Trả cơ số tủ trực do hủy duyệt thay thế. %EXP_MEST_CODE%. Tủ trực: {0}. {1}</value>
+  </data>
 </root>

@@ -7140,12 +7140,6 @@ namespace MOS.LibraryEventLog {
             }
         }
 
-        internal static string HisBedLog_XacNhanChuyenGiuong {
-            get {
-                return ResourceManager.GetString("HisBedLog_XacNhanChuyenGiuong", resourceCulture);
-            }
-        }
-
         
         /// <summary>
         ///   Looks up a localized string similar to Giải phẫu bệnh.
@@ -7162,6 +7156,24 @@ namespace MOS.LibraryEventLog {
         internal static string HisTreatment_SuaGiayRaVien {
             get {
                 return ResourceManager.GetString("HisTreatment_SuaGiayRaVien", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chuyển cơ số tủ trực do duyệt thay thế. %EXP_MEST_CODE%. Tủ trực: {0}. {1}.
+        /// </summary>
+        internal static string HisExpMest_ChuyenCoSoTuTrucDoDuyetThayThe {
+            get {
+                return ResourceManager.GetString("HisExpMest_ChuyenCoSoTuTrucDoDuyetThayThe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trả cơ số tủ trực do hủy duyệt thay thế. %EXP_MEST_CODE%. Tủ trực: {0}. {1}.
+        /// </summary>
+        internal static string HisExpMest_TraCoSoTuTrucDoHuyDuyetThayThe {
+            get {
+                return ResourceManager.GetString("HisExpMest_TraCoSoTuTrucDoHuyDuyetThayThe", resourceCulture);
             }
         }
     }

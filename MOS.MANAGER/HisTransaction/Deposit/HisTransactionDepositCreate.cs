@@ -288,16 +288,6 @@ namespace MOS.MANAGER.HisTransaction.Deposit
             if (this.hisTransactionCreate != null) this.hisTransactionCreate.RollbackData();
         }
 
-        private bool HasNoBillSereServDeposit(HisTransactionDepositSDO data)
-        {
-            if (!IsNotNullOrEmpty(data.SereServDeposits))
-            {
-                return true;
-            }
-            List<HIS_SERE_SERV> sereServs = new HisSereServGet().GetByIds(data.SereServDeposits.Select(o => o.SERE_SERV_ID).ToList());
-            return new HisSereServCheck(param).HasNoBill(sereServs);
-        }
-
         /// <summary>
         /// Chi xu ly danh sach hinh thuc thanh toan khi config MULTI_PAYFORM bat va co danh sach gui len
         /// </summary>
