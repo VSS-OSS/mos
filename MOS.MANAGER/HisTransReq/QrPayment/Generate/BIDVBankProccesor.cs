@@ -59,6 +59,35 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             {
                 string requestId = Guid.NewGuid().ToString();
                 string purpose = this.ResolvePurpose(hisTransReq, bidvBankConfig, branch);
+                if (bidvBankConfig != null && bidvBankConfig.DppQrOption == 1)
+                {
+                    //Thu ho qua tai khoan dinh danh (chi khi bat DppQrOption = 1, mac dinh giu luong cu ben duoi):
+                    //VietQR chuyen khoan vao TK dinh danh = DppPrefix + TRANS_REQ_CODE, BIDV goi van tin/bao co ve bidv/dpp/*.
+                    if (string.IsNullOrWhiteSpace(bidvBankConfig.DppPrefix))
+                    {
+                        IntegrationErrorUtil.SetMessage(param, MSG, ErrorSource.Config, PARTNER,
+                            "Cấu hình BIDVInfo bật DppQrOption = 1 (QR tài khoản định danh) nhưng chưa khai báo mã đầu DppPrefix do BIDV cấp");
+                        this.errorReported = true;
+                        throw new Exception("BIDVInfo DppQrOption = 1 nhung thieu DppPrefix");
+                    }
+                    string virtualAccount = MOS.MANAGER.HisTransReq.BIDV.Dpp.BidvDppUtil.BuildVirtualAccount(bidvBankConfig.DppPrefix, hisTransReq.TRANS_REQ_CODE);
+                    if (virtualAccount.Length > MOS.MANAGER.HisTransReq.BIDV.Dpp.BidvDppUtil.VA_MAX_LENGTH)
+                    {
+                        IntegrationErrorUtil.SetMessage(param, MSG, ErrorSource.Config, PARTNER, string.Format(
+                            "Số tài khoản định danh BIDV {0} dài {1} ký tự, vượt quá {2} ký tự BIDV cho phép (mã đầu DppPrefix + mã yêu cầu thanh toán)",
+                            virtualAccount, virtualAccount.Length, MOS.MANAGER.HisTransReq.BIDV.Dpp.BidvDppUtil.VA_MAX_LENGTH));
+                        this.errorReported = true;
+                        throw new Exception("So tai khoan dinh danh BIDV vuot qua do dai cho phep: " + virtualAccount);
+                    }
+                    Inventec.Common.Logging.LogSystem.Info("GenQR BIDV thu ho dinh danh, TK dinh danh: " + virtualAccount);
+                    string vaQr = MOS.MANAGER.HisTransReq.BIDV.Dpp.BidvDppUtil.BuildVietQrText(virtualAccount, hisTransReq.AMOUNT, purpose);
+                    updateTransReq = this.MakeTransReq(tdo, hisTransReq, requestId, vaQr, bidvBankConfig);
+                    if (!string.IsNullOrWhiteSpace(bidvBankConfig.DppTerminalCode))
+                    {
+                        updateTransReq.TERMINAL_ID = bidvBankConfig.DppTerminalCode.Trim();
+                    }
+                    return result;
+                }
                 if (!string.IsNullOrWhiteSpace(BIDVUtil.BIDV_ClientId)
                 && !string.IsNullOrWhiteSpace(BIDVUtil.BIDV_ClientSecret)
                 && !string.IsNullOrWhiteSpace(BIDVUtil.BIDV_GenQRUrl)

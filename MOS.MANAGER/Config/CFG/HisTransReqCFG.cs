@@ -138,6 +138,14 @@ namespace MOS.MANAGER.Config
             public string Channel { get; set; }
             public string GenQrMethod { get; set; }//LOCAL or OPEN_API
             public string TransContent { get; set; }
+            //Thu ho qua tai khoan dinh danh (BIDV DPP) - mac dinh tat, khong anh huong luong QR cu:
+            //DppQrOption = 1: sinh VietQR chuyen khoan vao TK dinh danh = DppPrefix + TRANS_REQ_CODE (<= 19 ky tu) thay cho QR merchant.
+            //Khong khai bao/khac 1: giu nguyen luong cu (goi API BIDV hoac sinh QR merchant cuc bo).
+            public int? DppQrOption { get; set; }
+            //Ma dau TK dinh danh BIDV cap (VD V4DKNA). Dung khi DppQrOption = 1 va de bo ma dau khi BIDV van tin bang ca so TK dinh danh.
+            public string DppPrefix { get; set; }
+            //Ma diem thu thu ho dinh danh BIDV cap (VD 06D3001001) - terminalCode tra o API van tin. Trong thi dung TerminalLabel.
+            public string DppTerminalCode { get; set; }
         }
 
         public class ConfigPVcombank
