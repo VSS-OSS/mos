@@ -29,7 +29,8 @@ namespace MOS.MANAGER.HisTransReq.BIDV.Dpp
             BidvDppPayloadTDO payload = null;
             try
             {
-                string paymentCode = data != null && data.paymentCode != null ? data.paymentCode.Trim() : null;
+                //BIDV gui phan sau ma dau hoac ca so TK dinh danh (V4DKNA + ma) -> bo ma dau
+                string paymentCode = data != null ? BidvDppUtil.StripPrefix(data.paymentCode) : null;
                 if (String.IsNullOrEmpty(paymentCode))
                 {
                     Inventec.Common.Logging.LogSystem.Warn("BIDV DPP get-payment: thieu paymentCode");

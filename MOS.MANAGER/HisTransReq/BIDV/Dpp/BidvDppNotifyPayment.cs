@@ -45,7 +45,8 @@ namespace MOS.MANAGER.HisTransReq.BIDV.Dpp
                     return false;
                 }
 
-                string paymentIdentifier = data.paymentIdentifier.Trim();
+                //paymentIdentifier la ma HIS tra o API van tin; bo ma dau phong khi BIDV gui ca so TK dinh danh
+                string paymentIdentifier = BidvDppUtil.StripPrefix(data.paymentIdentifier);
                 if (!PROCESSING.TryAdd(paymentIdentifier, 0))
                 {
                     Inventec.Common.Logging.LogSystem.Warn("BIDV DPP notify-payment: yeu cau thanh toan dang duoc xu ly boi request khac " + paymentIdentifier);
@@ -61,9 +62,9 @@ namespace MOS.MANAGER.HisTransReq.BIDV.Dpp
                     statusCode = BidvDppUtil.Status__NotFound;
                     return false;
                 }
-                if (!String.Equals(data.paymentCode.Trim(), raw.TRANS_REQ_CODE, StringComparison.OrdinalIgnoreCase))
+                if (!String.Equals(BidvDppUtil.StripPrefix(data.paymentCode), raw.TRANS_REQ_CODE, StringComparison.OrdinalIgnoreCase))
                 {
-                    //paymentCode co the la so TK dinh danh (tien to BIDV + ma) - chi ghi log, gach no theo paymentIdentifier
+                    //chi ghi log, gach no theo paymentIdentifier
                     Inventec.Common.Logging.LogSystem.Warn(String.Format("BIDV DPP notify-payment: paymentCode {0} khac TRANS_REQ_CODE {1}", data.paymentCode, raw.TRANS_REQ_CODE));
                 }
 

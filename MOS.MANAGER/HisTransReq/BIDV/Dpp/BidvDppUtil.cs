@@ -22,6 +22,105 @@ namespace MOS.MANAGER.HisTransReq.BIDV.Dpp
         internal const string Status__SystemError = "096";
         internal const string Status__Processing = "100";
 
+        //Tai khoan dinh danh (VA) = DppPrefix + TRANS_REQ_CODE, tong do dai toi da 19 ky tu (theo BIDV)
+        internal const int VA_MAX_LENGTH = 19;
+        //BIN BIDV tren he thong NAPAS (tag 38.01.00 VietQR)
+        internal const string BIDV_BIN = "970418";
+        private const int VIETQR_PURPOSE_MAX_LENGTH = 25;
+
+        /// <summary>So tai khoan dinh danh = ma dau BIDV cap (VD V4DKNA) + ma yeu cau thanh toan</summary>
+        internal static string BuildVirtualAccount(string prefix, string transReqCode)
+        {
+            return (prefix ?? "").Trim() + (transReqCode ?? "").Trim();
+        }
+
+        /// <summary>
+        /// BIDV co the gui paymentCode la phan sau ma dau hoac ca so TK dinh danh (ma dau + paymentCode):
+        /// bo ma dau (cau hinh BIDVInfo.DppPrefix) neu co de lay TRANS_REQ_CODE.
+        /// </summary>
+        internal static string StripPrefix(string code)
+        {
+            if (code == null) return null;
+            code = code.Trim();
+            string prefix = BidvDppCFG.PREFIX;
+            if (!String.IsNullOrWhiteSpace(prefix))
+            {
+                prefix = prefix.Trim();
+                if (code.Length > prefix.Length && code.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    code = code.Substring(prefix.Length);
+                }
+            }
+            return code;
+        }
+
+        /// <summary>
+        /// Chuoi VietQR (chuan NAPAS, tag 38) chuyen khoan vao tai khoan dinh danh tai BIDV:
+        /// 38.00 = A000000727, 38.01.00 = BIN BIDV, 38.01.01 = so TK dinh danh, 38.02 = QRIBFTTA;
+        /// 54 = so tien (so nguyen), 62.08 = noi dung chuyen khoan (khong dau, toi da 25 ky tu), 63 = CRC16-CCITT.
+        /// </summary>
+        internal static string BuildVietQrText(string virtualAccount, decimal amount, string purpose)
+        {
+            string beneficiary = Tlv("00", BIDV_BIN) + Tlv("01", virtualAccount);
+            string merchantInfo = Tlv("00", "A000000727") + Tlv("01", beneficiary) + Tlv("02", "QRIBFTTA");
+            StringBuilder sb = new StringBuilder();
+            sb.Append(Tlv("00", "01"));
+            sb.Append(Tlv("01", "12"));
+            sb.Append(Tlv("38", merchantInfo));
+            sb.Append(Tlv("53", "704"));
+            if (amount > 0)
+            {
+                sb.Append(Tlv("54", FormatAmount(amount)));
+            }
+            sb.Append(Tlv("58", "VN"));
+            string content = NormalizePurpose(purpose);
+            if (!String.IsNullOrEmpty(content))
+            {
+                sb.Append(Tlv("62", Tlv("08", content)));
+            }
+            sb.Append("6304");
+            sb.Append(Crc16Ccitt(sb.ToString()));
+            return sb.ToString();
+        }
+
+        private static string Tlv(string tag, string value)
+        {
+            return tag + value.Length.ToString("00", CultureInfo.InvariantCulture) + value;
+        }
+
+        /// <summary>Bo dau tieng Viet, chi giu chu, so, dau cach, dau cham, gach ngang; toi da 25 ky tu</summary>
+        private static string NormalizePurpose(string purpose)
+        {
+            if (String.IsNullOrWhiteSpace(purpose)) return null;
+            string s = purpose.Replace('đ', 'd').Replace('Đ', 'D').Normalize(NormalizationForm.FormD);
+            StringBuilder sb = new StringBuilder();
+            foreach (char c in s)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
+                if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == ' ' || c == '.' || c == '-')
+                {
+                    sb.Append(c);
+                }
+            }
+            string result = sb.ToString().Trim();
+            if (result.Length > VIETQR_PURPOSE_MAX_LENGTH) result = result.Substring(0, VIETQR_PURPOSE_MAX_LENGTH).Trim();
+            return result;
+        }
+
+        private static string Crc16Ccitt(string data)
+        {
+            int crc = 0xFFFF;
+            foreach (byte b in Encoding.ASCII.GetBytes(data))
+            {
+                crc ^= b << 8;
+                for (int i = 0; i < 8; i++)
+                {
+                    crc = (crc & 0x8000) != 0 ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+                }
+            }
+            return crc.ToString("X4", CultureInfo.InvariantCulture);
+        }
+
         internal static string GetDescription(string statusCode)
         {
             switch (statusCode)

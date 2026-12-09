@@ -21,15 +21,26 @@ namespace MOS.MANAGER.Config
         }
 
         /// <summary>
-        /// Ma diem thu (xac dinh TK chuyen thu) tra ve o API van tin:
-        /// lay TerminalLabel cua cau hinh HIS.Desktop.Plugins.PaymentQrCode.BIDVInfo.
+        /// Ma diem thu thu ho dinh danh (xac dinh TK chuyen thu) tra ve o API van tin, lay tu cau hinh
+        /// HIS.Desktop.Plugins.PaymentQrCode.BIDVInfo: DppTerminalCode (VD 06D3001001), trong thi lay TerminalLabel.
         /// </summary>
         public static string TERMINAL_CODE
         {
             get
             {
                 HisTransReqCFG.ConfigBIDVInfo info = HisTransReqCFG.CONFIG_BIDV_INFO;
-                return info != null ? info.TerminalLabel : null;
+                if (info == null) return null;
+                return !String.IsNullOrWhiteSpace(info.DppTerminalCode) ? info.DppTerminalCode.Trim() : info.TerminalLabel;
+            }
+        }
+
+        /// <summary>Ma dau tai khoan dinh danh BIDV cap (BIDVInfo.DppPrefix, VD V4DKNA)</summary>
+        public static string PREFIX
+        {
+            get
+            {
+                HisTransReqCFG.ConfigBIDVInfo info = HisTransReqCFG.CONFIG_BIDV_INFO;
+                return info != null ? info.DppPrefix : null;
             }
         }
     }
