@@ -789,6 +789,8 @@
             HisBedLog_XacNhanChuyenGiuong,
             HisTreatment_SuaGiayRaVien,
             HisTreatment_GiaiPhauBenh,
+            HisExpMest_ChuyenCoSoTuTrucDoDuyetThayThe,
+            HisExpMest_TraCoSoTuTrucDoHuyDuyetThayThe,
             HisMediStock_DieuChinhPhieuThangDaQua,
         }
     }

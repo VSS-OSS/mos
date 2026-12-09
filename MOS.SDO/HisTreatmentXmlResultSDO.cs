@@ -42,7 +42,5 @@ namespace MOS.SDO
         /// </summary>
         public Nullable<bool> IsSent { get; set; }
         #endregion
-
-        public bool? IsSent { get; set; }
     }
 }
