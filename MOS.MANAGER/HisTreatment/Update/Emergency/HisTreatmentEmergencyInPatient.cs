@@ -15,8 +15,6 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Inventec.Common.DateTime;
-using MOS.MANAGER.HisTreatment.Util;
 
 namespace MOS.MANAGER.HisTreatment.Update.Emergency
 {
@@ -71,67 +69,88 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
                 {
                     return true;
                 }
+
                 if (!EmergencyInPatientUtil.IsEmergencyTreatment(treatment))
                 {
                     return true;
                 }
+
                 if (!EmergencyInPatientUtil.IsTreatmentOpen(treatment))
                 {
                     return true;
                 }
-                long value = Inventec.Common.DateTime.Get.Now().Value;
-                if (!EmergencyInPatientUtil.IsOverThreshold(treatment, value))
+
+                long now = Inventec.Common.DateTime.Get.Now().Value;
+                if (!EmergencyInPatientUtil.IsOverThreshold(treatment, now))
                 {
                     return true;
                 }
-                if (EmergencyInPatientUtil.HasEmergencyPta(treatment.ID, base.param))
-                {
-                    return ResyncTreatmentTdl(treatment);
-                }
-                HIS_PATIENT_TYPE_ALTER lastByTreatmentId = new HisPatientTypeAlterGet(base.param).GetLastByTreatmentId(treatment.ID);
-                if (lastByTreatmentId == null || lastByTreatmentId.TREATMENT_TYPE_ID != 1)
+
+                //Doc lai ngay truoc khi them: luot quet va lop kiem tra tai cho co the cham cung ho so
+                if (EmergencyInPatientUtil.HasEmergencyPta(treatment.ID, param))
                 {
                     //Da co dong dien Noi tru roi. Khong tao them, nhung van phai doi chieu cot tong hop
                     //tren ho so - no co the da bi luong goi cha ghi de nguoc ve dien Kham.
                     return this.ResyncTreatmentTdl(treatment);
                 }
-                HIS_PATIENT_TYPE hIS_PATIENT_TYPE = EmergencyInPatientUtil.GetExamPatientType();
-                if (hIS_PATIENT_TYPE == null)
+
+                HIS_PATIENT_TYPE_ALTER lastPta = new HisPatientTypeAlterGet(param).GetLastByTreatmentId(treatment.ID);
+                if (lastPta == null || lastPta.TREATMENT_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM)
+                {
+                    //Dien hien hanh khong phai Kham (vd bac si da cho nhap vien that) --> khong dong den
+                    return true;
+                }
+
+                HIS_PATIENT_TYPE examPatientType = EmergencyInPatientUtil.GetExamPatientType();
+                if (examPatientType == null)
                 {
                     return true;
                 }
-                HIS_HOSPITALIZE_REASON hIS_HOSPITALIZE_REASON = ResolveHospitalizeReason();
-                if (hIS_HOSPITALIZE_REASON == null)
+
+                HIS_HOSPITALIZE_REASON reason = this.ResolveHospitalizeReason();
+                if (reason == null)
                 {
                     return true;
                 }
-                long value2 = EmergencyInPatientUtil.GetThresholdTime(treatment).Value;
+
+                long logTime = EmergencyInPatientUtil.GetThresholdTime(treatment).Value;
+
                 HIS_PATIENT_TYPE_ALTER newPta = null;
-                if (!CreateEmergencyPta(treatment, value2, requestRoomId, ref newPta))
+                if (!this.CreateEmergencyPta(treatment, logTime, requestRoomId, ref newPta))
                 {
                     return false;
                 }
                 if (newPta == null)
                 {
+                    //Luong khac da them xong truoc (vi pham chi muc duy nhat) --> bo qua lang le
                     return true;
                 }
+
                 HIS_TREATMENT original = this.ReloadTreatment(treatment);
-                if (!UpdateTreatmentInPatientInfo(treatment, hIS_HOSPITALIZE_REASON, original))
+                if (!this.UpdateTreatmentInPatientInfo(treatment, reason, original))
                 {
                     throw new Exception("Cap nhat moc vao noi tru / ly do vao noi tru that bai. TreatmentId=" + treatment.ID);
                 }
-                if (!MoveExamToPatientType(treatment, hIS_PATIENT_TYPE, true))
+
+                if (!this.MoveExamToPatientType(treatment, examPatientType, true))
                 {
                     throw new Exception("Chuyen doi tuong thanh toan cua dong cong kham that bai. TreatmentId=" + treatment.ID);
                 }
-                LogSystem.Info("Tu dong chuyen dien Noi tru cho benh nhan luu Cap cuu. TreatmentId=" + treatment.ID + ", SoGioKhaiBao=" + HisTreatmentCFG.EMERGENCY_IN_PATIENT_HOURS + ", GioTiepDon=" + treatment.IN_TIME + ", ThoiDiemChamMoc=" + value2 + ", PatientTypeAlterId=" + newPta.ID + ", DoiTuongCongKhamMoi=" + (this.isExamMoveSkipped ? "(giu nguyen, cong kham da thanh toan)" : hIS_PATIENT_TYPE.PATIENT_TYPE_CODE));
+
+                LogSystem.Info("Tu dong chuyen dien Noi tru cho benh nhan luu Cap cuu."
+                    + " TreatmentId=" + treatment.ID
+                    + ", SoGioKhaiBao=" + HisTreatmentCFG.EMERGENCY_IN_PATIENT_HOURS
+                    + ", GioTiepDon=" + treatment.IN_TIME
+                    + ", ThoiDiemChamMoc=" + logTime
+                    + ", PatientTypeAlterId=" + newPta.ID
+                    + ", DoiTuongCongKhamMoi=" + (this.isExamMoveSkipped ? "(giu nguyen, cong kham da thanh toan)" : examPatientType.PATIENT_TYPE_CODE));
                 return true;
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                RollbackData();
-                base.param.HasException = true;
+                this.RollbackData();
+                param.HasException = true;
                 return false;
             }
         }
@@ -538,37 +557,5 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
                 LogSystem.Error(ex);
             }
         }
-        private bool ResyncTreatmentTdl(HIS_TREATMENT treatment)
-        {
-            try
-            {
-                if (treatment.TDL_TREATMENT_TYPE_ID.HasValue && treatment.TDL_TREATMENT_TYPE_ID.Value == 3)
-                {
-                    return true;
-                }
-                List<HIS_PATIENT_TYPE_ALTER> byTreatmentId = new HisPatientTypeAlterGet(base.param).GetByTreatmentId(treatment.ID);
-                if (byTreatmentId == null || byTreatmentId.Count == 0)
-                {
-                    return true;
-                }
-                Mapper.CreateMap<HIS_TREATMENT, HIS_TREATMENT>();
-                HIS_TREATMENT beforeUpdate = Mapper.Map<HIS_TREATMENT>(treatment);
-                HisTreatmentUtil.SetTdl(treatment, byTreatmentId);
-                if (!hisTreatmentUpdate.Update(treatment, beforeUpdate))
-                {
-                    throw new Exception("Dong bo lai dien dieu tri tren ho so that bai. TreatmentId=" + treatment.ID);
-                }
-                LogSystem.Warn("Ho so da co dong dien Noi tru do luu Cap cuu nhung cot tong hop tren ho so van la dien Kham, da dong bo lai. TreatmentId=" + treatment.ID);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LogSystem.Error(ex);
-                RollbackData();
-                base.param.HasException = true;
-                return false;
-            }
-        }
-
     }
 }

@@ -7140,12 +7140,6 @@ namespace MOS.LibraryEventLog {
             }
         }
 
-        internal static string HisBedLog_XacNhanChuyenGiuong {
-            get {
-                return ResourceManager.GetString("HisBedLog_XacNhanChuyenGiuong", resourceCulture);
-            }
-        }
-
         
         /// <summary>
         ///   Looks up a localized string similar to Giải phẫu bệnh.

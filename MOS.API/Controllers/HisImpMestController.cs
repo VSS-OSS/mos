@@ -8,8 +8,6 @@ using MOS.SDO;
 using System;
 using System.Collections.Generic;
 using System.Web.Http;
-using MOS.MANAGER.CongMuaSam;
-using System.Web.Http.Description;
 
 namespace MOS.API.Controllers
 {
@@ -316,26 +314,5 @@ namespace MOS.API.Controllers
                 return null;
             }
         }
-        [HttpPost]
-        [ActionName("UpdateType")]
-        public ApiResult UpdateType(ApiParam<HisImpMestUpdateTypeSDO> param)
-        {
-            try
-            {
-                ApiResultObject<HisImpMestResultSDO> value = new ApiResultObject<HisImpMestResultSDO>(null);
-                if (param != null)
-                {
-                    HisImpMestManager hisImpMestManager = new HisImpMestManager(param.CommonParam);
-                    value = hisImpMestManager.UpdateType(param.ApiData);
-                }
-                return new ApiResult(value, base.ActionContext);
-            }
-            catch (Exception ex)
-            {
-                LogSystem.Error(ex);
-                return null;
-            }
-        }
-
     }
 }

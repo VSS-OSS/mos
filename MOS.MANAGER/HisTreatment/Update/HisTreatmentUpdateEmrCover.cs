@@ -3,9 +3,7 @@ using Inventec.Common.Logging;
 using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
-using MOS.MANAGER.HisEmrCoverType;
 using MOS.SDO;
-using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -71,29 +69,6 @@ namespace MOS.MANAGER.HisTreatment.Update
                             else
                             {
                                 MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisTreatment_LoaiVoBenhAnDangBiKhoa, coverType.EMR_COVER_TYPE_NAME);
-                            }
-                            return false;
-                        }
-                    }
-                }
-                if (valid)
-                {
-                    HIS_EMR_COVER_TYPE emrCoverType = new HisEmrCoverTypeGet().GetById(data.EmrCoverTypeId);
-                    if (emrCoverType == null || emrCoverType.IS_ACTIVE != Constant.IS_TRUE)
-                    {
-                        HisEmrCoverTypeFilterQuery filter = new HisEmrCoverTypeFilterQuery();
-                        filter.IS_ACTIVE = Constant.IS_TRUE;
-                        List<HIS_EMR_COVER_TYPE> activeTypes = new HisEmrCoverTypeGet().Get(filter);
-                        if (activeTypes == null || !activeTypes.Exists(o => o.EMR_COVER_TYPE_TAG == data.EmrCoverTypeId))
-                        {
-                            if (emrCoverType == null)
-                            {
-                                MOS.MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisTreatment_LoaiVoBenhAnKhongTonTai);
-                                LogSystem.Warn("EmrCoverTypeId khong ton tai (theo ID va TAG): " + data.EmrCoverTypeId);
-                            }
-                            else
-                            {
-                                MOS.MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisTreatment_LoaiVoBenhAnDangBiKhoa, emrCoverType.EMR_COVER_TYPE_NAME);
                             }
                             return false;
                         }

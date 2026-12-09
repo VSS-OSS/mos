@@ -37,8 +37,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using MOS.LibraryMessage;
-using MOS.MANAGER.HisNumOrderIssue;
 
 namespace MOS.MANAGER.HisServiceReq.Common.Truncate
 {
@@ -93,19 +91,20 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
             bool result = false;
             try
             {
-                LogTime.Info("HisServiceReqTruncate BEGIN");
-                bool flag = true;
-                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
-                HIS_TREATMENT data2 = null;
-                HisServiceReqCheck hisServiceReqCheck = new HisServiceReqCheck(base.param);
-                HisServiceReqTruncateCheck hisServiceReqTruncateCheck = new HisServiceReqTruncateCheck(base.param);
-                HIS_SERVICE_REQ data3 = null;
+                Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate BEGIN");
+                bool valid = true;
+                HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
+                HIS_TREATMENT hisTreatment = null;
+                HisServiceReqCheck checker = new HisServiceReqCheck(param);
+                HisServiceReqTruncateCheck truncateChecker = new HisServiceReqTruncateCheck(param);
+                HIS_SERVICE_REQ raw = null;
                 HIS_EXP_MEST expMest = null;
                 List<HIS_SERE_SERV> allSereServsOfTreatment = null;
                 List<HIS_SERE_SERV> sereServsToDelete = null;
                 List<HIS_SERE_NMSE> sereNmsesToDelete = null;
-                List<HIS_SERVICE_REQ> serviceReqFollow = null;
-                List<HIS_EXP_MEST> listExpMest = null;
+
+                List<HIS_SERVICE_REQ> serviceReqFollows = null;
+                List<HIS_EXP_MEST> expMestFollows = null;
                 WorkPlaceSDO workPlace = null;
                 valid = valid && (data.Id.HasValue && data.RequestRoomId > 0);
                 valid = valid && checker.VerifyId(data.Id.Value, ref raw);
@@ -129,83 +128,101 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
 
                 if (valid)
                 {
-                    LogTime.Info("HisServiceReqTruncate valid 1");
-                    List<HIS_SERVICE_REQ> byTreatmentId = new HisServiceReqGet().GetByTreatmentId(data3.TREATMENT_ID);
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate valid 1");
+                    List<HIS_SERVICE_REQ> serviceReqs = new HisServiceReqGet().GetByTreatmentId(raw.TREATMENT_ID);
                     Mapper.CreateMap<HIS_TREATMENT, HIS_TREATMENT>();
-                    HIS_TREATMENT treatmentBefore = Mapper.Map<HIS_TREATMENT>(data2);
-                    List<long> deleteSsIds = new List<long>();
-                    List<long> deletedExpMestMaterialIds = (IsNotNullOrEmpty(sereServsToDelete) ? (from o in sereServsToDelete
-                        where o.EXP_MEST_MATERIAL_ID.HasValue
-                        select o.EXP_MEST_MATERIAL_ID.Value).ToList() : null);
-                    List<long> sereServParentIds = (IsNotNullOrEmpty(sereServsToDelete) ? (from o in sereServsToDelete
-                        where o.PARENT_ID.HasValue
-                        select o.PARENT_ID.Value).ToList() : null);
-                    ProcessSereServ(allSereServsOfTreatment, sereServsToDelete, data3, data2, ref deleteSsIds);
-                    LogTime.Info("HisServiceReqTruncate ProcessSereServ");
-                    ProcessSereNmse(sereNmsesToDelete, data3);
-                    LogTime.Info("HisServiceReqTruncate ProcessSereNmse");
-                    hisSereServExtProcessor.Run(data3, deletedExpMestMaterialIds, sereServParentIds);
-                    LogTime.Info("HisServiceReqTruncate hisSereServExtProcessor");
-                    ProcessDetail(data, data3, byTreatmentId, sereServsToDelete, expMest, data2, listExpMest);
-                    LogTime.Info("HisServiceReqTruncate ProcessDetail");
-                    ProcessTreatment(data3, treatmentBefore, data2, byTreatmentId);
-                    LogTime.Info("HisServiceReqTruncate ProcessTreatment");
-                    ProcessOther(data3, deleteSsIds);
-                    LogTime.Info("HisServiceReqTruncate ProcessOther");
-                    List<HIS_SERVICE_REQ> list = new List<HIS_SERVICE_REQ> { data3 };
-                    if (IsNotNullOrEmpty(serviceReqFollow))
+                    HIS_TREATMENT treatmentBefore = Mapper.Map<HIS_TREATMENT>(hisTreatment); //phuc vu rollback
+                    List<long> deleteSereServIds = new List<long>();
+                    List<long> deletedExpMestMaterialIds = IsNotNullOrEmpty(sereServsToDelete) ? sereServsToDelete.Where(o => o.EXP_MEST_MATERIAL_ID.HasValue).Select(o => o.EXP_MEST_MATERIAL_ID.Value).ToList() : null;
+                    List<long> parentIdsOfDeleted = IsNotNullOrEmpty(sereServsToDelete) ? sereServsToDelete.Where(o => o.PARENT_ID.HasValue).Select(o => o.PARENT_ID.Value).ToList() : null;
+
+                    this.ProcessSereServ(allSereServsOfTreatment, sereServsToDelete, raw, hisTreatment, ref deleteSereServIds);
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate ProcessSereServ");
+
+                    this.ProcessSereNmse(sereNmsesToDelete, raw);
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate ProcessSereNmse");
+
+                    this.hisSereServExtProcessor.Run(raw, deletedExpMestMaterialIds, parentIdsOfDeleted);//Can xu ly truoc khi xoa du lieu phieu xuat
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate hisSereServExtProcessor");
+                    this.ProcessDetail(data, raw, serviceReqs, sereServsToDelete, expMest, hisTreatment, expMestFollows);
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate ProcessDetail");
+                    this.ProcessTreatment(raw, treatmentBefore, hisTreatment, serviceReqs);
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate ProcessTreatment");
+                    this.ProcessOther(raw, deleteSereServIds);
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate ProcessOther");
+
+                    //chuyen sang dung "delete" (update is_delete = 1) de tranh anh huong hieu nang
+                    //do xoa thi DB phai quet toan bo de danh lai index --> I/O se rat lon
+                    List<HIS_SERVICE_REQ> reqDeleteList = new List<HIS_SERVICE_REQ>() { raw };
+                    if (IsNotNullOrEmpty(serviceReqFollows))
                     {
-                        list.AddRange(serviceReqFollow);
+                        reqDeleteList.AddRange(serviceReqFollows);
                     }
-                    HIS_BED_LOG hIS_BED_LOG = ResolveBedLogToDelete(data3);
-                    if (DAOWorker.HisServiceReqDAO.DeleteList(list))
+
+                    // Tinh truoc HIS_BED_LOG can xoa (workflow tu dong xoa bed_log khi xoa y lenh giuong)
+                    // Phai tinh TRUOC DeleteList vi sau khi DeleteList raw se co IS_DELETE=1
+                    HIS_BED_LOG bedLogToDelete = this.ResolveBedLogToDelete(raw);
+
+                    if (DAOWorker.HisServiceReqDAO.DeleteList(reqDeleteList))
                     {
-                        LogTime.Info("HisServiceReqTruncate HisServiceReqDAO");
-                        if (data3.IS_SENT_EXT == 1)
+                        Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate HisServiceReqDAO");
+                        if (raw.IS_SENT_EXT == Constant.IS_TRUE)
                         {
                             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                             string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID);
                             if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
                             {
-                                LogSystem.Warn($"Update truong is_update_ext sau khi xoa his_service_req id ({data3.ID}) that bai");
+                                LogSystem.Warn(string.Format("Update truong is_update_ext sau khi xoa his_service_req id ({0}) that bai", raw.ID));
                             }
                         }
-                        ProcessorRationSachedule(data3, byTreatmentId);
-                        new HisNumOrderIssueUtil(base.param).ReleaseIssue(data3.NUM_ORDER_ISSUE_ID, onlyFutureBlock: true);
+                        this.ProcessorRationSachedule(raw, serviceReqs);
+
+                        // Nha block khung gio kham cua y lenh vua huy (viec 54282).
+                        // Chi nha khi block con o tuong lai; block da qua gio thi giu nguyen
+                        // de khong ai dat lai duoc. Fail chi log, khong lam vo viec xoa y lenh.
+                        new MOS.MANAGER.HisNumOrderIssue.HisNumOrderIssueUtil(param).ReleaseIssue(raw.NUM_ORDER_ISSUE_ID, true);
+
                         result = true;
+
+                        // Xoa bed_log o thread rieng (khong anh huong xoa y lenh, fail chi log warning)
+                        // Bat loi ngay tai day de khoi tao thread that bai khong lam rollback ca nghiep vu xoa y lenh
                         try
                         {
-                            if (hIS_BED_LOG != null)
+                            if (bedLogToDelete != null)
                             {
-                                Thread thread = new Thread(DeleteBedLogInBackground);
-                                thread.IsBackground = true;
-                                thread.Start(hIS_BED_LOG);
+                                Thread bedLogDeleteThread = new Thread(this.DeleteBedLogInBackground);
+                                bedLogDeleteThread.IsBackground = true;
+                                bedLogDeleteThread.Start(bedLogToDelete);
                             }
                         }
                         catch (Exception ex)
                         {
                             LogSystem.Warn("AutoDeleteBedLog: Khoi tao tien trinh xoa HIS_BED_LOG that bai: " + ex.Message);
                         }
-                        string p = expMest?.EXP_MEST_CODE;
-                        new EventLogGenerator(EventLog.Enum.HisServiceReq_XoaYLenh).TreatmentCode(data3.TDL_TREATMENT_CODE).ServiceReqCode(data3.SERVICE_REQ_CODE).ExpMestCode(p)
+
+                        string expMestCode = expMest != null ? expMest.EXP_MEST_CODE : null;
+                        new EventLogGenerator(EventLog.Enum.HisServiceReq_XoaYLenh)
+                            .TreatmentCode(raw.TDL_TREATMENT_CODE)
+                            .ServiceReqCode(raw.SERVICE_REQ_CODE)
+                            .ExpMestCode(expMestCode)
                             .Run();
                     }
-                    if (!new HisTransReqCreateByService(base.param).Run(data2, null, workPlace.RoomId, workPlace.BranchId))
+                    if (!new HisTransReqCreateByService(param).Run(hisTreatment, null, workPlace.RoomId, workPlace.BranchId))
                     {
-                        LogSystem.Error("Tao HisTransReq that bai");
-                        LogSystem.Debug(LogUtil.TraceData(LogUtil.GetMemberName(() => param), base.param));
+                        Inventec.Common.Logging.LogSystem.Error("Tao HisTransReq that bai");
+                        Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => param), param));
                     }
-                    LogTime.Info("HisServiceReqTruncate valid 2");
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate valid 2");
                 }
             }
-            catch (Exception ex2)
+            catch (Exception ex)
             {
-                Rollback();
-                LogSystem.Error(ex2);
-                base.param.HasException = true;
+                this.Rollback();
+                LogSystem.Error(ex);
+                param.HasException = true;
                 result = false;
             }
-            LogTime.Info("HisServiceReqTruncate END");
+            Inventec.Common.Logging.LogTime.Info("HisServiceReqTruncate END");
             return result;
         }
 
@@ -402,7 +419,7 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                 sqls.Add(sqlBlood);
                 sqls.Add(sqlBltyReq);
             }
-            if (serviceReq.SERVICE_REQ_TYPE_ID == 7)
+            if (serviceReq.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__G)
             {
                 string sqlBedLog = "UPDATE HIS_BED_LOG SET SERVICE_REQ_ID = NULL WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, serviceReq.ID);
                 sqls.Add(sqlBedLog);
@@ -448,87 +465,89 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
         {
             if (HisServiceReqTypeCFG.PRESCRIPTION_TYPE_IDs.Contains(raw.SERVICE_REQ_TYPE_ID))
             {
-                List<string> list = new List<string>();
+                List<string> sqls = new List<string>();
                 Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                list.Add("DELETE FROM HIS_SERVICE_REQ_MATY WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
-                list.Add("DELETE FROM HIS_SERVICE_REQ_METY WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
-                if (raw.PRESCRIPTION_TYPE_ID == 3)
+                sqls.Add("DELETE FROM HIS_SERVICE_REQ_MATY WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
+                sqls.Add("DELETE FROM HIS_SERVICE_REQ_METY WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
+
+                //Neu la don CLS thi cap nhat ca HIS_SERE_SERV_EXT
+                if (raw.PRESCRIPTION_TYPE_ID == (short)PrescriptionType.SUBCLINICAL)
                 {
-                    list.Add("UPDATE HIS_SERE_SERV_EXT SET SUBCLINICAL_PRES_ID = NULL WHERE SUBCLINICAL_PRES_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
+                    sqls.Add("UPDATE HIS_SERE_SERV_EXT SET SUBCLINICAL_PRES_ID = NULL WHERE SUBCLINICAL_PRES_ID = :" + SqlBind.AddP(sqlParams, raw.ID));
                 }
+
+                //Nha giu cho kha dung nha thuoc cua don (MOS.HIS_SERVICE_REQ.IS_AUTO_CREATE_SALE_EXP_MEST = 3)
                 if (HisServiceReqCFG.IS_RESERVE_DRUG_STORE_AVAILABLE)
                 {
-                    list.AddRange(HisServiceReqPresReserveUtil.SqlRelease(raw.ID, ref sqlParams));
+                    sqls.AddRange(HisServiceReqPresReserveUtil.SqlRelease(raw.ID, ref sqlParams));
                 }
-                if (!DAOWorker.SqlDAO.Execute(list, sqlParams))
+
+                if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     throw new Exception("Xoa du lieu HIS_SERVICE_REQ_MATY, HIS_SERVICE_REQ_METY, update HIS_SERE_SERV_EXT that bai.");
                 }
+
                 if (IsNotNull(expMest))
                 {
-                    HisExpMestSDO hisExpMestSDO = new HisExpMestSDO();
-                    hisExpMestSDO.ExpMestId = expMest.ID;
-                    hisExpMestSDO.ReqRoomId = data.RequestRoomId;
-                    if (!new HisExpMestTruncate(base.param).Truncate(hisExpMestSDO, allowDeletePres: true))
+                    HisExpMestSDO sdo = new HisExpMestSDO();
+                    sdo.ExpMestId = expMest.ID;
+                    sdo.ReqRoomId = data.RequestRoomId;
+                    if (!new HisExpMestTruncate(param).Truncate(sdo, true))
                     {
                         throw new Exception("Xoa du lieu bang chi tiet that bai.");
                     }
                 }
             }
-            else if (raw.SERVICE_REQ_TYPE_ID == 1)
+            else if (raw.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH)
             {
-                ProcessExam(raw, serviceReqs, hisTreatment);
+                this.ProcessExam(raw, serviceReqs, hisTreatment);
             }
-            else if (raw.SERVICE_REQ_TYPE_ID == 2)
+            else if (raw.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN)
             {
-                if (!new HisServiceReqTestTruncate(base.param).Truncate(raw, sereServs))
+                if (!new HisServiceReqTestTruncate(param).Truncate(raw, sereServs))
                 {
                     throw new Exception("Xoa du lieu bang chi tiet that bai.");
                 }
             }
-            else if (HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(raw.SERVICE_REQ_TYPE_ID) || raw.ALLOW_SEND_PACS == 1)
+            else if (HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(raw.SERVICE_REQ_TYPE_ID) || raw.ALLOW_SEND_PACS == Constant.IS_TRUE)
             {
-                if (!new HisServiceReqPacsTruncate(base.param).Truncate(hisTreatment, raw, sereServs))
+                if (!new HisServiceReqPacsTruncate(param).Truncate(hisTreatment, raw, sereServs))
                 {
                     throw new Exception("Xoa du lieu bang chi tiet that bai.");
                 }
             }
-            else if (IsNotNullOrEmpty(sereServs) && sereServs.Exists((HIS_SERE_SERV o) => o.SERVICE_REQ_ID != raw.ID))
+            else if (IsNotNullOrEmpty(sereServs) && sereServs.Exists(o => o.SERVICE_REQ_ID != raw.ID))//xoa dich vu di kem
             {
-                List<HIS_SERVICE_REQ> list2 = serviceReqs?.Where((HIS_SERVICE_REQ o) => sereServs.Exists((HIS_SERE_SERV e) => e.SERVICE_REQ_ID != raw.ID && e.SERVICE_REQ_ID == o.ID)).ToList();
-                if (IsNotNullOrEmpty(list2))
+                List<HIS_SERVICE_REQ> reqDelete = serviceReqs != null ? serviceReqs.Where(o => sereServs.Exists(e => e.SERVICE_REQ_ID != raw.ID && e.SERVICE_REQ_ID == o.ID)).ToList() : null;
+                if (IsNotNullOrEmpty(reqDelete))
                 {
-                    foreach (HIS_SERVICE_REQ req in list2)
+                    foreach (var req in reqDelete)
                     {
-                        List<HIS_SERE_SERV> sereServs2 = sereServs.Where((HIS_SERE_SERV o) => o.SERVICE_REQ_ID == req.ID).ToList();
-                        if (req.SERVICE_REQ_TYPE_ID == 2)
+                        List<HIS_SERE_SERV> listSereServ = sereServs.Where(o => o.SERVICE_REQ_ID == req.ID).ToList();
+                        if (req.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN)
                         {
-                            if (!new HisServiceReqTestTruncate(base.param).Truncate(req, sereServs2))
+                            if (!new HisServiceReqTestTruncate(param).Truncate(req, listSereServ))
                             {
                                 throw new Exception("Xoa du lieu bang chi tiet that bai.");
                             }
                         }
-                        else if ((HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(req.SERVICE_REQ_TYPE_ID) || raw.ALLOW_SEND_PACS == 1) && !new HisServiceReqPacsTruncate(base.param).Truncate(hisTreatment, req, sereServs2))
+                        else if (HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(req.SERVICE_REQ_TYPE_ID) || raw.ALLOW_SEND_PACS == Constant.IS_TRUE)
                         {
-                            throw new Exception("Xoa du lieu bang chi tiet that bai.");
+                            if (!new HisServiceReqPacsTruncate(param).Truncate(hisTreatment, req, listSereServ))
+                            {
+                                throw new Exception("Xoa du lieu bang chi tiet that bai.");
+                            }
                         }
                     }
                 }
             }
-            if (!IsNotNullOrEmpty(expMestFollow))
+
+            if (IsNotNullOrEmpty(expMestFollow))
             {
-                return;
-            }
-            foreach (HIS_EXP_MEST exp in expMestFollow)
-            {
-                HIS_SERVICE_REQ hIS_SERVICE_REQ = serviceReqs?.FirstOrDefault((HIS_SERVICE_REQ o) => o.ID == exp.SERVICE_REQ_ID);
-                if (IsNotNull(hIS_SERVICE_REQ))
+                foreach (var exp in expMestFollow)
                 {
-                    List<string> list3 = new List<string>();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    list3.Add("DELETE FROM HIS_SERVICE_REQ_MATY WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(dictionary, hIS_SERVICE_REQ.ID));
-                    list3.Add("DELETE FROM HIS_SERVICE_REQ_METY WHERE SERVICE_REQ_ID = :" + SqlBind.AddP(dictionary, hIS_SERVICE_REQ.ID));
-                    if (hIS_SERVICE_REQ.PRESCRIPTION_TYPE_ID == 3)
+                    HIS_SERVICE_REQ req = serviceReqs != null ? serviceReqs.FirstOrDefault(o => o.ID == exp.SERVICE_REQ_ID) : null;
+                    if (IsNotNull(req))
                     {
                         List<string> sqls = new List<string>();
                         Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -546,17 +565,14 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                             throw new Exception("Xoa du lieu HIS_SERVICE_REQ_MATY, HIS_SERVICE_REQ_METY, update HIS_SERE_SERV_EXT that bai.");
                         }
                     }
-                    if (!DAOWorker.SqlDAO.Execute(list3, dictionary))
+
+                    HisExpMestSDO sdo = new HisExpMestSDO();
+                    sdo.ExpMestId = exp.ID;
+                    sdo.ReqRoomId = data.RequestRoomId;
+                    if (!new HisExpMestTruncate(param).Truncate(sdo, true))
                     {
-                        throw new Exception("Xoa du lieu HIS_SERVICE_REQ_MATY, HIS_SERVICE_REQ_METY, update HIS_SERE_SERV_EXT that bai.");
+                        throw new Exception("Xoa du lieu bang chi tiet that bai.");
                     }
-                }
-                HisExpMestSDO hisExpMestSDO2 = new HisExpMestSDO();
-                hisExpMestSDO2.ExpMestId = exp.ID;
-                hisExpMestSDO2.ReqRoomId = data.RequestRoomId;
-                if (!new HisExpMestTruncate(base.param).Truncate(hisExpMestSDO2, allowDeletePres: true))
-                {
-                    throw new Exception("Xoa du lieu bang chi tiet that bai.");
                 }
             }
         }
