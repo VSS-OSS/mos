@@ -19853,9 +19853,9 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="number" Precision="19" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="number" Precision="2" />
           <Property Name="CONTENT" Type="clob" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="varchar2" MaxLength="4000" />
           <Property Name="IS_OPERATED" Type="number" Precision="1" />
           <Property Name="URGENCY_LEVEL" Type="number" Precision="2" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="clob" />
         </EntityType>
                         <EntityType Name="HIS_SPECIALITY">
           <Key>
@@ -57717,7 +57717,7 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="Int64" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="Int16" />
           <Property Name="CONTENT" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
           <Property Name="IS_OPERATED" Type="Int16" />
           <Property Name="URGENCY_LEVEL" Type="Int16" />
           <NavigationProperty Name="HIS_DEPARTMENT" Relationship="DataModels.HIS_SPECIALIST_EXAM_FK1" FromRole="HIS_SPECIALIST_EXAM" ToRole="HIS_DEPARTMENT" />

@@ -28884,9 +28884,9 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="number" Precision="19" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="number" Precision="2" />
           <Property Name="CONTENT" Type="clob" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="varchar2" MaxLength="4000" />
           <Property Name="IS_OPERATED" Type="number" Precision="1" />
           <Property Name="URGENCY_LEVEL" Type="number" Precision="2" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="clob" />
           <Property Name="BED_ROOM_CODE" Type="varchar2" MaxLength="20" />
           <Property Name="BED_ROOM_NAME" Type="varchar2" MaxLength="100" />
           <Property Name="BED_CODE" Type="varchar2" MaxLength="10" />
@@ -63173,7 +63173,7 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="Int64" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="Int16" />
           <Property Name="CONTENT" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
           <Property Name="IS_OPERATED" Type="Int16" />
           <Property Name="URGENCY_LEVEL" Type="Int16" />
           <Property Name="BED_ROOM_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
