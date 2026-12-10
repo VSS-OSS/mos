@@ -46,20 +46,6 @@ namespace MOS.MANAGER.HisServiceReq.Test
         {
         }
 
-        private bool IsNotEnoughResult(List<HIS_SERE_SERV> sereServs, List<HIS_SERE_SERV_EXT> listSSExtHasResult)
-        {
-            if (HisServiceReqCFG.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE && IsNotNullOrEmpty(sereServs))
-            {
-                List<long> executeIds = sereServs.Where(o => o.IS_NO_EXECUTE != Constant.IS_TRUE).Select(o => o.ID).ToList();
-                if (IsNotNullOrEmpty(executeIds))
-                {
-                    List<long> hasResultIds = listSSExtHasResult != null ? listSSExtHasResult.Select(o => o.SERE_SERV_ID).ToList() : new List<long>();
-                    return executeIds.Exists(id => !hasResultIds.Contains(id));
-                }
-            }
-            return IsNotNullOrEmpty(sereServs) && sereServs.Count != listSSExtHasResult.Count;
-        }
-
         private bool ProcessEkip(List<EkipResultTDO> EkipDatas, ref HIS_EKIP ekip)
         {
             bool result = true;

@@ -232,9 +232,6 @@ namespace MOS.OracleUDT
         [OracleObjectMappingAttribute("VEN_CODE")]
         public string VEN_CODE { get; set; }
 
-        [OracleObjectMappingAttribute("VEN_CODE")]
-        public string VEN_CODE { get; set; }
-
         public static THisMedicineType Null
         {
             get

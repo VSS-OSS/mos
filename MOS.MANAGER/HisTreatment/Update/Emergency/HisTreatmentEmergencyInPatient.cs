@@ -538,37 +538,6 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
                 LogSystem.Error(ex);
             }
         }
-        private bool ResyncTreatmentTdl(HIS_TREATMENT treatment)
-        {
-            try
-            {
-                if (treatment.TDL_TREATMENT_TYPE_ID.HasValue && treatment.TDL_TREATMENT_TYPE_ID.Value == 3)
-                {
-                    return true;
-                }
-                List<HIS_PATIENT_TYPE_ALTER> byTreatmentId = new HisPatientTypeAlterGet(base.param).GetByTreatmentId(treatment.ID);
-                if (byTreatmentId == null || byTreatmentId.Count == 0)
-                {
-                    return true;
-                }
-                Mapper.CreateMap<HIS_TREATMENT, HIS_TREATMENT>();
-                HIS_TREATMENT beforeUpdate = Mapper.Map<HIS_TREATMENT>(treatment);
-                HisTreatmentUtil.SetTdl(treatment, byTreatmentId);
-                if (!hisTreatmentUpdate.Update(treatment, beforeUpdate))
-                {
-                    throw new Exception("Dong bo lai dien dieu tri tren ho so that bai. TreatmentId=" + treatment.ID);
-                }
-                LogSystem.Warn("Ho so da co dong dien Noi tru do luu Cap cuu nhung cot tong hop tren ho so van la dien Kham, da dong bo lai. TreatmentId=" + treatment.ID);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LogSystem.Error(ex);
-                RollbackData();
-                base.param.HasException = true;
-                return false;
-            }
-        }
 
     }
 }
