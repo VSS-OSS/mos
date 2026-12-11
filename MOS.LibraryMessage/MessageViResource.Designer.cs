@@ -18780,6 +18780,17 @@ namespace MOS.LibraryMessage
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Cơ số tủ trực nhỏ hơn số lượng duyệt thay thế, không chuyển được cơ số sang thuốc/vật tư thay thế: {0}.
+        /// </summary>
+        internal static string HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe", resourceCulture);
+            }
+        }
+
     }
 }
 

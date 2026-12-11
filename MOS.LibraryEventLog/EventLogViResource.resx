@@ -2469,4 +2469,10 @@
   <data name="HisTreatment_SuaGiayRaVien" xml:space="preserve">
     <value>Sửa giấy ra viện (không ảnh hưởng XML): %TREATMENT_CODE%. {0}</value>
   </data>
-</root>
+  <data name="HisExpMest_ChuyenCoSoTuTrucDoDuyetThayThe" xml:space="preserve">
+    <value>Chuyển cơ số tủ trực do duyệt thay thế. %EXP_MEST_CODE%. Tủ trực: {0}. {1}</value>
+  </data>
+  <data name="HisExpMest_TraCoSoTuTrucDoHuyDuyetThayThe" xml:space="preserve">
+    <value>Trả cơ số tủ trực do hủy duyệt thay thế. %EXP_MEST_CODE%. Tủ trực: {0}. {1}</value>
+  </data>
+</root>

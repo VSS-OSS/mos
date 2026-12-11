@@ -4964,6 +4964,7 @@
     </Compile>
     <Compile Include="HisExpMest\Common\Approve\MaterialReuseProcessor.cs" />
     <Compile Include="HisExpMest\Common\Approve\MedicineProcessor.cs" />
+    <Compile Include="HisExpMest\Common\BcsReplace\BcsReplaceBaseProcessor.cs" />
     <Compile Include="HisExpMest\Common\Auto\HisExpMestAutoSetIsNotTaken.cs" />
     <Compile Include="HisExpMest\Common\Auto\HisExpMestUploadErx.cs" />
     <Compile Include="HisExpMest\Common\Create\HisExpMestCreate.cs" />
