@@ -331,6 +331,15 @@ namespace MOS.LibraryMessage {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Your account is not a doctor and is not allowed to create treatment sheets. Please contact the attending doctor..
+        /// </summary>
+        internal static string HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri {
+            get {
+                return ResourceManager.GetString("HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The procurement portal does not allow this action on receipt {0}: {1}.
         /// </summary>
         internal static string CongMuaSam_KhongChoPhepThucHien {

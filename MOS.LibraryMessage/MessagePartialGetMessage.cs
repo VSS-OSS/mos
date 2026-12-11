@@ -1561,6 +1561,7 @@
                     case Enum.HisSereServ_ChuaNhapThoiGianThucHienYLenh: message = MessageViResource.HisSereServ_ChuaNhapThoiGianThucHienYLenh; break;
                     case Enum.HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh: message = MessageViResource.HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh; break;
                     case Enum.HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai: message = MessageViResource.HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai; break;
+                    case Enum.HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri: message = MessageViResource.HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri; break;
                     case Enum.HisServiceReq_YLenhDaKySoKhongChoPhepXoa: message = MessageViResource.HisServiceReq_YLenhDaKySoKhongChoPhepXoa; break;
                     case Enum.HisServiceReq_KhongKiemTraDuocVanBanKySo: message = MessageViResource.HisServiceReq_KhongKiemTraDuocVanBanKySo; break;
                     case Enum.HisSupportRequest_ChucNangChuaDuocBat: message = MessageViResource.HisSupportRequest_ChucNangChuaDuocBat; break;
@@ -1750,6 +1751,7 @@
                     case Enum.HisSereServ_ChuaNhapThoiGianThucHienYLenh: message = MessageEnResource.HisSereServ_ChuaNhapThoiGianThucHienYLenh; break;
                     case Enum.HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh: message = MessageEnResource.HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh; break;
                     case Enum.HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai: message = MessageEnResource.HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai; break;
+                    case Enum.HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri: message = MessageEnResource.HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri; break;
                     case Enum.CongMuaSam_KhongChoPhepThucHien: message = MessageEnResource.CongMuaSam_KhongChoPhepThucHien; break;
                     case Enum.CongMuaSam_KhongKetNoiDuoc: message = MessageEnResource.CongMuaSam_KhongKetNoiDuoc; break;
                     case Enum.CongMuaSam_HuyChungTuThatBai: message = MessageEnResource.CongMuaSam_HuyChungTuThatBai; break;

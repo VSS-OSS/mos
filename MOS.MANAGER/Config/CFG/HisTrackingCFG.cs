@@ -14,6 +14,21 @@ namespace MOS.MANAGER.Config
         private const string CREATE_FOR_EXAM_DEPARTMENT_CFG = "MOS.HIS_TRACKING.CREATE_FOR_EXAM_DEPARTMENT";
         private const string APPROVALE_DEBATE__WRITE_TRACKING_OPTION_CFG = "HIS.Desktop.Plugins.ApprovaleDebate.WriteTrackingOption";
         private const int APPROVALE_DEBATE__WRITE_TRACKING_OPTION__EXAM_ONLY = 3;
+        //1: chi tai khoan duoc tich "La bac si" (HIS_EMPLOYEE.IS_DOCTOR) moi duoc tao moi to dieu tri
+        private const string ONLY_DOCTOR_CAN_CREATE_CFG = "MOS.HIS_TRACKING.ONLY_DOCTOR_CAN_CREATE";
+
+        private static bool? isOnlyDoctorCanCreate;
+        public static bool IS_ONLY_DOCTOR_CAN_CREATE
+        {
+            get
+            {
+                if (!isOnlyDoctorCanCreate.HasValue)
+                {
+                    isOnlyDoctorCanCreate = ConfigUtil.GetIntConfig(ONLY_DOCTOR_CAN_CREATE_CFG) == 1;
+                }
+                return isOnlyDoctorCanCreate.Value;
+            }
+        }
 
         private static bool? isDebateContentExamOnly;
         public static bool IS_DEBATE_CONTENT_EXAM_ONLY
@@ -104,6 +119,7 @@ namespace MOS.MANAGER.Config
             isReadOnlySheetOrder = ConfigUtil.GetIntConfig(READ_ONLY_SHEET_ORDER_CFG) == 1;
             isCreateForExamDepartment = ConfigUtil.GetIntConfig(CREATE_FOR_EXAM_DEPARTMENT_CFG) == 1;
             isDebateContentExamOnly = ConfigUtil.GetIntConfig(APPROVALE_DEBATE__WRITE_TRACKING_OPTION_CFG) == APPROVALE_DEBATE__WRITE_TRACKING_OPTION__EXAM_ONLY;
+            isOnlyDoctorCanCreate = ConfigUtil.GetIntConfig(ONLY_DOCTOR_CAN_CREATE_CFG) == 1;
 
         }
     }

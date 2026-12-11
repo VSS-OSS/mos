@@ -198,6 +198,9 @@
   <data name="HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai" xml:space="preserve">
     <value>Execution time of service {0} must not be later than the current time</value>
   </data>
+  <data name="HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri" xml:space="preserve">
+    <value>Your account is not a doctor and is not allowed to create treatment sheets. Please contact the attending doctor.</value>
+  </data>
   <data name="CongMuaSam_KhongChoPhepThucHien" xml:space="preserve">
     <value>The procurement portal does not allow this action on receipt {0}: {1}</value>
   </data>

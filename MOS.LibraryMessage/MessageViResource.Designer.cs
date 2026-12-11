@@ -17098,6 +17098,17 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Tài khoản của bạn không phải bác sĩ, không được phép tạo tờ điều trị. Vui lòng liên hệ bác sĩ điều trị..
+        /// </summary>
+        internal static string HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Y lệnh {0} đã được ký số trên bệnh án điện tử, chỉ người chỉ định hoặc người tạo y lệnh mới được xóa.
         /// </summary>
         internal static string HisServiceReq_YLenhDaKySoKhongChoPhepXoa

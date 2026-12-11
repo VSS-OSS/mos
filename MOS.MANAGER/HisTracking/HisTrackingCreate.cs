@@ -67,6 +67,7 @@ namespace MOS.MANAGER.HisTracking
                 valid = valid && IsNotNull(data.Tracking);
                 valid = valid && this.HasWorkPlaceInfo(data.WorkingRoomId, ref sdo);
                 valid = valid && treatmentChecker.VerifyId(data.Tracking.TREATMENT_ID, ref treatment);
+                valid = valid && trakingCheck.IsAllowCreateByAccount();
                 
 
                 if (valid)
