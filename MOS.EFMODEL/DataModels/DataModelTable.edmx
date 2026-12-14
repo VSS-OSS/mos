@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
   <!-- EF Runtime content -->
   <edmx:Runtime>
@@ -6621,6 +6621,13 @@
           <Property Name="FROM_TIME" Type="number" Precision="14" />
           <Property Name="TO_TIME" Type="number" Precision="14" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="varchar2" MaxLength="20" />
+          <Property Name="BID_DECISION_DATE" Type="number" Precision="14" />
+          <Property Name="WINNING_COMMERCIAL_NAME" Type="varchar2" MaxLength="1000" />
+          <Property Name="WINNING_PRODUCT_CODE" Type="varchar2" MaxLength="500" />
+          <Property Name="CONTRACT_NUMBER" Type="varchar2" MaxLength="500" />
+          <Property Name="CONTRACT_DATE" Type="number" Precision="14" />
+          <Property Name="TECHNICAL_SERVICE_CODE" Type="varchar2" MaxLength="4000" />
+          <Property Name="TECHNICAL_FEATURE" Type="varchar2" MaxLength="4000" />
         </EntityType>
                         <EntityType Name="HIS_BID_MATY_ADJUST">
           <Key>
@@ -42744,6 +42751,13 @@
           <Property Name="FROM_TIME" Type="Int64" />
           <Property Name="TO_TIME" Type="Int64" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
+          <Property Name="BID_DECISION_DATE" Type="Int64" />
+          <Property Name="WINNING_COMMERCIAL_NAME" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
+          <Property Name="WINNING_PRODUCT_CODE" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
+          <Property Name="CONTRACT_NUMBER" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
+          <Property Name="CONTRACT_DATE" Type="Int64" />
+          <Property Name="TECHNICAL_SERVICE_CODE" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="TECHNICAL_FEATURE" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
           <NavigationProperty Name="HIS_BID" Relationship="DataModels.HIS_BID_MATERIAL_TYPE_FK1" FromRole="HIS_BID_MATERIAL_TYPE" ToRole="HIS_BID" />
           <NavigationProperty Name="HIS_MATERIAL_TYPE" Relationship="DataModels.HIS_BID_MATERIAL_TYPE_FK2" FromRole="HIS_BID_MATERIAL_TYPE" ToRole="HIS_MATERIAL_TYPE" />
           <NavigationProperty Name="HIS_SUPPLIER" Relationship="DataModels.HIS_BID_MATERIAL_TYPE_FK3" FromRole="HIS_BID_MATERIAL_TYPE" ToRole="HIS_SUPPLIER" />
@@ -75725,6 +75739,13 @@
                 <ScalarProperty Name="FROM_TIME" ColumnName="FROM_TIME" />
                 <ScalarProperty Name="TO_TIME" ColumnName="TO_TIME" />
                 <ScalarProperty Name="TRANSFER_MEDI_ORG_CODE" ColumnName="TRANSFER_MEDI_ORG_CODE" />
+                <ScalarProperty Name="BID_DECISION_DATE" ColumnName="BID_DECISION_DATE" />
+                <ScalarProperty Name="WINNING_COMMERCIAL_NAME" ColumnName="WINNING_COMMERCIAL_NAME" />
+                <ScalarProperty Name="WINNING_PRODUCT_CODE" ColumnName="WINNING_PRODUCT_CODE" />
+                <ScalarProperty Name="CONTRACT_NUMBER" ColumnName="CONTRACT_NUMBER" />
+                <ScalarProperty Name="CONTRACT_DATE" ColumnName="CONTRACT_DATE" />
+                <ScalarProperty Name="TECHNICAL_SERVICE_CODE" ColumnName="TECHNICAL_SERVICE_CODE" />
+                <ScalarProperty Name="TECHNICAL_FEATURE" ColumnName="TECHNICAL_FEATURE" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
