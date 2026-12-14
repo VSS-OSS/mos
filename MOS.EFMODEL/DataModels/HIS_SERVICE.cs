@@ -191,6 +191,7 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<short> IS_BLOCK_HOSPITALIZE { get; set; }
         public Nullable<long> BED_PTTT_GROUP_ID { get; set; }
         public Nullable<short> IS_REQUIRE_MEDI_MATE { get; set; }
+        public Nullable<short> IS_REQUIRE_MACHINE { get; set; }
     
         public virtual ICollection<HIS_ANCILLARY_SERV_PATY> HIS_ANCILLARY_SERV_PATY { get; set; }
         public virtual ICollection<HIS_ANCILLARY_SERV_PATY> HIS_ANCILLARY_SERV_PATY1 { get; set; }
