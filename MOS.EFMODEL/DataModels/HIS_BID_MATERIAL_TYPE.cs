@@ -62,7 +62,15 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<long> FROM_TIME { get; set; }
         public Nullable<long> TO_TIME { get; set; }
         public string TRANSFER_MEDI_ORG_CODE { get; set; }
-    
+        //Viec TN-256: thong tin quyet dinh trung thau va hop dong, luu theo tung dong vat tu
+        public Nullable<long> BID_DECISION_DATE { get; set; }
+        public string WINNING_COMMERCIAL_NAME { get; set; }
+        public string WINNING_PRODUCT_CODE { get; set; }
+        public string CONTRACT_NUMBER { get; set; }
+        public Nullable<long> CONTRACT_DATE { get; set; }
+        public string TECHNICAL_SERVICE_CODE { get; set; }
+        public string TECHNICAL_FEATURE { get; set; }
+
         public virtual HIS_BID HIS_BID { get; set; }
         public virtual HIS_MATERIAL_TYPE HIS_MATERIAL_TYPE { get; set; }
         public virtual HIS_SUPPLIER HIS_SUPPLIER { get; set; }
