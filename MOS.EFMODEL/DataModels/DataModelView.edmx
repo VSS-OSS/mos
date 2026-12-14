@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
   <!-- EF Runtime content -->
   <edmx:Runtime>
@@ -1418,7 +1418,14 @@
       "V_HIS_BID_MATERIAL_TYPE"."MANUFACTURER_NAME" AS "MANUFACTURER_NAME", 
       "V_HIS_BID_MATERIAL_TYPE"."IN_AMOUNT" AS "IN_AMOUNT", 
       "V_HIS_BID_MATERIAL_TYPE"."HEIN_SERVICE_BHYT_CODE" AS "HEIN_SERVICE_BHYT_CODE", 
-      "V_HIS_BID_MATERIAL_TYPE"."HEIN_LIMIT_RATIO" AS "HEIN_LIMIT_RATIO"
+      "V_HIS_BID_MATERIAL_TYPE"."HEIN_LIMIT_RATIO" AS "HEIN_LIMIT_RATIO", 
+      "V_HIS_BID_MATERIAL_TYPE"."BID_DECISION_DATE" AS "BID_DECISION_DATE", 
+      "V_HIS_BID_MATERIAL_TYPE"."WINNING_COMMERCIAL_NAME" AS "WINNING_COMMERCIAL_NAME", 
+      "V_HIS_BID_MATERIAL_TYPE"."WINNING_PRODUCT_CODE" AS "WINNING_PRODUCT_CODE", 
+      "V_HIS_BID_MATERIAL_TYPE"."CONTRACT_NUMBER" AS "CONTRACT_NUMBER", 
+      "V_HIS_BID_MATERIAL_TYPE"."CONTRACT_DATE" AS "CONTRACT_DATE", 
+      "V_HIS_BID_MATERIAL_TYPE"."TECHNICAL_SERVICE_CODE" AS "TECHNICAL_SERVICE_CODE", 
+      "V_HIS_BID_MATERIAL_TYPE"."TECHNICAL_FEATURE" AS "TECHNICAL_FEATURE"
       FROM "HIS_RS"."V_HIS_BID_MATERIAL_TYPE" "V_HIS_BID_MATERIAL_TYPE"</DefiningQuery>
           </EntitySet>
           <EntitySet Name="V_HIS_BID_MATY_ADJUST" EntityType="DataModels.Store.V_HIS_BID_MATY_ADJUST" store:Type="Views" Schema="HIS_RS" />
@@ -8347,6 +8354,13 @@
           <Property Name="IN_AMOUNT" Type="number" />
           <Property Name="HEIN_SERVICE_BHYT_CODE" Type="varchar2" MaxLength="100" />
           <Property Name="HEIN_LIMIT_RATIO" Type="number" Precision="5" Scale="4" />
+          <Property Name="BID_DECISION_DATE" Type="number" Precision="14" />
+          <Property Name="WINNING_COMMERCIAL_NAME" Type="varchar2" MaxLength="1000" />
+          <Property Name="WINNING_PRODUCT_CODE" Type="varchar2" MaxLength="500" />
+          <Property Name="CONTRACT_NUMBER" Type="varchar2" MaxLength="500" />
+          <Property Name="CONTRACT_DATE" Type="number" Precision="14" />
+          <Property Name="TECHNICAL_SERVICE_CODE" Type="varchar2" MaxLength="4000" />
+          <Property Name="TECHNICAL_FEATURE" Type="varchar2" MaxLength="4000" />
         </EntityType>
                         <EntityType Name="V_HIS_BID_MATY_ADJUST">
           <Key>
@@ -42702,6 +42716,13 @@
           <Property Name="IN_AMOUNT" Type="Decimal" Precision="38" Scale="0" />
           <Property Name="HEIN_SERVICE_BHYT_CODE" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="HEIN_LIMIT_RATIO" Type="Decimal" Precision="5" Scale="4" />
+          <Property Name="BID_DECISION_DATE" Type="Int64" />
+          <Property Name="WINNING_COMMERCIAL_NAME" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
+          <Property Name="WINNING_PRODUCT_CODE" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
+          <Property Name="CONTRACT_NUMBER" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
+          <Property Name="CONTRACT_DATE" Type="Int64" />
+          <Property Name="TECHNICAL_SERVICE_CODE" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="TECHNICAL_FEATURE" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
         </EntityType>
                         <EntityType Name="V_HIS_BID_MATY_ADJUST">
           <Key>
@@ -76432,6 +76453,13 @@
                 <ScalarProperty Name="IN_AMOUNT" ColumnName="IN_AMOUNT" />
                 <ScalarProperty Name="HEIN_SERVICE_BHYT_CODE" ColumnName="HEIN_SERVICE_BHYT_CODE" />
                 <ScalarProperty Name="HEIN_LIMIT_RATIO" ColumnName="HEIN_LIMIT_RATIO" />
+                <ScalarProperty Name="BID_DECISION_DATE" ColumnName="BID_DECISION_DATE" />
+                <ScalarProperty Name="WINNING_COMMERCIAL_NAME" ColumnName="WINNING_COMMERCIAL_NAME" />
+                <ScalarProperty Name="WINNING_PRODUCT_CODE" ColumnName="WINNING_PRODUCT_CODE" />
+                <ScalarProperty Name="CONTRACT_NUMBER" ColumnName="CONTRACT_NUMBER" />
+                <ScalarProperty Name="CONTRACT_DATE" ColumnName="CONTRACT_DATE" />
+                <ScalarProperty Name="TECHNICAL_SERVICE_CODE" ColumnName="TECHNICAL_SERVICE_CODE" />
+                <ScalarProperty Name="TECHNICAL_FEATURE" ColumnName="TECHNICAL_FEATURE" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
