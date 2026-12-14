@@ -1715,6 +1715,7 @@
                     case Enum.HisTreatment_KetThucChuyenVienBatBuocNhap: message = MessageViResource.HisTreatment_KetThucChuyenVienBatBuocNhap; break;
                     case Enum.HisPatient_HoTenCoKyTuLaHoacSaiBangMa: message = MessageViResource.HisPatient_HoTenCoKyTuLaHoacSaiBangMa; break;
                     case Enum.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc: message = MessageViResource.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc; break;
+                    case Enum.HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe: message = MessageViResource.HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe; break;
                     default: message = defaultViMessage; break;
                 }
             }

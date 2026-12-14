@@ -5235,4 +5235,7 @@ Mã điều trị: {1}</value>
   <data name="HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc" xml:space="preserve">
     <value>Mã máy [{0}] không tồn tại trong danh mục máy HISPRO</value>
   </data>
+  <data name="HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe" xml:space="preserve">
+    <value>Cơ số tủ trực nhỏ hơn số lượng duyệt thay thế, không chuyển được cơ số sang thuốc/vật tư thay thế: {0}</value>
+  </data>
 </root>

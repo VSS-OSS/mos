@@ -1726,6 +1726,7 @@
             HisTreatment_KetThucChuyenVienBatBuocNhap,
             HisPatient_HoTenCoKyTuLaHoacSaiBangMa,
             HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc,
+            HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe,
 
         }
     }

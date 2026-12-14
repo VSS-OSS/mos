@@ -23,6 +23,7 @@ using MOS.LibraryEventLog;
 using MOS.MANAGER.HisExpMest.Common.Export;
 using MOS.UTILITY;
 using MOS.MANAGER.HisTreatment;
+using MOS.MANAGER.HisExpMest.Common.BcsReplace;
 
 namespace MOS.MANAGER.HisExpMest.Common.Approve
 {
@@ -39,6 +40,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Approve
         private MaterialReuseProcessor materialReuseProcessor;
         private BloodProcessor bloodProcessor;
         private ExportAutoProcessor exportAutoProcessor;
+        private BcsReplaceBaseProcessor bcsReplaceBaseProcessor;
 
         private string loginname = null;
         private string username = null;
@@ -65,6 +67,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Approve
             this.materialProcessor = new MaterialProcessor(param);
             this.exportAutoProcessor = new ExportAutoProcessor(param);
             this.materialReuseProcessor = new MaterialReuseProcessor(param);
+            this.bcsReplaceBaseProcessor = new BcsReplaceBaseProcessor(param);
         }
 
         internal bool Run(HisExpMestApproveSDO data, ref HisExpMestResultSDO resultData)
@@ -140,6 +143,12 @@ namespace MOS.MANAGER.HisExpMest.Common.Approve
                         throw new Exception("Rollback du lieu");
                     }
 
+                    //TN-182: phieu bu co so duyet thay the A bang B thi chuyen co so tu truc tu A sang B
+                    if (!this.bcsReplaceBaseProcessor.RunApprove(expMest, metyReqs, expMestMedicines, matyReqs, expMestMaterials))
+                    {
+                        throw new Exception("bcsReplaceBaseProcessor. Rollback du lieu");
+                    }
+
                     //Set TDL_TOTAL_PRICE
                     this.ProcessTdlTotalPrice(expMest, expMestMaterials, expMestMedicines, expMestBloods, ref sqls, sqlParams);
 
@@ -156,6 +165,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Approve
                     this.PassResult(expMest, expMestMaterials, expMestMedicines, expMestBloods, ref resultData);
                     result = true;
                     new EventLogGenerator(EventLog.Enum.HisExpMest_DuyetPhieuXuat).ExpMestCode(expMest.EXP_MEST_CODE).Run();
+                    this.bcsReplaceBaseProcessor.WriteEventLog(expMest, true);
 
                     //LogSystem.Info("Auto Export Begin");
                     this.ProcessAuto(expMest, data, expMestMedicines, expMestMaterials);
@@ -382,6 +392,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Approve
 
         internal void RollBack()
         {
+            this.bcsReplaceBaseProcessor.Rollback();
             this.bloodProcessor.Rollback();
             this.medicineProcessor.Rollback();
             this.materialProcessor.Rollback();
