@@ -18596,6 +18596,7 @@
           <Property Name="IS_BLOCK_HOSPITALIZE" Type="number" Precision="2" />
           <Property Name="BED_PTTT_GROUP_ID" Type="number" Precision="19" />
           <Property Name="IS_REQUIRE_MEDI_MATE" Type="number" Precision="2" />
+          <Property Name="IS_REQUIRE_MACHINE" Type="number" Precision="2" />
         </EntityType>
                         <EntityType Name="HIS_SERVICE_CHANGE_REQ">
           <Key>
@@ -56229,6 +56230,7 @@
           <Property Name="IS_BLOCK_HOSPITALIZE" Type="Int16" />
           <Property Name="BED_PTTT_GROUP_ID" Type="Int64" />
           <Property Name="IS_REQUIRE_MEDI_MATE" Type="Int16" />
+          <Property Name="IS_REQUIRE_MACHINE" Type="Int16" />
           <NavigationProperty Name="HIS_ANCILLARY_SERV_PATY" Relationship="DataModels.HIS_ANCILLARY_SERV_PATY_FK1" FromRole="HIS_SERVICE" ToRole="HIS_ANCILLARY_SERV_PATY" />
           <NavigationProperty Name="HIS_ANCILLARY_SERV_PATY1" Relationship="DataModels.HIS_ANCILLARY_SERV_PATY_FK2" FromRole="HIS_SERVICE" ToRole="HIS_ANCILLARY_SERV_PATY" />
           <NavigationProperty Name="HIS_APPOINTMENT_SERV" Relationship="DataModels.HIS_APPOINTMENT_SERV_FK1" FromRole="HIS_SERVICE" ToRole="HIS_APPOINTMENT_SERV" />
@@ -88081,6 +88083,7 @@
                 <ScalarProperty Name="IS_BLOCK_HOSPITALIZE" ColumnName="IS_BLOCK_HOSPITALIZE" />
                 <ScalarProperty Name="BED_PTTT_GROUP_ID" ColumnName="BED_PTTT_GROUP_ID" />
                 <ScalarProperty Name="IS_REQUIRE_MEDI_MATE" ColumnName="IS_REQUIRE_MEDI_MATE" />
+                <ScalarProperty Name="IS_REQUIRE_MACHINE" ColumnName="IS_REQUIRE_MACHINE" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

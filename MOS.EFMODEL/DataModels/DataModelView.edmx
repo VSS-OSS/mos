@@ -23826,6 +23826,7 @@
           <Property Name="IS_BLOCK_HOSPITALIZE" Type="number" Precision="2" />
           <Property Name="BED_PTTT_GROUP_ID" Type="number" Precision="19" />
           <Property Name="IS_REQUIRE_MEDI_MATE" Type="number" Precision="2" />
+          <Property Name="IS_REQUIRE_MACHINE" Type="number" Precision="2" />
           <Property Name="SERVICE_TYPE_CODE" Type="varchar2" Nullable="false" MaxLength="2" />
           <Property Name="SERVICE_TYPE_NAME" Type="varchar2" Nullable="false" MaxLength="100" />
           <Property Name="SETY_EXE_SERVICE_MODULE_ID" Type="number" Precision="19" />
@@ -58128,6 +58129,7 @@
           <Property Name="IS_BLOCK_HOSPITALIZE" Type="Int16" />
           <Property Name="BED_PTTT_GROUP_ID" Type="Int64" />
           <Property Name="IS_REQUIRE_MEDI_MATE" Type="Int16" />
+          <Property Name="IS_REQUIRE_MACHINE" Type="Int16" />
           <Property Name="SERVICE_TYPE_CODE" Type="String" Nullable="false" MaxLength="2" Unicode="false" FixedLength="false" />
           <Property Name="SERVICE_TYPE_NAME" Type="String" Nullable="false" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="SETY_EXE_SERVICE_MODULE_ID" Type="Int64" />
@@ -91927,6 +91929,7 @@
                 <ScalarProperty Name="IS_BLOCK_HOSPITALIZE" ColumnName="IS_BLOCK_HOSPITALIZE" />
                 <ScalarProperty Name="BED_PTTT_GROUP_ID" ColumnName="BED_PTTT_GROUP_ID" />
                 <ScalarProperty Name="IS_REQUIRE_MEDI_MATE" ColumnName="IS_REQUIRE_MEDI_MATE" />
+                <ScalarProperty Name="IS_REQUIRE_MACHINE" ColumnName="IS_REQUIRE_MACHINE" />
                 <ScalarProperty Name="SERVICE_TYPE_CODE" ColumnName="SERVICE_TYPE_CODE" />
                 <ScalarProperty Name="SERVICE_TYPE_NAME" ColumnName="SERVICE_TYPE_NAME" />
                 <ScalarProperty Name="SETY_EXE_SERVICE_MODULE_ID" ColumnName="SETY_EXE_SERVICE_MODULE_ID" />
