@@ -10,12 +10,12 @@ namespace MOS.SDO
         public long TRANS_REQ_ID { get; set; }
 
         /// <summary>
-        /// Cach xu ly. Theo MOS.MANAGER.Config.HisTransReqCFG.SettleStt:
-        /// 2 = da gach no tay; 3 = da hoan tien cho nguoi benh.
+        /// Cach xu ly. Theo MOS.MANAGER.Config.HisTransReqCFG.ResolveType:
+        /// 1 = da gach no tay; 2 = da hoan tien cho nguoi benh.
         /// </summary>
         public short RESOLVE_TYPE { get; set; }
 
-        /// <summary>Ghi chu cua ke toan. Noi vao HIS_TRANS_REQ.UNSETTLED_REASON.</summary>
+        /// <summary>Ghi chu cua ke toan. Noi vao HIS_TRANS_REQ.BANK_MESSAGE.</summary>
         public string NOTE { get; set; }
     }
 }

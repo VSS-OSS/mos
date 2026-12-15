@@ -299,7 +299,7 @@ namespace MOS.MANAGER.HisTransReq.CheckQrStatus
                 //lan hai o day. Neu khong chan, nguoi dung bam Kiem tra trang thai se lap them
                 //bien lai cho giao dich ma ke toan dang xu ly tay tren man Danh sach QR.
                 if (HisTransReqCFG.QRPAYMENT_AUTO_CREDIT_MODE
-                    && raw.SETTLE_STT == (short)HisTransReqCFG.SettleStt.CREDITED_UNSETTLED)
+                    && HisTransReqUtil.IsCreditedUnsettled(raw))
                 {
                     Inventec.Common.Logging.LogSystem.Info(string.Format(
                         "TKT-63: bo qua chot trang thai vi giao dich dang cho ke toan xu ly. TRANS_REQ_ID = {0}", raw.ID));

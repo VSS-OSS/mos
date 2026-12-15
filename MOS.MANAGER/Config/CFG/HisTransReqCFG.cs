@@ -31,12 +31,15 @@ namespace MOS.MANAGER.Config
             IS_ACTIVE_TRUE = 1,
         }
         /// <summary>
-        /// Trang thai gach no cua yeu cau thanh toan QR (cot HIS_TRANS_REQ.SETTLE_STT):
-        /// - 1: Tien da ve nhung chua gach no (chua lap duoc bien lai)
-        /// - 2: Da gach no (da lap bien lai)
-        /// - 3: Da hoan tien nguoi benh
+        /// TKT-63. Tinh trang gach no cua yeu cau thanh toan QR. KHONG co cot nao trong bang
+        /// luu gia tri nay: no duoc suy ra tu cac cot san co (xem HisTransReqUtil.IsCreditedUnsettled).
+        /// Dung lam gia tri loc tren man Danh sach QR va lam ma trang thai tra ve cho Frontend.
+        /// - 1: Tien da ve nhung chua gach no  = TRANS_REQ_STT_ID REQUEST + co BANK_TRANS_CODE
+        ///      + chua co giao dich nao tro toi yeu cau.
+        /// - 2: Da gach no                     = da co giao dich (bien lai) tro toi yeu cau.
+        /// - 3: Da hoan tien nguoi benh        = TRANS_REQ_STT_ID CANCEL.
         /// </summary>
-        public enum SettleStt
+        public enum QrSettleOption
         {
             CREDITED_UNSETTLED = 1,
             SETTLED = 2,
@@ -45,10 +48,10 @@ namespace MOS.MANAGER.Config
 
         /// <summary>
         /// Kieu xu ly tay cua ke toan tren man Danh sach QR (truong RESOLVE_TYPE trong SDO).
-        /// KHONG dung chung bang so voi SettleStt: hai thu mang nghia khac nhau, dung chung
+        /// KHONG dung chung bang so voi QrSettleOption: hai thu mang nghia khac nhau, dung chung
         /// bang so thi mot ben doi gia tri la ben kia hieu sai ma khong he bao loi.
-        /// - 1: Ke toan gach no tay -> SETTLE_STT thanh SETTLED (2)
-        /// - 2: Ke toan danh dau da hoan tien -> SETTLE_STT thanh REFUNDED (3)
+        /// - 1: Ke toan gach no tay       -> lap bien lai, yeu cau chuyen sang FINISHED
+        /// - 2: Ke toan danh dau da hoan tien -> yeu cau chuyen sang CANCEL
         /// Hai gia tri nay phai khop voi QrAutoCreditCFG ben Frontend.
         /// </summary>
         public enum ResolveType
@@ -313,7 +316,7 @@ namespace MOS.MANAGER.Config
         /// <summary>
         /// Che do ghi nhan tien ve tu dong (TKT-63):
         /// - 1: tien ve ma khong lap duoc bien lai thi van bao thanh cong cho ngan hang,
-        ///      danh dau SETTLE_STT = 1 de thu ngan xu ly sau.
+        ///      de lai cho ke toan xu ly tay tren man Danh sach QR.
         /// - 0/null (mac dinh): giu nguyen hanh vi cu, lap bien lai that bai thi bao loi cho ngan hang.
         /// </summary>
         private static bool? qrPaymentAutoCreditMode;

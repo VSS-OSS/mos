@@ -89,7 +89,7 @@ namespace MOS.MANAGER.HisTransReq.BIDV
                     resultData.message = "Da tiep nhan truoc do";
                     resultData.data = BuildData(data.txnId, this.GetBillCode(raw));
                     Inventec.Common.Logging.LogSystem.Info(string.Format(
-                        "TKT-63: bo qua thong bao ghi co lap lai. TRANS_REQ_ID = {0}, SETTLE_STT = {1}", raw.ID, raw.SETTLE_STT));
+                        "TKT-63: bo qua thong bao ghi co lap lai. TRANS_REQ_ID = {0}", raw.ID));
                     return true;
                 }
 
@@ -115,18 +115,24 @@ namespace MOS.MANAGER.HisTransReq.BIDV
                     settled = this.TrySettle(raw, ref billCode, ref unsettledReason);
                 }
 
-                //8. Chot trang thai. Ca hai nhanh deu coi giao dich ngan hang la da xong;
-                //   phan con lai do cot SETTLE_STT theo doi.
-                raw.TRANS_REQ_STT_ID = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__FINISHED;
-                raw.SETTLE_STT = (short)(settled
-                    ? HisTransReqCFG.SettleStt.SETTLED
-                    : HisTransReqCFG.SettleStt.CREDITED_UNSETTLED);
-                if (!settled)
+                //8. Chot trang thai, khong dung cot rieng nao:
+                //   - Gach no duoc  -> FINISHED, va da co bien lai tro toi yeu cau.
+                //   - Chua gach no  -> de o REQUEST. Dung voi BANK_TRANS_CODE da ghi o buoc 6,
+                //     day chinh la cach HIS danh dau "ngan hang da bao co, HIS chua ghi nhan"
+                //     (xem HisTransReqUtil.IsCreditedUnsettled). Yeu cau da huy hoac da that bai
+                //     ma tien van ve cung dua ve REQUEST de ke toan nhin thay va xu ly.
+                if (settled)
                 {
-                    raw.UNSETTLED_REASON = Truncate(unsettledReason, 2000);
+                    raw.TRANS_REQ_STT_ID = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__FINISHED;
+                }
+                else
+                {
+                    long? sttTruoc = raw.TRANS_REQ_STT_ID;
+                    raw.TRANS_REQ_STT_ID = IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST;
+                    raw.BANK_MESSAGE = Truncate(unsettledReason, 2000);
                     Inventec.Common.Logging.LogSystem.Error(string.Format(
-                        "TKT-63: Tien da ve nhung chua gach no. TRANS_REQ_ID = {0}, CREDIT_REF_NO = {1}, ly do: {2}",
-                        raw.ID, raw.CREDIT_REF_NO, raw.UNSETTLED_REASON));
+                        "TKT-63: Tien da ve nhung chua gach no. TRANS_REQ_ID = {0}, BANK_TRANS_CODE = {1}, trang thai truoc = {2}, ly do: {3}",
+                        raw.ID, raw.BANK_TRANS_CODE, sttTruoc, raw.BANK_MESSAGE));
                 }
 
                 if (!this.hisTransReqUpdate.Update(raw))
@@ -276,7 +282,7 @@ namespace MOS.MANAGER.HisTransReq.BIDV
                 }
 
                 HisTransReqBankCreateProccesor billProcessor = new HisTransReqBankCreateProccesor(param);
-                bool created = billProcessor.Run(raw, hisSeseTransReq, requestRoom, sereServ, depositReq, transactions, treatmentFee, raw.CREDIT_REF_NO, raw.CREDIT_TIME.HasValue ? raw.CREDIT_TIME.Value.ToString() : null);
+                bool created = billProcessor.Run(raw, hisSeseTransReq, requestRoom, sereServ, depositReq, transactions, treatmentFee, raw.BANK_TRANS_CODE, raw.BANK_QUERY_TIME.HasValue ? raw.BANK_QUERY_TIME.Value.ToString() : null);
                 if (!created)
                 {
                     reason = BuildFailureReason(billProcessor.LastErrorMessage);
@@ -346,13 +352,17 @@ namespace MOS.MANAGER.HisTransReq.BIDV
             try
             {
                 //Dac ta muc 3.3: creditDate la thoi diem ngan hang ghi co; payDate la thoi diem
-                //nguoi benh tra tien. Cot CREDIT_TIME luu thoi diem ghi co, thieu thi lay payDate.
+                //nguoi benh tra tien. Luu vao BANK_QUERY_TIME - cot san co ghi "thoi diem HIS biet
+                //ket qua tu ngan hang"; luong nay ngan hang bao sang nen khong co viec van tin.
                 long creditTime = Inventec.Common.TypeConvert.Parse.ToInt64(data.creditDate);
                 if (creditTime <= 0) { creditTime = Inventec.Common.TypeConvert.Parse.ToInt64(data.payDate); }
-                raw.CREDIT_TIME = creditTime;
-                raw.CREDIT_REF_NO = Truncate(data.qrTrace, 100);
+                raw.BANK_QUERY_TIME = creditTime;
+                //BANK_TRANS_CODE la cho cac ngan hang khac dang ghi ma giao dich bao co
+                //(MBB pg_issuer_txn_reference, VCB payRef, TCB ft_id). Cot chi 50 ky tu.
+                raw.BANK_TRANS_CODE = Truncate(data.qrTrace, 50);
                 raw.BANK = "BIDV";
-                raw.BANK_MESSAGE = Truncate(data.message, 500);
+                //KHONG ghi data.message vao BANK_MESSAGE: cot do danh cho ly do chua gach no
+                //(buoc 8). Nguyen goi ngan hang gui sang van con trong BANK_JSON_DATA.
                 if (!string.IsNullOrWhiteSpace(data.merchantCode)) raw.MERCHANT_CODE = data.merchantCode;
                 if (!string.IsNullOrWhiteSpace(data.terminalId)) raw.TERMINAL_ID = data.terminalId;
                 raw.BANK_JSON_DATA = Newtonsoft.Json.JsonConvert.SerializeObject(data);

@@ -1,8 +1,9 @@
-using Inventec.Common.Logging;
+﻿using Inventec.Common.Logging;
 using MOS.DAO.StagingObject;
 using MOS.EFMODEL.DataModels;
 using MOS.Filter;
 using MOS.MANAGER.Base;
+using MOS.MANAGER.Config;
 using System;
 using System.Collections.Generic;
 
@@ -80,9 +81,25 @@ namespace MOS.MANAGER.HisTransReq
                 {
                     listVHisTransReqExpression.Add(o => o.TRANS_REQ_STT_ID == this.TRANS_REQ_STT_ID.Value);
                 }
-                if (this.SETTLE_STT.HasValue)
+                //TKT-63. Khong co cot nao luu tinh trang gach no: dich gia tri loc thanh dieu kien
+                //tren cac cot san co. TRANSACTION_CODE la cot cua view, co nghia la yeu cau da co
+                //bien lai tro toi.
+                if (this.QR_SETTLE_OPTION.HasValue)
                 {
-                    listVHisTransReqExpression.Add(o => o.SETTLE_STT == this.SETTLE_STT.Value);
+                    if (this.QR_SETTLE_OPTION.Value == (short)HisTransReqCFG.QrSettleOption.CREDITED_UNSETTLED)
+                    {
+                        listVHisTransReqExpression.Add(o => o.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST
+                            && o.BANK_TRANS_CODE != null
+                            && o.TRANSACTION_CODE == null);
+                    }
+                    else if (this.QR_SETTLE_OPTION.Value == (short)HisTransReqCFG.QrSettleOption.SETTLED)
+                    {
+                        listVHisTransReqExpression.Add(o => o.TRANSACTION_CODE != null);
+                    }
+                    else if (this.QR_SETTLE_OPTION.Value == (short)HisTransReqCFG.QrSettleOption.REFUNDED)
+                    {
+                        listVHisTransReqExpression.Add(o => o.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__CANCEL);
+                    }
                 }
 
                 if (!String.IsNullOrWhiteSpace(this.KEY_WORD))

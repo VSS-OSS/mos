@@ -116,7 +116,12 @@ namespace MOS.MANAGER.HisTransReq
         /// cho cung phan do. Dat o mot cho de moi luong tao yeu cau thanh toan QR deu giu cho
         /// giong nhau.
         ///
-        /// Chi lam khi vien bat che do ghi co tu dong. Vien khong bat: cot giu nguyen NULL,
+        /// Dung cot EXPIRED_TIME san co, khong them cot rieng: cot nay von la han hieu luc cua
+        /// yeu cau thanh toan, dung nghia "giu cho den luc nay". Tien trinh tu huy ma QR qua han
+        /// chi lay TRANS_REQ_TYPE = don thuoc mua ngoai, nen ghi EXPIRED_TIME o luong thuong
+        /// khong lam ma QR bi huy.
+        ///
+        /// Chi lam khi vien bat che do ghi co tu dong. Vien khong bat: cot giu nguyen nhu truoc,
         /// khong co truy van nao them, hanh vi cu khong doi.
         /// </summary>
         public static void ApplyHoldIfEnabled(HIS_TRANS_REQ transReq)
@@ -125,9 +130,32 @@ namespace MOS.MANAGER.HisTransReq
             {
                 return;
             }
+            //Luong nao da tu dat han rieng (don thuoc mua ngoai) thi khong ghi de.
+            if (transReq.EXPIRED_TIME.HasValue)
+            {
+                return;
+            }
 
-            transReq.HOLD_EXPIRE_TIME = Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(
+            transReq.EXPIRED_TIME = Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(
                 DateTime.Now.AddMinutes(HisTransReqCFG.QRPAYMENT_HOLD_MINUTES));
+        }
+
+        /// <summary>
+        /// TKT-63. Giao dich dang o tinh trang "Tien da ve nhung chua gach no" hay khong.
+        ///
+        /// Khong co cot rieng cho tinh trang nay: no la to hop cac cot san co, dung dung cach ma
+        /// luong VietinBank da dung tu truoc (xem IsPendingBankPayment ngay tren). Khac o cho:
+        /// ham kia chi xet ngan hang CTG, ham nay dung cho moi ngan hang bao co truoc.
+        ///
+        /// Co goi truy van dem giao dich (HasRecordedTransaction) nen chi goi khi that su can.
+        /// </summary>
+        public static bool IsCreditedUnsettled(HIS_TRANS_REQ transReq)
+        {
+            return transReq != null
+                && transReq.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST
+                && !String.IsNullOrWhiteSpace(transReq.BANK_TRANS_CODE)
+                && !String.IsNullOrWhiteSpace(transReq.BANK_JSON_DATA)
+                && !HasRecordedTransaction(transReq);
         }
     }
 }
