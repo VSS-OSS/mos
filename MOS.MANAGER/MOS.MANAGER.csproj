@@ -530,6 +530,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Config\CFG\HisCongMuaSamCFG.cs" />
+    <Compile Include="Config\CFG\BidvDppCFG.cs" />
     <Compile Include="CongMuaSam\CmsUtil.cs" />
     <Compile Include="CongMuaSam\CmsRaw.cs" />
     <Compile Include="CongMuaSam\CmsCatalogGet.cs" />
@@ -1675,6 +1676,10 @@
     <Compile Include="HisTransReq\BIDV\BIDVUtil.cs" />
     <Compile Include="HisTransReq\BIDV\QrPayment.cs" />
     <Compile Include="HisTransReq\BIDV\QrPaymentCheck.cs" />
+    <Compile Include="HisTransReq\BIDV\Dpp\BidvDppCheck.cs" />
+    <Compile Include="HisTransReq\BIDV\Dpp\BidvDppGetPayment.cs" />
+    <Compile Include="HisTransReq\BIDV\Dpp\BidvDppNotifyPayment.cs" />
+    <Compile Include="HisTransReq\BIDV\Dpp\BidvDppUtil.cs" />
     <Compile Include="HisTransReq\CheckQrStatus\DLTWProccesor.cs" />
     <Compile Include="HisTransReq\CheckQrStatus\PVCBBankProccesor.cs" />
     <Compile Include="HisTransReq\CheckQrStatus\VietinBankProccesor.cs" />
