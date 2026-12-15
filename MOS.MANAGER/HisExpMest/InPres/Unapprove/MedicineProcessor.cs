@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisExpMest.InPres.Unapprove
 {
@@ -27,13 +26,13 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unapprove
         {
             try
             {
-                string item = "UPDATE HIS_EXP_MEST_MEDICINE SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMestId);
-                sqls.Add(item);
+                string sql = "UPDATE HIS_EXP_MEST_MEDICINE SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMestId);
+                sqls.Add(sql);
                 return true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 return false;
             }
         }

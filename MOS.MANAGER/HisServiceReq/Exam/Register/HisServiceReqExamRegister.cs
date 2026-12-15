@@ -97,6 +97,7 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register
                     long serviceId = sdo != null ? sdo.ServiceId : 0;
 
                     //Cap nhat du lieu dich vu kham gan nhat
+                    //Khong co phong (dang ky khong kem dich vu) thi khong gan, tranh RECENT_ROOM_ID = 0 vi pham khoa ngoai HIS_PATIENT_FK12
                     if (roomId != 0)
                     {
                         data.HisPatientProfile.HisPatient.RECENT_ROOM_ID = roomId;

@@ -13,7 +13,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 {
@@ -44,48 +43,61 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 
         internal bool Truncate(long id)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
-                bool flag2 = true;
-                HIS_EXP_MEST data = null;
-                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
-                if (flag2 && hisExpMestCheck.VerifyId(id, ref data) && hisExpMestCheck.IsUnlock(data) && hisExpMestCheck.VerifyStatusForDelete(data))
+                bool valid = true;
+                HIS_EXP_MEST raw = null;
+                HisExpMestCheck checker = new HisExpMestCheck(param);
+                valid = valid && checker.VerifyId(id, ref raw);
+                valid = valid && checker.IsUnlock(raw);
+                valid = valid && checker.VerifyStatusForDelete(raw);
+                if (valid)
                 {
-                    if (data.EXP_MEST_TYPE_ID != 7)
+                    if (raw.EXP_MEST_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__PL)
                     {
-                        BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
-                        throw new Exception("Chi co phieu linh moi duoc thuc hien chuc nang nay" + LogUtil.TraceData("expMest", data));
+                        BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
+                        throw new Exception("Chi co phieu linh moi duoc thuc hien chuc nang nay" + LogUtil.TraceData("expMest", raw));
                     }
+
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    if (!oddExpMestProcessor.Run(data, ref sqls, ref sqlParams))
+                    if (!this.oddExpMestProcessor.Run(raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("oddExpMestProcessor. Ket thuc nghiep vu");
                     }
-                    string item = "UPDATE HIS_EXP_MEST SET AGGR_EXP_MEST_ID = NULL, TDL_AGGR_EXP_MEST_CODE = NULL WHERE AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
-                    sqls.Add(item);
-                    string item2 = "UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
-                    sqls.Add(item2);
-                    string item3 = "UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
-                    sqls.Add(item3);
-                    string item4 = "DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, id);
-                    sqls.Add(item4);
-                    flag = DAOWorker.SqlDAO.Execute(sqls, sqlParams);
-                    if (flag)
+
+                    //thu tu AddP phai trung thu tu placeholder, sqls.Add ngay sau khi sinh (DAO bind theo vi tri)
+                    //update exp_mest con
+                    string sqlExpMest = "UPDATE HIS_EXP_MEST SET AGGR_EXP_MEST_ID = NULL, TDL_AGGR_EXP_MEST_CODE = NULL WHERE AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(sqlExpMest);
+                    //update exp_mest_medicine
+                    string sqlMedicine = "UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(sqlMedicine);
+                    //update exp_mest_material
+                    string sqlMaterial = "UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(sqlMaterial);
+
+                    //Xoa phieu linh
+                    string sqlDelete = "DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, id);
+                    sqls.Add(sqlDelete);
+
+                    result = DAOWorker.SqlDAO.Execute(sqls, sqlParams);
+
+                    if (result)
                     {
-                        new EventLogGenerator(EventLog.Enum.HisExpMest_HuyPhieuXuat).ExpMestCode(data.EXP_MEST_CODE).Run();
+                        new EventLogGenerator(EventLog.Enum.HisExpMest_HuyPhieuXuat).ExpMestCode(raw.EXP_MEST_CODE).Run();
                     }
                 }
             }
             catch (Exception ex)
             {
-                RollbackData();
+                this.RollbackData();
                 LogSystem.Error(ex);
-                base.param.HasException = true;
-                flag = false;
+                param.HasException = true;
+                result = false;
             }
-            return flag;
+            return result;
         }
 
         private void RollbackData()

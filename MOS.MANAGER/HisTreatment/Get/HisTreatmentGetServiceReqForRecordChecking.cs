@@ -206,11 +206,11 @@ namespace MOS.MANAGER.HisTreatment.Get
                 return new List<HIS_TREATMENT>();
             }
 
-            // AddInClause tu tach thanh nhieu menh de IN khi vuot 1000 phan tu.
-            string sql = AddInClause(treatmentIds,
-                "SELECT TRE.* FROM HIS_TREATMENT TRE WHERE %IN_CLAUSE%", "TRE.ID");
+            // SqlBind.AddIn tu tach thanh nhieu menh de IN khi vuot 1000 phan tu.
+            Dictionary<string, object> ps = new Dictionary<string, object>();
+            string sql = "SELECT TRE.* FROM HIS_TREATMENT TRE WHERE " + SqlBind.AddIn(ps, "TRE.ID", treatmentIds);
 
-            return GetSqlWithLog<HIS_TREATMENT>("Treatments", sql);
+            return GetSqlWithLog<HIS_TREATMENT>("Treatments", sql, ps);
         }
 
         /// <summary>
@@ -224,11 +224,10 @@ namespace MOS.MANAGER.HisTreatment.Get
                 return new List<T>();
             }
 
-            string sql = AddInClause(ids,
-                String.Format("SELECT SUMT.* FROM {0} SUMT WHERE %IN_CLAUSE%", tableName),
-                "SUMT.ID");
+            Dictionary<string, object> ps = new Dictionary<string, object>();
+            string sql = String.Format("SELECT SUMT.* FROM {0} SUMT WHERE ", tableName) + SqlBind.AddIn(ps, "SUMT.ID", ids);
 
-            return GetSqlWithLog<T>(name, sql);
+            return GetSqlWithLog<T>(name, sql, ps);
         }
 
         /// <summary>
@@ -248,6 +247,31 @@ namespace MOS.MANAGER.HisTreatment.Get
             }
 
             List<T> result = DAOWorker.SqlDAO.GetSql<T>(sql, sqlParams);
+            if (result == null)
+            {
+                result = new List<T>();
+            }
+
+            LogSystem.Debug(String.Format(
+                "HisTreatmentGetServiceReqForRecordChecking.rows.{0} = {1}", name, result.Count));
+
+            return result;
+        }
+
+        /// <summary>
+        /// Ban Dictionary (bind IN-list qua SqlBind.AddIn): ghi log cau SQL + tham so roi goi GetSql(sql, ps).
+        /// </summary>
+        private List<T> GetSqlWithLog<T>(string name, string sql, Dictionary<string, object> ps)
+        {
+            LogSystem.Debug(LogUtil.TraceData(
+                "HisTreatmentGetServiceReqForRecordChecking.sql." + name, sql));
+            if (ps != null && ps.Count > 0)
+            {
+                LogSystem.Debug(LogUtil.TraceData(
+                    "HisTreatmentGetServiceReqForRecordChecking.sqlParams." + name, ps.Count + " bind"));
+            }
+
+            List<T> result = DAOWorker.SqlDAO.GetSql<T>(sql, ps);
             if (result == null)
             {
                 result = new List<T>();

@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisMedicalContract.Import
 {
@@ -40,45 +39,54 @@ namespace MOS.MANAGER.HisMedicalContract.Import
             bool result = false;
             try
             {
-                bool flag = true;
-                HIS_BID data = null;
-                HIS_SUPPLIER data2 = null;
+                bool valid = true;
+                HIS_BID bid = null;
+                HIS_SUPPLIER supplier = null;
                 List<string> sqls = new List<string>();
                 Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                List<HIS_BID_MATERIAL_TYPE> bidMaterialTypes = null;
-                List<HIS_BID_MEDICINE_TYPE> bidMedicineTypes = null;
-                List<HIS_MATERIAL_TYPE> materialTypes = null;
-                List<HIS_MEDICINE_TYPE> medicineTypes = null;
-                HisMedicalContractImportCheck hisMedicalContractImportCheck = new HisMedicalContractImportCheck(base.param);
-                HisSupplierCheck hisSupplierCheck = new HisSupplierCheck(base.param);
-                HisBidCheck hisBidCheck = new HisBidCheck(base.param);
-                flag = flag && IsNotNullOrEmpty(listData) && hisMedicalContractImportCheck.IsDuplicateOrExists(listData);
-                if (flag)
+
+                List<HIS_BID_MATERIAL_TYPE> lstBidMaterialType = null;
+                List<HIS_BID_MEDICINE_TYPE> lstBidMedicineType = null;
+                List<HIS_MATERIAL_TYPE> lstMaterialType = null;
+                List<HIS_MEDICINE_TYPE> lstMedicineType = null;
+
+                HisMedicalContractImportCheck checker = new HisMedicalContractImportCheck(param);
+                HisSupplierCheck supplierChecker = new HisSupplierCheck(param);
+                HisBidCheck bidChecker = new HisBidCheck(param);
+
+                valid = valid && IsNotNullOrEmpty(listData);
+                valid = valid && checker.IsDuplicateOrExists(listData);
+                if (valid)
                 {
-                    foreach (HIS_MEDICAL_CONTRACT listDatum in listData)
+                    foreach (var data in listData)
                     {
-                        flag = flag && hisMedicalContractImportCheck.VerifyRequireField(listDatum);
-                        flag = flag && hisMedicalContractImportCheck.ValidData(listDatum);
-                        flag = flag && hisMedicalContractImportCheck.IsDuplicateMatyAndMety(listDatum.HIS_MEDI_CONTRACT_MATY, listDatum.HIS_MEDI_CONTRACT_METY);
-                        flag = flag && hisSupplierCheck.VerifyId(listDatum.SUPPLIER_ID, ref data2);
-                        flag = flag && hisSupplierCheck.IsUnLock(data2);
-                        flag = flag && (!listDatum.BID_ID.HasValue || hisBidCheck.VerifyId(listDatum.BID_ID.Value, ref data));
-                        flag = flag && (!listDatum.BID_ID.HasValue || hisBidCheck.IsUnLock(data));
-                        flag = flag && hisMedicalContractImportCheck.VerifyBid(listDatum, ref bidMaterialTypes, ref bidMedicineTypes);
-                        flag = flag && hisMedicalContractImportCheck.VerifyType(listDatum, ref materialTypes, ref medicineTypes, ref sqls, ref sqlParams);
+                        valid = valid && checker.VerifyRequireField(data);
+                        valid = valid && checker.ValidData(data);
+                        valid = valid && checker.IsDuplicateMatyAndMety(data.HIS_MEDI_CONTRACT_MATY, data.HIS_MEDI_CONTRACT_METY);
+                        valid = valid && supplierChecker.VerifyId(data.SUPPLIER_ID, ref supplier);
+                        valid = valid && supplierChecker.IsUnLock(supplier);
+                        valid = valid && (!data.BID_ID.HasValue || bidChecker.VerifyId(data.BID_ID.Value, ref bid));
+                        valid = valid && (!data.BID_ID.HasValue || bidChecker.IsUnLock(bid));
+                        valid = valid && checker.VerifyBid(data, ref lstBidMaterialType, ref lstBidMedicineType);
+                        valid = valid && checker.VerifyType(data, ref lstMaterialType, ref lstMedicineType, ref sqls, ref sqlParams);
                     }
-                    if (flag)
+
+                    if (valid)
                     {
+                        
                         if (!DAOWorker.HisMedicalContractDAO.CreateList(listData))
                         {
-                            BugUtil.SetBugCode(base.param, Bug.Enum.HisMedicalContract_ThemMoiThatBai);
+                            MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisMedicalContract_ThemMoiThatBai);
                             throw new Exception("Them moi danh sach thong tin HisMedicalContract that bai." + LogUtil.TraceData("listData", listData));
                         }
-                        if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                        if (IsNotNullOrEmpty(sqls))
                         {
-                            throw new Exception("Nhap khau hop dong duoc update db that bai sqls: " + sqls.ToString());
+                            if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                            {
+                                throw new Exception("Nhap khau hop dong duoc update db that bai sqls: " + sqls.ToString());
+                            }
                         }
-                        recentHisMedicalContracts.AddRange(listData);
+                        this.recentHisMedicalContracts.AddRange(listData);
                         result = true;
                     }
                 }
@@ -87,8 +95,8 @@ namespace MOS.MANAGER.HisMedicalContract.Import
             {
                 LogSystem.Error(ex);
                 result = false;
-                base.param.HasException = true;
-                Rollback();
+                param.HasException = true;
+                this.Rollback();
             }
             return result;
         }

@@ -1203,6 +1203,8 @@ namespace MOS.MANAGER.HisTransaction
             {
                 if (HisTransactionCFG.VERIFY_INVOICE_MATERIAL_BEFORE_BILLING && IsNotNullOrEmpty(materialIds))
                 {
+                    //bind ca cau theo Dictionary (thu tu AddP/AddIn = thu tu placeholder)
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
                     string tempSql = new StringBuilder().Append("SELECT IMP.IMP_MEST_CODE, IMP.MEDI_STOCK_ID")
                         .Append(", IMMA.MATERIAL_ID")
                         .Append(", MATE.MATERIAL_TYPE_ID")
@@ -1211,13 +1213,13 @@ namespace MOS.MANAGER.HisTransaction
                         .Append(" JOIN HIS_IMP_MEST IMP ON IMMA.IMP_MEST_ID = IMP.ID")
                         .Append(" JOIN HIS_MATERIAL MATE ON IMMA.MATERIAL_ID = MATE.ID")
                         .Append(" JOIN HIS_MATERIAL_TYPE MATY ON MATE.MATERIAL_TYPE_ID = MATY.ID")
-                        .Append(" WHERE IMP.IMP_MEST_TYPE_ID = :param1")
+                        .Append(" WHERE IMP.IMP_MEST_TYPE_ID = :" + SqlBind.AddP(ps, IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_TYPE.ID__NCC))
                         .Append(" AND (IMP.DOCUMENT_NUMBER IS NULL OR IMP.DOCUMENT_DATE IS NULL)")
-                        .Append(" AND IMMA.IS_DELETE = 0 AND (%IN_CLAUSE%)").ToString();
+                        .Append(" AND IMMA.IS_DELETE = 0 AND (" + SqlBind.AddIn(ps, "IMMA.MATERIAL_ID", materialIds) + ")").ToString();
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(materialIds, tempSql, "IMMA.MATERIAL_ID");
+                    string sql = tempSql;
                     LogSystem.Info("Sql check document info: " + sql);
-                    List<VerifyDocumentData> exists = DAOWorker.SqlDAO.GetSql<VerifyDocumentData>(sql, IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_TYPE.ID__NCC);
+                    List<VerifyDocumentData> exists = DAOWorker.SqlDAO.GetSql<VerifyDocumentData>(sql, ps);
                     if (IsNotNullOrEmpty(exists))
                     {
                         string names = String.Join(", ", exists.Select(s => s.MATERIAL_TYPE_NAME).Distinct().ToList());

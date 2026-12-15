@@ -348,9 +348,9 @@ namespace MOS.MANAGER.HisTracking
                     throw new Exception("Ton tai service_req khong thuoc treatment." + LogUtil.TraceData("invalids", invalids));
                 }
                 
-                //IN-list ID noi bo giu inline qua AddInClause
+                //IN-list bind qua SqlBind.AddIn
                 string sql = "UPDATE HIS_SERVICE_REQ SET USED_FOR_TRACKING_ID = :" + SqlBind.AddP(sqlParams, this.recentHisTracking.ID) + " WHERE %IN_CLAUSE%";
-                sql = DAOWorker.SqlDAO.AddInClause(usedForhisServiceReqs.Select(o => o.ID).ToList(), sql, "ID");
+                sql = sql.Replace("%IN_CLAUSE%", SqlBind.AddIn(sqlParams, "ID", usedForhisServiceReqs.Select(o => o.ID).ToList()));
                 sqls.Add(sql);
             }
             if (IsNotNullOrEmpty(sqls))

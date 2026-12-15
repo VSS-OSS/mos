@@ -20,14 +20,6 @@ using MOS.UTILITY;
 using MOS.SDO;
 using MOS.MANAGER.HisTreatment.Lock;
 using Inventec.Common.Logging;
-using AutoMapper;
-using Inventec.Common.DateTime;
-using Inventec.Common.TypeConvert;
-using MOS.LibraryMessage;
-using MOS.MANAGER.HisTransReq.CreateByOutStockPres;
-using MOS.TDO;
-using Newtonsoft.Json;
-using System.IO;
 
 namespace MOS.MANAGER.HisTransReq.Vietinbank
 {
@@ -140,8 +132,9 @@ namespace MOS.MANAGER.HisTransReq.Vietinbank
                             {
                                 if (raw.TRANS_REQ_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_TRANSACTION)
                                 {
-                                    string sql = DAOWorker.SqlDAO.AddInClause(transactions.Select(o => o.ID).ToList(), "UPDATE HIS_TRANSACTION SET BANK_TRANSACTION_CODE = :param1, BANK_TRANSACTION_TIME = :param2, IS_ACTIVE = 1 WHERE %IN_CLAUSE%", "ID");
-                                    if (!DAOWorker.SqlDAO.Execute(sql, data.requestId, Inventec.Common.TypeConvert.Parse.ToInt64(data.transactionDate)))
+                                    Dictionary<string, object> ps = new Dictionary<string, object>(); //bind IN-list qua SqlBind.AddIn (thay AddInClause)
+                                    string sql = "UPDATE HIS_TRANSACTION SET BANK_TRANSACTION_CODE = :" + SqlBind.AddP(ps, data.requestId) + ", BANK_TRANSACTION_TIME = :" + SqlBind.AddP(ps, Inventec.Common.TypeConvert.Parse.ToInt64(data.transactionDate)) + ", IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(ps, "ID", transactions.Select(o => o.ID).ToList());
+                                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                                     {
                                         throw new Exception("Cap nhat thong tin cho bang HIS_TRANSACTION that bai");
                                     }
@@ -245,60 +238,74 @@ namespace MOS.MANAGER.HisTransReq.Vietinbank
 
         private void ProcessAutoLock(HIS_TRANS_REQ raw, V_HIS_TREATMENT_FEE_1 treatmentFee)
         {
-            if (!HisTreatmentCFG.AUTO_LOCK_AFTER_BILL || treatmentFee == null || treatmentFee.IS_PAUSE != 1 || treatmentFee.IS_ACTIVE != 1)
+            //Neu co cau hinh tu dong khoa sau khi thanh toan
+            //Neu benh nhan da ket thuc dieu tri va chua duyet khoa tai chinh
+            if (HisTreatmentCFG.AUTO_LOCK_AFTER_BILL && treatmentFee != null && treatmentFee.IS_PAUSE == MOS.UTILITY.Constant.IS_TRUE
+                    && treatmentFee.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE)
             {
-                return;
-            }
-            bool flag = false;
-            decimal? num = new HisTreatmentGet().GetUnpaid(treatmentFee) - (decimal?)raw.AMOUNT;
-            decimal num2 = 1m;
-            if ((num.GetValueOrDefault() <= num2) & num.HasValue)
-            {
-                V_HIS_ROOM v_HIS_ROOM = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == (raw.REQUEST_ROOM_ID ?? (-1)));
-                HIS_TREATMENT resultData = new HIS_TREATMENT();
-                HisTreatmentLockSDO hisTreatmentLockSDO = new HisTreatmentLockSDO();
-                hisTreatmentLockSDO.RequestRoomId = v_HIS_ROOM.ID;
-                if (HisTreatmentCFG.IS_USING_OUT_TIME_FOR_FEE_LOCK_TIME_IN_CASE_OF_AUTO && treatmentFee.OUT_TIME.HasValue)
+                bool isPaid = false;
+
+                //Chi kiem tra so tien can thanh toan trong truong hop ko co nghiep vu tu dong hoan ung nham toi uu hieu nang
+                //vi neu xay ra nghiep vu hoan ung thi dong nghia voi viec tat ca da duoc thanh toan het
+                //So tien can thu them
+                decimal? unpaid = new HisTreatmentGet().GetUnpaid(treatmentFee);
+                //Cho phep sai so lam tron toi da 1d (QR theo ho so lam tron so tien)
+                isPaid = unpaid - raw.AMOUNT <= Constant.BANK_PRICE_DIFFERENCE;
+
+                //Neu so tien can thu them = 0 thi tu dong duyet khoa
+                if (isPaid)
                 {
-                    hisTreatmentLockSDO.FeeLockTime = treatmentFee.OUT_TIME.Value;
-                }
-                else
-                {
-                    hisTreatmentLockSDO.FeeLockTime = Get.Now().Value;
-                }
-                hisTreatmentLockSDO.TreatmentId = treatmentFee.ID;
-                string text = "";
-                string text2 = "";
-                hisTreatmentLockSDO.TreatmentId = treatmentFee.ID;
-                if (raw.TRANS_REQ_TYPE == 2 || raw.TRANS_REQ_TYPE == 1)
-                {
-                    text = HisTransReqCFG.QRPAYMENT_DEPOSIT_INFO.Loginname;
-                    text2 = HisTransReqCFG.QRPAYMENT_DEPOSIT_INFO.Username;
-                }
-                else if (raw.TRANS_REQ_TYPE == 4)
-                {
-                    text = HisTransReqCFG.QRPAYMENT_DEPOSIT_INFO.Loginname;
-                    text2 = HisTransReqCFG.QRPAYMENT_DEPOSIT_INFO.Username;
-                }
-                else if (raw.TRANS_REQ_TYPE == 3)
-                {
-                    text = HisTransReqCFG.QRPAYMENT_BILL_INFO.Loginname;
-                    text2 = HisTransReqCFG.QRPAYMENT_BILL_INFO.Username;
-                }
-                else
-                {
-                    text = raw.REQUEST_LOGINNAME;
-                    text2 = raw.REQUEST_USERNAME;
-                }
-                if (HisTransReqCFG.QRPAYMENT_CASHIER_OPTION)
-                {
-                    text = raw.REQUEST_LOGINNAME;
-                    text2 = raw.REQUEST_USERNAME;
-                }
-                if (!hisTreatmentLock.Run(hisTreatmentLockSDO, setWorkPlaceInfo: false, text, text2, ref resultData))
-                {
-                    MessageUtil.SetMessage(base.param, Message.Enum.HisBill_KhongTuDongDuyetHoSoVienPhi);
-                    LogSystem.Warn("Tu dong duyet khoa ho so dieu tri that bai. Treatment_id: " + treatmentFee.ID);
+                    V_HIS_ROOM requestRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == (raw.REQUEST_ROOM_ID ?? -1));
+                    HIS_TREATMENT outTreat = new HIS_TREATMENT();
+                    HisTreatmentLockSDO sdo = new HisTreatmentLockSDO();
+                    sdo.RequestRoomId = requestRoom.ID;
+
+                    //Trong truong hop co cau hinh lay gio duyet khoa vien phi theo gio ra vien trong truong hop tu dong
+                    if (HisTreatmentCFG.IS_USING_OUT_TIME_FOR_FEE_LOCK_TIME_IN_CASE_OF_AUTO
+                        && treatmentFee.OUT_TIME.HasValue)
+                    {
+                        sdo.FeeLockTime = treatmentFee.OUT_TIME.Value;
+                    }
+                    else
+                    {
+                        sdo.FeeLockTime = Inventec.Common.DateTime.Get.Now().Value;
+                    }
+
+                    sdo.TreatmentId = treatmentFee.ID;
+                    string loginname = "";
+                    string username = "";
+                    sdo.TreatmentId = treatmentFee.ID;
+                    if (raw.TRANS_REQ_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_SERVICE || raw.TRANS_REQ_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_SERVICE_REQ)
+                    {
+                        loginname = HisTransReqCFG.QRPAYMENT_DEPOSIT_INFO.Loginname;
+                        username = HisTransReqCFG.QRPAYMENT_DEPOSIT_INFO.Username;
+                    }
+                    else if (raw.TRANS_REQ_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_DEPOSIT)
+                    {
+                        loginname = HisTransReqCFG.QRPAYMENT_DEPOSIT_INFO.Loginname;
+                        username = HisTransReqCFG.QRPAYMENT_DEPOSIT_INFO.Username;
+                    }
+                    else if (raw.TRANS_REQ_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_TREATMENT)
+                    {
+                        loginname = HisTransReqCFG.QRPAYMENT_BILL_INFO.Loginname;
+                        username = HisTransReqCFG.QRPAYMENT_BILL_INFO.Username;
+                    }
+                    else
+                    {
+                        loginname = raw.REQUEST_LOGINNAME;
+                        username = raw.REQUEST_USERNAME;
+                    }
+                    if (HisTransReqCFG.QRPAYMENT_CASHIER_OPTION && !String.IsNullOrWhiteSpace(raw.REQUEST_LOGINNAME))
+                    {
+                        loginname = raw.REQUEST_LOGINNAME;
+                        username = raw.REQUEST_USERNAME;
+                    }
+
+                    if (!this.hisTreatmentLock.Run(sdo, false, loginname, username, ref outTreat))
+                    {
+                        MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisBill_KhongTuDongDuyetHoSoVienPhi);
+                        LogSystem.Warn("Tu dong duyet khoa ho so dieu tri that bai. Treatment_id: " + treatmentFee.ID);
+                    }
                 }
             }
         }

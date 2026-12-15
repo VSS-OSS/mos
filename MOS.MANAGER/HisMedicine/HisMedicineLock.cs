@@ -11,8 +11,6 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisMedicine
 {
@@ -35,46 +33,67 @@ namespace MOS.MANAGER.HisMedicine
             bool result = false;
             try
             {
-                bool flag = true;
+                bool valid = true;
                 WorkPlaceSDO workPlace = null;
-                HIS_MEDI_STOCK data2 = null;
-                HIS_MEDICINE data3 = null;
-                HisMediStockCheck hisMediStockCheck = new HisMediStockCheck(base.param);
-                HisMedicineCheck hisMedicineCheck = new HisMedicineCheck(base.param);
-                flag = flag && IsNotNull(data) && hisMedicineCheck.VerifyId(data.MedicineId, ref data3);
-                if ((!data.MediStockId.HasValue) ? (flag && hisMedicineCheck.IsUnLock(data3)) : (flag && hisMediStockCheck.VerifyId(data.MediStockId.Value, ref data2) && HasWorkPlaceInfo(data.WorkingRoomId.GetValueOrDefault(), ref workPlace) && IsWorkingAtRoom(data2.ROOM_ID, workPlace.RoomId)))
+                HIS_MEDI_STOCK mediStock = null;
+                HIS_MEDICINE dataLock = null;
+                HisMediStockCheck stockChecker = new HisMediStockCheck(param);
+                HisMedicineCheck medicineChecker = new HisMedicineCheck(param);
+
+                valid = valid && IsNotNull(data);
+                valid = valid && medicineChecker.VerifyId(data.MedicineId, ref dataLock);
+                //chon kho thi phai co phong lam viec
+                //khong chon kho khoa tat ca
+                if (data.MediStockId.HasValue)
                 {
-                    List<string> list = new List<string>();
-                    decimal num = 0m;
-                    string value = (string.IsNullOrEmpty(data.LockingReason) ? null : data.LockingReason);
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    if (data2 != null)
+                    valid = valid && stockChecker.VerifyId(data.MediStockId.Value, ref mediStock);
+                    valid = valid && this.HasWorkPlaceInfo(data.WorkingRoomId ?? 0, ref workPlace);
+                    valid = valid && this.IsWorkingAtRoom(mediStock.ROOM_ID, workPlace.RoomId);
+                }
+                else
+                {
+                    valid = valid && medicineChecker.IsUnLock(dataLock);
+                }
+                if (valid)
+                {
+                    List<string> lstSql = new List<string>();
+
+                    decimal beanAmount = 0;
+
+                    string lockingReason = String.IsNullOrEmpty(data.LockingReason) ? null : data.LockingReason;
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    if (mediStock != null)
                     {
-                        num = DAOWorker.SqlDAO.GetSqlSingle<decimal>("SELECT NVL(SUM(AMOUNT), 0) FROM HIS_MEDICINE_BEAN WHERE MEDICINE_ID = :param1 AND MEDI_STOCK_ID = :param2 AND IS_ACTIVE = 1", new object[2] { data3.ID, data2.ID });
-                        if (num <= 0m)
+                        beanAmount = DAOWorker.SqlDAO.GetSqlSingle<decimal>("SELECT NVL(SUM(AMOUNT), 0) FROM HIS_MEDICINE_BEAN WHERE MEDICINE_ID = :param1 AND MEDI_STOCK_ID = :param2 AND IS_ACTIVE = 1", dataLock.ID, mediStock.ID);
+                        if (beanAmount <= 0)
                         {
-                            MessageUtil.SetMessage(base.param, Message.Enum.HisMedicine_LoThuocKhongConKhaDungTrongKho);
+                            MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisMedicine_LoThuocKhongConKhaDungTrongKho);
                             return false;
                         }
-                        list.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, LOCKING_REASON = :" + SqlBind.AddP(dictionary, value) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(dictionary, data3.ID) + " AND MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, data2.ID) + " AND IS_ACTIVE = 1");
+                        lstSql.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, dataLock.ID) + " AND MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, mediStock.ID) + " AND IS_ACTIVE = 1");
                     }
                     else
                     {
-                        list.Add("UPDATE HIS_MEDICINE SET IS_ACTIVE = 0, LOCKING_REASON = :" + SqlBind.AddP(dictionary, value) + " WHERE ID = :" + SqlBind.AddP(dictionary, data3.ID));
-                        list.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, LOCKING_REASON = :" + SqlBind.AddP(dictionary, value) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(dictionary, data3.ID) + " AND MEDI_STOCK_ID IS NOT NULL AND IS_ACTIVE = 1");
+                        lstSql.Add("UPDATE HIS_MEDICINE SET IS_ACTIVE = 0, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE ID = :" + SqlBind.AddP(sqlParams, dataLock.ID));
+                        lstSql.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, dataLock.ID) + " AND MEDI_STOCK_ID IS NOT NULL AND IS_ACTIVE = 1");
                     }
-                    if (!DAOWorker.SqlDAO.Execute(list, dictionary))
+                    //dataLock.LOCKING_REASON = data.LockingReason;
+
+                    if (!DAOWorker.SqlDAO.Execute(lstSql, sqlParams))
                     {
                         return false;
                     }
-                    EventLogLock(data3, data2, num, data);
+                    
+
+                    this.EventLogLock(dataLock, mediStock, beanAmount, data);
+                    
                     result = true;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 result = false;
             }
             return result;
@@ -122,52 +141,72 @@ namespace MOS.MANAGER.HisMedicine
             bool result = false;
             try
             {
-                bool flag = true;
+                bool valid = true;
                 WorkPlaceSDO workPlace = null;
-                HIS_MEDI_STOCK data2 = null;
-                HIS_MEDICINE data3 = null;
-                HisMediStockCheck hisMediStockCheck = new HisMediStockCheck(base.param);
-                HisMedicineCheck hisMedicineCheck = new HisMedicineCheck(base.param);
-                flag = flag && IsNotNull(data) && hisMedicineCheck.VerifyId(data.MedicineId, ref data3);
-                if ((!data.MediStockId.HasValue) ? (flag && hisMedicineCheck.IsLock(data3)) : (flag && hisMediStockCheck.VerifyId(data.MediStockId.Value, ref data2) && HasWorkPlaceInfo(data.WorkingRoomId.GetValueOrDefault(), ref workPlace) && IsWorkingAtRoom(data2.ROOM_ID, workPlace.RoomId)))
+                HIS_MEDI_STOCK mediStock = null;
+                HIS_MEDICINE dataUnlock = null;
+                HisMediStockCheck stockChecker = new HisMediStockCheck(param);
+                HisMedicineCheck medicineChecker = new HisMedicineCheck(param);
+
+                valid = valid && IsNotNull(data);
+                valid = valid && medicineChecker.VerifyId(data.MedicineId, ref dataUnlock);
+                //chon kho thi phai co phong lam viec
+                //khong chon kho mo khoa tat ca
+                if (data.MediStockId.HasValue)
                 {
-                    List<string> list = new List<string>();
-                    decimal num = 0m;
-                    string value = (string.IsNullOrEmpty(data.LockingReason) ? null : data.LockingReason);
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    if (data2 != null)
+                    valid = valid && stockChecker.VerifyId(data.MediStockId.Value, ref mediStock);
+                    valid = valid && this.HasWorkPlaceInfo(data.WorkingRoomId ?? 0, ref workPlace);
+                    valid = valid && this.IsWorkingAtRoom(mediStock.ROOM_ID, workPlace.RoomId);
+                }
+                else
+                {
+                    valid = valid && medicineChecker.IsLock(dataUnlock);
+                }
+
+                if (valid)
+                {
+                    List<string> lstSql = new List<string>();
+
+                    decimal beanAmount = 0;
+                    string lockingReason = String.IsNullOrEmpty(data.LockingReason) ? null : data.LockingReason;
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    if (mediStock != null)
                     {
-                        num = DAOWorker.SqlDAO.GetSqlSingle<decimal>("SELECT NVL(SUM(AMOUNT), 0) FROM HIS_MEDICINE_BEAN WHERE MEDICINE_ID = :param1 AND MEDI_STOCK_ID = :param2 AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL", new object[2] { data3.ID, data2.ID });
-                        list.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, LOCKING_REASON = :" + SqlBind.AddP(dictionary, value) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(dictionary, data3.ID) + " AND MEDI_STOCK_ID = :" + SqlBind.AddP(dictionary, data2.ID) + " AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL");
-                        if (num <= 0m)
+                        beanAmount = DAOWorker.SqlDAO.GetSqlSingle<decimal>("SELECT NVL(SUM(AMOUNT), 0) FROM HIS_MEDICINE_BEAN WHERE MEDICINE_ID = :param1 AND MEDI_STOCK_ID = :param2 AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL", dataUnlock.ID, mediStock.ID);
+                        lstSql.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, dataUnlock.ID) + " AND MEDI_STOCK_ID = :" + SqlBind.AddP(sqlParams, mediStock.ID) + " AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL");
+                        if (beanAmount <= 0)
                         {
-                            MessageUtil.SetMessage(base.param, Message.Enum.HisMedicine_LoThuocTrongKhoDaThuocPhieuXuatHoacDangThucHienKeXuat);
+                            MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisMedicine_LoThuocTrongKhoDaThuocPhieuXuatHoacDangThucHienKeXuat);
                             return false;
                         }
-                        if (data3.IS_ACTIVE == 0)
+
+                        if (dataUnlock.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__FALSE)
                         {
-                            MessageUtil.SetMessage(base.param, Message.Enum.HisMedicine_LoThuocDangBiKhoa);
+                            MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisMedicine_LoThuocDangBiKhoa);
                             return false;
                         }
                     }
                     else
                     {
-                        list.Add("UPDATE HIS_MEDICINE SET IS_ACTIVE = 1, LOCKING_REASON = :" + SqlBind.AddP(dictionary, value) + " WHERE ID = :" + SqlBind.AddP(dictionary, data3.ID));
-                        list.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, LOCKING_REASON = :" + SqlBind.AddP(dictionary, value) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(dictionary, data3.ID) + " AND MEDI_STOCK_ID IS NOT NULL AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL");
+                        lstSql.Add("UPDATE HIS_MEDICINE SET IS_ACTIVE = 1, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE ID = :" + SqlBind.AddP(sqlParams, dataUnlock.ID));
+                        lstSql.Add("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, LOCKING_REASON = :" + SqlBind.AddP(sqlParams, lockingReason) + " WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, dataUnlock.ID) + " AND MEDI_STOCK_ID IS NOT NULL AND EXP_MEST_MEDICINE_ID IS NULL AND SESSION_KEY IS NULL");
                     }
-                    if (!DAOWorker.SqlDAO.Execute(list, dictionary))
+
+                    if (!DAOWorker.SqlDAO.Execute(lstSql, sqlParams))
                     {
                         return false;
                     }
+
                     string eventLog = "";
-                    EventLogUnlock(data3, data2, num, ref eventLog, data);
+                    this.EventLogUnlock(dataUnlock, mediStock, beanAmount, ref eventLog, data);
+
                     result = true;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 result = false;
             }
             return result;

@@ -15,8 +15,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryMessage;
-using Newtonsoft.Json;
 
 namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 {
@@ -50,197 +48,217 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 
         bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
-            errorReported = false;
+            bool result = false;
+            this.errorReported = false;
             try
             {
-                bool? flag2 = null;
-                V_HIS_ROOM v_HIS_ROOM = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == data.ServiceReq.EXECUTE_ROOM_ID);
-                string headline = $"Gửi chỉ định {data.ServiceReq.SERVICE_REQ_CODE} sang PACS Bách Khoa thất bại";
-                string headline2 = $"Gửi hủy chỉ định {data.ServiceReq.SERVICE_REQ_CODE} sang PACS Bách Khoa thất bại";
-                List<string> list = PacsCFG.FHIR_CONNECT_INFO.Split('|').ToList();
-                if (list == null || list.Count < 3)
+                bool? valid = null;
+                V_HIS_ROOM exeRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == data.ServiceReq.EXECUTE_ROOM_ID);
+                string newHeadline = String.Format("Gửi chỉ định {0} sang PACS Bách Khoa thất bại", data.ServiceReq.SERVICE_REQ_CODE);
+                string deleteHeadline = String.Format("Gửi hủy chỉ định {0} sang PACS Bách Khoa thất bại", data.ServiceReq.SERVICE_REQ_CODE);
+
+                List<string> cfgs = PacsCFG.FHIR_CONNECT_INFO.Split('|').ToList();
+                if (cfgs == null || cfgs.Count < 3)
                 {
-                    SetFhirConfigError();
+                    this.SetFhirConfigError();
                     throw new ArgumentNullException("Cau hinh FHIR OPTION thieu thong tin");
                 }
-                string text = list[0];
-                string text2 = list[1];
-                string text3 = list[2];
-                if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(text2) || string.IsNullOrWhiteSpace(text3))
+
+                string uri = cfgs[0];
+                string loginname = cfgs[1];
+                string password = cfgs[2];
+
+                if (String.IsNullOrWhiteSpace(uri) || String.IsNullOrWhiteSpace(loginname) || String.IsNullOrWhiteSpace(password))
                 {
-                    SetFhirConfigError();
+                    this.SetFhirConfigError();
                     throw new ArgumentNullException("Cau hinh FHIR OPTION thieu thong tin");
                 }
-                fhirUri = text;
-                fhirProcessor = new FhirProcessor(text, text2, text3, HisEmployeeCFG.DATA, HisServiceCFG.DATA_VIEW, HisMachineCFG.DATA, PacsCFG.INSTRUCTION_NOTE_OPTION);
-                List<long> list2 = new List<long>();
-                if (IsNotNullOrEmpty(data.Inserts) || (data.ServiceReq.IS_SENT_EXT == 1 && data.ServiceReq.IS_UPDATED_EXT == 1 && IsNotNullOrEmpty(data.Availables)))
+
+                this.fhirUri = uri;
+                fhirProcessor = new FhirProcessor(uri, loginname, password, Config.HisEmployeeCFG.DATA, Config.HisServiceCFG.DATA_VIEW, Config.HisMachineCFG.DATA, PacsCFG.INSTRUCTION_NOTE_OPTION);
+
+                List<long> successIds = new List<long>();
+                if (IsNotNullOrEmpty(data.Inserts) ||
+                    (data.ServiceReq.IS_SENT_EXT == Constant.IS_TRUE && data.ServiceReq.IS_UPDATED_EXT == Constant.IS_TRUE && IsNotNullOrEmpty(data.Availables)))
                 {
-                    List<HIS_SERE_SERV> list3 = null;
-                    bool flag3 = false;
+                    List<HIS_SERE_SERV> listSereServ = null;
+                    //Inserts rong => day la GOI CAP NHAT tu dong cua tien trinh nen (gui lai ca y lenh).
+                    //Cac duong con lai (gui tay RequestOrder, doi trang thai, huy, cap nhat vien phi...)
+                    //deu tu dat Inserts nen khong bi coi la goi cap nhat tu dong.
+                    bool isAutoResendPacket = false;
                     if (IsNotNullOrEmpty(data.Inserts))
                     {
-                        list3 = data.Inserts;
+                        listSereServ = data.Inserts;
                     }
                     else
                     {
-                        list3 = data.Availables;
-                        flag3 = true;
+                        listSereServ = data.Availables;
+                        isAutoResendPacket = true;
                     }
-                    List<HIS_SERE_SERV_EXT> list4 = ProcessGetSsextBySsId(list3);
-                    foreach (HIS_SERE_SERV sereServ in list3)
+
+                    List<HIS_SERE_SERV_EXT> sereServExt = ProcessGetSsextBySsId(listSereServ);
+                    foreach (HIS_SERE_SERV sereServ in listSereServ)
                     {
-                        HIS_SERE_SERV_EXT hIS_SERE_SERV_EXT = (IsNotNullOrEmpty(list4) ? list4.FirstOrDefault((HIS_SERE_SERV_EXT o) => o.SERE_SERV_ID == sereServ.ID) : null);
-                        if (flag3 && hIS_SERE_SERV_EXT != null && !string.IsNullOrWhiteSpace(hIS_SERE_SERV_EXT.CONCLUDE))
+                        HIS_SERE_SERV_EXT ext = IsNotNullOrEmpty(sereServExt) ? sereServExt.FirstOrDefault(o => o.SERE_SERV_ID == sereServ.ID) : null;
+
+                        //CHI chan goi cap nhat TU DONG khi dich vu da co ket qua tu PACS:
+                        //gui lai la PUT de tron goi len cung bundle id, se de mat ban tin ket qua dang luu ben PACS.
+                        //Gui tay va cac duong khac van gui binh thuong - do la chi thi tuong minh cua nguoi dung.
+                        //Van tinh la thanh cong de UpdateStatus xoa co IS_UPDATED_EXT, neu khong job se lap lai moi nhip.
+                        if (isAutoResendPacket && ext != null && !String.IsNullOrWhiteSpace(ext.CONCLUDE))
                         {
-                            if (!flag2.HasValue)
-                            {
-                                flag2 = true;
-                            }
-                            LogSystem.Warn($"Bo qua goi cap nhat tu dong sang PACS vi dich vu da co ket qua. SERE_SERV_ID: {sereServ.ID}");
-                            LogAction.Warn($"Bo qua goi cap nhat tu dong sang PACS vi dich vu da co ket qua. SERE_SERV_ID: {sereServ.ID}");
+                            if (!valid.HasValue) valid = true;
+                            LogSystem.Warn(String.Format("Bo qua goi cap nhat tu dong sang PACS vi dich vu da co ket qua. SERE_SERV_ID: {0}", sereServ.ID));
+                            LogAction.Warn(String.Format("Bo qua goi cap nhat tu dong sang PACS vi dich vu da co ket qua. SERE_SERV_ID: {0}", sereServ.ID));
                             continue;
                         }
+
                         string studyID = "";
-                        V_HIS_ROOM room = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == data.ServiceReq.REQUEST_ROOM_ID);
-                        bool flag4 = false;
-                        lastError = null;
+                        V_HIS_ROOM reqRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == data.ServiceReq.REQUEST_ROOM_ID);
+
+                        bool sendSuccess = false;
+                        this.lastError = null;
                         if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.FILE)
                         {
-                            flag4 = SendNewOrderByFile(data.Treatment, data.ServiceReq, sereServ, room, hIS_SERE_SERV_EXT, v_HIS_ROOM);
+                            sendSuccess = SendNewOrderByFile(data.Treatment, data.ServiceReq, sereServ, reqRoom, ext, exeRoom);
                         }
                         else
                         {
-                            flag4 = fhirProcessor.SendNewOrder(data.Treatment, data.ServiceReq, sereServ, room, hIS_SERE_SERV_EXT, ref studyID);
-                            if (!flag4)
+                            sendSuccess = fhirProcessor.SendNewOrder(data.Treatment, data.ServiceReq, sereServ, reqRoom, ext, ref studyID);
+                            if (!sendSuccess)
                             {
-                                lastError = MakeFhirSendError(headline);
+                                this.lastError = this.MakeFhirSendError(newHeadline);
                             }
                         }
-                        if (!flag4)
+                        if (!sendSuccess)
                         {
-                            ReportLastError();
+                            //vCong 62522: ke ca truong hop van tinh la thanh cong ben duoi (goi cap nhat), van bao ly do cho nguoi gui lai
+                            this.ReportLastError();
                         }
-                        if (flag4)
+
+                        if (sendSuccess)
                         {
-                            if (!flag2.HasValue)
+                            if (!valid.HasValue) valid = true;
+                            successIds.Add(sereServ.ID);
+
+                            //studyID do PACS tra ve -> bind
+                            if (ext != null && !String.IsNullOrWhiteSpace(studyID))
                             {
-                                flag2 = true;
+                                sqls.Add("UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = :" + SqlBind.AddP(sqlParams, "studyID:" + studyID) + " WHERE ID = :" + SqlBind.AddP(sqlParams, ext.ID));
                             }
-                            list2.Add(sereServ.ID);
-                            if (hIS_SERE_SERV_EXT != null && !string.IsNullOrWhiteSpace(studyID))
+                            else if (!IsNotNull(ext))
                             {
-                                sqls.Add("UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = :" + SqlBind.AddP(sqlParams, "studyID:" + studyID) + " WHERE ID = :" + SqlBind.AddP(sqlParams, hIS_SERE_SERV_EXT.ID));
-                            }
-                            else if (!IsNotNull(hIS_SERE_SERV_EXT))
-                            {
-                                sqls.Add("INSERT INTO HIS_SERE_SERV_EXT(SERE_SERV_ID, JSON_PRINT_ID, TDL_SERVICE_REQ_ID, TDL_TREATMENT_ID) VALUES(:" + SqlBind.AddP(sqlParams, sereServ.ID) + ", :" + SqlBind.AddP(sqlParams, "studyID:" + studyID) + ", :" + SqlBind.AddP(sqlParams, sereServ.SERVICE_REQ_ID) + ", :" + SqlBind.AddP(sqlParams, sereServ.TDL_TREATMENT_ID) + ")");
+                                sqls.Add("INSERT INTO HIS_SERE_SERV_EXT(SERE_SERV_ID, JSON_PRINT_ID, TDL_SERVICE_REQ_ID, TDL_TREATMENT_ID) VALUES(:" + SqlBind.AddP(sqlParams, sereServ.ID)
+                                    + ", :" + SqlBind.AddP(sqlParams, "studyID:" + studyID)
+                                    + ", :" + SqlBind.AddP(sqlParams, sereServ.SERVICE_REQ_ID)
+                                    + ", :" + SqlBind.AddP(sqlParams, sereServ.TDL_TREATMENT_ID) + ")");
                             }
                             if (PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE)
-                            {
-                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, v_HIS_ROOM.ROOM_NAME, ".Kết quả: Thành công.").ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE).Run();
-                            }
+                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, exeRoom.ROOM_NAME, ".Kết quả: Thành công.")
+                                .ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE)
+                                .Run();
                         }
-                        else if (data.ServiceReq.IS_SENT_EXT == 1 && data.ServiceReq.IS_UPDATED_EXT == 1)
+                        else if (data.ServiceReq.IS_SENT_EXT == Constant.IS_TRUE && data.ServiceReq.IS_UPDATED_EXT == Constant.IS_TRUE)
                         {
-                            flag2 = true;
+                            valid = true;
                             if (PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE)
-                            {
-                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, v_HIS_ROOM.ROOM_NAME, ". Kết quả: Thành công. IS_SENT_EXT = 1, IS_UPDATED_EXT = 1").ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE).Run();
-                            }
+                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, exeRoom.ROOM_NAME, ". Kết quả: Thành công. IS_SENT_EXT = 1, IS_UPDATED_EXT = 1")
+                                .ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE)
+                                .Run();
                         }
                         else
                         {
-                            flag2 = false;
+                            valid = false;
                             if (PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE)
-                            {
-                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, v_HIS_ROOM.ROOM_NAME, ". Kết quả: Thất bại.").ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE).Run();
-                            }
+                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, exeRoom.ROOM_NAME, ". Kết quả: Thất bại.")
+                                .ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE)
+                                .Run();
                         }
                     }
                 }
+
                 if (IsNotNullOrEmpty(data.Deletes))
                 {
-                    List<HIS_SERE_SERV_EXT> list5 = ProcessGetSsextBySsId(data.Deletes);
-                    foreach (HIS_SERE_SERV sereServ2 in data.Deletes)
+                    List<HIS_SERE_SERV_EXT> sereServExt = ProcessGetSsextBySsId(data.Deletes);
+                    foreach (HIS_SERE_SERV sereServ in data.Deletes)
                     {
-                        HIS_SERE_SERV_EXT hIS_SERE_SERV_EXT2 = (IsNotNullOrEmpty(list5) ? list5.FirstOrDefault((HIS_SERE_SERV_EXT o) => o.SERE_SERV_ID == sereServ2.ID) : null);
-                        if (hIS_SERE_SERV_EXT2 == null || string.IsNullOrWhiteSpace(hIS_SERE_SERV_EXT2.JSON_PRINT_ID))
+                        HIS_SERE_SERV_EXT ext = IsNotNullOrEmpty(sereServExt) ? sereServExt.FirstOrDefault(o => o.SERE_SERV_ID == sereServ.ID) : null;
+                        if (ext != null && !String.IsNullOrWhiteSpace(ext.JSON_PRINT_ID))
                         {
-                            continue;
-                        }
-                        string bundleId = hIS_SERE_SERV_EXT2.JSON_PRINT_ID.Replace("studyID:", "").Trim();
-                        bool flag5 = false;
-                        lastError = null;
-                        if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.FILE)
-                        {
-                            flag5 = SendDeleteOrderByFile(data.ServiceReq, sereServ2, v_HIS_ROOM);
-                        }
-                        else
-                        {
-                            flag5 = fhirProcessor.SendDeleteFhir(bundleId);
-                            if (!flag5)
+                            string bundleId = ext.JSON_PRINT_ID.Replace("studyID:", "").Trim();
+                            bool deleteSuccess = false;
+                            this.lastError = null;
+                            if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.FILE)
                             {
-                                lastError = MakeFhirSendError(headline2);
+                                deleteSuccess = SendDeleteOrderByFile(data.ServiceReq, sereServ, exeRoom);
                             }
-                        }
-                        if (!flag5)
-                        {
-                            ReportLastError();
-                        }
-                        if (flag5)
-                        {
-                            if (!flag2.HasValue)
+                            else
                             {
-                                flag2 = true;
+                                deleteSuccess = fhirProcessor.SendDeleteFhir(bundleId);
+                                if (!deleteSuccess)
+                                {
+                                    this.lastError = this.MakeFhirSendError(deleteHeadline);
+                                }
                             }
-                            list2.Add(sereServ2.ID);
-                            if (PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE)
+                            if (!deleteSuccess)
                             {
-                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ2.TDL_SERVICE_NAME, v_HIS_ROOM.ROOM_NAME, ".Kết quả: Thành công.").ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE).Run();
+                                this.ReportLastError();
                             }
-                        }
-                        else
-                        {
-                            flag2 = false;
-                            if (PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE)
+
+                            if (deleteSuccess)
                             {
-                                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ2.TDL_SERVICE_NAME, v_HIS_ROOM.ROOM_NAME, ".Kết quả: Thất bại.").ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE).Run();
+                                if (!valid.HasValue) valid = true;
+                                successIds.Add(sereServ.ID);
+                                if (PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE)
+                                    new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, exeRoom.ROOM_NAME, ".Kết quả: Thành công.")
+                                .ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE)
+                                .Run();
+                            }
+                            else
+                            {
+                                valid = false;
+                                if (PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE)
+                                    new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, sereServ.TDL_SERVICE_NAME, exeRoom.ROOM_NAME, ".Kết quả: Thất bại.")
+                                .ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE)
+                                .Run();
                             }
                         }
                     }
                 }
-                if (IsNotNullOrEmpty(list2))
+
+                if (IsNotNullOrEmpty(successIds))
                 {
-                    string query = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND %IN_CLAUSE%";
-                    query = DAOWorker.SqlDAO.AddInClause(list2, query, "ID");
-                    sqls.Add(query);
+                    string sql = "UPDATE HIS_SERE_SERV SET IS_SENT_EXT = 1 WHERE IS_SENT_EXT IS NULL AND " + SqlBind.AddIn(sqlParams, "ID", successIds);
+                    sqls.Add(sql);
                 }
-                bool? flag6 = flag2;
-                LogAction.Debug("IsSuccess: " + flag6);
-                data.IsSuccess = flag2;
+
+                Inventec.Common.Logging.LogAction.Debug("IsSuccess: " + valid);
+                data.IsSuccess = valid;
                 return true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                LogAction.Error(ex);
-                if (!errorReported)
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                Inventec.Common.Logging.LogAction.Error(ex);
+                if (!this.errorReported)
                 {
-                    if (string.IsNullOrWhiteSpace(PacsCFG.FHIR_CONNECT_INFO))
+                    //vCong 62522: FHIR_CONNECT_INFO rong thi Split nem NullReference => van la thieu cau hinh
+                    if (String.IsNullOrWhiteSpace(PacsCFG.FHIR_CONNECT_INFO))
                     {
-                        SetFhirConfigError();
+                        this.SetFhirConfigError();
                     }
                     else
                     {
-                        IntegrationErrorUtil.Add(base.param, IntegrationErrorMessage.FromException(ex, PARTNER, null, "Gửi chỉ định " + ((data != null && data.ServiceReq != null) ? (data.ServiceReq.SERVICE_REQ_CODE + " ") : "") + "sang PACS Bách Khoa thất bại"));
+                        IntegrationErrorUtil.Add(param, IntegrationErrorMessage.FromException(ex, PARTNER, null,
+                            "Gửi chỉ định " + (data != null && data.ServiceReq != null ? data.ServiceReq.SERVICE_REQ_CODE + " " : "") + "sang PACS Bách Khoa thất bại"));
                     }
                 }
-                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, "", "", $". Kết quả: Thất bại. Nội dung: {ex.ToString()}").ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE).Run();
-                flag = false;
+                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, "", "", string.Format(". Kết quả: Thất bại. Nội dung: {0}", ex.ToString()))
+                            .ServiceReqCode(data.ServiceReq.SERVICE_REQ_CODE)
+                            .Run();
+                result = false;
             }
-            return flag;
+            return result;
         }
 
         /// <summary>vCong 62522: lý do (đã gắn nguồn lỗi) của lần gửi/hủy chỉ định gần nhất thất bại.</summary>
@@ -302,9 +320,9 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
                 if (IsNotNullOrEmpty(listSereServ))
                 {
                     List<long> sereServIds = listSereServ.Select(s => s.ID).Distinct().ToList();
-                    string sql = "SELECT * FROM HIS_SERE_SERV_EXT WHERE %IN_CLAUSE%";
-                    sql = DAOWorker.SqlDAO.AddInClause(sereServIds, sql, "SERE_SERV_ID");
-                    result = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql);
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "SELECT * FROM HIS_SERE_SERV_EXT WHERE " + SqlBind.AddIn(ps, "SERE_SERV_ID", sereServIds);
+                    result = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql, ps);
                 }
             }
             catch (Exception ex)
@@ -319,34 +337,37 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
         {
             try
             {
-                List<long> list = new List<long>();
-                List<long> list2 = new List<long>();
-                foreach (PacsOrderData listDatum in listData)
+                List<long> newIds = new List<long>();
+                List<long> updateIds = new List<long>();
+
+                foreach (PacsOrderData item in listData)
                 {
-                    if (listDatum.IsSuccess.HasValue && listDatum.IsSuccess.Value)
+                    if (!item.IsSuccess.HasValue) continue;
+                    if (item.IsSuccess.Value)
                     {
-                        if (!listDatum.ServiceReq.IS_SENT_EXT.HasValue)
+                        if (!item.ServiceReq.IS_SENT_EXT.HasValue)
                         {
-                            list.Add(listDatum.ServiceReq.ID);
+                            newIds.Add(item.ServiceReq.ID);
                         }
-                        else if (listDatum.ServiceReq.IS_SENT_EXT == 1 && listDatum.ServiceReq.IS_UPDATED_EXT == 1)
+                        else if (item.ServiceReq.IS_SENT_EXT == Constant.IS_TRUE
+                            && item.ServiceReq.IS_UPDATED_EXT == Constant.IS_TRUE)
                         {
-                            list2.Add(listDatum.ServiceReq.ID);
+                            updateIds.Add(item.ServiceReq.ID);
                         }
                     }
                 }
-                if (IsNotNullOrEmpty(list))
+
+                if (IsNotNullOrEmpty(newIds))
                 {
-                    string query = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = NULL WHERE %IN_CLAUSE% ";
-                    query = DAOWorker.SqlDAO.AddInClause(list, query, "ID");
-                    sqls.Add(query);
+                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1, IS_UPDATED_EXT = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", newIds);
+                    sqls.Add(sql);
                 }
-                if (IsNotNullOrEmpty(list2))
+                if (IsNotNullOrEmpty(updateIds))
                 {
-                    string query2 = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND %IN_CLAUSE% ";
-                    query2 = DAOWorker.SqlDAO.AddInClause(list2, query2, "ID");
-                    sqls.Add(query2);
+                    string sql = "UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND " + SqlBind.AddIn(sqlParams, "ID", updateIds);
+                    sqls.Add(sql);
                 }
+
                 if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     LogSystem.Warn("Update Status Pacs that bai sql: " + string.Join("\r\n", sqls));
@@ -355,8 +376,8 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                LogAction.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                Inventec.Common.Logging.LogAction.Error(ex);
             }
         }
 

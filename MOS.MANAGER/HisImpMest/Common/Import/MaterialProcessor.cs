@@ -50,9 +50,10 @@ namespace MOS.MANAGER.HisImpMest.Import
                     if (HisImpMestContanst.TYPE_MUST_CREATE_PACKAGE_IDS.Contains(impMest.IMP_MEST_TYPE_ID))
                     {
                         hisMaterials.ForEach(o => o.IMP_TIME = impMest.IMP_TIME);
-                        string updateMaterial = new StringBuilder().Append("UPDATE HIS_MATERIAL SET IMP_TIME = ").Append(impMest.IMP_TIME.Value).Append(", IS_PREGNANT = NULL").Append(" WHERE %IN_CLAUSE% ").ToString();
-                        updateMaterial = DAOWorker.SqlDAO.AddInClause(hisImpMestMaterials.Select(s => s.MATERIAL_ID).ToList(), updateMaterial, "ID");
-                        if (!DAOWorker.SqlDAO.Execute(updateMaterial))
+                        Dictionary<string, object> ps = new Dictionary<string, object>();
+                        string updateMaterial = "UPDATE HIS_MATERIAL SET IMP_TIME = :" + SqlBind.AddP(ps, impMest.IMP_TIME.Value) + ", IS_PREGNANT = NULL WHERE "
+                            + SqlBind.AddIn(ps, "ID", hisImpMestMaterials.Select(s => s.MATERIAL_ID).ToList());
+                        if (!DAOWorker.SqlDAO.Execute(updateMaterial, ps))
                         {
                             throw new Exception("Update IMP_TIME trong HIS_MATERIAL that bai. Rollback du lieu");
                         }
@@ -128,8 +129,9 @@ namespace MOS.MANAGER.HisImpMest.Import
             {
                 if (IsNotNullOrEmpty(this.materialIds))
                 {
-                    string rollbackMaterialSql = DAOWorker.SqlDAO.AddInClause(this.materialIds, "UPDATE HIS_MATERIAL SET IMP_TIME = NULL, IS_PREGNANT = 1 WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(rollbackMaterialSql))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string rollbackMaterialSql = "UPDATE HIS_MATERIAL SET IMP_TIME = NULL, IS_PREGNANT = 1 WHERE " + SqlBind.AddIn(ps, "ID", this.materialIds);
+                    if (!DAOWorker.SqlDAO.Execute(rollbackMaterialSql, ps))
                     {
                         LogSystem.Warn("Rollback HIS_MATERIAL that bai SQL: " + rollbackMaterialSql);
                     }

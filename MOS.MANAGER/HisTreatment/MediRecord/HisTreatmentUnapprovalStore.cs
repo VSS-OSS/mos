@@ -49,9 +49,13 @@ namespace MOS.MANAGER.HisTreatment.MediRecord
                     string username = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();
                     long time = (Inventec.Common.DateTime.Get.Now() ?? 0);
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(listRaw.Select(s => s.ID).ToList(), "UPDATE HIS_TREATMENT SET APPROVAL_STORE_STT_ID = NULL, MODIFIER = :param1, UNAPPROVAL_LOGINNAME = :param2, UNAPPROVAL_USERNAME = :param3, UNAPPROVAL_TIME = :param4, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL, APPROVAL_TIME = NULL  WHERE %IN_CLAUSE%", "ID");
+                    //bind ca cau theo Dictionary (thu tu AddP/AddIn = thu tu placeholder)
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_TREATMENT SET APPROVAL_STORE_STT_ID = NULL, MODIFIER = :" + SqlBind.AddP(ps, loginname) + ", UNAPPROVAL_LOGINNAME = :" + SqlBind.AddP(ps, loginname)
+                        + ", UNAPPROVAL_USERNAME = :" + SqlBind.AddP(ps, username) + ", UNAPPROVAL_TIME = :" + SqlBind.AddP(ps, time)
+                        + ", APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL, APPROVAL_TIME = NULL  WHERE " + SqlBind.AddIn(ps, "ID", listRaw.Select(s => s.ID).ToList());
 
-                    if (!DAOWorker.SqlDAO.Execute(sql, loginname, loginname, username, time))
+                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         throw new Exception("Update HisTreatment that bai");
                     }

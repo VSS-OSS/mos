@@ -8,8 +8,6 @@ using MOS.SDO;
 using System;
 using System.Collections.Generic;
 using System.Web.Http;
-using MOS.MANAGER.CongMuaSam;
-using System.Web.Http.Description;
 
 namespace MOS.API.Controllers
 {
@@ -104,6 +102,27 @@ namespace MOS.API.Controllers
         }
 
         [HttpPost]
+        [ActionName("UpdateType")]
+        public ApiResult UpdateType(ApiParam<HisImpMestUpdateTypeSDO> param)
+        {
+            try
+            {
+                ApiResultObject<HisImpMestResultSDO> result = new ApiResultObject<HisImpMestResultSDO>(null);
+                if (param != null)
+                {
+                    HisImpMestManager mng = new HisImpMestManager(param.CommonParam);
+                    result = mng.UpdateType(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        [HttpPost]
         [ActionName("Import")]
         public ApiResult Import(ApiParam<HIS_IMP_MEST> param)
         {
@@ -135,6 +154,30 @@ namespace MOS.API.Controllers
                 {
                     HisImpMestManager mng = new HisImpMestManager(param.CommonParam);
                     result = mng.CancelImport(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Huy thuc nhap kem ly do: bat buoc ly do khi huy phieu cua thang da qua (60759)
+        /// </summary>
+        [HttpPost]
+        [ActionName("CancelImportWithReason")]
+        public ApiResult CancelImportWithReason(ApiParam<HisImpMestCancelImportSDO> param)
+        {
+            try
+            {
+                ApiResultObject<HIS_IMP_MEST> result = new ApiResultObject<HIS_IMP_MEST>(null);
+                if (param != null)
+                {
+                    HisImpMestManager mng = new HisImpMestManager(param.CommonParam);
+                    result = mng.CancelImportWithReason(param.ApiData);
                 }
                 return new ApiResult(result, this.ActionContext);
             }
@@ -271,26 +314,5 @@ namespace MOS.API.Controllers
                 return null;
             }
         }
-        [HttpPost]
-        [ActionName("UpdateType")]
-        public ApiResult UpdateType(ApiParam<HisImpMestUpdateTypeSDO> param)
-        {
-            try
-            {
-                ApiResultObject<HisImpMestResultSDO> value = new ApiResultObject<HisImpMestResultSDO>(null);
-                if (param != null)
-                {
-                    HisImpMestManager hisImpMestManager = new HisImpMestManager(param.CommonParam);
-                    value = hisImpMestManager.UpdateType(param.ApiData);
-                }
-                return new ApiResult(value, base.ActionContext);
-            }
-            catch (Exception ex)
-            {
-                LogSystem.Error(ex);
-                return null;
-            }
-        }
-
     }
 }

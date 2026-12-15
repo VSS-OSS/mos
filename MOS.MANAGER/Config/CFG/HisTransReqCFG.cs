@@ -6,8 +6,6 @@ using System.Configuration;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using Newtonsoft.Json;
 
 namespace MOS.MANAGER.Config
 {
@@ -65,6 +63,8 @@ namespace MOS.MANAGER.Config
             public string ChannelUser { get; set; }
             public string ChannelUserBranch { get; set; }
             public string ExpDate { get; set; }
+            //Mẫu nội dung giao dịch động -> order_info (tối đa 25 ký tự). Rỗng thì giữ như cũ (mã điều trị / "TT Benh vien").
+            //Tham số: xem MOS.MANAGER.HisTransReq.QrPayment.TransContentUtil. VD: "MBB {0} {1} thanh toan bv {2}"
             public string TransContent { get; set; }
         }
 
@@ -117,8 +117,9 @@ namespace MOS.MANAGER.Config
             public string languagePreference { get; set; }
             //Tên đơn vị chấp nhận thanh toán - tương ứng với MID trong cấu hình kết nối
             public string merchantName { get; set; }
+            //Mẫu nội dung giao dịch động -> additionalData.purpose (tối đa 25 ký tự). Rỗng thì dùng purpose như cũ.
+            //Tham số: xem MOS.MANAGER.HisTransReq.QrPayment.TransContentUtil. VD: "VPB {0} {1} thanh toan bv {2}"
             public string TransContent { get; set; }
-
         }
 
         public class ConfigBIDVInfo
@@ -137,6 +138,8 @@ namespace MOS.MANAGER.Config
             public string PostalCode { get; set; }
             public string Channel { get; set; }
             public string GenQrMethod { get; set; }//LOCAL or OPEN_API
+            //Mẫu nội dung giao dịch động -> purpose (gọi API) / tag 62.08 (sinh cục bộ), tối đa 25 ký tự. Rỗng thì giữ như cũ (mã điều trị).
+            //Tham số: xem MOS.MANAGER.HisTransReq.QrPayment.TransContentUtil. VD: "BIDV {0} {3}"
             public string TransContent { get; set; }
         }
 
@@ -196,6 +199,8 @@ namespace MOS.MANAGER.Config
             public string ServiceCode { get; set; }     //Mac dinh TQR
             public string OrderDuration { get; set; }   //Thoi gian hieu luc QR (phut). Rong => TCB ap 4320
             public string Source { get; set; }          //Tuy chon: TCB | VINID
+            //Mẫu nội dung giao dịch động -> order_description (tối đa 200 ký tự). Rỗng thì giữ như cũ (tên BN + mã điều trị + mã YCTT).
+            //Tham số: xem MOS.MANAGER.HisTransReq.QrPayment.TransContentUtil. VD: "{2} {3} {0} thanh toan vien phi"
             public string TransContent { get; set; }
         }
 

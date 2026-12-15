@@ -67,6 +67,14 @@ namespace MOS.MANAGER.HisSereServ
                     return true;
                 }
 
+                //Dich vu "luu so tien vuot dinh muc hao phi" (OVER_EXPEND): gia do he thong tinh = tong hao phi - dinh muc
+                //(HisSereServUpdateHein.UpdateExpendQuota), KHONG lay theo chinh sach gia HIS_SERVICE_PATY.
+                //Neu ap chinh sach gia thi dong nay mang gia khai bao (vd 10.000.000) thay vi so tien vuot that.
+                if (this.TrySetOverExpendPrice(data))
+                {
+                    return true;
+                }
+
                 //Lay thong tin dich vu
                 V_HIS_SERVICE hisService = HisServiceCFG.DATA_VIEW.Where(o => o.ID == data.SERVICE_ID).FirstOrDefault();
                 //Bo sung thong tin gia
@@ -93,6 +101,29 @@ namespace MOS.MANAGER.HisSereServ
                 result = false;
             }
             return result;
+        }
+
+        /// <summary>
+        /// Dich vu luu so tien vuot dinh muc hao phi (OVER_EXPEND): giu nguyen PRICE do he thong tinh,
+        /// gia goc/gia chinh = PRICE, khong VAT, khong gia tran BHYT. Tra ve true neu da xu ly.
+        /// </summary>
+        private bool TrySetOverExpendPrice(HIS_SERE_SERV data)
+        {
+            long overExpendServiceId = HisServiceCFG.SERVICE_ID__OVER_EXPEND;
+            if (overExpendServiceId <= 0 || data.SERVICE_ID != overExpendServiceId)
+            {
+                return false;
+            }
+
+            data.PRIMARY_PRICE = data.PRICE;
+            data.ORIGINAL_PRICE = data.PRICE;
+            data.VAT_RATIO = 0;
+            data.OVERTIME_PRICE = null;
+            data.HEIN_LIMIT_PRICE = null;
+            data.LIMIT_PRICE = null;
+            data.HEIN_PRICE = null;
+            data.HEIN_RATIO = null;
+            return true;
         }
 
         /// <summary>

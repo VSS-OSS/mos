@@ -58,6 +58,7 @@ namespace MOS.MANAGER.HisAllergyCard.SDO.Update
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     data.Allergenics.ForEach(o => o.TDL_PATIENT_ID = treatment.PATIENT_ID);
 
                     if (!this.allergyCardProcessor.Run(data.AllergyCard, raw))
@@ -68,14 +69,14 @@ namespace MOS.MANAGER.HisAllergyCard.SDO.Update
                     List<HIS_ALLERGENIC> insertsData = new List<HIS_ALLERGENIC>();
                     List<HIS_ALLERGENIC> deletesData = new List<HIS_ALLERGENIC>();
                     List<HIS_ALLERGENIC> beforesData = new List<HIS_ALLERGENIC>();
-                    if (!this.allergenicProcessor.Run(data.AllergyCard, data.Allergenics, olds, ref updatesData, ref insertsData, ref deletesData, ref beforesData, ref sqls))
+                    if (!this.allergenicProcessor.Run(data.AllergyCard, data.Allergenics, olds, ref updatesData, ref insertsData, ref deletesData, ref beforesData, ref sqls, ref sqlParams))
                     {
                         throw new Exception("allergenicProcessor. Rollback du lieu");
                     }
 
                     if (IsNotNullOrEmpty(sqls))
                     {
-                        if (!DAOWorker.SqlDAO.Execute(sqls))
+                        if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                         {
                             throw new Exception("sqls. Rollback du lieu");
                         }

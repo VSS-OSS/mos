@@ -11,13 +11,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisTreatment
 {
     partial class HisTreatmentGet : GetBase
     {
         private const int MaxReqCount = 100;
+
+        //thay %IN_CLAUSE% dau tien trong query bang dieu kien IN bind (SqlBind.AddIn ghi tham so vao ps)
+        private static string BindIn(string query, Dictionary<string, object> ps, string col, List<long> ids)
+        {
+            int i = query.IndexOf("%IN_CLAUSE%");
+            return query.Substring(0, i) + SqlBind.AddIn(ps, col, ids) + query.Substring(i + "%IN_CLAUSE%".Length);
+        }
 
         internal List<ThongTinBenhNhanQlpkSDO> GetThongTinBenhNhanQlpk(string id, string tukhoa)
         {
@@ -28,36 +34,43 @@ namespace MOS.MANAGER.HisTreatment
                 {
                     return result;
                 }
-                string text = "SELECT PATIENT_CODE AS \"mabn\", VIR_PATIENT_NAME AS \"hoten\", SUBSTR(TO_CHAR(DOB),0,4) AS \"namsinh\", (CASE WHEN GENDER_ID = 1 THEN 1 ELSE 0 END) AS \"phai\", NVL(CCCD_NUMBER,CMND_NUMBER) AS \"cmnd\", ETHNIC_NAME AS \"dantoc\", PROVINCE_NAME AS \"tentt\", DISTRICT_NAME AS \"tenquan\", COMMUNE_NAME AS \"tenpxa\", ADDRESS AS \"thon\", NVL(MOBILE,PHONE) AS \"didong\" FROM HIS_PATIENT ";
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+
+                string query = "SELECT PATIENT_CODE AS \"mabn\", VIR_PATIENT_NAME AS \"hoten\"," +
+                    " SUBSTR(TO_CHAR(DOB),0,4) AS \"namsinh\", (CASE WHEN GENDER_ID = 1 THEN 1 ELSE 0 END) AS \"phai\", " +
+                    "NVL(CCCD_NUMBER,CMND_NUMBER) AS \"cmnd\", ETHNIC_NAME AS \"dantoc\", " +
+                    "PROVINCE_NAME AS \"tentt\", DISTRICT_NAME AS \"tenquan\", COMMUNE_NAME AS \"tenpxa\", ADDRESS AS \"thon\", " +
+                    "NVL(MOBILE,PHONE) AS \"didong\" FROM HIS_PATIENT ";
+                Dictionary<string, object> paramSql = new Dictionary<string, object>();
                 if (IsNotNull(id))
                 {
-                    dictionary["pcode"] = id;
-                    text += " WHERE PATIENT_CODE = :pcode";
+                    paramSql["pcode"] = id;
+                    query += " WHERE PATIENT_CODE = :pcode";
                 }
                 else
                 {
-                    string value = "%" + tukhoa.ToLower() + "%";
-                    text = text + " WHERE LOWER(VIR_PATIENT_NAME) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(MOBILE) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(PHONE) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(PROVINCE_NAME) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(DISTRICT_NAME) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(COMMUNE_NAME) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(ADDRESS) LIKE :" + SqlBind.AddP(dictionary, value);
+                    string kw = "%" + tukhoa.ToLower() + "%";
+                    //DAO bind theo vi tri (khong BindByName) -> moi lan xuat hien placeholder phai co 1 khoa rieng
+                    query += " WHERE LOWER(VIR_PATIENT_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(MOBILE) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(PHONE) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(PROVINCE_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(DISTRICT_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(COMMUNE_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(ADDRESS) LIKE :" + SqlBind.AddP(paramSql, kw);
                 }
-                result = DAOWorker.SqlDAO.GetSql<ThongTinBenhNhanQlpkSDO>(text, dictionary);
+
+                result = DAOWorker.SqlDAO.GetSql<ThongTinBenhNhanQlpkSDO>(query, paramSql);
                 if (result == null)
                 {
-                    LogSystem.Error($"khong tim thay benh nhan theo dieu kien loc id:{id}, tukhoa:{tukhoa}");
-                    LogSystem.Error("_____query: " + text);
+                    Inventec.Common.Logging.LogSystem.Error(string.Format("khong tim thay benh nhan theo dieu kien loc id:{0}, tukhoa:{1}", id, tukhoa));
+                    Inventec.Common.Logging.LogSystem.Error("_____query: " + query);
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 result = null;
-                base.param.HasException = true;
+                param.HasException = true;
             }
             return result;
         }
@@ -71,630 +84,750 @@ namespace MOS.MANAGER.HisTreatment
                 {
                     return result;
                 }
-                string text = "SELECT P.PATIENT_CODE AS \"mabn\", P.VIR_PATIENT_NAME AS \"hoten\", SUBSTR(TO_CHAR(P.DOB),0,4) AS \"namsinh\", (CASE WHEN P.GENDER_ID = 1 THEN '1' ELSE '0' END) AS \"phai\", NVL(P.CCCD_NUMBER,P.CMND_NUMBER) AS \"cmnd\", P.ETHNIC_NAME AS \"dantoc\", P.PROVINCE_NAME AS \"tentt\", P.DISTRICT_NAME AS \"tenquan\", P.COMMUNE_NAME AS \"tenpxa\", P.ADDRESS AS \"thon\", NVL(P.MOBILE,P.PHONE) AS \"didong\",TO_DATE(T.IN_TIME, 'YYYYMMDDHH24MISS') AS \"ngayud\", T.ICD_CODE AS \"maicd\", NULL AS \"vviet\" FROM HIS_TREATMENT T JOIN HIS_PATIENT P ON T.PATIENT_ID = P.ID WHERE EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE T.ID = TREATMENT_ID AND IS_DELETE = 0 AND SERVICE_REQ_TYPE_ID = 1 AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1))";
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
+
+                string query = "SELECT P.PATIENT_CODE AS \"mabn\", P.VIR_PATIENT_NAME AS \"hoten\", SUBSTR(TO_CHAR(P.DOB),0,4) AS \"namsinh\", " +
+                    "(CASE WHEN P.GENDER_ID = 1 THEN '1' ELSE '0' END) AS \"phai\", NVL(P.CCCD_NUMBER,P.CMND_NUMBER) AS \"cmnd\", " +
+                    "P.ETHNIC_NAME AS \"dantoc\", P.PROVINCE_NAME AS \"tentt\", P.DISTRICT_NAME AS \"tenquan\", P.COMMUNE_NAME AS \"tenpxa\", P.ADDRESS AS \"thon\", " +
+                    "NVL(P.MOBILE,P.PHONE) AS \"didong\",TO_DATE(T.IN_TIME, 'YYYYMMDDHH24MISS') AS \"ngayud\", T.ICD_CODE AS \"maicd\", NULL AS \"vviet\" " +
+                    "FROM HIS_TREATMENT T JOIN HIS_PATIENT P ON T.PATIENT_ID = P.ID WHERE " +
+                    "EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE T.ID = TREATMENT_ID AND IS_DELETE = 0 AND SERVICE_REQ_TYPE_ID = 1 AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1))";
+
+                Dictionary<string, object> paramSql = new Dictionary<string, object>();
+
                 if (IsNotNull(fromdate))
                 {
-                    text += string.Format(" AND T.IN_TIME >= :{0}", SqlBind.AddP(dictionary, ConvertTimeStringToTimeNumber(fromdate, "000000")));
+                    query += string.Format(" AND T.IN_TIME >= :{0}", SqlBind.AddP(paramSql, ConvertTimeStringToTimeNumber(fromdate, "000000")));
                 }
+
                 if (IsNotNull(todate))
                 {
-                    text += string.Format(" AND T.IN_TIME <= :{0}", SqlBind.AddP(dictionary, ConvertTimeStringToTimeNumber(todate, "235959")));
+                    query += string.Format(" AND T.IN_TIME <= :{0}", SqlBind.AddP(paramSql, ConvertTimeStringToTimeNumber(todate, "235959")));
                 }
+
                 if (IsNotNull(trangthai))
                 {
-                    if (!(trangthai == "1"))
+                    switch (trangthai)
                     {
-                        if (trangthai == "2")
-                        {
-                            text += " AND NOT EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE T.ID = TREATMENT_ID AND IS_DELETE = 0 AND SERVICE_REQ_TYPE_ID = 1 AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND START_TIME IS NOT NULL)";
-                        }
-                    }
-                    else
-                    {
-                        text += " AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE T.ID = TREATMENT_ID AND IS_DELETE = 0 AND SERVICE_REQ_TYPE_ID = 1 AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND START_TIME IS NOT NULL)";
+                        case "1"://đã khám
+                            query += " AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE T.ID = TREATMENT_ID AND IS_DELETE = 0 AND SERVICE_REQ_TYPE_ID = 1 AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND START_TIME IS NOT NULL)";
+                            break;
+                        case "2"://chưa khám
+                            query += " AND NOT EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE T.ID = TREATMENT_ID AND IS_DELETE = 0 AND SERVICE_REQ_TYPE_ID = 1 AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND START_TIME IS NOT NULL)";
+                            break;
+                        default://tất cả
+                            break;
                     }
                 }
+
                 if (IsNotNull(tukhoa))
                 {
-                    string value = "%" + tukhoa.ToLower() + "%";
-                    text = text + " AND (LOWER(P.VIR_PATIENT_NAME) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(P.MOBILE) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(P.PHONE) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(P.PROVINCE_NAME) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(P.DISTRICT_NAME) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(P.COMMUNE_NAME) LIKE :" + SqlBind.AddP(dictionary, value);
-                    text = text + " OR LOWER(P.ADDRESS) LIKE :" + SqlBind.AddP(dictionary, value) + ")";
+                    string kw = "%" + tukhoa.ToLower() + "%";
+                    //DAO bind theo vi tri (khong BindByName) -> moi lan xuat hien placeholder phai co 1 khoa rieng
+                    query += " AND (LOWER(P.VIR_PATIENT_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.MOBILE) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.PHONE) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.PROVINCE_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.DISTRICT_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.COMMUNE_NAME) LIKE :" + SqlBind.AddP(paramSql, kw);
+                    query += " OR LOWER(P.ADDRESS) LIKE :" + SqlBind.AddP(paramSql, kw) + ")";
                 }
-                result = DAOWorker.SqlDAO.GetSql<DanhSachDangKyKhamQlpkSDO>(text, dictionary);
+
+                result = DAOWorker.SqlDAO.GetSql<DanhSachDangKyKhamQlpkSDO>(query, paramSql);
                 if (result == null)
                 {
                     result = new List<DanhSachDangKyKhamQlpkSDO>();
-                    LogSystem.Error($"khong tim thay danh sach dang ky kham theo dieu kien loc fromdate:{fromdate}, todate:{todate}, trangthai:{trangthai},  tukhoa:{tukhoa}");
-                    LogSystem.Error("_____query: " + text);
+                    Inventec.Common.Logging.LogSystem.Error(string.Format("khong tim thay danh sach dang ky kham theo dieu kien loc fromdate:{0}, todate:{1}, trangthai:{2},  tukhoa:{3}", fromdate, todate, trangthai, tukhoa));
+                    Inventec.Common.Logging.LogSystem.Error("_____query: " + query);
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 result = null;
-                base.param.HasException = true;
+                param.HasException = true;
             }
             return result;
         }
 
         internal List<DuLieuDonThuocQlpkSDO> GetDuLieuDonThuocQlpk(string id, string date)
         {
-            List<DuLieuDonThuocQlpkSDO> list = new List<DuLieuDonThuocQlpkSDO>();
+            List<DuLieuDonThuocQlpkSDO> result = new List<DuLieuDonThuocQlpkSDO>();
             try
             {
                 if (!IsNotNull(id) && !IsNotNull(date))
                 {
-                    return list;
+                    return result;
                 }
+
                 Mapper.CreateMap<DuLieuDonThuocQlpkSDO, DuLieuDonThuocQlpkSDO>();
-                string format = "SELECT P.PATIENT_CODE AS \"mabn\", P.VIR_PATIENT_NAME AS \"hoten\", SUBSTR(TO_CHAR(P.DOB),0,4) AS \"namsinh\", (CASE WHEN P.GENDER_ID = 1 THEN 1 ELSE 0 END) AS \"phai\", NVL(P.CCCD_NUMBER,P.CMND_NUMBER) AS \"cmnd\", T.TDL_HEIN_CARD_NUMBER AS \"sothe\", P.ETHNIC_NAME AS \"dantoc\", P.PROVINCE_NAME AS \"tentt\", P.DISTRICT_NAME AS \"tenquan\", P.COMMUNE_NAME AS \"tenpxa\", P.ADDRESS AS \"thon\", TO_DATE(T.IN_TIME, 'YYYYMMDDHH24MISS') AS \"ngaykham\", T.ICD_NAME AS \"chandoan\", T.ADVISE AS \"ghichu\", T.DOCTOR_LOGINNAME AS \"mabacsy\", T.DOCTOR_USERNAME AS \"bacsy\", (SELECT PATIENT_TYPE_NAME FROM HIS_PATIENT_TYPE WHERE ID = T.TDL_PATIENT_TYPE_ID) AS \"doituong\" FROM HIS_TREATMENT T JOIN HIS_PATIENT P ON T.PATIENT_ID = P.ID WHERE TDL_PATIENT_CODE = :{0} AND IN_DATE = :{1}";
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                format = string.Format(format, SqlBind.AddP(dictionary, id), SqlBind.AddP(dictionary, ConvertTimeStringToTimeNumber(date, "000000")));
-                List<DuLieuDonThuocQlpkSDO> sql = DAOWorker.SqlDAO.GetSql<DuLieuDonThuocQlpkSDO>(format, dictionary);
-                LogSystem.Debug("GetDuLieuDonThuocQlpk__________1");
-                if (sql == null)
+
+                string query = "SELECT P.PATIENT_CODE AS \"mabn\", P.VIR_PATIENT_NAME AS \"hoten\", SUBSTR(TO_CHAR(P.DOB),0,4) AS \"namsinh\", " +
+                    "(CASE WHEN P.GENDER_ID = 1 THEN 1 ELSE 0 END) AS \"phai\", NVL(P.CCCD_NUMBER,P.CMND_NUMBER) AS \"cmnd\", T.TDL_HEIN_CARD_NUMBER AS \"sothe\", " +
+                    "P.ETHNIC_NAME AS \"dantoc\", P.PROVINCE_NAME AS \"tentt\", P.DISTRICT_NAME AS \"tenquan\", P.COMMUNE_NAME AS \"tenpxa\", P.ADDRESS AS \"thon\", " +
+                    "TO_DATE(T.IN_TIME, 'YYYYMMDDHH24MISS') AS \"ngaykham\", T.ICD_NAME AS \"chandoan\", T.ADVISE AS \"ghichu\", T.DOCTOR_LOGINNAME AS \"mabacsy\", T.DOCTOR_USERNAME AS \"bacsy\", " +
+                    "(SELECT PATIENT_TYPE_NAME FROM HIS_PATIENT_TYPE WHERE ID = T.TDL_PATIENT_TYPE_ID) AS \"doituong\" " +
+                    "FROM HIS_TREATMENT T JOIN HIS_PATIENT P ON T.PATIENT_ID = P.ID WHERE TDL_PATIENT_CODE = :{0} AND IN_DATE = :{1}";
+
+                Dictionary<string, object> treatmentParams = new Dictionary<string, object>();
+                query = string.Format(query, SqlBind.AddP(treatmentParams, id), SqlBind.AddP(treatmentParams, ConvertTimeStringToTimeNumber(date, "000000")));
+
+                List<DuLieuDonThuocQlpkSDO> listTreatment = DAOWorker.SqlDAO.GetSql<DuLieuDonThuocQlpkSDO>(query, treatmentParams);
+                Inventec.Common.Logging.LogSystem.Debug("GetDuLieuDonThuocQlpk__________1");
+                if (listTreatment == null)
                 {
-                    LogSystem.Error($"khong tim thay benh nhan theo dieu kien loc id:{id}, date:{date}");
-                    LogSystem.Error("_____query: " + format);
+                    Inventec.Common.Logging.LogSystem.Error(string.Format("khong tim thay benh nhan theo dieu kien loc id:{0}, date:{1}", id, date));
+                    Inventec.Common.Logging.LogSystem.Error("_____query: " + query);
                 }
                 else
                 {
-                    List<string> list2 = sql.Select((DuLieuDonThuocQlpkSDO s) => s.mabn).ToList();
+                    List<string> listPatientCodes = listTreatment.Select(s => s.mabn).ToList();
+
                     Dictionary<string, object> expMestParams = new Dictionary<string, object>();
-                    string arg = string.Join(",", list2.Select((string c) => ":" + SqlBind.AddP(expMestParams, c)));
-                    string sql2 = $"SELECT * FROM HIS_EXP_MEST WHERE TDL_PATIENT_CODE IN ({arg}) AND SERVICE_REQ_ID IS NOT NULL";
-                    LogSystem.Debug("GetDuLieuDonThuocQlpk__________2");
-                    List<HIS_EXP_MEST> list3 = ((list2.Count > 0) ? DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST>(sql2, expMestParams) : null);
-                    if (IsNotNullOrEmpty(list3))
+                    string inClause = string.Join(",", listPatientCodes.Select(c => ":" + SqlBind.AddP(expMestParams, c)));
+                    string querryExpMest = string.Format("SELECT * FROM HIS_EXP_MEST WHERE TDL_PATIENT_CODE IN ({0}) AND SERVICE_REQ_ID IS NOT NULL", inClause);
+                    Inventec.Common.Logging.LogSystem.Debug("GetDuLieuDonThuocQlpk__________2");
+
+                    //Khong co ho so nao -> inClause rong, "IN ()" la ORA-00936 (ban truoc bind sinh "IN ('')" hop le) -> bo qua truy van
+                    List<HIS_EXP_MEST> listExpMest = listPatientCodes.Count > 0 ? DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST>(querryExpMest, expMestParams) : null;
+
+                    if (IsNotNullOrEmpty(listExpMest))
                     {
-                        List<HIS_EXP_MEST_MEDICINE> list4 = new List<HIS_EXP_MEST_MEDICINE>();
-                        List<HIS_SERVICE_REQ_METY> list5 = new List<HIS_SERVICE_REQ_METY>();
-                        List<HIS_EXP_MEST_MATERIAL> list6 = new List<HIS_EXP_MEST_MATERIAL>();
-                        List<HIS_SERVICE_REQ_MATY> list7 = new List<HIS_SERVICE_REQ_MATY>();
-                        string query = "SELECT * FROM HIS_EXP_MEST_MEDICINE WHERE %IN_CLAUSE%";
-                        string query2 = "SELECT * FROM HIS_EXP_MEST_MATERIAL WHERE %IN_CLAUSE%";
-                        string query3 = "SELECT * FROM HIS_SERVICE_REQ_METY WHERE %IN_CLAUSE%";
-                        string query4 = "SELECT * FROM HIS_SERVICE_REQ_MATY WHERE %IN_CLAUSE%";
-                        int num = 0;
-                        while (list3.Count - num > 0)
+                        List<HIS_EXP_MEST_MEDICINE> listExpMestMedicine = new List<HIS_EXP_MEST_MEDICINE>();
+                        List<HIS_SERVICE_REQ_METY> listReqMety = new List<HIS_SERVICE_REQ_METY>();
+                        List<HIS_EXP_MEST_MATERIAL> listExpMestMaterial = new List<HIS_EXP_MEST_MATERIAL>();
+                        List<HIS_SERVICE_REQ_MATY> listReqMaty = new List<HIS_SERVICE_REQ_MATY>();
+
+                        string queryExpMedicine = "SELECT * FROM HIS_EXP_MEST_MEDICINE WHERE %IN_CLAUSE%";
+                        string queryExpMaterial = "SELECT * FROM HIS_EXP_MEST_MATERIAL WHERE %IN_CLAUSE%";
+                        string queryReqMety = "SELECT * FROM HIS_SERVICE_REQ_METY WHERE %IN_CLAUSE%";
+                        string queryReqMaty = "SELECT * FROM HIS_SERVICE_REQ_MATY WHERE %IN_CLAUSE%";
+
+                        int skip = 0;
+                        while (listExpMest.Count - skip > 0)
                         {
-                            List<HIS_EXP_MEST> source = list3.Skip(num).Take(100).ToList();
-                            num += 100;
-                            string sql3 = DAOWorker.SqlDAO.AddInClause(source.Select((HIS_EXP_MEST s) => s.ID).ToList(), query, "EXP_MEST_ID");
-                            List<HIS_EXP_MEST_MEDICINE> sql4 = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST_MEDICINE>(sql3, new object[0]);
-                            if (IsNotNullOrEmpty(sql4))
+                            List<HIS_EXP_MEST> lstExp = listExpMest.Skip(skip).Take(MaxReqCount).ToList();
+                            skip += MaxReqCount;
+
+                            List<long> expIds = lstExp.Select(s => s.ID).ToList();
+                            Dictionary<string, object> psExpMedicine = new Dictionary<string, object>();
+                            string sqlExpMedicine = BindIn(queryExpMedicine, psExpMedicine, "EXP_MEST_ID", expIds);
+                            List<HIS_EXP_MEST_MEDICINE> expMedicines = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST_MEDICINE>(sqlExpMedicine, psExpMedicine);
+                            if (IsNotNullOrEmpty(expMedicines))
                             {
-                                list4.AddRange(sql4);
+                                listExpMestMedicine.AddRange(expMedicines);
                             }
-                            string sql5 = DAOWorker.SqlDAO.AddInClause(source.Select((HIS_EXP_MEST s) => s.ID).ToList(), query3, "SERVICE_REQ_ID");
-                            List<HIS_SERVICE_REQ_METY> sql6 = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_METY>(sql5, new object[0]);
-                            if (IsNotNullOrEmpty(sql6))
+
+                            Dictionary<string, object> psReqMety = new Dictionary<string, object>();
+                            string sqlReqMety = BindIn(queryReqMety, psReqMety, "SERVICE_REQ_ID", expIds);
+                            List<HIS_SERVICE_REQ_METY> reqMetys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_METY>(sqlReqMety, psReqMety);
+                            if (IsNotNullOrEmpty(reqMetys))
                             {
-                                list5.AddRange(sql6);
+                                listReqMety.AddRange(reqMetys);
                             }
-                            string sql7 = DAOWorker.SqlDAO.AddInClause(source.Select((HIS_EXP_MEST s) => s.ID).ToList(), query2, "EXP_MEST_ID");
-                            List<HIS_EXP_MEST_MATERIAL> sql8 = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST_MATERIAL>(sql7, new object[0]);
-                            if (IsNotNullOrEmpty(sql8))
+
+                            Dictionary<string, object> psExpMaterial = new Dictionary<string, object>();
+                            string sqlExpMaterial = BindIn(queryExpMaterial, psExpMaterial, "EXP_MEST_ID", expIds);
+                            List<HIS_EXP_MEST_MATERIAL> expMaterials = DAOWorker.SqlDAO.GetSql<HIS_EXP_MEST_MATERIAL>(sqlExpMaterial, psExpMaterial);
+                            if (IsNotNullOrEmpty(expMaterials))
                             {
-                                list6.AddRange(sql8);
+                                listExpMestMaterial.AddRange(expMaterials);
                             }
-                            string sql9 = DAOWorker.SqlDAO.AddInClause(source.Select((HIS_EXP_MEST s) => s.ID).ToList(), query4, "SERVICE_REQ_ID");
-                            List<HIS_SERVICE_REQ_MATY> sql10 = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_MATY>(sql9, new object[0]);
-                            if (IsNotNullOrEmpty(sql10))
+
+                            Dictionary<string, object> psReqMaty = new Dictionary<string, object>();
+                            string sqlReqMaty = BindIn(queryReqMaty, psReqMaty, "SERVICE_REQ_ID", expIds);
+                            List<HIS_SERVICE_REQ_MATY> reqMatys = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ_MATY>(sqlReqMaty, psReqMaty);
+                            if (IsNotNullOrEmpty(reqMatys))
                             {
-                                list7.AddRange(sql10);
+                                listReqMaty.AddRange(reqMatys);
                             }
                         }
-                        foreach (HIS_EXP_MEST expMest in list3)
+
+                        foreach (var expMest in listExpMest)
                         {
-                            List<HIS_EXP_MEST_MEDICINE> list8 = list4.Where((HIS_EXP_MEST_MEDICINE o) => o.EXP_MEST_ID == expMest.ID).ToList();
-                            List<HIS_SERVICE_REQ_METY> list9 = list5.Where((HIS_SERVICE_REQ_METY o) => o.SERVICE_REQ_ID == expMest.SERVICE_REQ_ID).ToList();
-                            List<HIS_EXP_MEST_MATERIAL> list10 = list6.Where((HIS_EXP_MEST_MATERIAL o) => o.EXP_MEST_ID == expMest.ID).ToList();
-                            List<HIS_SERVICE_REQ_MATY> list11 = list7.Where((HIS_SERVICE_REQ_MATY o) => o.SERVICE_REQ_ID == expMest.SERVICE_REQ_ID).ToList();
-                            DuLieuDonThuocQlpkSDO duLieuDonThuocQlpkSDO = sql.FirstOrDefault((DuLieuDonThuocQlpkSDO o) => o.mabn == expMest.TDL_PATIENT_CODE);
-                            if (!IsNotNull(duLieuDonThuocQlpkSDO) || (!IsNotNullOrEmpty(list8) && !IsNotNullOrEmpty(list9) && !IsNotNullOrEmpty(list10) && !IsNotNullOrEmpty(list11)))
+                            List<HIS_EXP_MEST_MEDICINE> listMestMedicine = listExpMestMedicine.Where(o => o.EXP_MEST_ID == expMest.ID).ToList();
+                            List<HIS_SERVICE_REQ_METY> listMety = listReqMety.Where(o => o.SERVICE_REQ_ID == expMest.SERVICE_REQ_ID).ToList();
+                            List<HIS_EXP_MEST_MATERIAL> listMestMaterial = listExpMestMaterial.Where(o => o.EXP_MEST_ID == expMest.ID).ToList();
+                            List<HIS_SERVICE_REQ_MATY> listMaty = listReqMaty.Where(o => o.SERVICE_REQ_ID == expMest.SERVICE_REQ_ID).ToList();
+                            DuLieuDonThuocQlpkSDO treatment = listTreatment.FirstOrDefault(o => o.mabn == expMest.TDL_PATIENT_CODE);
+                            if (IsNotNull(treatment) && (IsNotNullOrEmpty(listMestMedicine) || IsNotNullOrEmpty(listMety) || IsNotNullOrEmpty(listMestMaterial) || IsNotNullOrEmpty(listMaty)))
                             {
-                                continue;
-                            }
-                            DuLieuDonThuocQlpkSDO duLieuDonThuocQlpkSDO2 = Mapper.Map<DuLieuDonThuocQlpkSDO>(duLieuDonThuocQlpkSDO);
-                            duLieuDonThuocQlpkSDO2.ThuocDieuTri = new List<ThuocDieuTriQlpkSDO>();
-                            long num2 = 1L;
-                            if (IsNotNullOrEmpty(list8))
-                            {
-                                var list12 = (from o in list8
-                                    group o by new { o.TDL_MEDICINE_TYPE_ID, o.PRICE, o.PATIENT_TYPE_ID, o.IS_EXPEND }).ToList();
-                                foreach (var medi in list12)
+                                DuLieuDonThuocQlpkSDO sdo = Mapper.Map<DuLieuDonThuocQlpkSDO>(treatment);
+
+                                sdo.ThuocDieuTri = new List<ThuocDieuTriQlpkSDO>();
+
+                                long count = 1;
+                                #region thuoc trong kho
+                                if (IsNotNullOrEmpty(listMestMedicine))
                                 {
-                                    ThuocDieuTriQlpkSDO thuocDieuTriQlpkSDO = new ThuocDieuTriQlpkSDO();
-                                    HIS_MEDICINE_TYPE medicineType = HisMedicineTypeCFG.DATA.FirstOrDefault((HIS_MEDICINE_TYPE o) => o.ID == medi.First().TDL_MEDICINE_TYPE_ID);
-                                    if (IsNotNull(medicineType))
+                                    var groupMedicine = listMestMedicine.GroupBy(o => new { o.TDL_MEDICINE_TYPE_ID, o.PRICE, o.PATIENT_TYPE_ID, o.IS_EXPEND }).ToList();
+                                    foreach (var medi in groupMedicine)
                                     {
-                                        thuocDieuTriQlpkSDO.cachdung = medi.First().TUTORIAL;
-                                        thuocDieuTriQlpkSDO.ten = medicineType.MEDICINE_TYPE_NAME;
-                                        thuocDieuTriQlpkSDO.tenhc = medicineType.ACTIVE_INGR_BHYT_NAME;
-                                        HIS_SERVICE_UNIT hIS_SERVICE_UNIT = HisServiceUnitCFG.DATA.FirstOrDefault((HIS_SERVICE_UNIT o) => o.ID == medicineType.TDL_SERVICE_UNIT_ID);
-                                        if (IsNotNull(hIS_SERVICE_UNIT))
+                                        ThuocDieuTriQlpkSDO thuoc = new ThuocDieuTriQlpkSDO();
+
+                                        var medicineType = HisMedicineTypeCFG.DATA.FirstOrDefault(o => o.ID == medi.First().TDL_MEDICINE_TYPE_ID);
+                                        if (!IsNotNull(medicineType))
+                                            continue;
+
+                                        thuoc.cachdung = medi.First().TUTORIAL;
+                                        thuoc.ten = medicineType.MEDICINE_TYPE_NAME;
+                                        thuoc.tenhc = medicineType.ACTIVE_INGR_BHYT_NAME;
+
+                                        var serviceUnit = HisServiceUnitCFG.DATA.FirstOrDefault(o => o.ID == medicineType.TDL_SERVICE_UNIT_ID);
+                                        if (IsNotNull(serviceUnit))
                                         {
-                                            thuocDieuTriQlpkSDO.dang = hIS_SERVICE_UNIT.SERVICE_UNIT_NAME;
+                                            thuoc.dang = serviceUnit.SERVICE_UNIT_NAME;
                                         }
-                                        if (medi.First().IS_EXPEND == 1)
+
+                                        if (medi.First().IS_EXPEND == Constant.IS_TRUE)
                                         {
-                                            thuocDieuTriQlpkSDO.madoituong = 5L;
+                                            thuoc.madoituong = doituong.HaoPhi;
                                         }
                                         else if (medi.First().PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
                                         {
-                                            thuocDieuTriQlpkSDO.madoituong = 1L;
+                                            thuoc.madoituong = doituong.BHYT;
                                         }
                                         else if (medi.First().PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__HOSPITAL_FEE)
                                         {
-                                            thuocDieuTriQlpkSDO.madoituong = 2L;
+                                            thuoc.madoituong = doituong.ThuPhi;
                                         }
                                         else if (medi.First().PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__SERVICE)
                                         {
-                                            thuocDieuTriQlpkSDO.madoituong = 8L;
+                                            thuoc.madoituong = doituong.DichVu;
                                         }
                                         else
                                         {
-                                            thuocDieuTriQlpkSDO.madoituong = 4L;
+                                            thuoc.madoituong = doituong.Khac;
                                         }
-                                        thuocDieuTriQlpkSDO.ngayud = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(expMest.FINISH_TIME ?? expMest.CREATE_TIME.GetValueOrDefault()) ?? DateTime.Now;
-                                        thuocDieuTriQlpkSDO.slyeucau = medi.Sum((HIS_EXP_MEST_MEDICINE s) => s.AMOUNT);
-                                        thuocDieuTriQlpkSDO.tt = num2;
-                                        duLieuDonThuocQlpkSDO2.ThuocDieuTri.Add(thuocDieuTriQlpkSDO);
-                                        num2++;
+
+                                        thuoc.ngayud = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(expMest.FINISH_TIME ?? (expMest.CREATE_TIME ?? 0)) ?? DateTime.Now;
+                                        thuoc.slyeucau = medi.Sum(s => s.AMOUNT);
+                                        thuoc.tt = count;
+                                        sdo.ThuocDieuTri.Add(thuoc);
+                                        count++;
                                     }
                                 }
-                            }
-                            if (IsNotNullOrEmpty(list10))
-                            {
-                                var list13 = (from o in list10
-                                    group o by new { o.TDL_MATERIAL_TYPE_ID, o.PRICE, o.PATIENT_TYPE_ID, o.IS_EXPEND }).ToList();
-                                foreach (var medi2 in list13)
+                                #endregion
+
+                                #region vat tu trong kho
+                                if (IsNotNullOrEmpty(listMestMaterial))
                                 {
-                                    ThuocDieuTriQlpkSDO thuocDieuTriQlpkSDO2 = new ThuocDieuTriQlpkSDO();
-                                    HIS_MATERIAL_TYPE materialType = HisMaterialTypeCFG.DATA.FirstOrDefault((HIS_MATERIAL_TYPE o) => o.ID == medi2.First().TDL_MATERIAL_TYPE_ID);
-                                    if (IsNotNull(materialType))
+                                    var groupMaterial = listMestMaterial.GroupBy(o => new { o.TDL_MATERIAL_TYPE_ID, o.PRICE, o.PATIENT_TYPE_ID, o.IS_EXPEND }).ToList();
+                                    foreach (var medi in groupMaterial)
                                     {
-                                        thuocDieuTriQlpkSDO2.cachdung = medi2.First().TUTORIAL;
-                                        thuocDieuTriQlpkSDO2.ten = materialType.MATERIAL_TYPE_NAME;
-                                        thuocDieuTriQlpkSDO2.tenhc = materialType.MATERIAL_TYPE_NAME;
-                                        HIS_SERVICE_UNIT hIS_SERVICE_UNIT2 = HisServiceUnitCFG.DATA.FirstOrDefault((HIS_SERVICE_UNIT o) => o.ID == materialType.TDL_SERVICE_UNIT_ID);
-                                        if (IsNotNull(hIS_SERVICE_UNIT2))
+                                        ThuocDieuTriQlpkSDO thuoc = new ThuocDieuTriQlpkSDO();
+
+                                        var materialType = HisMaterialTypeCFG.DATA.FirstOrDefault(o => o.ID == medi.First().TDL_MATERIAL_TYPE_ID);
+                                        if (!IsNotNull(materialType))
+                                            continue;
+
+                                        thuoc.cachdung = medi.First().TUTORIAL;
+                                        thuoc.ten = materialType.MATERIAL_TYPE_NAME;
+                                        thuoc.tenhc = materialType.MATERIAL_TYPE_NAME;
+
+                                        var serviceUnit = HisServiceUnitCFG.DATA.FirstOrDefault(o => o.ID == materialType.TDL_SERVICE_UNIT_ID);
+                                        if (IsNotNull(serviceUnit))
                                         {
-                                            thuocDieuTriQlpkSDO2.dang = hIS_SERVICE_UNIT2.SERVICE_UNIT_NAME;
+                                            thuoc.dang = serviceUnit.SERVICE_UNIT_NAME;
                                         }
-                                        if (medi2.First().IS_EXPEND == 1)
+
+                                        if (medi.First().IS_EXPEND == Constant.IS_TRUE)
                                         {
-                                            thuocDieuTriQlpkSDO2.madoituong = 5L;
+                                            thuoc.madoituong = doituong.HaoPhi;
                                         }
-                                        else if (medi2.First().PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
+                                        else if (medi.First().PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
                                         {
-                                            thuocDieuTriQlpkSDO2.madoituong = 1L;
+                                            thuoc.madoituong = doituong.BHYT;
                                         }
-                                        else if (medi2.First().PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__HOSPITAL_FEE)
+                                        else if (medi.First().PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__HOSPITAL_FEE)
                                         {
-                                            thuocDieuTriQlpkSDO2.madoituong = 2L;
+                                            thuoc.madoituong = doituong.ThuPhi;
                                         }
-                                        else if (medi2.First().PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__SERVICE)
+                                        else if (medi.First().PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__SERVICE)
                                         {
-                                            thuocDieuTriQlpkSDO2.madoituong = 8L;
+                                            thuoc.madoituong = doituong.DichVu;
                                         }
                                         else
                                         {
-                                            thuocDieuTriQlpkSDO2.madoituong = 4L;
+                                            thuoc.madoituong = doituong.Khac;
                                         }
-                                        thuocDieuTriQlpkSDO2.ngayud = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(expMest.FINISH_TIME ?? expMest.CREATE_TIME.GetValueOrDefault()) ?? DateTime.Now;
-                                        thuocDieuTriQlpkSDO2.slyeucau = medi2.Sum((HIS_EXP_MEST_MATERIAL s) => s.AMOUNT);
-                                        thuocDieuTriQlpkSDO2.tt = num2;
-                                        duLieuDonThuocQlpkSDO2.ThuocDieuTri.Add(thuocDieuTriQlpkSDO2);
-                                        num2++;
+
+                                        thuoc.ngayud = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(expMest.FINISH_TIME ?? (expMest.CREATE_TIME ?? 0)) ?? DateTime.Now;
+                                        thuoc.slyeucau = medi.Sum(s => s.AMOUNT);
+                                        thuoc.tt = count;
+                                        sdo.ThuocDieuTri.Add(thuoc);
+                                        count++;
                                     }
                                 }
-                            }
-                            if (IsNotNullOrEmpty(list9))
-                            {
-                                var list14 = (from o in list9
-                                    group o by new { o.MEDICINE_TYPE_ID, o.MEDICINE_TYPE_NAME, o.PRICE }).ToList();
-                                foreach (var medi3 in list14)
+                                #endregion
+
+                                #region thuoc ngoai kho
+                                if (IsNotNullOrEmpty(listMety))
                                 {
-                                    ThuocDieuTriQlpkSDO thuocDieuTriQlpkSDO3 = new ThuocDieuTriQlpkSDO();
-                                    HIS_MEDICINE_TYPE medicineType2 = HisMedicineTypeCFG.DATA.FirstOrDefault((HIS_MEDICINE_TYPE o) => o.ID == medi3.First().MEDICINE_TYPE_ID);
-                                    if (IsNotNull(medicineType2))
+                                    var groupMedicine = listMety.GroupBy(o => new { o.MEDICINE_TYPE_ID, o.MEDICINE_TYPE_NAME, o.PRICE }).ToList();
+                                    foreach (var medi in groupMedicine)
                                     {
-                                        thuocDieuTriQlpkSDO3.ten = medicineType2.MEDICINE_TYPE_NAME;
-                                        thuocDieuTriQlpkSDO3.tenhc = medicineType2.ACTIVE_INGR_BHYT_NAME;
-                                        HIS_SERVICE_UNIT hIS_SERVICE_UNIT3 = HisServiceUnitCFG.DATA.FirstOrDefault((HIS_SERVICE_UNIT o) => o.ID == medicineType2.TDL_SERVICE_UNIT_ID);
-                                        if (IsNotNull(hIS_SERVICE_UNIT3))
+                                        ThuocDieuTriQlpkSDO thuoc = new ThuocDieuTriQlpkSDO();
+
+                                        var medicineType = HisMedicineTypeCFG.DATA.FirstOrDefault(o => o.ID == medi.First().MEDICINE_TYPE_ID);
+                                        if (IsNotNull(medicineType))
                                         {
-                                            thuocDieuTriQlpkSDO3.dang = hIS_SERVICE_UNIT3.SERVICE_UNIT_NAME;
+                                            thuoc.ten = medicineType.MEDICINE_TYPE_NAME;
+                                            thuoc.tenhc = medicineType.ACTIVE_INGR_BHYT_NAME;
+
+                                            var serviceUnit = HisServiceUnitCFG.DATA.FirstOrDefault(o => o.ID == medicineType.TDL_SERVICE_UNIT_ID);
+                                            if (IsNotNull(serviceUnit))
+                                            {
+                                                thuoc.dang = serviceUnit.SERVICE_UNIT_NAME;
+                                            }
                                         }
+
+                                        if (IsNotNull(thuoc.ten))
+                                        {
+                                            thuoc.ten = medi.First().MEDICINE_TYPE_NAME;
+                                        }
+
+                                        if (IsNotNull(thuoc.tenhc))
+                                        {
+                                            thuoc.tenhc = medi.First().MEDICINE_TYPE_NAME;
+                                        }
+
+                                        if (IsNotNull(thuoc.dang))
+                                        {
+                                            thuoc.dang = medi.First().UNIT_NAME;
+                                        }
+
+                                        thuoc.cachdung = medi.First().TUTORIAL;
+                                        thuoc.madoituong = doituong.ThuPhi;
+                                        thuoc.ngayud = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(expMest.FINISH_TIME ?? (expMest.CREATE_TIME ?? 0)) ?? DateTime.Now;
+                                        thuoc.slyeucau = medi.Sum(s => s.AMOUNT);
+                                        thuoc.tt = count;
+                                        sdo.ThuocDieuTri.Add(thuoc);
+                                        count++;
                                     }
-                                    if (IsNotNull(thuocDieuTriQlpkSDO3.ten))
-                                    {
-                                        thuocDieuTriQlpkSDO3.ten = medi3.First().MEDICINE_TYPE_NAME;
-                                    }
-                                    if (IsNotNull(thuocDieuTriQlpkSDO3.tenhc))
-                                    {
-                                        thuocDieuTriQlpkSDO3.tenhc = medi3.First().MEDICINE_TYPE_NAME;
-                                    }
-                                    if (IsNotNull(thuocDieuTriQlpkSDO3.dang))
-                                    {
-                                        thuocDieuTriQlpkSDO3.dang = medi3.First().UNIT_NAME;
-                                    }
-                                    thuocDieuTriQlpkSDO3.cachdung = medi3.First().TUTORIAL;
-                                    thuocDieuTriQlpkSDO3.madoituong = 2L;
-                                    thuocDieuTriQlpkSDO3.ngayud = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(expMest.FINISH_TIME ?? expMest.CREATE_TIME.GetValueOrDefault()) ?? DateTime.Now;
-                                    thuocDieuTriQlpkSDO3.slyeucau = medi3.Sum((HIS_SERVICE_REQ_METY s) => s.AMOUNT);
-                                    thuocDieuTriQlpkSDO3.tt = num2;
-                                    duLieuDonThuocQlpkSDO2.ThuocDieuTri.Add(thuocDieuTriQlpkSDO3);
-                                    num2++;
                                 }
-                            }
-                            if (IsNotNullOrEmpty(list11))
-                            {
-                                var list15 = (from o in list11
-                                    group o by new { o.MATERIAL_TYPE_ID, o.MATERIAL_TYPE_NAME, o.PRICE }).ToList();
-                                foreach (var medi4 in list15)
+                                #endregion
+
+                                #region vat tu ngoai kho
+                                if (IsNotNullOrEmpty(listMaty))
                                 {
-                                    ThuocDieuTriQlpkSDO thuocDieuTriQlpkSDO4 = new ThuocDieuTriQlpkSDO();
-                                    HIS_MATERIAL_TYPE materialType2 = HisMaterialTypeCFG.DATA.FirstOrDefault((HIS_MATERIAL_TYPE o) => o.ID == medi4.First().MATERIAL_TYPE_ID);
-                                    if (IsNotNull(materialType2))
+                                    var groupMaterial = listMaty.GroupBy(o => new { o.MATERIAL_TYPE_ID, o.MATERIAL_TYPE_NAME, o.PRICE }).ToList();
+                                    foreach (var medi in groupMaterial)
                                     {
-                                        thuocDieuTriQlpkSDO4.ten = materialType2.MATERIAL_TYPE_NAME;
-                                        thuocDieuTriQlpkSDO4.tenhc = materialType2.MATERIAL_TYPE_NAME;
-                                        HIS_SERVICE_UNIT hIS_SERVICE_UNIT4 = HisServiceUnitCFG.DATA.FirstOrDefault((HIS_SERVICE_UNIT o) => o.ID == materialType2.TDL_SERVICE_UNIT_ID);
-                                        if (IsNotNull(hIS_SERVICE_UNIT4))
+                                        ThuocDieuTriQlpkSDO thuoc = new ThuocDieuTriQlpkSDO();
+
+                                        var materialType = HisMaterialTypeCFG.DATA.FirstOrDefault(o => o.ID == medi.First().MATERIAL_TYPE_ID);
+                                        if (IsNotNull(materialType))
                                         {
-                                            thuocDieuTriQlpkSDO4.dang = hIS_SERVICE_UNIT4.SERVICE_UNIT_NAME;
+                                            thuoc.ten = materialType.MATERIAL_TYPE_NAME;
+                                            thuoc.tenhc = materialType.MATERIAL_TYPE_NAME;
+
+                                            var serviceUnit = HisServiceUnitCFG.DATA.FirstOrDefault(o => o.ID == materialType.TDL_SERVICE_UNIT_ID);
+                                            if (IsNotNull(serviceUnit))
+                                            {
+                                                thuoc.dang = serviceUnit.SERVICE_UNIT_NAME;
+                                            }
                                         }
+
+                                        if (IsNotNull(thuoc.ten))
+                                        {
+                                            thuoc.ten = medi.First().MATERIAL_TYPE_NAME;
+                                        }
+
+                                        if (IsNotNull(thuoc.tenhc))
+                                        {
+                                            thuoc.tenhc = medi.First().MATERIAL_TYPE_NAME;
+                                        }
+
+                                        if (IsNotNull(thuoc.dang))
+                                        {
+                                            thuoc.dang = medi.First().UNIT_NAME;
+                                        }
+
+                                        thuoc.cachdung = medi.First().TUTORIAL;
+                                        thuoc.madoituong = doituong.ThuPhi;
+                                        thuoc.ngayud = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(expMest.FINISH_TIME ?? (expMest.CREATE_TIME ?? 0)) ?? DateTime.Now;
+                                        thuoc.slyeucau = medi.Sum(s => s.AMOUNT);
+                                        thuoc.tt = count;
+                                        sdo.ThuocDieuTri.Add(thuoc);
+                                        count++;
                                     }
-                                    if (IsNotNull(thuocDieuTriQlpkSDO4.ten))
-                                    {
-                                        thuocDieuTriQlpkSDO4.ten = medi4.First().MATERIAL_TYPE_NAME;
-                                    }
-                                    if (IsNotNull(thuocDieuTriQlpkSDO4.tenhc))
-                                    {
-                                        thuocDieuTriQlpkSDO4.tenhc = medi4.First().MATERIAL_TYPE_NAME;
-                                    }
-                                    if (IsNotNull(thuocDieuTriQlpkSDO4.dang))
-                                    {
-                                        thuocDieuTriQlpkSDO4.dang = medi4.First().UNIT_NAME;
-                                    }
-                                    thuocDieuTriQlpkSDO4.cachdung = medi4.First().TUTORIAL;
-                                    thuocDieuTriQlpkSDO4.madoituong = 2L;
-                                    thuocDieuTriQlpkSDO4.ngayud = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(expMest.FINISH_TIME ?? expMest.CREATE_TIME.GetValueOrDefault()) ?? DateTime.Now;
-                                    thuocDieuTriQlpkSDO4.slyeucau = medi4.Sum((HIS_SERVICE_REQ_MATY s) => s.AMOUNT);
-                                    thuocDieuTriQlpkSDO4.tt = num2;
-                                    duLieuDonThuocQlpkSDO2.ThuocDieuTri.Add(thuocDieuTriQlpkSDO4);
-                                    num2++;
                                 }
+                                #endregion
+
+                                result.Add(sdo);
                             }
-                            list.Add(duLieuDonThuocQlpkSDO2);
                         }
-                        LogSystem.Debug("GetDuLieuDonThuocQlpk__________4");
+                        Inventec.Common.Logging.LogSystem.Debug("GetDuLieuDonThuocQlpk__________4");
                     }
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                list = null;
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = null;
+                param.HasException = true;
             }
-            return list;
+            return result;
         }
 
         internal DuLieuXetNghiemQlpkSDO GetDuLieuXetNghiemQlpk(string id, string date, string loaidulieu)
         {
-            DuLieuXetNghiemQlpkSDO duLieuXetNghiemQlpkSDO = new DuLieuXetNghiemQlpkSDO();
+            DuLieuXetNghiemQlpkSDO result = new DuLieuXetNghiemQlpkSDO();
             try
             {
                 if (!IsNotNull(id) && !IsNotNull(date))
                 {
-                    return duLieuXetNghiemQlpkSDO;
+                    return result;
                 }
-                V_HIS_PATIENT sqlSingle = DAOWorker.SqlDAO.GetSqlSingle<V_HIS_PATIENT>("SELECT * FROM V_HIS_PATIENT WHERE PATIENT_CODE = :param", new object[1] { id });
-                if (!IsNotNull(sqlSingle))
+
+                V_HIS_PATIENT hisPatient = DAOWorker.SqlDAO.GetSqlSingle<V_HIS_PATIENT>("SELECT * FROM V_HIS_PATIENT WHERE PATIENT_CODE = :param", id);
+
+                if (!IsNotNull(hisPatient))
                 {
-                    return duLieuXetNghiemQlpkSDO;
+                    return result;
                 }
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string text = string.Format("SELECT * FROM HIS_TREATMENT WHERE TDL_PATIENT_CODE = :{0} AND IN_DATE = :{1}", SqlBind.AddP(dictionary, id), SqlBind.AddP(dictionary, ConvertTimeStringToTimeNumber(date, "000000")));
-                List<HIS_TREATMENT> sql = DAOWorker.SqlDAO.GetSql<HIS_TREATMENT>(text, dictionary);
-                if (sql == null)
+
+                Dictionary<string, object> treatmentParams = new Dictionary<string, object>();
+                string queryTreatment = string.Format("SELECT * FROM HIS_TREATMENT WHERE TDL_PATIENT_CODE = :{0} AND IN_DATE = :{1}", SqlBind.AddP(treatmentParams, id), SqlBind.AddP(treatmentParams, ConvertTimeStringToTimeNumber(date, "000000")));
+                List<HIS_TREATMENT> listTreatment = DAOWorker.SqlDAO.GetSql<HIS_TREATMENT>(queryTreatment, treatmentParams);
+                if (listTreatment == null)
                 {
-                    LogSystem.Error($"khong tim thay ho so dieu tri theo dieu kien loc id:{id}, date:{date}");
-                    LogSystem.Error("_____query: " + text);
+                    Inventec.Common.Logging.LogSystem.Error(string.Format("khong tim thay ho so dieu tri theo dieu kien loc id:{0}, date:{1}", id, date));
+                    Inventec.Common.Logging.LogSystem.Error("_____query: " + queryTreatment);
                 }
                 else
                 {
-                    List<HIS_SERVICE_REQ> list = new List<HIS_SERVICE_REQ>();
-                    List<HIS_SERE_SERV> list2 = new List<HIS_SERE_SERV>();
-                    List<V_HIS_SERE_SERV_TEIN> list3 = new List<V_HIS_SERE_SERV_TEIN>();
-                    List<HIS_PATIENT_TYPE_ALTER> list4 = new List<HIS_PATIENT_TYPE_ALTER>();
-                    List<HIS_SERVICE> source = new List<HIS_SERVICE>();
+                    List<HIS_SERVICE_REQ> listServiceReq = new List<HIS_SERVICE_REQ>();
+                    List<HIS_SERE_SERV> listSereServ = new List<HIS_SERE_SERV>();
+                    List<V_HIS_SERE_SERV_TEIN> listSereServTein = new List<V_HIS_SERE_SERV_TEIN>();
+                    List<HIS_PATIENT_TYPE_ALTER> listPatientTypeAlter = new List<HIS_PATIENT_TYPE_ALTER>();
+
+                    //có loaidulieu 4 - xét nghiệm huyết học| 10 - xét nghiệm miễn dịch
+                    //lấy danh sách dịch vụ xét nghiệm có TEST_TYPE_ID tương ứng với loaidulieu để lọc 
+                    List<HIS_SERVICE> listService = new List<HIS_SERVICE>();
+
                     if (IsNotNull(loaidulieu) && (loaidulieu == "4" || loaidulieu == "10"))
                     {
-                        long num = 0L;
-                        if (!(loaidulieu == "4"))
+                        long testTypeId = 0;
+                        switch (loaidulieu)
                         {
-                            if (loaidulieu == "10")
-                            {
-                                num = 4L;
-                            }
+                            case "4":
+                                testTypeId = 1;//IMSys.DbConfig.HIS_RS.HIS_TEST_TYPE.ID__HH
+                                break;
+                            case "10":
+                                testTypeId = 4;//IMSys.DbConfig.HIS_RS.HIS_TEST_TYPE.ID__MD
+                                break;
+                            default:
+                                break;
                         }
-                        else
-                        {
-                            num = 1L;
-                        }
-                        Dictionary<string, object> dictionary2 = new Dictionary<string, object>();
-                        source = DAOWorker.SqlDAO.GetSql<HIS_SERVICE>($"SELECT * FROM HIS_SERVICE WHERE SERVICE_TYPE_ID = {2L} AND TEST_TYPE_ID = :{SqlBind.AddP(dictionary2, num)}", dictionary2);
+                        Dictionary<string, object> serviceParams = new Dictionary<string, object>();
+                        listService = DAOWorker.SqlDAO.GetSql<HIS_SERVICE>(string.Format("SELECT * FROM HIS_SERVICE WHERE SERVICE_TYPE_ID = {0} AND TEST_TYPE_ID = :{1}", IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN, SqlBind.AddP(serviceParams, testTypeId)), serviceParams);
                     }
-                    string query = $"SELECT * FROM HIS_SERVICE_REQ WHERE %IN_CLAUSE% AND IS_DELETE = 0 AND SERVICE_REQ_TYPE_ID = {2L}";
-                    string query2 = $"SELECT * FROM HIS_SERE_SERV WHERE %IN_CLAUSE%  AND IS_DELETE = 0 AND TDL_SERVICE_TYPE_ID = {2L} ";
-                    string query3 = "SELECT * FROM V_HIS_SERE_SERV_TEIN WHERE %IN_CLAUSE%";
-                    string query4 = "SELECT * FROM HIS_PATIENT_TYPE_ALTER WHERE %IN_CLAUSE%";
+
+                    string queryServiceReq = string.Format("SELECT * FROM HIS_SERVICE_REQ WHERE %IN_CLAUSE% AND IS_DELETE = 0 AND SERVICE_REQ_TYPE_ID = {0}", IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN);
+                    string querySereServ = string.Format("SELECT * FROM HIS_SERE_SERV WHERE %IN_CLAUSE%  AND IS_DELETE = 0 AND TDL_SERVICE_TYPE_ID = {0} ", IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN);
+                    string querySereServTein = "SELECT * FROM V_HIS_SERE_SERV_TEIN WHERE %IN_CLAUSE%";
+                    string queryPatientTypeAlter = "SELECT * FROM HIS_PATIENT_TYPE_ALTER WHERE %IN_CLAUSE%";
+
+                    //loc theo dich vu: %IN_CLAUSE% dau = SERVICE_ID, %IN_CLAUSE% thu 2 = TDL_TREATMENT_ID (bind trong vong lap theo dung thu tu)
+                    List<long> filterServiceIds = null;
                     if (IsNotNull(loaidulieu))
                     {
-                        query2 = DAOWorker.SqlDAO.AddInClause(source.Select((HIS_SERVICE s) => s.ID).ToList(), query2, "SERVICE_ID");
-                        query2 += " AND  %IN_CLAUSE% ";
+                        filterServiceIds = listService != null ? listService.Select(s => s.ID).ToList() : new List<long>();
+                        querySereServ += " AND  %IN_CLAUSE% ";
                     }
-                    int num2 = 0;
-                    while (sql.Count - num2 > 0)
+
+                    int skip = 0;
+                    while (listTreatment.Count - skip > 0)
                     {
-                        List<HIS_TREATMENT> source2 = sql.Skip(num2).Take(100).ToList();
-                        num2 += 100;
-                        string sql2 = DAOWorker.SqlDAO.AddInClause(source2.Select((HIS_TREATMENT s) => s.ID).ToList(), query, "TREATMENT_ID");
-                        List<HIS_SERVICE_REQ> sql3 = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(sql2, new object[0]);
-                        if (IsNotNullOrEmpty(sql3))
+                        List<HIS_TREATMENT> lstTreat = listTreatment.Skip(skip).Take(MaxReqCount).ToList();
+                        skip += MaxReqCount;
+
+                        List<long> treatIds = lstTreat.Select(s => s.ID).ToList();
+                        Dictionary<string, object> psReq = new Dictionary<string, object>();
+                        string sqlReq = BindIn(queryServiceReq, psReq, "TREATMENT_ID", treatIds);
+                        List<HIS_SERVICE_REQ> reqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(sqlReq, psReq);
+                        if (IsNotNullOrEmpty(reqs))
                         {
-                            list.AddRange(sql3);
+                            listServiceReq.AddRange(reqs);
                         }
-                        string sql4 = DAOWorker.SqlDAO.AddInClause(source2.Select((HIS_TREATMENT s) => s.ID).ToList(), query2, "TDL_TREATMENT_ID");
-                        List<HIS_SERE_SERV> sql5 = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql4, new object[0]);
-                        if (IsNotNullOrEmpty(sql5))
+
+                        Dictionary<string, object> psSereServ = new Dictionary<string, object>();
+                        string sqlSereServ = filterServiceIds != null ? BindIn(querySereServ, psSereServ, "SERVICE_ID", filterServiceIds) : querySereServ;
+                        sqlSereServ = BindIn(sqlSereServ, psSereServ, "TDL_TREATMENT_ID", treatIds);
+                        List<HIS_SERE_SERV> sereServs = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sqlSereServ, psSereServ);
+                        if (IsNotNullOrEmpty(sereServs))
                         {
-                            list2.AddRange(sql5);
-                            int num3 = 0;
-                            while (sql5.Count - num3 > 0)
+                            listSereServ.AddRange(sereServs);
+
+                            int skip2 = 0;
+                            while (sereServs.Count - skip2 > 0)
                             {
-                                List<HIS_SERE_SERV> source3 = sql5.Skip(num3).Take(100).ToList();
-                                num3 += 100;
-                                string sql6 = DAOWorker.SqlDAO.AddInClause(source3.Select((HIS_SERE_SERV s) => s.ID).ToList(), query3, "SERE_SERV_ID");
-                                List<V_HIS_SERE_SERV_TEIN> sql7 = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV_TEIN>(sql6, new object[0]);
-                                if (IsNotNullOrEmpty(sql7))
+                                List<HIS_SERE_SERV> lstSs = sereServs.Skip(skip2).Take(MaxReqCount).ToList();
+                                skip2 += MaxReqCount;
+
+                                Dictionary<string, object> psSsTein = new Dictionary<string, object>();
+                                string sqlSsTein = BindIn(querySereServTein, psSsTein, "SERE_SERV_ID", lstSs.Select(s => s.ID).ToList());
+                                List<V_HIS_SERE_SERV_TEIN> ssTeins = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV_TEIN>(sqlSsTein, psSsTein);
+                                if (IsNotNullOrEmpty(ssTeins))
                                 {
-                                    list3.AddRange(sql7);
+                                    listSereServTein.AddRange(ssTeins);
                                 }
                             }
                         }
-                        string sql8 = DAOWorker.SqlDAO.AddInClause(source2.Select((HIS_TREATMENT s) => s.ID).ToList(), query4, "TREATMENT_ID");
-                        List<HIS_PATIENT_TYPE_ALTER> sql9 = DAOWorker.SqlDAO.GetSql<HIS_PATIENT_TYPE_ALTER>(sql8, new object[0]);
-                        if (IsNotNullOrEmpty(sql9))
+
+                        Dictionary<string, object> psPta = new Dictionary<string, object>();
+                        string sqlPta = BindIn(queryPatientTypeAlter, psPta, "TREATMENT_ID", treatIds);
+                        List<HIS_PATIENT_TYPE_ALTER> patyAlter = DAOWorker.SqlDAO.GetSql<HIS_PATIENT_TYPE_ALTER>(sqlPta, psPta);
+                        if (IsNotNullOrEmpty(patyAlter))
                         {
-                            list4.AddRange(sql9);
+                            listPatientTypeAlter.AddRange(patyAlter);
                         }
                     }
-                    if (IsNotNullOrEmpty(list))
+
+                    #region ChiDinhXetNghiem
+                    if (IsNotNullOrEmpty(listServiceReq))
                     {
-                        duLieuXetNghiemQlpkSDO.ChiDinhXetNghiem = new List<ChiDinhXetNghiemQlpkSDO>();
-                        foreach (HIS_SERVICE_REQ serviceReq in list)
+                        result.ChiDinhXetNghiem = new List<ChiDinhXetNghiemQlpkSDO>();
+                        foreach (var serviceReq in listServiceReq)
                         {
-                            List<HIS_SERE_SERV> list5 = list2.Where((HIS_SERE_SERV o) => o.SERVICE_REQ_ID == serviceReq.ID).ToList();
-                            HIS_TREATMENT hIS_TREATMENT = sql.FirstOrDefault((HIS_TREATMENT o) => o.ID == serviceReq.TREATMENT_ID);
-                            List<HIS_PATIENT_TYPE_ALTER> list6 = list4.Where((HIS_PATIENT_TYPE_ALTER o) => o.TREATMENT_ID == serviceReq.TREATMENT_ID && o.LOG_TIME <= serviceReq.INTRUCTION_TIME).ToList();
-                            if (!IsNotNullOrEmpty(list5) || !IsNotNull(hIS_TREATMENT))
+                            var sereServs = listSereServ.Where(o => o.SERVICE_REQ_ID == serviceReq.ID).ToList();
+                            var treat = listTreatment.FirstOrDefault(o => o.ID == serviceReq.TREATMENT_ID);
+                            var patyAlters = listPatientTypeAlter.Where(o => o.TREATMENT_ID == serviceReq.TREATMENT_ID && o.LOG_TIME <= serviceReq.INTRUCTION_TIME).ToList();
+
+                            if (!IsNotNullOrEmpty(sereServs) || !IsNotNull(treat))
                             {
                                 continue;
                             }
-                            foreach (HIS_SERE_SERV item in list5)
+
+                            foreach (var item in sereServs)
                             {
-                                ChiDinhXetNghiemQlpkSDO chiDinhXetNghiemQlpkSDO = new ChiDinhXetNghiemQlpkSDO();
-                                chiDinhXetNghiemQlpkSDO.mabn = sqlSingle.PATIENT_CODE;
-                                chiDinhXetNghiemQlpkSDO.dantoc = sqlSingle.ETHNIC_NAME;
-                                chiDinhXetNghiemQlpkSDO.diachi = sqlSingle.VIR_ADDRESS;
-                                chiDinhXetNghiemQlpkSDO.didong = sqlSingle.PHONE;
-                                chiDinhXetNghiemQlpkSDO.dienthoai = sqlSingle.MOBILE;
-                                chiDinhXetNghiemQlpkSDO.hoten = sqlSingle.VIR_PATIENT_NAME;
-                                chiDinhXetNghiemQlpkSDO.namsinh = sqlSingle.DOB.ToString().Substring(0, 4);
-                                chiDinhXetNghiemQlpkSDO.ngaysinh = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(sqlSingle.DOB);
-                                chiDinhXetNghiemQlpkSDO.noilamviec = sqlSingle.WORK_PLACE ?? sqlSingle.WORK_PLACE_NAME;
-                                chiDinhXetNghiemQlpkSDO.phai = ((sqlSingle.GENDER_ID == 1) ? 1 : 0);
-                                chiDinhXetNghiemQlpkSDO.tuoi = Inventec.Common.DateTime.Calculation.Age(sqlSingle.DOB);
-                                chiDinhXetNghiemQlpkSDO.tuoivao = Inventec.Common.DateTime.Calculation.Age(sqlSingle.DOB, hIS_TREATMENT.IN_TIME).ToString() ?? "";
-                                chiDinhXetNghiemQlpkSDO.noigioithieu = hIS_TREATMENT.MEDI_ORG_NAME;
-                                chiDinhXetNghiemQlpkSDO.soluutru = hIS_TREATMENT.STORE_CODE;
-                                chiDinhXetNghiemQlpkSDO.denngay = Inventec.Common.DateTime.Convert.TimeNumberToDateString(hIS_TREATMENT.TDL_HEIN_CARD_TO_TIME.GetValueOrDefault());
-                                chiDinhXetNghiemQlpkSDO.sothe = hIS_TREATMENT.TDL_HEIN_CARD_NUMBER;
-                                chiDinhXetNghiemQlpkSDO.tungay = Inventec.Common.DateTime.Convert.TimeNumberToDateString(hIS_TREATMENT.TDL_HEIN_CARD_FROM_TIME.GetValueOrDefault());
-                                chiDinhXetNghiemQlpkSDO.traituyen = 0L;
-                                if (list6 != null && list6.Count > 0 && list6.OrderByDescending((HIS_PATIENT_TYPE_ALTER o) => o.LOG_TIME).First().RIGHT_ROUTE_CODE == "DT")
+                                ChiDinhXetNghiemQlpkSDO sdo = new ChiDinhXetNghiemQlpkSDO();
+                                sdo.mabn = hisPatient.PATIENT_CODE;
+                                sdo.dantoc = hisPatient.ETHNIC_NAME;
+                                sdo.diachi = hisPatient.VIR_ADDRESS;
+                                sdo.didong = hisPatient.PHONE;
+                                sdo.dienthoai = hisPatient.MOBILE;
+                                sdo.hoten = hisPatient.VIR_PATIENT_NAME;
+                                sdo.namsinh = hisPatient.DOB.ToString().Substring(0, 4);
+                                sdo.ngaysinh = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(hisPatient.DOB);
+                                sdo.noilamviec = hisPatient.WORK_PLACE ?? hisPatient.WORK_PLACE_NAME;
+                                sdo.phai = hisPatient.GENDER_ID == IMSys.DbConfig.HIS_RS.HIS_GENDER.ID__FEMALE ? 1 : 0;
+                                sdo.tuoi = Inventec.Common.DateTime.Calculation.Age(hisPatient.DOB);
+                                sdo.tuoivao = "" + Inventec.Common.DateTime.Calculation.Age(hisPatient.DOB, treat.IN_TIME);
+                                sdo.noigioithieu = treat.MEDI_ORG_NAME;
+                                sdo.soluutru = treat.STORE_CODE;
+
+                                sdo.denngay = Inventec.Common.DateTime.Convert.TimeNumberToDateString(treat.TDL_HEIN_CARD_TO_TIME ?? 0);
+                                sdo.sothe = treat.TDL_HEIN_CARD_NUMBER;
+                                sdo.tungay = Inventec.Common.DateTime.Convert.TimeNumberToDateString(treat.TDL_HEIN_CARD_FROM_TIME ?? 0);
+
+                                //tuyến "0 là trái tuyến 1 là đúng tuyến"
+                                sdo.traituyen = 0;
+                                if (patyAlters != null && patyAlters.Count > 0 && patyAlters.OrderByDescending(o => o.LOG_TIME).First().RIGHT_ROUTE_CODE == MOS.LibraryHein.Bhyt.HeinRightRoute.HeinRightRouteCode.TRUE)
                                 {
-                                    chiDinhXetNghiemQlpkSDO.traituyen = 1L;
+                                    sdo.traituyen = 1;
                                 }
-                                chiDinhXetNghiemQlpkSDO.maicd = serviceReq.ICD_CODE;
-                                chiDinhXetNghiemQlpkSDO.chandoan = serviceReq.ICD_NAME;
-                                chiDinhXetNghiemQlpkSDO.mabs = serviceReq.REQUEST_LOGINNAME;
-                                chiDinhXetNghiemQlpkSDO.tenbs = serviceReq.REQUEST_USERNAME;
-                                chiDinhXetNghiemQlpkSDO.ngay = Inventec.Common.DateTime.Convert.TimeNumberToTimeStringWithoutSecond(serviceReq.INTRUCTION_DATE);
-                                chiDinhXetNghiemQlpkSDO.thoigiantrakq = (serviceReq.FINISH_TIME.HasValue ? Inventec.Common.DateTime.Convert.TimeNumberToTimeStringWithoutSecond(serviceReq.FINISH_TIME.GetValueOrDefault()) : null);
-                                chiDinhXetNghiemQlpkSDO.tinhtrang = ((serviceReq.IS_EMERGENCY == 1) ? "Cấp cứu" : "Thường");
-                                chiDinhXetNghiemQlpkSDO.ghichu = serviceReq.NOTE;
-                                chiDinhXetNghiemQlpkSDO.stt = serviceReq.NUM_ORDER.GetValueOrDefault();
-                                V_HIS_ROOM v_HIS_ROOM = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == serviceReq.REQUEST_ROOM_ID);
-                                chiDinhXetNghiemQlpkSDO.tenkp = (IsNotNull(v_HIS_ROOM) ? v_HIS_ROOM.ROOM_NAME : " ");
-                                chiDinhXetNghiemQlpkSDO.ten = item.TDL_SERVICE_NAME;
-                                HIS_SERVICE_UNIT hIS_SERVICE_UNIT = HisServiceUnitCFG.DATA.FirstOrDefault((HIS_SERVICE_UNIT o) => o.ID == item.TDL_SERVICE_UNIT_ID);
-                                chiDinhXetNghiemQlpkSDO.dvt = (IsNotNull(hIS_SERVICE_UNIT) ? hIS_SERVICE_UNIT.SERVICE_UNIT_NAME : "");
-                                HIS_PATIENT_TYPE hIS_PATIENT_TYPE = HisPatientTypeCFG.DATA.FirstOrDefault((HIS_PATIENT_TYPE o) => o.ID == item.PATIENT_TYPE_ID);
-                                chiDinhXetNghiemQlpkSDO.doituong = (IsNotNull(hIS_PATIENT_TYPE) ? hIS_PATIENT_TYPE.PATIENT_TYPE_NAME : "Khác");
-                                chiDinhXetNghiemQlpkSDO.dongia = item.VIR_PRICE.GetValueOrDefault();
-                                if (item.IS_EXPEND == 1)
+
+                                sdo.maicd = serviceReq.ICD_CODE;
+                                sdo.chandoan = serviceReq.ICD_NAME;
+                                sdo.mabs = serviceReq.REQUEST_LOGINNAME;
+                                sdo.tenbs = serviceReq.REQUEST_USERNAME;
+                                sdo.ngay = Inventec.Common.DateTime.Convert.TimeNumberToTimeStringWithoutSecond(serviceReq.INTRUCTION_DATE);
+                                sdo.thoigiantrakq = serviceReq.FINISH_TIME.HasValue ? Inventec.Common.DateTime.Convert.TimeNumberToTimeStringWithoutSecond(serviceReq.FINISH_TIME ?? 0) : null;
+                                sdo.tinhtrang = serviceReq.IS_EMERGENCY == 1 ? "Cấp cứu" : "Thường";//thường, cấp cứu
+                                sdo.ghichu = serviceReq.NOTE;
+                                sdo.stt = serviceReq.NUM_ORDER ?? 0;
+                                var room = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == serviceReq.REQUEST_ROOM_ID);
+                                sdo.tenkp = IsNotNull(room) ? room.ROOM_NAME : " ";
+
+                                sdo.ten = item.TDL_SERVICE_NAME;
+                                var serviceUnit = HisServiceUnitCFG.DATA.FirstOrDefault(o => o.ID == item.TDL_SERVICE_UNIT_ID);
+                                sdo.dvt = IsNotNull(serviceUnit) ? serviceUnit.SERVICE_UNIT_NAME : "";
+                                var patientType = HisPatientTypeCFG.DATA.FirstOrDefault(o => o.ID == item.PATIENT_TYPE_ID);
+                                sdo.doituong = IsNotNull(patientType) ? patientType.PATIENT_TYPE_NAME : "Khác";
+
+                                sdo.dongia = item.VIR_PRICE ?? 0;
+                                if (item.IS_EXPEND == Constant.IS_TRUE)
                                 {
-                                    chiDinhXetNghiemQlpkSDO.madoituong = 5L;
+                                    sdo.madoituong = doituong.HaoPhi;
                                 }
                                 else if (item.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__HOSPITAL_FEE)
                                 {
-                                    chiDinhXetNghiemQlpkSDO.madoituong = 2L;
+                                    sdo.madoituong = doituong.ThuPhi;
                                 }
                                 else if (item.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
                                 {
-                                    chiDinhXetNghiemQlpkSDO.madoituong = 1L;
-                                    chiDinhXetNghiemQlpkSDO.gia_bh = item.VIR_PRICE.GetValueOrDefault();
+                                    sdo.madoituong = doituong.BHYT;
+                                    sdo.gia_bh = item.VIR_PRICE ?? 0;
                                 }
                                 else if (item.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__SERVICE)
                                 {
-                                    chiDinhXetNghiemQlpkSDO.madoituong = 8L;
-                                    chiDinhXetNghiemQlpkSDO.gia_dv = item.VIR_PRICE.GetValueOrDefault();
+                                    sdo.madoituong = doituong.DichVu;
+                                    sdo.gia_dv = item.VIR_PRICE ?? 0;
                                 }
                                 else
                                 {
-                                    chiDinhXetNghiemQlpkSDO.madoituong = 4L;
+                                    sdo.madoituong = doituong.Khac;
                                 }
-                                chiDinhXetNghiemQlpkSDO.chenhlech = 0L;
-                                chiDinhXetNghiemQlpkSDO.gia_cs = 0m;
-                                chiDinhXetNghiemQlpkSDO.gia_ksk = 0m;
-                                chiDinhXetNghiemQlpkSDO.gia_nn = 0m;
-                                chiDinhXetNghiemQlpkSDO.gia_th = 0m;
-                                chiDinhXetNghiemQlpkSDO.soluong = (long)item.AMOUNT;
-                                chiDinhXetNghiemQlpkSDO.loaiba = 0L;
-                                chiDinhXetNghiemQlpkSDO.loaivp = 0L;
-                                chiDinhXetNghiemQlpkSDO.mavp = 0L;
-                                chiDinhXetNghiemQlpkSDO.idnhomvp = 0L;
-                                chiDinhXetNghiemQlpkSDO.nhomvp = "";
-                                chiDinhXetNghiemQlpkSDO.tenloaivp = "";
-                                chiDinhXetNghiemQlpkSDO.tennhomvp = "";
-                                chiDinhXetNghiemQlpkSDO.tennn = "";
-                                chiDinhXetNghiemQlpkSDO.sttloai = 0L;
-                                chiDinhXetNghiemQlpkSDO.sttnhom = 0L;
-                                chiDinhXetNghiemQlpkSDO.sttcho = 0L;
-                                chiDinhXetNghiemQlpkSDO.trangthai = 0L;
-                                chiDinhXetNghiemQlpkSDO.trieuchung = "";
-                                chiDinhXetNghiemQlpkSDO.cholam = "";
-                                chiDinhXetNghiemQlpkSDO.giongay = null;
-                                chiDinhXetNghiemQlpkSDO.giaycamdoan = 0L;
-                                chiDinhXetNghiemQlpkSDO.nguoiin = "";
-                                chiDinhXetNghiemQlpkSDO.giuong = "";
-                                chiDinhXetNghiemQlpkSDO.thuchien = "";
-                                duLieuXetNghiemQlpkSDO.ChiDinhXetNghiem.Add(chiDinhXetNghiemQlpkSDO);
+
+                                sdo.chenhlech = 0;
+                                sdo.gia_cs = 0;
+                                sdo.gia_ksk = 0;
+                                sdo.gia_nn = 0;
+                                sdo.gia_th = 0;
+                                sdo.soluong = (long)item.AMOUNT;
+
+                                sdo.loaiba = 0;
+                                sdo.loaivp = 0;
+                                sdo.mavp = 0;
+                                sdo.idnhomvp = 0;
+                                sdo.nhomvp = "";
+                                sdo.tenloaivp = "";
+                                sdo.tennhomvp = "";
+                                sdo.tennn = "";
+                                sdo.sttloai = 0;
+                                sdo.sttnhom = 0;
+
+                                sdo.sttcho = 0;
+                                sdo.trangthai = 0;
+                                sdo.trieuchung = "";
+                                sdo.cholam = "";
+                                sdo.giongay = null;
+                                sdo.giaycamdoan = 0;
+                                sdo.nguoiin = "";
+                                sdo.giuong = "";
+                                sdo.thuchien = "";
+
+                                result.ChiDinhXetNghiem.Add(sdo);
                             }
                         }
                     }
-                    if (IsNotNullOrEmpty(list3))
+                    #endregion
+
+                    #region ketqua
+                    if (IsNotNullOrEmpty(listSereServTein))
                     {
-                        duLieuXetNghiemQlpkSDO.KetQua = new List<KetQuaQlpkSDO>();
-                        foreach (V_HIS_SERE_SERV_TEIN sereServTein in list3)
+                        result.KetQua = new List<KetQuaQlpkSDO>();
+                        foreach (var sereServTein in listSereServTein)
                         {
-                            HIS_SERE_SERV sereServ = list2.FirstOrDefault((HIS_SERE_SERV o) => o.ID == sereServTein.SERE_SERV_ID);
+                            var sereServ = listSereServ.FirstOrDefault(o => o.ID == sereServTein.SERE_SERV_ID);
                             if (!IsNotNull(sereServ))
-                            {
                                 continue;
-                            }
-                            HIS_SERVICE_REQ serviceReq2 = list.FirstOrDefault((HIS_SERVICE_REQ o) => o.ID == sereServ.SERVICE_REQ_ID);
-                            if (!IsNotNull(serviceReq2))
-                            {
+
+                            var serviceReq = listServiceReq.FirstOrDefault(o => o.ID == sereServ.SERVICE_REQ_ID);
+                            if (!IsNotNull(serviceReq))
                                 continue;
-                            }
-                            HIS_TREATMENT hIS_TREATMENT2 = sql.FirstOrDefault((HIS_TREATMENT o) => o.ID == serviceReq2.TREATMENT_ID);
-                            if (!IsNotNull(hIS_TREATMENT2))
-                            {
+
+                            var treat = listTreatment.FirstOrDefault(o => o.ID == serviceReq.TREATMENT_ID);
+                            if (!IsNotNull(treat))
                                 continue;
-                            }
-                            KetQuaQlpkSDO ketQuaQlpkSDO = new KetQuaQlpkSDO();
-                            ketQuaQlpkSDO.mabn = sqlSingle.PATIENT_CODE;
-                            ketQuaQlpkSDO.hoten = sqlSingle.VIR_PATIENT_NAME;
-                            ketQuaQlpkSDO.ngaysinh = sqlSingle.DOB.ToString().Substring(0, 4);
-                            ketQuaQlpkSDO.phai = sqlSingle.GENDER_NAME;
-                            ketQuaQlpkSDO.matt = sqlSingle.PROVINCE_CODE;
-                            ketQuaQlpkSDO.tentt = sqlSingle.PROVINCE_NAME;
-                            ketQuaQlpkSDO.maqu = sqlSingle.DISTRICT_CODE;
-                            ketQuaQlpkSDO.tenquan = sqlSingle.DISTRICT_NAME;
-                            ketQuaQlpkSDO.maphuongxa = sqlSingle.COMMUNE_CODE;
-                            ketQuaQlpkSDO.tenpxa = sqlSingle.COMMUNE_NAME;
-                            ketQuaQlpkSDO.thon = sqlSingle.ADDRESS;
-                            ketQuaQlpkSDO.sonha = "";
-                            ketQuaQlpkSDO.denngay = Inventec.Common.DateTime.Convert.TimeNumberToDateString(hIS_TREATMENT2.TDL_HEIN_CARD_TO_TIME.GetValueOrDefault());
-                            ketQuaQlpkSDO.sothe = hIS_TREATMENT2.TDL_HEIN_CARD_NUMBER;
-                            ketQuaQlpkSDO.tungay = Inventec.Common.DateTime.Convert.TimeNumberToDateString(hIS_TREATMENT2.TDL_HEIN_CARD_FROM_TIME.GetValueOrDefault());
-                            ketQuaQlpkSDO.mabv = hIS_TREATMENT2.TDL_HEIN_MEDI_ORG_CODE;
-                            ketQuaQlpkSDO.maicd = serviceReq2.ICD_CODE;
-                            ketQuaQlpkSDO.chandoan = serviceReq2.ICD_NAME;
-                            ketQuaQlpkSDO.ghichu = serviceReq2.NOTE;
-                            ketQuaQlpkSDO.ktv = "";
-                            ketQuaQlpkSDO.tenktv = "";
-                            V_HIS_ROOM v_HIS_ROOM2 = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == serviceReq2.REQUEST_ROOM_ID);
-                            ketQuaQlpkSDO.makp = (IsNotNull(v_HIS_ROOM2) ? v_HIS_ROOM2.ROOM_CODE : " ");
-                            ketQuaQlpkSDO.tenkp = (IsNotNull(v_HIS_ROOM2) ? v_HIS_ROOM2.ROOM_NAME : " ");
-                            ketQuaQlpkSDO.mabs = serviceReq2.REQUEST_LOGINNAME;
-                            ketQuaQlpkSDO.tenbs = serviceReq2.REQUEST_USERNAME;
-                            ketQuaQlpkSDO.ngay = Inventec.Common.DateTime.Convert.TimeNumberToTimeStringWithoutSecond(serviceReq2.INTRUCTION_DATE);
-                            ketQuaQlpkSDO.mabsdoc = serviceReq2.EXECUTE_LOGINNAME;
-                            ketQuaQlpkSDO.tenbsdoc = serviceReq2.EXECUTE_USERNAME;
-                            ketQuaQlpkSDO.cholam = "";
-                            HIS_PATIENT_TYPE hIS_PATIENT_TYPE2 = HisPatientTypeCFG.DATA.FirstOrDefault((HIS_PATIENT_TYPE o) => o.ID == sereServ.PATIENT_TYPE_ID);
-                            ketQuaQlpkSDO.doituong = (IsNotNull(hIS_PATIENT_TYPE2) ? hIS_PATIENT_TYPE2.PATIENT_TYPE_NAME : "Khác");
-                            ketQuaQlpkSDO.tendv = sereServ.TDL_SERVICE_NAME;
-                            ketQuaQlpkSDO.ten_bv_ten = sereServ.TDL_SERVICE_NAME;
-                            ketQuaQlpkSDO.nhanxet = "";
-                            ketQuaQlpkSDO.ketluan = "";
-                            IEnumerable<HIS_TEST_INDEX_RANGE> enumerable = HisTestIndexRangeCFG.DATA.Where((HIS_TEST_INDEX_RANGE o) => o.TEST_INDEX_ID == sereServTein.TEST_INDEX_ID);
-                            foreach (HIS_TEST_INDEX_RANGE item2 in enumerable)
+
+                            KetQuaQlpkSDO sdo = new KetQuaQlpkSDO();
+                            sdo.mabn = hisPatient.PATIENT_CODE;
+                            sdo.hoten = hisPatient.VIR_PATIENT_NAME;
+                            sdo.ngaysinh = hisPatient.DOB.ToString().Substring(0, 4);
+                            sdo.phai = hisPatient.GENDER_NAME;
+                            sdo.matt = hisPatient.PROVINCE_CODE;
+                            sdo.tentt = hisPatient.PROVINCE_NAME;
+                            sdo.maqu = hisPatient.DISTRICT_CODE;
+                            sdo.tenquan = hisPatient.DISTRICT_NAME;
+                            sdo.maphuongxa = hisPatient.COMMUNE_CODE;
+                            sdo.tenpxa = hisPatient.COMMUNE_NAME;
+                            sdo.thon = hisPatient.ADDRESS;
+                            sdo.sonha = "";
+
+                            sdo.denngay = Inventec.Common.DateTime.Convert.TimeNumberToDateString(treat.TDL_HEIN_CARD_TO_TIME ?? 0);
+                            sdo.sothe = treat.TDL_HEIN_CARD_NUMBER;
+                            sdo.tungay = Inventec.Common.DateTime.Convert.TimeNumberToDateString(treat.TDL_HEIN_CARD_FROM_TIME ?? 0);
+                            sdo.mabv = treat.TDL_HEIN_MEDI_ORG_CODE;
+
+                            sdo.maicd = serviceReq.ICD_CODE;
+                            sdo.chandoan = serviceReq.ICD_NAME;
+                            sdo.ghichu = serviceReq.NOTE;
+                            sdo.ktv = "";
+                            sdo.tenktv = "";
+                            var room = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == serviceReq.REQUEST_ROOM_ID);
+                            sdo.makp = IsNotNull(room) ? room.ROOM_CODE : " ";
+                            sdo.tenkp = IsNotNull(room) ? room.ROOM_NAME : " ";
+                            sdo.mabs = serviceReq.REQUEST_LOGINNAME;
+                            sdo.tenbs = serviceReq.REQUEST_USERNAME;
+                            sdo.ngay = Inventec.Common.DateTime.Convert.TimeNumberToTimeStringWithoutSecond(serviceReq.INTRUCTION_DATE);
+                            sdo.mabsdoc = serviceReq.EXECUTE_LOGINNAME;
+                            sdo.tenbsdoc = serviceReq.EXECUTE_USERNAME;
+
+                            sdo.cholam = "";
+
+                            var patientType = HisPatientTypeCFG.DATA.FirstOrDefault(o => o.ID == sereServ.PATIENT_TYPE_ID);
+                            sdo.doituong = IsNotNull(patientType) ? patientType.PATIENT_TYPE_NAME : "Khác";
+                            sdo.tendv = sereServ.TDL_SERVICE_NAME;
+                            sdo.ten_bv_ten = sereServ.TDL_SERVICE_NAME;
+
+                            sdo.nhanxet = "";
+                            sdo.ketluan = "";
+
+                            var testIndexRange = HisTestIndexRangeCFG.DATA.Where(o => o.TEST_INDEX_ID == sereServTein.TEST_INDEX_ID);
+                            foreach (var item in testIndexRange)
                             {
-                                if (item2.IS_FEMALE == 1)
+                                if (item.IS_FEMALE == Constant.IS_TRUE)
                                 {
-                                    ketQuaQlpkSDO.csbt_nu = item2.NORMAL_VALUE;
+                                    sdo.csbt_nu = item.NORMAL_VALUE;
                                 }
-                                if (item2.IS_MALE == 1)
+
+                                if (item.IS_MALE == Constant.IS_TRUE)
                                 {
-                                    ketQuaQlpkSDO.csbt_nam = item2.NORMAL_VALUE;
+                                    sdo.csbt_nam = item.NORMAL_VALUE;
                                 }
                             }
-                            ketQuaQlpkSDO.ketqua_ct = sereServTein.DESCRIPTION;
-                            ketQuaQlpkSDO.ghichu_ct = sereServTein.VALUE;
-                            ketQuaQlpkSDO.ten_ten = sereServTein.TEST_INDEX_NAME;
-                            ketQuaQlpkSDO.ten_nhom = sereServTein.TEST_INDEX_GROUP_NAME;
-                            ketQuaQlpkSDO.dvt = sereServTein.TEST_INDEX_UNIT_NAME;
-                            ketQuaQlpkSDO.ngaylaymau = "";
-                            ketQuaQlpkSDO.nguoinhap = "";
-                            ketQuaQlpkSDO.ten_bv_so = "";
-                            ketQuaQlpkSDO.ten_loai = "";
-                            ketQuaQlpkSDO.id = 0L;
-                            ketQuaQlpkSDO.id_bv_chitiet = 0L;
-                            ketQuaQlpkSDO.id_bv_so = 0L;
-                            ketQuaQlpkSDO.id_bv_ten = 0L;
-                            ketQuaQlpkSDO.id_loai = 0L;
-                            ketQuaQlpkSDO.id_nhom = 0L;
-                            ketQuaQlpkSDO.id_ten = 0L;
-                            ketQuaQlpkSDO.maql = 0.0;
-                            ketQuaQlpkSDO.sophieu = 0L;
-                            ketQuaQlpkSDO.stt_bv_ten = 0L;
-                            ketQuaQlpkSDO.stt_chitiet = 0L;
-                            ketQuaQlpkSDO.stt_so = 0L;
-                            ketQuaQlpkSDO.stt_ten = 0L;
-                            ketQuaQlpkSDO.sttlaymau = "";
-                            ketQuaQlpkSDO.tendoan = "";
-                            ketQuaQlpkSDO.denghi = "";
-                            ketQuaQlpkSDO.lanin = 0L;
-                            ketQuaQlpkSDO.userid = 0L;
-                            ketQuaQlpkSDO.vviet = "";
-                            duLieuXetNghiemQlpkSDO.KetQua.Add(ketQuaQlpkSDO);
+
+                            sdo.ketqua_ct = sereServTein.DESCRIPTION;
+                            sdo.ghichu_ct = sereServTein.VALUE;
+
+                            sdo.ten_ten = sereServTein.TEST_INDEX_NAME;
+                            sdo.ten_nhom = sereServTein.TEST_INDEX_GROUP_NAME;
+                            sdo.dvt = sereServTein.TEST_INDEX_UNIT_NAME;
+
+                            sdo.ngaylaymau = "";
+                            sdo.nguoinhap = "";
+
+                            sdo.ten_bv_so = "";
+                            sdo.ten_loai = "";
+
+                            sdo.id = 0;
+                            sdo.id_bv_chitiet = 0;
+                            sdo.id_bv_so = 0;
+                            sdo.id_bv_ten = 0;
+                            sdo.id_loai = 0;
+                            sdo.id_nhom = 0;
+                            sdo.id_ten = 0;
+
+                            sdo.maql = 0;
+                            sdo.sophieu = 0;
+                            sdo.stt_bv_ten = 0;
+                            sdo.stt_chitiet = 0;
+                            sdo.stt_so = 0;
+                            sdo.stt_ten = 0;
+                            sdo.sttlaymau = "";
+                            sdo.tendoan = "";
+
+                            sdo.denghi = "";
+                            sdo.lanin = 0;
+                            sdo.userid = 0;
+                            sdo.vviet = "";
+
+                            result.KetQua.Add(sdo);
                         }
                     }
+                    #endregion
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                duLieuXetNghiemQlpkSDO = null;
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = null;
+                param.HasException = true;
             }
-            return duLieuXetNghiemQlpkSDO;
+            return result;
         }
 
         private long ConvertTimeStringToTimeNumber(string time, string hour)

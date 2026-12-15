@@ -132,10 +132,14 @@ namespace MOS.MANAGER.HisSpecialistExam
                     beforeCreateHisTrackings.Add(examDepartmentTracking);
                 }
 
+                //Client gui dien bien/y lenh (CONTENT/MEDICAL_INSTRUCTION) khac ban ghi cu -> ghi vao to dieu tri.
+                //Hoi chan (INVITE_TYPE = 2) + HIS.Desktop.Plugins.ApprovaleDebate.WriteTrackingOption = 3: chi luu tren phieu,
+                //KHONG ghi vao to dieu tri (to moi la to cua BS moi, ghi vao se hien ten BS moi)
+                bool isWriteContentToTracking = (!string.Equals(raw.CONTENT, data.CONTENT) || !string.Equals(raw.MEDICAL_INSTRUCTION, data.MEDICAL_INSTRUCTION))
+                    && !(data.INVITE_TYPE == INVITE_TYPE__HOI_CHAN && HisTrackingCFG.IS_DEBATE_CONTENT_EXAM_ONLY);
+
                 //Hoi chan (INVITE_TYPE = 2): khong tu tao to moi khi phieu chua co to, tru khi client gui dien bien/y lenh khac ban ghi cu
-                bool isContentChanged = (!string.Equals(raw.CONTENT, data.CONTENT) || !string.Equals(raw.MEDICAL_INSTRUCTION, data.MEDICAL_INSTRUCTION))
-                    && (data.INVITE_TYPE != INVITE_TYPE__HOI_CHAN || !HisTrackingCFG.IS_DEBATE_CONTENT_EXAM_ONLY);
-                if (!raw.TRACKING_ID.HasValue && data.INVITE_TYPE == INVITE_TYPE__HOI_CHAN && !isContentChanged)
+                if (!raw.TRACKING_ID.HasValue && data.INVITE_TYPE == INVITE_TYPE__HOI_CHAN && !isWriteContentToTracking)
                 {
                     result = true;
                 }
@@ -192,7 +196,7 @@ namespace MOS.MANAGER.HisSpecialistExam
                 {
                     bool isUpdate = false;
                     HIS_TRACKING trackingUpdate = new HIS_TRACKING();
-                    if (isContentChanged)
+                    if (isWriteContentToTracking)
                     {
                         isUpdate = true;
                         beforeUpdateHisTrackings.Add(trackingBeforeUpdate);

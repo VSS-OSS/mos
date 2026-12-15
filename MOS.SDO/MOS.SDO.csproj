@@ -618,6 +618,7 @@
     <Compile Include="HisServiceSDO.cs" />
     <Compile Include="AssignTestForBloodSDO.cs" />
     <Compile Include="HisImpMestUserSDO.cs" />
+    <Compile Include="HisImpMestCancelImportSDO.cs" />
     <Compile Include="HisPatientWarningSDO.cs" />
     <Compile Include="HisPreviousPrescriptionSDO.cs" />
     <Compile Include="HisPatientSDO.cs" />

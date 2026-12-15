@@ -1725,6 +1725,11 @@
             HisTreatment_KetThucChuyenVienBatBuocNhap,
             HisPatient_HoTenCoKyTuLaHoacSaiBangMa,
             HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc,
+            HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat,
+            HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet,
+            HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap,
+            HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy,
+            HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy,
             HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe,
 
         }

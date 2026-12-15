@@ -36,7 +36,8 @@ namespace MOS.MANAGER.HisImpMest.Manu.Update
             this.hisImpMestBloodUpdate = new HisImpMestBloodUpdate(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, List<HIS_BLOOD> manuBloods, ref List<HIS_BLOOD> outBloods, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(HIS_IMP_MEST impMest, List<HIS_BLOOD> manuBloods, ref List<HIS_BLOOD> outBloods, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -49,9 +50,9 @@ namespace MOS.MANAGER.HisImpMest.Manu.Update
 
                 this.ProcessBlood(impMest, manuBloods);
 
-                this.ProcessImpMestBlood(impMest, ref sqls);
+                this.ProcessImpMestBlood(impMest, ref sqls, sqlParams);
 
-                this.ProcessTruncateBlood(ref sqls);
+                this.ProcessTruncateBlood(ref sqls, sqlParams);
 
                 if (IsNotNullOrEmpty(output))
                 {
@@ -138,7 +139,7 @@ namespace MOS.MANAGER.HisImpMest.Manu.Update
             }
         }
 
-        private void ProcessImpMestBlood(HIS_IMP_MEST impMest, ref List<string> sqls)
+        private void ProcessImpMestBlood(HIS_IMP_MEST impMest, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_IMP_MEST_BLOOD> listToDelete = new List<HIS_IMP_MEST_BLOOD>();
             List<HIS_IMP_MEST_BLOOD> listToUpdate = new List<HIS_IMP_MEST_BLOOD>();
@@ -193,7 +194,7 @@ namespace MOS.MANAGER.HisImpMest.Manu.Update
 
             if (IsNotNullOrEmpty(listToDelete))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(listToDelete.Select(s => s.ID).ToList(), "DELETE HIS_IMP_MEST_BLOOD WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_IMP_MEST_BLOOD WHERE " + SqlBind.AddIn(sqlParams, "ID", listToDelete.Select(s => s.ID).ToList());
                 sqls.Add(sql);
                 //if (!this.hisImpMestBloodTruncate.TruncateList(listToDelete))
                 //{
@@ -202,13 +203,13 @@ namespace MOS.MANAGER.HisImpMest.Manu.Update
             }
         }
 
-        private void ProcessTruncateBlood(ref List<string> sqls)
+        private void ProcessTruncateBlood(ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_BLOOD> needToDeleteBloods = this.hisBloods != null ? this.hisBloods.Where(o => !this.output.Exists(e => e.ID == o.ID)).ToList() : null;
 
             if (IsNotNullOrEmpty(needToDeleteBloods))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(needToDeleteBloods.Select(s => s.ID).ToList(), "DELETE HIS_BLOOD WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_BLOOD WHERE " + SqlBind.AddIn(sqlParams, "ID", needToDeleteBloods.Select(s => s.ID).ToList());
                 sqls.Add(sql);
                 //if (!this.hisBloodTruncate.TruncateList(needToDeleteBloods))
                 //{

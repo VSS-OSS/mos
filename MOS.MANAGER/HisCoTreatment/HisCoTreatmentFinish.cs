@@ -108,6 +108,7 @@ namespace MOS.MANAGER.HisCoTreatment
                 return false;
             }
 
+            //Da ket thuc dieu tri ket hop thi khong cho ket thuc lai (tranh ghi de FINISH_TIME, ICD)
             if (coTreat.FINISH_TIME.HasValue)
             {
                 MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisCoTreatment_DieuTriKetHopDaKetThuc, Inventec.Common.DateTime.Convert.TimeNumberToTimeString(coTreat.FINISH_TIME.Value));

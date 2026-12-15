@@ -21,6 +21,7 @@ using MOS.MANAGER.HisExpMest.Common.Get;
 using MOS.MANAGER.HisExpMest.Common;
 using MOS.MANAGER.EventLogUtil;
 using MOS.LibraryEventLog;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 
 namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
 {
@@ -73,49 +74,72 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
                 List<HIS_EXP_MEST_MATERIAL> materials = null;
                 List<HIS_EXP_MEST_MEDICINE> deleteMedicines = null;
                 List<HIS_EXP_MEST_MATERIAL> deleteMaterials = null;
-                bool flag = true;
-                HIS_EXP_MEST expMest = null;
-                HisExpMestAggrUnapproveCheck hisExpMestAggrUnapproveCheck = new HisExpMestAggrUnapproveCheck(base.param);
-                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
-                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestAggrUnapproveCheck.IsAllowed(data, ref expMest) && hisExpMestAggrUnapproveCheck.IsExists(data.ExpMestId, ref medicines, ref materials) && hisExpMestCheck.IsNotBeingApproved(expMest))
+                bool valid = true;
+                HIS_EXP_MEST aggrExpMest = null;
+                HisExpMestAggrUnapproveCheck checker = new HisExpMestAggrUnapproveCheck(param);
+                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
+                valid = valid && commonChecker.VerifyRequireField(data);
+                valid = valid && checker.IsAllowed(data, ref aggrExpMest);
+                valid = valid && checker.IsExists(data.ExpMestId, ref medicines, ref materials);
+                valid = valid && commonChecker.IsNotBeingApproved(aggrExpMest);
+                //60759: gioi han huy duyet phieu cua thang da qua (phieu linh: theo ngay duyet som nhat cua cac dong)
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_DUYET,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByApprovalTime(aggrExpMest, medicines, materials, null) },
+                    data.CancelReason, ref pastSlips, ref pastReason);
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    string item = $"UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = {2L}, LAST_APPROVAL_TIME = NULL, LAST_APPROVAL_LOGINNAME = NULL, LAST_APPROVAL_USERNAME = NULL, LAST_APPROVAL_DATE = NULL, HAS_NOT_PRES = NULL WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
-                    sqls.Add(item);
-                    if (!childrenProcessor.Run(expMest.ID, ref sqls, ref sqlParams))
+
+                    //Update parent
+                    string sql = string.Format("UPDATE HIS_EXP_MEST SET EXP_MEST_STT_ID = {0}, LAST_APPROVAL_TIME = NULL, LAST_APPROVAL_LOGINNAME = NULL, LAST_APPROVAL_USERNAME = NULL, LAST_APPROVAL_DATE = NULL, HAS_NOT_PRES = NULL WHERE ID = :", IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__REQUEST) + SqlBind.AddP(sqlParams, aggrExpMest.ID);
+                    sqls.Add(sql);
+
+                    if (!this.childrenProcessor.Run(aggrExpMest.ID, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Ket thuc nghiep vu");
                     }
-                    if (!medicineProcessor.Run(expMest.ID, ref sqls, ref sqlParams))
+
+                    if (!this.medicineProcessor.Run(aggrExpMest.ID, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-                    if (!materialProcessor.Run(expMest.ID, ref sqls, ref sqlParams))
+
+                    if (!this.materialProcessor.Run(aggrExpMest.ID, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-                    if (!complementProcessor.Run(data.ExpMestId, medicines, materials, ref deleteMedicines, ref deleteMaterials, ref sqls))
+
+                    //Xu ly don bu le cuoi cung (de tranh rollback: do bu le thuc hien xoa du lieu)
+                    if (!this.complementProcessor.Run(data.ExpMestId, medicines, materials, ref deleteMedicines, ref deleteMaterials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-                    if (!sereServProcessor.Run(deleteMedicines, deleteMaterials))
+
+                    if (!this.sereServProcessor.Run(deleteMedicines, deleteMaterials))
                     {
                         throw new Exception("sereServProcessor. Rollback du lieu");
                     }
+
+                    //Thuc hien xu ly xoa du lieu o cuoi de phuc vu rollback du lieu
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
-                    resultData = expMest;
+
+                    resultData = aggrExpMest;
                     result = true;
-                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuXuat).ExpMestCode(expMest.EXP_MEST_CODE).Run();
+                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuXuat).ExpMestCode(aggrExpMest.EXP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_DUYET, pastSlips, pastReason);
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 resultData = null;
                 result = false;
             }

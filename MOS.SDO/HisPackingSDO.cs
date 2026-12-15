@@ -10,5 +10,9 @@ namespace MOS.SDO
     {
         public long Id { get; set; }
         public long RequestRoomId { get; set; }
+        /// <summary>
+        /// Ly do huy (bat buoc khi huy xac nhan dong goi cua thang da qua - 60759)
+        /// </summary>
+        public string CancelReason { get; set; }
     }
 }

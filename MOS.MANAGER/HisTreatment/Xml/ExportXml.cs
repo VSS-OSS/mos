@@ -33,12 +33,6 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using Newtonsoft.Json;
 using MOS.MANAGER.Base.IntegrationError;
-using His.ExportXml;
-using His.ExportXml.Base;
-using Inventec.Common.DateTime;
-using MOS.LibraryMessage;
-using System.Net.Security;
-using System.Security.Cryptography.X509Certificates;
 
 namespace MOS.MANAGER.HisTreatment.Xml
 {
@@ -175,7 +169,7 @@ namespace MOS.MANAGER.HisTreatment.Xml
                     ado.TotalSericeData = HisServiceCFG.DATA_VIEW;
                     ado.ListHeinServiceType = HisHeinServiceTypeCFG.DATA;
                     this.SetXmlCreatorConfig();
-                    His.Bhyt.ExportXml.CreateXmlMain xmlCreator = new His.Bhyt.ExportXml.CreateXmlMain(ado);
+                    CreateXmlMain xmlCreator = new CreateXmlMain(ado);
                     string messageError = "";
                     MemoryStream memoryStream = xmlCreator.Run4210Plus(ref messageError);
                     //Neu cau hinh khong xuat XML voi cac ho so ko co cong kham va ho so ko co cong kham thi ket thuc
@@ -204,47 +198,50 @@ namespace MOS.MANAGER.HisTreatment.Xml
             bool result = false;
             try
             {
-                string format = "UPDATE HIS_TREATMENT SET XML4210_URL = :{0}, XML4210_RESULT = :{1}, XML4210_DESC= :{2} WHERE ID = :{3}";
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string text = "";
+                string sql = "UPDATE HIS_TREATMENT SET XML4210_URL = :{0}, XML4210_RESULT = :{1}, XML4210_DESC= :{2} WHERE ID = :{3}";
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string query = "";
                 if (memoryStream == null)
                 {
                     LogSystem.Error("Xuat xml4210 ho so dieu tri: " + treatmentCode + " that bai");
-                    text = string.Format(format, SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, 2L), SqlBind.AddP(dictionary, messageError), SqlBind.AddP(dictionary, treatmentId));
+                    query = String.Format(sql, SqlBind.AddP(sqlParams, ""), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_FAIL), SqlBind.AddP(sqlParams, messageError), SqlBind.AddP(sqlParams, treatmentId));
                 }
                 else
                 {
-                    string fileName = $"{Inventec.Common.DateTime.Get.Now().Value}___{treatmentCode}___{patientCode}.xml";
+                    var fileName = string.Format("{0}___{1}___{2}.xml", Inventec.Common.DateTime.Get.Now().Value, treatmentCode, patientCode);
+
                     FileUploadInfo fileUploadInfo = null;
                     try
                     {
-                        string fileStoreLocation = $"{HisHeinApprovalCFG.XML4210_FOLDER_PATH}\\{branch.HEIN_MEDI_ORG_CODE}";
-                        fileUploadInfo = FileUpload.UploadFile("MOS", fileStoreLocation, memoryStream, fileName, keepOriginalFile: true);
+                        string folderPath = string.Format("{0}\\{1}", HisHeinApprovalCFG.XML4210_FOLDER_PATH, branch.HEIN_MEDI_ORG_CODE);
+                        fileUploadInfo = FileUpload.UploadFile(Constant.APPLICATION_CODE, folderPath, memoryStream, fileName, true);
                     }
                     catch (Exception ex)
                     {
                         LogSystem.Error(ex);
                     }
+
                     if (fileUploadInfo == null)
                     {
                         LogSystem.Error("Tai file XML4210 ho so dieu tri: " + treatmentCode + " len he thong FSS that bai");
-                        text = string.Format(format, SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, 2L), SqlBind.AddP(dictionary, MessageUtil.GetMessage(Message.Enum.HisTreatment_UploadXml4210ThatBai, base.param.LanguageCode)), SqlBind.AddP(dictionary, treatmentId));
+                        query = String.Format(sql, SqlBind.AddP(sqlParams, "")/*fileUploadInfo null -> URL rong (truoc day NRE)*/, SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_FAIL), SqlBind.AddP(sqlParams, MOS.MANAGER.Base.MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisTreatment_UploadXml4210ThatBai, param.LanguageCode)), SqlBind.AddP(sqlParams, treatmentId));
                     }
                     else
                     {
-                        text = string.Format(format, SqlBind.AddP(dictionary, fileUploadInfo.Url), SqlBind.AddP(dictionary, 1L), SqlBind.AddP(dictionary, ""), SqlBind.AddP(dictionary, treatmentId));
+                        query = String.Format(sql, SqlBind.AddP(sqlParams, fileUploadInfo.Url), SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_TREATMENT.XML4210_RESULT__CREATE_FILE_SUCCESS), SqlBind.AddP(sqlParams, ""), SqlBind.AddP(sqlParams, treatmentId));
                         LogSystem.Info("Xuat xml4210 ho so dieu tri: " + treatmentCode + " thanh cong");
                         result = true;
                     }
                 }
-                if (!DAOWorker.SqlDAO.Execute(text, dictionary))
+
+                if (!DAOWorker.SqlDAO.Execute(query, sqlParams))
                 {
                     LogSystem.Error("Cap nhat XML4210 URL cho ho so dieu tri: " + treatmentCode + " that bai");
                 }
             }
-            catch (Exception ex2)
+            catch (Exception ex)
             {
-                LogSystem.Error(ex2);
+                LogSystem.Error(ex);
                 return false;
             }
             return result;
@@ -491,7 +488,7 @@ namespace MOS.MANAGER.HisTreatment.Xml
 
                         // Convert byte[] to Base64 String
                         stream.Seek(0, SeekOrigin.Begin); // Đặt con trỏ về đầu của MemoryStream
-                        string checkInData = System.Convert.ToBase64String(stream.ToArray());
+                        string checkInData = Convert.ToBase64String(stream.ToArray());
 
                         His.Bhyt.ExportXml.Base.InputADO ado = new His.Bhyt.ExportXml.Base.InputADO();
                         ado.ListHeinMediOrg = HisMediOrgCFG.DATA;
@@ -503,7 +500,7 @@ namespace MOS.MANAGER.HisTreatment.Xml
                         ado.Xml2076Info.Xml2076Data = checkInData;
 
                         //SyncResultADO syncResultADO = this.SendXml2076(ado).Result;
-                        His.Bhyt.ExportXml.CreateXmlMain xmlCreator = new His.Bhyt.ExportXml.CreateXmlMain(ado);
+                        CreateXmlMain xmlCreator = new CreateXmlMain(ado);
                         stagePartner = BHXH_PARTNER;
                         stageHeadline = HEADLINE_SEND_2076;
                         SyncResultADO syncResultADO = await xmlCreator.SendXml2076();
@@ -562,7 +559,7 @@ namespace MOS.MANAGER.HisTreatment.Xml
             return result;
         }
 
-        internal async Task<SyncResultADO> SendXml2076(His.Bhyt.ExportXml.Base.InputADO data)
+        internal async Task<SyncResultADO> SendXml2076(InputADO data)
         {
             SyncResultADO sResult = new SyncResultADO();
             try
@@ -580,7 +577,7 @@ namespace MOS.MANAGER.HisTreatment.Xml
                 }
                 else
                     plv = null;
-                var expires_in = plv != null ? System.Convert.ToDateTime(plv.APIKey.expires_in) : DateTime.MinValue;
+                var expires_in = plv != null ? Convert.ToDateTime(plv.APIKey.expires_in) : DateTime.MinValue;
                 if (plv == null || DateTime.Now >= expires_in)
                     sResult = await RegisToken(data.Xml2076Info.Username, data.Xml2076Info.Password, data.Xml2076Info.Address);
                 if (!dicLoginResultByUserName.ContainsKey(data.Xml2076Info.Username))

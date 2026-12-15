@@ -72,36 +72,37 @@ namespace MOS.MANAGER.HisServiceReq.AssignService.TruncateReq
                     }
 
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<HIS_SERE_SERV> tests = lstSereServTruncate.Where(o => o.TDL_SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN).ToList();
                     if (IsNotNullOrEmpty(tests))
                     {
-                        string sqlSereServTein = DAOWorker.SqlDAO.AddInClause(tests.Select(s => s.ID).ToList(), "UPDATE HIS_SERE_SERV_TEIN SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
+                        string sqlSereServTein = "UPDATE HIS_SERE_SERV_TEIN SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", tests.Select(s => s.ID).ToList());
                         sqls.Add(sqlSereServTein);
                     }
 
                     List<HIS_SERE_SERV> sieuAms = lstSereServTruncate.Where(o => o.TDL_SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__SA).ToList();
                     if (IsNotNullOrEmpty(sieuAms))
                     {
-                        string sqlSereServSuin = DAOWorker.SqlDAO.AddInClause(sieuAms.Select(s => s.ID).ToList(), "UPDATE HIS_SERE_SERV_SUIN SET IS_DELETE = 1 WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
+                        string sqlSereServSuin = "UPDATE HIS_SERE_SERV_SUIN SET IS_DELETE = 1 WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", sieuAms.Select(s => s.ID).ToList());
                         sqls.Add(sqlSereServSuin);
                     }
 
                     List<HIS_SERE_SERV> phcns = lstSereServTruncate.Where(o => o.TDL_SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__PHCN).ToList();
                     if (IsNotNullOrEmpty(phcns))
                     {
-                        string sqlSereServReha = DAOWorker.SqlDAO.AddInClause(phcns.Select(s => s.ID).ToList(), "UPDATE HIS_SERE_SERV_REHA SET IS_DELETE = 1 WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
+                        string sqlSereServReha = "UPDATE HIS_SERE_SERV_REHA SET IS_DELETE = 1 WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", phcns.Select(s => s.ID).ToList());
                         sqls.Add(sqlSereServReha);
                     }
 
                     //pttt co the co voi cac loai dv nen ko check loai
-                    string sqlSereServPttt = DAOWorker.SqlDAO.AddInClause(deleteSereServIds, "UPDATE HIS_SERE_SERV_PTTT SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
-                    string sqlSereServFile = DAOWorker.SqlDAO.AddInClause(deleteSereServIds, "UPDATE HIS_SERE_SERV_FILE SET IS_DELETE = 1 WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
-                    string sqlSereServExt = DAOWorker.SqlDAO.AddInClause(deleteSereServIds, "UPDATE HIS_SERE_SERV_EXT SET IS_DELETE = 1, BED_LOG_ID = NULL, TDL_SERVICE_REQ_ID = NULL, TDL_TREATMENT_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
+                    string sqlSereServPttt = "UPDATE HIS_SERE_SERV_PTTT SET IS_DELETE = 1, TDL_TREATMENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", deleteSereServIds);
+                    string sqlSereServFile = "UPDATE HIS_SERE_SERV_FILE SET IS_DELETE = 1 WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", deleteSereServIds);
+                    string sqlSereServExt = "UPDATE HIS_SERE_SERV_EXT SET IS_DELETE = 1, BED_LOG_ID = NULL, TDL_SERVICE_REQ_ID = NULL, TDL_TREATMENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", deleteSereServIds);
                     sqls.Add(sqlSereServPttt);
                     sqls.Add(sqlSereServFile);
                     sqls.Add(sqlSereServExt);
 
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Update is_delete = 1 voi HIS_SERE_SERV_TEIN, HIS_SERE_SERV_SUIN, HIS_SERE_SERV_REHA, HIS_SERE_SERV_PTTT, HIS_SERE_SERV_FILE, HIS_SERE_SERV_EXT that bai.");
                     }

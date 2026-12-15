@@ -40,7 +40,8 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
             this.hisMedicineUpdate = new HisMedicineUpdate(param);
         }
 
-        internal bool Run(HIS_IMP_MEST impMest, List<HisMedicineWithPatySDO> initMedicines, ref List<HisMedicineWithPatySDO> impMedicineSDOs, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(HIS_IMP_MEST impMest, List<HisMedicineWithPatySDO> initMedicines, ref List<HisMedicineWithPatySDO> impMedicineSDOs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -51,11 +52,11 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
                     this.hisMedicines = new HisMedicineGet().GetByIds(this.hisImpMestMedicines.Select(s => s.MEDICINE_ID).Distinct().ToList());
                 }
 
-                this.ProcessMedicine(impMest, initMedicines, ref sqls);
+                this.ProcessMedicine(impMest, initMedicines, ref sqls, sqlParams);
 
-                this.ProcessImpMestMedicine(impMest, ref sqls);
+                this.ProcessImpMestMedicine(impMest, ref sqls, sqlParams);
 
-                this.ProcessTruncateMedicine(ref sqls);
+                this.ProcessTruncateMedicine(ref sqls, sqlParams);
 
                 if (IsNotNullOrEmpty(outputs))
                 {
@@ -71,7 +72,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
             return result;
         }
 
-        private void ProcessMedicine(HIS_IMP_MEST impMest, List<HisMedicineWithPatySDO> initMedicines, ref List<string> sqls)
+        private void ProcessMedicine(HIS_IMP_MEST impMest, List<HisMedicineWithPatySDO> initMedicines, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (!IsNotNullOrEmpty(initMedicines))
             {
@@ -223,7 +224,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
                 }
                 if (IsNotNullOrEmpty(listToDelete))
                 {
-                    string sql = DAOWorker.SqlDAO.AddInClause(listToDelete.Select(s => s.ID).ToList(), "DELETE HIS_MEDICINE_PATY WHERE %IN_CLAUSE% ", "ID");
+                    string sql = "DELETE HIS_MEDICINE_PATY WHERE " + SqlBind.AddIn(sqlParams, "ID", listToDelete.Select(s => s.ID).ToList());
                     sqls.Add(sql);
                     //if (!this.hisMedicinePatyTruncate.TruncateList(listToDelete))
                     //{
@@ -237,7 +238,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
             }
         }
 
-        private void ProcessImpMestMedicine(HIS_IMP_MEST impMest, ref List<string> sqls)
+        private void ProcessImpMestMedicine(HIS_IMP_MEST impMest, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_IMP_MEST_MEDICINE> listNew = new List<HIS_IMP_MEST_MEDICINE>();
             List<HIS_IMP_MEST_MEDICINE> listToDelete = new List<HIS_IMP_MEST_MEDICINE>();
@@ -309,7 +310,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
 
             if (IsNotNullOrEmpty(listToDelete))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(listToDelete.Select(s => s.ID).ToList(), "DELETE HIS_IMP_MEST_MEDICINE WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_IMP_MEST_MEDICINE WHERE " + SqlBind.AddIn(sqlParams, "ID", listToDelete.Select(s => s.ID).ToList());
                 sqls.Add(sql);
                 //if (!this.hisImpMestMedicineTruncate.TruncateList(listToDelete))
                 //{
@@ -319,7 +320,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
 
         }
 
-        private void ProcessTruncateMedicine(ref List<string> sqls)
+        private void ProcessTruncateMedicine(ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_MEDICINE_BEAN> needToDeleteMedicineBeans = new List<HIS_MEDICINE_BEAN>();
             List<HIS_MEDICINE_PATY> needToDeleteMedicinePatys = new List<HIS_MEDICINE_PATY>();
@@ -335,7 +336,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
 
             if (IsNotNullOrEmpty(needToDeleteMedicineBeans))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(needToDeleteMedicineBeans.Select(s => s.ID).ToList(), "DELETE HIS_MEDICINE_BEAN WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_MEDICINE_BEAN WHERE " + SqlBind.AddIn(sqlParams, "ID", needToDeleteMedicineBeans.Select(s => s.ID).ToList());
                 sqls.Add(sql);
                 //if (!this.hisMedicineBeanTruncate.TruncateList(needToDeleteMedicineBeans))
                 //{
@@ -345,7 +346,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
 
             if (IsNotNullOrEmpty(needToDeleteMedicinePatys))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(needToDeleteMedicinePatys.Select(s => s.ID).ToList(), "DELETE HIS_MEDICINE_PATY WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_MEDICINE_PATY WHERE " + SqlBind.AddIn(sqlParams, "ID", needToDeleteMedicinePatys.Select(s => s.ID).ToList());
                 sqls.Add(sql);
                 //if (!this.hisMedicinePatyTruncate.TruncateList(needToDeleteMedicinePatys))
                 //{
@@ -355,7 +356,7 @@ namespace MOS.MANAGER.HisImpMest.Other.Init.Update
 
             if (IsNotNullOrEmpty(needToDeleteMedicines))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(needToDeleteMedicines.Select(s => s.ID).ToList(), "DELETE HIS_MEDICINE WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_MEDICINE WHERE " + SqlBind.AddIn(sqlParams, "ID", needToDeleteMedicines.Select(s => s.ID).ToList());
                 sqls.Add(sql);
                 //if (!this.hisMedicineTruncate.TruncateList(needToDeleteMedicines))
                 //{

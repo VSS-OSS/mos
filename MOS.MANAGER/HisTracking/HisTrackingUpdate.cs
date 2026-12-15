@@ -405,9 +405,9 @@ namespace MOS.MANAGER.HisTracking
                     throw new Exception("Danh sach ServiceReqIds ko hop le." + LogUtil.TraceData("data.usedForServiceReqIds", data.UsedForServiceReqIds));
                 }
 
-                //IN-list ID noi bo giu inline qua AddInClause
+                //IN-list bind qua SqlBind.AddIn
                 string sql = "UPDATE HIS_SERVICE_REQ SET USED_FOR_TRACKING_ID = :" + SqlBind.AddP(sqlParams, data.Tracking.ID) + " WHERE %IN_CLAUSE%";
-                sql = DAOWorker.SqlDAO.AddInClause(usedForNews.Select(o => o.ID).ToList(), sql, "ID");
+                sql = sql.Replace("%IN_CLAUSE%", SqlBind.AddIn(sqlParams, "ID", usedForNews.Select(o => o.ID).ToList()));
                 sqls.Add(sql);
             }
 
@@ -416,7 +416,7 @@ namespace MOS.MANAGER.HisTracking
             if (IsNotNullOrEmpty(removeTrackings))
             {
                 string sql = "UPDATE HIS_SERVICE_REQ SET TRACKING_ID = NULL, IS_NOT_SHOW_MATERIAL_TRACKING = NULL , IS_NOT_SHOW_MEDICINE_TRACKING = NULL WHERE %IN_CLAUSE%";
-                sql = DAOWorker.SqlDAO.AddInClause(removeTrackings.Select(o => o.ID).ToList(), sql, "ID");
+                sql = sql.Replace("%IN_CLAUSE%", SqlBind.AddIn(sqlParams, "ID", removeTrackings.Select(o => o.ID).ToList()));
                 sqls.Add(sql);
             }
 
@@ -425,7 +425,7 @@ namespace MOS.MANAGER.HisTracking
             if (IsNotNullOrEmpty(removeUsedForTrackings))
             {
                 string sql = "UPDATE HIS_SERVICE_REQ SET USED_FOR_TRACKING_ID = NULL WHERE %IN_CLAUSE%";
-                sql = DAOWorker.SqlDAO.AddInClause(removeUsedForTrackings.Select(o => o.ID).ToList(), sql, "ID");
+                sql = sql.Replace("%IN_CLAUSE%", SqlBind.AddIn(sqlParams, "ID", removeUsedForTrackings.Select(o => o.ID).ToList()));
                 sqls.Add(sql);
             }
 

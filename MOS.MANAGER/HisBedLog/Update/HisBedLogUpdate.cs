@@ -7,6 +7,7 @@ using MOS.MANAGER.EventLogUtil;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.Config;
 using MOS.MANAGER.HisBed;
+using MOS.MANAGER.HisBedLog.HeldBed;
 using MOS.MANAGER.HisPatientTypeAlter;
 using MOS.MANAGER.HisSereServ;
 using MOS.MANAGER.HisServiceReq.Bed.CreateTempByBedLog;
@@ -17,10 +18,6 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Inventec.Common.DateTime;
-using MOS.LibraryBug;
-using MOS.MANAGER.HisBedLog.HeldBed;
-using MOS.MANAGER.HisSereServ.BedTemp;
 
 namespace MOS.MANAGER.HisBedLog.Update
 {
@@ -54,70 +51,101 @@ namespace MOS.MANAGER.HisBedLog.Update
             bool result = false;
             try
             {
-                bool flag = true;
-                HisBedLogCheck hisBedLogCheck = new HisBedLogCheck(base.param);
-                HisBedLogUpdateCheck hisBedLogUpdateCheck = new HisBedLogUpdateCheck(base.param);
-                HisTreatmentBedRoomCheck hisTreatmentBedRoomCheck = new HisTreatmentBedRoomCheck(base.param);
-                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
+                bool valid = true;
+                HisBedLogCheck checker = new HisBedLogCheck(param);
+                HisBedLogUpdateCheck updateChecker = new HisBedLogUpdateCheck(param);
+                HisTreatmentBedRoomCheck treatmentBedRoomChecker = new HisTreatmentBedRoomCheck(param);
+                HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
+
                 WorkPlaceSDO workPlace = null;
-                HIS_BED_LOG data2 = null;
-                HIS_TREATMENT_BED_ROOM data3 = null;
-                HIS_TREATMENT data4 = null;
+                HIS_BED_LOG raw = null;
+                HIS_TREATMENT_BED_ROOM treatmentBedRoom = null;
+                HIS_TREATMENT treatment = null;
                 List<HIS_SERVICE_REQ> serviceReqs = null;
                 List<HIS_SERE_SERV> sereServs = null;
-                flag = flag && data.Id.HasValue && hisBedLogCheck.VerifyId(data.Id.Value, ref data2) && hisBedLogCheck.IsUnLock(data2) && HasWorkPlaceInfo(data.WorkingRoomId, ref workPlace) && hisTreatmentBedRoomCheck.VerifyId(data.TreatmentBedRoomId, ref data3) && hisTreatmentCheck.VerifyId(data3.TREATMENT_ID, ref data4) && hisBedLogUpdateCheck.IsValidSSBill(data2.ID, ref serviceReqs) && hisBedLogUpdateCheck.IsValidIfHasNoEndTime(data, serviceReqs, data2);
-                if (flag)
+
+                valid = valid && data.Id.HasValue;
+                valid = valid && checker.VerifyId(data.Id.Value, ref raw);
+                valid = valid && checker.IsUnLock(raw);
+                valid = valid && this.HasWorkPlaceInfo(data.WorkingRoomId, ref workPlace);
+                valid = valid && treatmentBedRoomChecker.VerifyId(data.TreatmentBedRoomId, ref treatmentBedRoom);
+                valid = valid && treatmentChecker.VerifyId(treatmentBedRoom.TREATMENT_ID, ref treatment);
+                valid = valid && updateChecker.IsValidSSBill(raw.ID, ref serviceReqs);
+                valid = valid && updateChecker.IsValidIfHasNoEndTime(data, serviceReqs, raw);
+
+                if (valid)
                 {
                     Mapper.CreateMap<HIS_BED_LOG, HIS_BED_LOG>();
-                    HIS_BED_LOG hIS_BED_LOG = Mapper.Map<HIS_BED_LOG>(data2);
-                    hIS_BED_LOG.BED_ID = data.BedId;
-                    hIS_BED_LOG.BED_SERVICE_TYPE_ID = data.BedServiceTypeId;
-                    hIS_BED_LOG.FINISH_TIME = data.FinishTime;
-                    hIS_BED_LOG.PATIENT_TYPE_ID = data.PatientTypeId;
-                    hIS_BED_LOG.PRIMARY_PATIENT_TYPE_ID = data.PrimaryPatientTypeId;
-                    hIS_BED_LOG.SHARE_COUNT = data.ShareCount;
-                    hIS_BED_LOG.START_TIME = data.StartTime;
-                    hIS_BED_LOG.TREATMENT_BED_ROOM_ID = data.TreatmentBedRoomId;
-                    hIS_BED_LOG.SERVICE_CONDITION_ID = data.ServiceConditionId;
-                    flag = flag && hisBedLogCheck.IsValidTime(hIS_BED_LOG, data3, data4) && hisBedLogCheck.VerifyRequireField(hIS_BED_LOG);
-                    bool flag2 = data2.BED_ID != hIS_BED_LOG.BED_ID;
-                    bool flag3 = hIS_BED_LOG.START_TIME < data2.START_TIME;
-                    bool flag4 = data2.FINISH_TIME.HasValue && (!hIS_BED_LOG.FINISH_TIME.HasValue || hIS_BED_LOG.FINISH_TIME.Value > data2.FINISH_TIME.Value);
-                    if (flag && (flag2 | flag3 | flag4))
+                    HIS_BED_LOG toUpdate = Mapper.Map<HIS_BED_LOG>(raw);
+                    toUpdate.BED_ID = data.BedId;
+                    toUpdate.BED_SERVICE_TYPE_ID = data.BedServiceTypeId;
+                    toUpdate.FINISH_TIME = data.FinishTime;
+                    toUpdate.PATIENT_TYPE_ID = data.PatientTypeId;
+                    toUpdate.PRIMARY_PATIENT_TYPE_ID = data.PrimaryPatientTypeId;
+                    toUpdate.SHARE_COUNT = data.ShareCount;
+                    toUpdate.START_TIME = data.StartTime;
+                    toUpdate.TREATMENT_BED_ROOM_ID = data.TreatmentBedRoomId;
+                    toUpdate.SERVICE_CONDITION_ID = data.ServiceConditionId;
+
+                    valid = valid && checker.IsValidTime(toUpdate, treatmentBedRoom, treatment);
+                    valid = valid && checker.VerifyRequireField(toUpdate);
+                    //Viec 63227: khoa 01412 = 2 thi chan giuong da du nguoi, tinh ca nguoi dang giu giuong.
+                    //Chi kiem khi doi giuong hoac keo dai khoang nam (bat dau som hon, ket thuc muon hon/bo gio ket thuc).
+                    //Ket thuc hoac rut ngan ban ghi cua chinh minh khong chiem them cho, khong duoc chan (giuong dang qua tai
+                    //tu truoc khi bat khoa thi dieu duong van phai dong duoc ban ghi).
+                    bool isBedChanged = raw.BED_ID != toUpdate.BED_ID;
+                    bool isStartEarlier = toUpdate.START_TIME < raw.START_TIME;
+                    bool isFinishLater = raw.FINISH_TIME.HasValue && (!toUpdate.FINISH_TIME.HasValue || toUpdate.FINISH_TIME.Value > raw.FINISH_TIME.Value);
+                    if (valid && (isBedChanged || isStartEarlier || isFinishLater))
                     {
-                        flag = new HisBedCapacityCheck(base.param).IsValidHeldBedCapacity(hIS_BED_LOG, data4.ID);
+                        valid = new HisBedCapacityCheck(param).IsValidHeldBedCapacity(toUpdate, treatment.ID);
                     }
+
+                    //Lay giuong gan nhat truoc khi luu de ghi nhat ky xac nhan chuyen giuong
                     ConfirmChangeBedLog confirmChangeBedLog = new ConfirmChangeBedLog();
-                    if (flag)
+                    if (valid)
                     {
-                        confirmChangeBedLog.Prepare(data.IsConfirmedChangeBed, data4.ID, data.BedId);
+                        confirmChangeBedLog.Prepare(data.IsConfirmedChangeBed, treatment.ID, data.BedId);
                     }
-                    if (flag)
+
+                    if (valid)
                     {
-                        if (!DAOWorker.HisBedLogDAO.Update(hIS_BED_LOG))
+                        if (!DAOWorker.HisBedLogDAO.Update(toUpdate))
                         {
-                            BugUtil.SetBugCode(base.param, Bug.Enum.HisBedLog_CapNhatThatBai);
+                            MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisBedLog_CapNhatThatBai);
                             throw new Exception("Cap nhat thong tin HisBedLog that bai." + LogUtil.TraceData("data", data));
                         }
-                        beforeUpdateHisBedLogs.Add(data2);
-                        ProcessTreatmentBedRoom(hIS_BED_LOG, data3);
-                        if (!usingBedTempProcessor.Run(data, hIS_BED_LOG, data2, data4, workPlace, serviceReqs, ref sereServs))
+
+                        this.beforeUpdateHisBedLogs.Add(raw);
+
+                        this.ProcessTreatmentBedRoom(toUpdate, treatmentBedRoom);
+
+                        if (!this.usingBedTempProcessor.Run(data, toUpdate, raw, treatment, workPlace, serviceReqs, ref sereServs))
                         {
                             throw new Exception("Xu ly cap nhat giuong tam that bai");
                         }
-                        resultData = hIS_BED_LOG;
+
+                        //this.ProcessServiceReq(toUpdate, raw, treatment, data.WorkingRoomId);
+
+                        resultData = toUpdate;
+
                         result = true;
-                        new BedTempRecalcHook(base.param).Run(data4);
-                        ProcessEventLog(data2, hIS_BED_LOG);
-                        confirmChangeBedLog.Run(data4.TREATMENT_CODE);
+
+                        //Chinh sach BB 2885: tinh lai so luong tam tinh cho toan dot (muc B.3.1.4)
+                        new MOS.MANAGER.HisSereServ.BedTemp.BedTempRecalcHook(param).Run(treatment);
+
+                        this.ProcessEventLog(raw, toUpdate);
+
+                        confirmChangeBedLog.Run(treatment.TREATMENT_CODE);
+
                     }
                 }
             }
             catch (Exception ex)
             {
-                RollbackData();
+                this.RollbackData();
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 result = false;
             }
             return result;
@@ -212,16 +240,18 @@ namespace MOS.MANAGER.HisBedLog.Update
 
         private bool DeleteSereServTemp(HIS_BED_LOG bedLog, HIS_TREATMENT treatment)
         {
-            string sql = "SELECT * FROM HIS_SERE_SERV S WHERE S.AMOUNT_TEMP IS NOT NULL AND S.IS_DELETE = 0 AND S.SERVICE_REQ_ID IS NOT NULL AND S.TDL_TREATMENT_ID = :param1 AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_EXT EXT WHERE EXT.SERE_SERV_ID = S.ID AND EXT.BED_LOG_ID = :param2)";
-            HIS_SERE_SERV sqlSingle = DAOWorker.SqlDAO.GetSqlSingle<HIS_SERE_SERV>(sql, new object[2] { treatment.ID, bedLog.ID });
-            if (sqlSingle != null)
+            string ssSql = "SELECT * FROM HIS_SERE_SERV S WHERE S.AMOUNT_TEMP IS NOT NULL AND S.IS_DELETE = 0 AND S.SERVICE_REQ_ID IS NOT NULL AND S.TDL_TREATMENT_ID = :param1 AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_EXT EXT WHERE EXT.SERE_SERV_ID = S.ID AND EXT.BED_LOG_ID = :param2)";
+            HIS_SERE_SERV ss = DAOWorker.SqlDAO.GetSqlSingle<HIS_SERE_SERV>(ssSql, treatment.ID, bedLog.ID);
+
+            if (ss != null)
             {
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string item = "UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE SERE_SERV_ID = :" + SqlBind.AddP(dictionary, sqlSingle.ID);
-                string item2 = "UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE ID = :" + SqlBind.AddP(dictionary, sqlSingle.ID);
-                string item3 = "UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE ID = :" + SqlBind.AddP(dictionary, sqlSingle.SERVICE_REQ_ID);
-                List<string> sqls = new List<string> { item, item2, item3 };
-                if (!DAOWorker.SqlDAO.Execute(sqls, dictionary))
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string sqlExt = "UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE SERE_SERV_ID = :" + SqlBind.AddP(sqlParams, ss.ID);
+                string sqlSs = "UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE ID = :" + SqlBind.AddP(sqlParams, ss.ID);
+                string sqlSr = "UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, ss.SERVICE_REQ_ID);
+                List<string> sqls = new List<string>() { sqlExt, sqlSs, sqlSr };
+
+                if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     LogSystem.Warn("Xoa HIS_SERE_SERV_EXT, HIS_SERE_SERV, HIS_SERVICE_REQ that bai");
                     return false;
@@ -232,11 +262,12 @@ namespace MOS.MANAGER.HisBedLog.Update
 
         private bool DeleteSereServTemp(List<HIS_BED_LOG> bedLogs, HIS_TREATMENT treatment)
         {
-            string ssSql = "SELECT * FROM HIS_SERE_SERV S WHERE S.AMOUNT_TEMP IS NOT NULL AND S.IS_DELETE = 0 AND S.SERVICE_REQ_ID IS NOT NULL AND S.TDL_TREATMENT_ID = :param1 AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_EXT EXT WHERE EXT.SERE_SERV_ID = S.ID AND  %IN_CLAUSE%  )";
+            //thu tu AddP/AddIn = thu tu placeholder (DAO bind theo vi tri)
+            Dictionary<string, object> ssPs = new Dictionary<string, object>();
+            string ssSql = "SELECT * FROM HIS_SERE_SERV S WHERE S.AMOUNT_TEMP IS NOT NULL AND S.IS_DELETE = 0 AND S.SERVICE_REQ_ID IS NOT NULL AND S.TDL_TREATMENT_ID = :" + SqlBind.AddP(ssPs, treatment.ID)
+                + " AND EXISTS (SELECT 1 FROM HIS_SERE_SERV_EXT EXT WHERE EXT.SERE_SERV_ID = S.ID AND  " + SqlBind.AddIn(ssPs, "EXT.BED_LOG_ID", bedLogs.Select(s => s.ID).ToList()) + "  )";
 
-            ssSql = DAOWorker.SqlDAO.AddInClause(bedLogs.Select(s => s.ID).ToList(), ssSql, "EXT.BED_LOG_ID");
-
-            List<HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(ssSql, treatment.ID);
+            List<HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(ssSql, ssPs);
 
             if (IsNotNullOrEmpty(ss))
             {
@@ -244,12 +275,13 @@ namespace MOS.MANAGER.HisBedLog.Update
                 List<long> serviceReqIds = ss.Select(o => o.SERVICE_REQ_ID.Value).ToList();
 
 
-                string sqlExt = DAOWorker.SqlDAO.AddInClause(sereServIds, "UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_ID");
-                string sqlSs = DAOWorker.SqlDAO.AddInClause(sereServIds, "UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE %IN_CLAUSE%", "SERE_SERV_ID");
-                string sqlSr = DAOWorker.SqlDAO.AddInClause(serviceReqIds, "UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE %IN_CLAUSE% ", "ID");
+                Dictionary<string, object> delPs = new Dictionary<string, object>();
+                string sqlExt = "UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE " + SqlBind.AddIn(delPs, "SERE_SERV_ID", sereServIds);
+                string sqlSs = "UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE " + SqlBind.AddIn(delPs, "SERE_SERV_ID", sereServIds);
+                string sqlSr = "UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE " + SqlBind.AddIn(delPs, "ID", serviceReqIds);
                 List<string> sqls = new List<string>() { sqlExt, sqlSs, sqlSr };
 
-                if (!DAOWorker.SqlDAO.Execute(sqls))
+                if (!DAOWorker.SqlDAO.Execute(sqls, delPs))
                 {
                     LogSystem.Warn("Xoa HIS_SERE_SERV_EXT, HIS_SERE_SERV, HIS_SERVICE_REQ that bai");
                     return false;

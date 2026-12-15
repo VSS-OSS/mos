@@ -15,6 +15,10 @@ namespace MOS.MANAGER.Config
         private const string APPROVALE_DEBATE__WRITE_TRACKING_OPTION_CFG = "HIS.Desktop.Plugins.ApprovaleDebate.WriteTrackingOption";
         private const int APPROVALE_DEBATE__WRITE_TRACKING_OPTION__EXAM_ONLY = 3;
 
+        /// <summary>
+        /// HIS.Desktop.Plugins.ApprovaleDebate.WriteTrackingOption = 3: duyet hoi chan chi luu Dien bien/PP xu ly tren phieu,
+        /// khong ghi vao to dieu tri (khong sua to moi, khong tao to moi)
+        /// </summary>
         private static bool? isDebateContentExamOnly;
         public static bool IS_DEBATE_CONTENT_EXAM_ONLY
         {

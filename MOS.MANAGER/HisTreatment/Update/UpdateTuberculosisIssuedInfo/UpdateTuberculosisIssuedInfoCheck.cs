@@ -17,7 +17,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisTreatment.Update.UpdateTuberculosisIssuedInfo
 {
@@ -55,27 +54,28 @@ namespace MOS.MANAGER.HisTreatment.Update.UpdateTuberculosisIssuedInfo
 
         internal bool IsNotId(HisTreatmentTuberculosisIssuedInfoSDO data, ref HIS_MEDI_ORG mediOrg)
         {
-            bool result = true;
+            bool valid = true;
             try
             {
+
                 mediOrg = HisMediOrgCFG.GetByCode(data.TuberculosisIssuedOrgCode);
-                if (mediOrg != null && mediOrg.IS_ACTIVE != 1)
+                if (mediOrg != null && mediOrg.IS_ACTIVE != Constant.IS_TRUE)
                 {
                     mediOrg = null;
                 }
                 if (mediOrg == null)
                 {
-                    MessageUtil.SetMessage(base.param, Message.Enum.HisTreatment_MaCoSoKhamChuaBenhKhongTonTaiTrenHeThong);
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisTreatment_MaCoSoKhamChuaBenhKhongTonTaiTrenHeThong);
                     return false;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                result = false;
-                base.param.HasException = true;
+                valid = false;
+                param.HasException = true;
             }
-            return result;
+            return valid;
         }
 
         internal bool IsNotTreatmentId(HisTreatmentTuberculosisIssuedInfoSDO data, ref HIS_TREATMENT treatment)

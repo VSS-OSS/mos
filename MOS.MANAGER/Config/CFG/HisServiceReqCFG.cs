@@ -360,6 +360,10 @@ namespace MOS.MANAGER.Config
 
         private const string DO_NOT_FINISH_TEST_SERVICE_REQ_WHEN_RECEIVING_RESULT_CFG = "MOS.HIS_SERVICE_REQ.DO_NOT_FINISH_TEST_SERVICE_REQ_WHEN_RECEIVING_RESULT";
 
+        //1: y lenh xet nghiem bo qua dich vu "khong thuc hien" khi xet du ket qua de tu hoan thanh,
+        //va tu hoan thanh y lenh khi tich "khong thuc hien" ma cac dich vu con lai da co ket qua
+        private const string AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE_CFG = "MOS.HIS_SERVICE_REQ.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE";
+
         private const string LIS_SID_LENGTH_CFG = "MOS.HIS_SERVICE_REQ.LIS_SID_LENGTH";
 
         private const string DO_NOT_ALLOW_TO_EDIT_IF_PAID_CFG = "MOS.HIS_SERVICE_REQ.DO_NOT_ALLOW_TO_EDIT_IF_PAID";
@@ -430,6 +434,10 @@ namespace MOS.MANAGER.Config
         private const string FILL_SUBCLINICAL_RESULT_BY_APPROVER_WHEN_RECEIVING_TEST_RESULT_CFG = "MOS.HIS_SERVICE_REQ.FILL_SUBCLINICAL_RESULT_BY_APPROVER_WHEN_RECEIVING_TEST_RESULT";
 
         //Tu dong dien giuong duoc chi dinh gan nhat trong buong benh nhan dang nam khi chi dinh dich vu giuong
+        //  1: tu dien giuong gan nhat, hoi xac nhan khi doi giuong, chan giuong da du so nguoi nam toi da (nhu cu)
+        //  2: nhu 1, them giu giuong (viec 63227): benh nhan con nam buong, chua chuyen khoa, chua ra vien thi giu
+        //     giuong duoc chi dinh gan nhat, benh nhan khac khong ke vao duoc khi giuong da du nguoi
+        //  Khac 1, 2: tat
         private const string DEFAULT_BED_BY_LAST_ASSIGNED_CFG = "MOS.HIS_SERVICE_REQ.DEFAULT_BED_BY_LAST_ASSIGNED";
 
         //1: nguoi lam viec cung khoa chi dinh duoc xoa y lenh do nguoi khac chi dinh (chua xu ly, chua thanh toan, chua ky so)
@@ -503,7 +511,6 @@ namespace MOS.MANAGER.Config
             }
         }
 
-        private const string AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE_CFG = "MOS.HIS_SERVICE_REQ.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE";
         private static bool? autoFinishTestServiceReqIgnoringNoExecute;
         public static bool AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE
         {
@@ -1692,10 +1699,26 @@ namespace MOS.MANAGER.Config
             {
                 if (!defaultBedByLastAssigned.HasValue)
                 {
-                    int intConfig = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.DEFAULT_BED_BY_LAST_ASSIGNED");
-                    defaultBedByLastAssigned = intConfig == 1 || intConfig == 2;
+                    int value = ConfigUtil.GetIntConfig(DEFAULT_BED_BY_LAST_ASSIGNED_CFG);
+                    defaultBedByLastAssigned = value == 1 || value == 2;
                 }
                 return defaultBedByLastAssigned.Value;
+            }
+        }
+
+        private static bool? holdBedUntilLeave;
+        /// <summary>
+        /// Khoa 01412 = 2: giu giuong cho benh nhan toi khi roi buong, chuyen khoa hoac ra vien
+        /// </summary>
+        public static bool HOLD_BED_UNTIL_LEAVE
+        {
+            get
+            {
+                if (!holdBedUntilLeave.HasValue)
+                {
+                    holdBedUntilLeave = ConfigUtil.GetIntConfig(DEFAULT_BED_BY_LAST_ASSIGNED_CFG) == 2;
+                }
+                return holdBedUntilLeave.Value;
             }
         }
 
@@ -1733,98 +1756,88 @@ namespace MOS.MANAGER.Config
 
         public static void Reload()
         {
-            qrPaymentForOutStockPres = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.QR_PAYMENT_FOR_OUT_STOCK_PRES") == 1;
-            qrPaymentOutStockPresExpireByDay = ConfigUtil.GetLongConfig("MOS.HIS_SERVICE_REQ.QR_PAYMENT_OUT_STOCK_PRES_EXPIRE_BY_DAY");
-            qrPaymentOutStockPresAutoExport = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.QR_PAYMENT_OUT_STOCK_PRES_AUTO_EXPORT") == 1;
-            examUserMustHasDiploma = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.EXAM_USER_MUST_HAS_DIPLOMA") == 1;
-            notRequireFeeForBhyt = (NotRequireFeeOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.NOT_REQUIRE_FEE_FOR_BHYT");
-            paylaterOnSaveOption = (HisTreatmentCFG.PaylaterWarningOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.PAYLATER_WARNING.ON_SAVE_OPTION");
-            splitByPatientType = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.SPLIT_BY_PATIENT_TYPE") == 1;
-            splitBloodServiceByBag = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.SPLIT_BLOOD_SERVICE_BY_BAG") == 1;
-            allowModifyingOfStarted = (AllowModifyingStartedOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ALLOW_MODIFYING_OF_STARTED");
-            prescriptionSplitOutMediStock = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.PRESCRIPTION_SPLIT_OUT_MEDISTOCK") == 1;
-            checkExamRoomLimit = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.CHECK_EXAM_ROOM_LIMIT") == 1;
-            justAllowDoctorAssignService = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.JUST_ALLOW_DOCTOR_ASSIGN_SERVICE") == 1;
-            justAllowDoctorPrecription = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.JUST_ALLOW_DOCTOR_PRESCRIPTION");
-            integrateSystemDayNumSync = ConfigUtil.GetIntConfig("MOS.INTEGRATED_SYSTEM.DAY_NUMBER.SYNC");
-            isAllowingProcessingSubclinicalAfterLockingTreatment = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.IS_ALLOWING_PROCESSING_SUBCLINICAL_AFTER_LOCKING_TREATMENT") == 1;
-            changeExamOption = (ChangingExamOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.CHANGING_EXAM_OPTION");
-            allowUpdateSurgInfoAfterLockingTreatment = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ALLOW_UPDATE_SURG_INFO_AFTER_LOCKING_TREATMENT") == 1;
-            isRequiredPtttDescriptionWhenFinish = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.IS_REQUIRED_PTTT_DESCRIPTION_WHEN_FINISH");
-            allowOnlyAdminUnfinishExamWhichBeforeHospitalization = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ALLOW_ONLY_ADMIN_UNFINISH_EXAM_WHICH_BEFORE_HOSPITALIZATION") == 1;
-            reqUserMustHaveDiploma = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.REQ_USER_MUST_HAVE_DIPLOMA") == 1;
-            doNotExecuteServicesOutsideSpeciality = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.DO_NOT_EXECUTE_SERVICES_OUTSIDE_SPECIALITY") == 1;
-            AutoCreateSaleExpMest = (AutoCreateSaleExpMestOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.IS_AUTO_CREATE_SALE_EXP_MEST");
-            isSplitBloodPrescriptionByType = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.IS_SPLIT_BLOOD_PRESCRIPTION_BY_TYPE") == 1;
-            isPrescriptionMestRoomOption = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.PRESCRIPTION.MEST_ROOM_OPTION") == 1;
-            manyDaysPrescriptionOption = (ManyDaysPrescriptionOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.MANY_DAYS_PRESCRIPTION_OPTION");
-            isCheckingPermissionOfResultingSubclinical = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.IS_CHECKING_PERMISSION_OF_RESULTING_SUBCINICAL") == 1;
-            reservedNumOrder = ConfigUtil.GetStrConfig("MOS.HIS_SERVICE_REQ.RESERVED_NUM_ORDER");
-            isUsingOtherNumOrderForPrioritized = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.IS_USING_OTHER_NUM_ORDER_FOR_PRIORITIZED") == 1;
-            spitPresByByGroupOption = (SpitPresByByGroupOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.SPLIT_PRES_BY_GROUP_OPTION");
-            autoChangeBhytToHospitalFeeIfBidExpiredDateIsExceeded_NumberOfDay = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.AUTO_CHANGE_BHYT_TO_HOSPITAL_FEE_IF_BID_EXPIRED_DATE_IS_EXCEEDED.NUMBER_OF_DAY");
-            autoChangeBhytToHospitalFeeIfBidExpiredDateIsExceeded = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.AUTO_CHANGE_BHYT_TO_HOSPITAL_FEE_IF_BID_EXPIRED_DATE_IS_EXCEEDED") == 1;
-            maxSuspendingDayAllowedForInPatientPrescription = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.MAX_SUSPENDING_DAY_ALLOWED_FOR_IN_PATIENT_PRESCRIPTION");
-            doNotAllowToProcessExecuteAssignedServiceReqByAnother = ConfigUtil.GetIntConfig("MOS.DO_NOT_ALLOW_TO_PROCESS_EXECUTE_ASSIGNED_SERVICE_REQ_BY_ANOTHER") == 1;
-            autoSetMainExamWhichHospitalize = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.AUTO_SET_MAIN_EXAM_WHICH_HOSPITALIZE") == 1;
-            autoSetMainExamWhichFinish = (autoSetMainExamWhichFinish = (AutoSetMainExamWhichFinishOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.AUTO_SET_MAIN_EXAM_WHICH_FINISH"));
-            lisSidLength = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.LIS_SID_LENGTH");
-            doNotAllowToEditIfPaid = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.DO_NOT_ALLOW_TO_EDIT_IF_PAID") == 1;
-            updateStatusAlongWithSaleExpMest = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.UPDATE_STATUS_ALONG_WITH_SALE_EXP_MEST") == 1;
-            numOrderIssueOption = (NumOrderIssueOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.NUM_ORDER_ISSUE_OPTION");
-            isUsingSubPrescriptionMechanism = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.IS_USING_SUB_PRESCRIPTION_MECHANISM") == 1;
-            surgExecuteTakeIntrucionTimeByServiceReq = ConfigUtil.GetIntConfig("HIS.Desktop.Plugins.SurgServiceReqExecute.TakeIntrucionTimeByServiceReq") == 1;
-            isAllowProcessingTestServiceReqWhenApproveBlood = ConfigUtil.GetIntConfig("MOS.HIS_SERVISE_REQ.ALLOW_PROCESSING_TEST_SERVICE_REQ_WHEN_APPROVE_BLOOD") == 1;
-            isAllowAssignOxygen = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ALLOW_ASSIGN_OXYGEN") == 1;
-            genrateBarcodeOption = (GenrateBarcodeOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.GENERATE_BARCODE.OPTION");
-            assignRoomByExecutedOption = (AssignRoomByExecutedOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ASSIGN_ROOM_BY_EXECUTED");
-            assignRoomPriorityOption = (AssignRoomPriorityOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ASSIGN_ROOM_PRIORITY_OPTION");
-            isAllowFinishWhenAccountIsDoctor = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ALLOW_FINISH_WHEN_ACCOUNT_IS_DOCTOR") == 1;
-            isAllowAutoAddRationSum = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.AUTO_ADD_RATION_SUM") == 1;
-            autoCreateRationWithTimeOption = ConfigUtil.GetStrConfig("MOS.HIS_SERVICE_REQ.AUTO_CREATE_RATION.TIME_OPTION");
-            isCheckSimultaneity = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.CHECK_SIMULTANEITY_OPTION") == 1;
-            icdCodeToPayRestrictPatientTypeByOtherSourcePaid = ConfigUtil.GetStrConfig("MOS.HIS_SERVICE_REQ.ICD_CODE_TO_APPLY_RESTRICT_PATIENT_TYPE_BY_OTHER_SOURCE_PAID");
-            doNotAllowPresWhenIntructionTimeOutOfBidValidDate = ConfigUtil.GetIntConfig("MOS.SERVICE_REQ.DO_NOT_ALLOW_PRES_WHEN_INTRUCTION_TIME_OUT_OF_BID_VALID_DATE") == 1;
-            KiotAutoRequireFeeIncaseOfExamHasAttachment = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.KIOSK.AUTO_REQUIRE_FEE_INCASE_OF_EXAM_HAS_ATTACHMENT") == 1;
-            DoNotCheckMinProcessTimeExamInCaseOfHospitalize = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.DO_NOT_CHECK_MIN_PROCESS_TIME_EXAM_IN_CASE_OF_HOSPITALIZE") == 1;
-            testStartTimeOption = (TestStartTimeOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.TEST_START_TIME_OPTION");
-            AutoAddExcuteRoleServiceReqTypeId = GetIds("MOS.HIS_SERVICE_REQ.AUTO_ADD_EXCUTE_ROLE.SERVICE_REQ_TYPE_CODE");
-            autoLoadFileDayNumberXml4210 = ConfigUtil.GetIntConfig("HIS.DESKTOP.XML4210.AUTO_LOAD_FILE.DAY_NUMBER");
-            minDurationBetween2StartTime = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.MIN_DURATION_BETWEEN_2_START_TIME");
-            autoSetIcdWhenPrescriptionExam = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.AUTO_SET_ICD_WHEN_PRESCRIPTION_EXAM") == 1;
-            samePersonMatchingThreshold = ConfigUtil.GetStrConfig("MOS.HIS_SERVICE_REQ.SAME_PERSON_MATCHING_THRESHOLD");
-            defaultDrugStorePatientTypeId = GetPatientTypeId("MOS.HIS_SERVICE_REQ.DEFAULT_DRUG_STORE_PATIENT_TYPE_CODE");
-            autoMosBenhNhanNotifyOption = ConfigUtil.GetIntConfig("MOS.BENH_NHAN.NOTIFY.OPTION") == 1;
-            autoMosBenhNhanNotifyNumOrderBefore = ConfigUtil.GetIntConfig("MOS.BENH_NHAN.NOTIFY.NUM_ORDER_BEFORE");
-            autoMosBenhNhanNotifyAppointmentDateBefore = ConfigUtil.GetIntConfig("MOS.BENH_NHAN.NOTIFY.APPOINTMENT_DATE_BEFORE");
-            assignServiceSimultaneityOption = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ASSIGN_SERVICE_SIMULTANEITY_OPTION") == 1;
-            assignRoomByPatientType = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ASSIGN_ROOM_BY_PATIENT_TYPE") == 1;
-            mustFinishAllServiceBeforeExamAddition = (MustFinishAllServicesBeforeExamAddition)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.MUST_FINISH_ALL_SERVICES_BEFORE_EXAM_ADDITION");
-            isUpdateResultAfterFinish = ConfigUtil.GetIntConfig("MOS.INTEGRATED_SYSTEM.UPDATE_RESULT_AFTER_FINISH") == 1;
+            //Ba khoa cua tinh nang ma QR don thuoc mua ngoai - phai co o day thi goi
+            //api/HisConfig/ResetAll moi lam moi duoc, khong phai khoi dong lai ung dung
+            qrPaymentForOutStockPres = ConfigUtil.GetIntConfig(QR_PAYMENT_FOR_OUT_STOCK_PRES_CFG) == 1;
+            qrPaymentOutStockPresExpireByDay = ConfigUtil.GetLongConfig(QR_PAYMENT_OUT_STOCK_PRES_EXPIRE_BY_DAY_CFG);
+            qrPaymentOutStockPresAutoExport = ConfigUtil.GetIntConfig(QR_PAYMENT_OUT_STOCK_PRES_AUTO_EXPORT_CFG) == 1;
+
+            examUserMustHasDiploma = ConfigUtil.GetIntConfig(EXAM_USER_MUST_HAS_DIPLOMA_CFG) == 1;
+            notRequireFeeForBhyt = (NotRequireFeeOption)ConfigUtil.GetIntConfig(NOT_REQUIRE_FEE_FOR_BHYT_CFG);
+            paylaterOnSaveOption = (HisTreatmentCFG.PaylaterWarningOption)ConfigUtil.GetIntConfig(PAYLATER_ON_SAVE_OPTION_CFG);
+            splitByPatientType = ConfigUtil.GetIntConfig(SPLIT_BY_PATIENT_TYPE_CFG) == 1;
+            splitBloodServiceByBag = ConfigUtil.GetIntConfig(SPLIT_BLOOD_SERVICE_BY_BAG_CFG) == 1;
+            allowModifyingOfStarted = (AllowModifyingStartedOption)ConfigUtil.GetIntConfig(ALLOW_MODIFYING_OF_STARTED_CFG);
+            prescriptionSplitOutMediStock = ConfigUtil.GetIntConfig(PRESCRIPTION_SPLIT_OUT_MEDISTOCK_CFG) == 1;
+            checkExamRoomLimit = ConfigUtil.GetIntConfig(CHECK_EXAM_ROOM_LIMIT_CFG) == 1;
+            justAllowDoctorAssignService = ConfigUtil.GetIntConfig(JUST_ALLOW_DOCTOR_ASSIGN_SERVICE_CFG) == 1;
+            justAllowDoctorPrecription = ConfigUtil.GetIntConfig(JUST_ALLOW_DOCTOR_PRESCRIPTION_CFG);
+            integrateSystemDayNumSync = ConfigUtil.GetIntConfig(INTEGRATED_DAY_NUMBER_SYNC_CFG);
+            isAllowingProcessingSubclinicalAfterLockingTreatment = ConfigUtil.GetIntConfig(IS_ALLOWING_PROCESSING_SUBCLINICAL_AFTER_LOCKING_TREATMENT_CFG) == 1;
+            changeExamOption = (ChangingExamOption)ConfigUtil.GetIntConfig(CHANGING_EXAM_OPTION_CFG);
+            allowUpdateSurgInfoAfterLockingTreatment = ConfigUtil.GetIntConfig(ALLOW_UPDATE_SURG_INFO_AFTER_LOCKING_TREATMENT_CFG) == 1;
+            isRequiredPtttDescriptionWhenFinish = ConfigUtil.GetIntConfig(IS_REQUIRED_PTTT_DESCRIPTION_WHEN_FINISH_CFG);
+            allowOnlyAdminUnfinishExamWhichBeforeHospitalization = ConfigUtil.GetIntConfig(ALLOW_ONLY_ADMIN_UNFINISH_EXAM_WHICH_BEFORE_HOSPITALIZATION_CFG) == 1;
+            reqUserMustHaveDiploma = ConfigUtil.GetIntConfig(REQ_USER_MUST_HAVE_DIPLOMA_CFG) == 1;
+            doNotExecuteServicesOutsideSpeciality = ConfigUtil.GetIntConfig(DO_NOT_EXECUTE_SERVICES_OUTSIDE_SPECIALITY_CFG) == 1;
+            AutoCreateSaleExpMest = (AutoCreateSaleExpMestOption)ConfigUtil.GetIntConfig(IS_AUTO_CREATE_SALE_EXP_MEST_CFG);
+            isSplitBloodPrescriptionByType = ConfigUtil.GetIntConfig(IS_SPLIT_BLOOD_PRESCRIPTION_BY_TYPE_CFG) == 1;
+            isPrescriptionMestRoomOption = ConfigUtil.GetIntConfig(IS_PRESCRIPTION_MEST_ROOM_OPTION_CFG) == 1;
+            manyDaysPrescriptionOption = (ManyDaysPrescriptionOption)ConfigUtil.GetIntConfig(MANY_DAYS_PRESCRIPTION_OPTION_CFG);
+            isCheckingPermissionOfResultingSubclinical = ConfigUtil.GetIntConfig(IS_CHECKING_PERMISSION_OF_RESULTING_SUBCINICAL_CFG) == 1;
+            reservedNumOrder = ConfigUtil.GetStrConfig(RESERVED_NUM_ORDER_CFG);
+            isUsingOtherNumOrderForPrioritized = ConfigUtil.GetIntConfig(IS_USING_OTHER_NUM_ORDER_FOR_PRIORITIZED_CFG) == 1;
+            spitPresByByGroupOption = (SpitPresByByGroupOption)ConfigUtil.GetIntConfig(SPLIT_PRES_BY_GROUP_OPTION_CFG);
+            autoChangeBhytToHospitalFeeIfBidExpiredDateIsExceeded_NumberOfDay = ConfigUtil.GetIntConfig(AUTO_CHANGE_BHYT_TO_HOSPITAL_FEE_IF_BID_EXPIRED_DATE_IS_EXCEEDED__NUMBER_OF_DAY_CFG);
+            autoChangeBhytToHospitalFeeIfBidExpiredDateIsExceeded = ConfigUtil.GetIntConfig(AUTO_CHANGE_BHYT_TO_HOSPITAL_FEE_IF_BID_EXPIRED_DATE_IS_EXCEEDED_CFG) == 1;
+            maxSuspendingDayAllowedForInPatientPrescription = ConfigUtil.GetIntConfig(MAX_SUSPENDING_DAY_ALLOWED_FOR_IN_PATIENT_PRESCRIPTION_CFG);
+            doNotAllowToProcessExecuteAssignedServiceReqByAnother = ConfigUtil.GetIntConfig(DO_NOT_ALLOW_TO_PROCESS_EXECUTE_ASSIGNED_SERVICE_REQ_BY_ANOTHER_CFG) == 1;
+            autoSetMainExamWhichHospitalize = ConfigUtil.GetIntConfig(AUTO_SET_MAIN_EXAM_WHICH_HOSPITALIZE_CFG) == 1;
+            autoSetMainExamWhichFinish = autoSetMainExamWhichFinish = (AutoSetMainExamWhichFinishOption)ConfigUtil.GetIntConfig(AUTO_SET_MAIN_EXAM_WHICH_FINISH_CFG);
+            lisSidLength = ConfigUtil.GetIntConfig(LIS_SID_LENGTH_CFG);
+            doNotAllowToEditIfPaid = ConfigUtil.GetIntConfig(DO_NOT_ALLOW_TO_EDIT_IF_PAID_CFG) == 1;
+            updateStatusAlongWithSaleExpMest = ConfigUtil.GetIntConfig(UPDATE_STATUS_ALONG_WITH_SALE_EXP_MEST_CFG) == 1;
+            numOrderIssueOption = (NumOrderIssueOption)ConfigUtil.GetIntConfig(NUM_ORDER_ISSUE_OPTION_CFG);
+            isUsingSubPrescriptionMechanism = ConfigUtil.GetIntConfig(IS_USING_SUB_PRESCRIPTION_MECHANISM_CFG) == 1;
+            surgExecuteTakeIntrucionTimeByServiceReq = ConfigUtil.GetIntConfig(SURG_EXECUTE_TAKE_INTRUCION_TIME_BY_SERVICE_REQ_CFG) == 1;
+            isAllowProcessingTestServiceReqWhenApproveBlood = ConfigUtil.GetIntConfig(IS_ALLOW_PROCESSING_TEST_SERVICE_REQ_WHEN_APPROVE_BLOOD_CFG) == 1;
+            isAllowAssignOxygen = ConfigUtil.GetIntConfig(IS_ALLOW_ASSIGN_OXYGEN_CFG) == 1;
+            genrateBarcodeOption = (GenrateBarcodeOption)ConfigUtil.GetIntConfig(GENERATE_BARCODE_OPTION_CFG);
+            assignRoomByExecutedOption = (AssignRoomByExecutedOption)ConfigUtil.GetIntConfig(IS_ASSIGN_ROOM_BY_EXECUTED_CFG);
+            assignRoomPriorityOption = (AssignRoomPriorityOption)ConfigUtil.GetIntConfig(ASSIGN_ROOM_PRIORITY_OPTION_CFG);
+            isAllowFinishWhenAccountIsDoctor = ConfigUtil.GetIntConfig(IS_ALLOW_FINISH_WHEN_ACCOUNT_IS_DOCTOR_CFG) == 1;
+            isAllowAutoAddRationSum = ConfigUtil.GetIntConfig(IS_ALLOW_AUTO_ADD_RATION_SUM_CFG) == 1;
+            autoCreateRationWithTimeOption = ConfigUtil.GetStrConfig(AUTO_CREATE_RATION_WITH_TIME_OPTION_CFG);
+            isCheckSimultaneity = ConfigUtil.GetIntConfig(IS_CHECK_SIMULTANEITY_OPTION_CFG) == 1;
+            icdCodeToPayRestrictPatientTypeByOtherSourcePaid = ConfigUtil.GetStrConfig(ICD_CODE_TO_APPLY_RESTRICT_PATIENT_TYPE_BY_OTHER_SOURCE_PAID_CFG);
+            doNotAllowPresWhenIntructionTimeOutOfBidValidDate = ConfigUtil.GetIntConfig(DO_NOT_ALLOW_PRES_WHEN_INTRUCTION_TIME_OUT_OF_BID_VALID_DATE_CFG) == 1;
+            KiotAutoRequireFeeIncaseOfExamHasAttachment = ConfigUtil.GetIntConfig(KIOT_AUTO_REQUIRE_FEE_INCASE_OF_EXAM_HAS_ATTACHMENT_CFG) == 1;
+            DoNotCheckMinProcessTimeExamInCaseOfHospitalize = ConfigUtil.GetIntConfig(DO_NOT_CHECK_MIN_PROCESS_TIME_EXAM_IN_CASE_OF_HOSPITALIZE_CFG) == 1;
+            testStartTimeOption = (TestStartTimeOption)ConfigUtil.GetIntConfig(TEST_START_TIME_OPTION_CFG);
+            AutoAddExcuteRoleServiceReqTypeId = GetIds(AUTO_ADD_EXCUTE_ROLE__SERVICE_REQ_TYPE_CODE_CFG);
+            autoLoadFileDayNumberXml4210 = ConfigUtil.GetIntConfig(AUTO_LOAD_FILE_DAY_NUMBER__XML4210_CFG);
+            minDurationBetween2StartTime = ConfigUtil.GetIntConfig(MIN_DURATION_BETWEEN_2_START_TIME_CFG);
+            autoSetIcdWhenPrescriptionExam = ConfigUtil.GetIntConfig(AUTO_SET_ICD_WHEN_PRESCRIPTION_EXAM_CFG) == 1;
+            samePersonMatchingThreshold = ConfigUtil.GetStrConfig(SAME_PERSON_MATCHING_THRESHOLD_CFG);
+            defaultDrugStorePatientTypeId = GetPatientTypeId(DEFAULT_DRUG_STORE_PATIENT_TYPE_CODE_CFG);
+            autoMosBenhNhanNotifyOption = ConfigUtil.GetIntConfig(AUTO_MOS_BENH_NHAN_NOTIFY_OPTION_CFG) == 1 ;
+            autoMosBenhNhanNotifyNumOrderBefore = ConfigUtil.GetIntConfig(AUTO_MOS_BENH_NHAN_NOTIFY_NUM_ORDER_BEFORE_CFG);
+            autoMosBenhNhanNotifyAppointmentDateBefore = ConfigUtil.GetIntConfig(AUTO_MOS_BENH_NHAN_NOTIFY_APPOINTMENT_DATE_BEFORE_CFG);
+            assignServiceSimultaneityOption = ConfigUtil.GetIntConfig(ASSIGN_SERVICE_SIMULTANEITY_OPTION_CFG) == 1;
+            assignRoomByPatientType = ConfigUtil.GetIntConfig(ASSIGN_ROOM_BY_PATIENT_TYPE_CFG) == 1;
+            mustFinishAllServiceBeforeExamAddition = (MustFinishAllServicesBeforeExamAddition)ConfigUtil.GetIntConfig(MUST_FINISH_ALL_SERVICES_BEFORE_EXAM_ADDITION_CFG);
+            isUpdateResultAfterFinish = ConfigUtil.GetIntConfig(MOS_INTEGRATED_SYSTEM_UPDATE_RESULT_AFTER_FINISH_CFG) == 1;
             autoFinishTestServiceReqIgnoringNoExecute = ConfigUtil.GetIntConfig(AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE_CFG) == 1;
-            autoApprovedWhenAssignInProcessSugery = ConfigUtil.GetIntConfig("MOS.AUTO_APPROVED_WHEN_ASSIGN_IN_PROCESS_SURGERY");
-            NotUpdateExecuteLoginnameWhenFinishExam = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_FINISH_EXAM");
-            notUpdateExecuteLoginnameWhenResultingSubclinical = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_RESULTING_SUBCLINICAL") == 1;
-            AllowNotifyWhenTestValueWarning = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ALLOW_NOTIFY_WHEN_TEST_VALUE_WARNING") == 1;
-            unfinishUnstartPermissionMode = (UnfinishUnstartPermissionOption)ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.CLS.UNFINISH_UNSTART_PERMISSION_MODE");
-            int intConfig = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.DEFAULT_BED_BY_LAST_ASSIGNED");
-            defaultBedByLastAssigned = intConfig == 1 || intConfig == 2;
-            holdBedUntilLeave = intConfig == 2;
-            allowDeleteBySameRequestDepartment = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.ALLOW_DELETE_BY_SAME_REQUEST_DEPARTMENT") == 1;
-        }
-        private static bool? holdBedUntilLeave;
+            autoApprovedWhenAssignInProcessSugery = ConfigUtil.GetIntConfig(MOS_AUTO_APPROVED_WHEN_ASSIGN_IN_PROCESS_SURGERY_CFG);
+            NotUpdateExecuteLoginnameWhenFinishExam = ConfigUtil.GetIntConfig(NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_FINISH_EXAM_CFG);
+            notUpdateExecuteLoginnameWhenResultingSubclinical = ConfigUtil.GetIntConfig(NOT_UPDATE_EXECUTE_LOGINNAME_WHEN_RESULTING_SUBCLINICAL_CFG) == 1;
+            AllowNotifyWhenTestValueWarning = ConfigUtil.GetIntConfig(ALLOW_NOTIFY_WHEN_TEST_VALUE_WARNING_CFG) == 1;
+            unfinishUnstartPermissionMode = (UnfinishUnstartPermissionOption)ConfigUtil.GetIntConfig(UNFINISH_UNSTART_PERMISSION_MODE_CFG);
+            int defaultBedByLastAssignedValue = ConfigUtil.GetIntConfig(DEFAULT_BED_BY_LAST_ASSIGNED_CFG);
+            defaultBedByLastAssigned = defaultBedByLastAssignedValue == 1 || defaultBedByLastAssignedValue == 2;
+            holdBedUntilLeave = defaultBedByLastAssignedValue == 2;
+            allowDeleteBySameRequestDepartment = ConfigUtil.GetIntConfig(ALLOW_DELETE_BY_SAME_REQUEST_DEPARTMENT_CFG) == 1;
 
-        public static bool HOLD_BED_UNTIL_LEAVE
-        {
-            get
-            {
-                if (!holdBedUntilLeave.HasValue)
-                {
-                    holdBedUntilLeave = ConfigUtil.GetIntConfig("MOS.HIS_SERVICE_REQ.DEFAULT_BED_BY_LAST_ASSIGNED") == 2;
-                }
-                return holdBedUntilLeave.Value;
-            }
         }
-
     }
 }

@@ -1,4 +1,4 @@
-using Inventec.Common.Logging;
+﻿using Inventec.Common.Logging;
 using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
@@ -7,7 +7,6 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Inventec.Common.DateTime;
 
 namespace MOS.MANAGER.HisTreatment.Update.Emergency
 {
@@ -28,6 +27,14 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
         /// chan luot ke tiep. Tap du lieu that te rat nho (vai ho so, thuong la khong co).
         /// </summary>
         private const int MAX_TREATMENT_PER_TURN = 200;
+
+        /// <summary>
+        /// So ho so LECH (da co dong dien Noi tru nhung cot tong hop con la dien Kham) duoc dong bo lai
+        /// moi luot. Ngan sach RIENG, nho hon han ngan sach chuyen dien: neu gop chung mot ngan sach,
+        /// mot dong ho so lech ma dong bo lai khong thanh (vi bat ky ly do gi) se chiem het cho moi luot
+        /// va ho so moi khong bao gio den luot - dung cai 'ket vinh vien' ma buoc nay sinh ra de sua.
+        /// </summary>
+        private const int MAX_RESYNC_PER_TURN = 20;
 
         public static void Run()
         {
@@ -70,95 +77,116 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
                 LogSystem.Debug("Danh muc Phong thuc hien chua co phong nao danh dau Cap cuu, bo qua luot quet");
                 return;
             }
-            long value = Inventec.Common.DateTime.Get.Now().Value;
-            DateTime? dateTime = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(value);
-            if (!dateTime.HasValue)
+
+            long now = Inventec.Common.DateTime.Get.Now().Value;
+            DateTime? nowDate = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(now);
+            if (!nowDate.HasValue)
             {
                 return;
             }
-            long? num = Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(dateTime.Value.AddHours(-HisTreatmentCFG.EMERGENCY_IN_PATIENT_HOURS));
-            if (!num.HasValue)
+            //Chi lay ho so da qua moc gio: gio tiep don <= bay gio - so gio da khai
+            Nullable<long> maxInTime = Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(
+                nowDate.Value.AddHours(-HisTreatmentCFG.EMERGENCY_IN_PATIENT_HOURS));
+            if (!maxInTime.HasValue)
             {
                 return;
             }
-            HisTreatmentFilterQuery hisTreatmentFilterQuery = new HisTreatmentFilterQuery();
-            hisTreatmentFilterQuery.TDL_FIRST_EXAM_ROOM_IDs = emergencyRoomIds;
-            hisTreatmentFilterQuery.IN_TIME_TO = num.Value;
-            hisTreatmentFilterQuery.IS_OUT = false;
-            hisTreatmentFilterQuery.IS_PAUSE = false;
-            hisTreatmentFilterQuery.IS_LOCK_FEE = false;
-            hisTreatmentFilterQuery.TDL_TREATMENT_TYPE_ID = 1L;
-            List<HIS_TREATMENT> list = new HisTreatmentGet().Get(hisTreatmentFilterQuery);
-            if (list == null || list.Count == 0)
+
+            HisTreatmentFilterQuery filter = new HisTreatmentFilterQuery();
+            filter.TDL_FIRST_EXAM_ROOM_IDs = emergencyRoomIds;
+            filter.IN_TIME_TO = maxInTime.Value;
+            filter.IS_OUT = false;
+            filter.IS_PAUSE = false;
+            filter.IS_LOCK_FEE = false;
+            filter.TDL_TREATMENT_TYPE_ID = IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM;
+
+            List<HIS_TREATMENT> treatments = new HisTreatmentGet().Get(filter);
+            if (treatments == null || treatments.Count == 0)
             {
                 return;
             }
-            CommonParam commonParam = new CommonParam();
-            List<HIS_TREATMENT> list2 = new List<HIS_TREATMENT>();
-            List<HIS_TREATMENT> list3 = new List<HIS_TREATMENT>();
-            foreach (HIS_TREATMENT item in list)
+
+            //Chia hai nhom viec, KHONG gop ngan sach:
+            //  - Chua co dong dien Cap cuu: ho so can CHUYEN DIEN. Day la viec chinh, uu tien tuyet doi.
+            //  - Da co dong dien Cap cuu nhung bo loc tren van lay ra (tuc cot tong hop con la dien Kham):
+            //    ho so bi LECH du lieu, can dong bo lai cot tong hop.
+            //Ho so da chuyen dien dung thi bo loc TDL_TREATMENT_TYPE_ID da loai tu truoc, khong vao day.
+            CommonParam checkParam = new CommonParam();
+            List<HIS_TREATMENT> needConvert = new List<HIS_TREATMENT>();
+            List<HIS_TREATMENT> needResync = new List<HIS_TREATMENT>();
+            foreach (HIS_TREATMENT treatment in treatments)
             {
-                if (list2.Count >= 200 && list3.Count >= 20)
+                if (needConvert.Count >= MAX_TREATMENT_PER_TURN && needResync.Count >= MAX_RESYNC_PER_TURN)
                 {
                     break;
                 }
-                if (EmergencyInPatientUtil.HasEmergencyPta(item.ID, commonParam))
+                if (EmergencyInPatientUtil.HasEmergencyPta(treatment.ID, checkParam))
                 {
-                    if (list3.Count < 20)
+                    if (needResync.Count < MAX_RESYNC_PER_TURN)
                     {
-                        list3.Add(item);
+                        needResync.Add(treatment);
                     }
                 }
-                else if (list2.Count < 200)
+                else if (needConvert.Count < MAX_TREATMENT_PER_TURN)
                 {
-                    list2.Add(item);
+                    needConvert.Add(treatment);
                 }
             }
-            list = list2.Concat(list3).ToList();
-            if (list.Count == 0)
+
+            treatments = needConvert.Concat(needResync).ToList();
+            if (treatments.Count == 0)
             {
                 return;
             }
-            LogSystem.Info($"Tien trinh chuyen dien Cap cuu: {list2.Count} ho so can chuyen dien, {list3.Count} ho so can dong bo lai cot tong hop");
-            foreach (HIS_TREATMENT item2 in list)
+
+            LogSystem.Info(string.Format("Tien trinh chuyen dien Cap cuu: {0} ho so can chuyen dien,"
+                + " {1} ho so can dong bo lai cot tong hop", needConvert.Count, needResync.Count));
+
+            foreach (HIS_TREATMENT treatment in treatments)
             {
+                //Loi o mot ho so chi hoan tac ho so do, cac ho so con lai van duoc xu ly
                 try
                 {
-                    CommonParam paramEmergency = new CommonParam();
-                    long requestRoomId = (item2.TDL_FIRST_EXAM_ROOM_ID.HasValue ? item2.TDL_FIRST_EXAM_ROOM_ID.Value : 0);
-                    HisTreatmentEmergencyInPatient hisTreatmentEmergencyInPatient = new HisTreatmentEmergencyInPatient(paramEmergency);
-                    if (!hisTreatmentEmergencyInPatient.Apply(item2, requestRoomId))
+                    CommonParam param = new CommonParam();
+                    long requestRoomId = treatment.TDL_FIRST_EXAM_ROOM_ID.HasValue ? treatment.TDL_FIRST_EXAM_ROOM_ID.Value : 0;
+                    HisTreatmentEmergencyInPatient processor = new HisTreatmentEmergencyInPatient(param);
+                    if (!processor.Apply(treatment, requestRoomId))
                     {
-                        LogSystem.Warn("Chuyen dien Noi tru cho benh nhan luu Cap cuu that bai. TreatmentId=" + item2.ID);
+                        LogSystem.Warn("Chuyen dien Noi tru cho benh nhan luu Cap cuu that bai. TreatmentId=" + treatment.ID);
                     }
                 }
                 catch (Exception ex)
                 {
-                    LogSystem.Error("Loi khi chuyen dien Noi tru. TreatmentId=" + item2.ID, ex);
+                    LogSystem.Error("Loi khi chuyen dien Noi tru. TreatmentId=" + treatment.ID, ex);
                 }
             }
         }
 
         /// <summary>
         /// Lop kiem tra TAI CHO cho MOT ho so. Goi o dau luong truoc khi luong do doc hoac chot so tien.
-        /// Thoat som theo thu tu re tien dan: chua khai cau hinh -> khong phai benh nhan Cap cuu ->
-        /// da co dong dien Noi tru do quy tac Cap cuu sinh.
+        /// Thoat som theo thu tu re tien dan: chua khai cau hinh -> khong phai benh nhan Cap cuu.
+        /// Ho so da co dong dien Noi tru thi VAN goi Apply, vi con phai doi chieu xem cot tong hop
+        /// tren ho so da dung chua.
         /// Khong bao gio nem exception ra ngoai: luong goc khong duoc hong vi buoc ra soat nay.
         /// </summary>
         public static void Ensure(long treatmentId)
         {
             try
             {
-                if (EmergencyInPatientUtil.IsEnabled && treatmentId > 0)
+                if (!EmergencyInPatientUtil.IsEnabled || treatmentId <= 0)
                 {
-                    CommonParam paramEmergency = new CommonParam();
-                    HIS_TREATMENT byId = new HisTreatmentGet().GetById(treatmentId);
-                    if (byId != null && EmergencyInPatientUtil.IsEmergencyTreatment(byId))
-                    {
-                        long requestRoomId = (byId.TDL_FIRST_EXAM_ROOM_ID.HasValue ? byId.TDL_FIRST_EXAM_ROOM_ID.Value : 0);
-                        new HisTreatmentEmergencyInPatient(paramEmergency).Apply(byId, requestRoomId);
-                    }
+                    return;
                 }
+
+                CommonParam param = new CommonParam();
+                HIS_TREATMENT treatment = new HisTreatmentGet().GetById(treatmentId);
+                if (treatment == null || !EmergencyInPatientUtil.IsEmergencyTreatment(treatment))
+                {
+                    return;
+                }
+
+                long requestRoomId = treatment.TDL_FIRST_EXAM_ROOM_ID.HasValue ? treatment.TDL_FIRST_EXAM_ROOM_ID.Value : 0;
+                new HisTreatmentEmergencyInPatient(param).Apply(treatment, requestRoomId);
             }
             catch (Exception ex)
             {
@@ -180,7 +208,5 @@ namespace MOS.MANAGER.HisTreatment.Update.Emergency
                 Ensure(treatmentId);
             }
         }
-        private const int MAX_RESYNC_PER_TURN = 20;
-
     }
 }

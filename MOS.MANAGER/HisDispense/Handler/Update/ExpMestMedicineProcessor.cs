@@ -85,7 +85,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Update
 
                 //Xoa cac exp_mest_medicine ko dung.
                 //Luu y: can thuc hien xoa exp_mest_medicine sau khi da cap nhat bean (tranh bi loi fk)
-                this.SqlDeleteExpMestMedicine(deleteIds, ref sqls);
+                this.SqlDeleteExpMestMedicine(deleteIds, ref sqls, sqlParams);
 
                 this.PassResult(olds, inserts, updates, deletes, ref expMestMedicines);
 
@@ -218,7 +218,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Update
             if (IsNotNullOrEmpty(deleteExpMestMedicineIds))
             {
                 //IN-list ID noi bo giu inline qua AddInClause
-                string query2 = DAOWorker.SqlDAO.AddInClause(deleteExpMestMedicineIds, "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE %IN_CLAUSE% ", "EXP_MEST_MEDICINE_ID");
+                string query2 = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "EXP_MEST_MEDICINE_ID", deleteExpMestMedicineIds);
                 sqls.Add(query2);
             }
 
@@ -232,18 +232,18 @@ namespace MOS.MANAGER.HisDispense.Handler.Update
                     if (key.ID > 0) //chi xu ly voi cac exp_mest_medicine insert moi (duoc insert vao DB ==> co ID)
                     {
                         //IN-list ID noi bo giu inline qua AddInClause
-                        string query = DAOWorker.SqlDAO.AddInClause(newMedicineDic[key], "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, EXP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, key.ID) + " WHERE %IN_CLAUSE% ", "ID");
+                        string query = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, EXP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, key.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", newMedicineDic[key]);
                         sqls.Add(query);
                     }
                 }
             }
         }
 
-        private void SqlDeleteExpMestMedicine(List<long> deleteIds, ref List<string> sqls)
+        private void SqlDeleteExpMestMedicine(List<long> deleteIds, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(deleteIds))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(deleteIds, "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE %IN_CLAUSE%", "ID");
+                string sql = "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteIds);
                 sqls.Add(sql);
             }
         }

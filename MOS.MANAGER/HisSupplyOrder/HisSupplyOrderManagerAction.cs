@@ -22,6 +22,11 @@ namespace MOS.MANAGER.HisSupplyOrder
                 bool valid = true;
                 valid = valid && IsNotNull(param);
                 valid = valid && IsNotNull(filter);
+                if (valid && filter.MediStockId <= 0)
+                {
+                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.StockByWarehouse_ChuaChonKho);
+                    valid = false;
+                }
                 valid = valid && HisAnticipateSupplyUtil.CheckMediStockInScope(param, filter.MediStockId);
                 List<HisSupplyOrderBalanceSDO> resultData = null;
                 if (valid)
