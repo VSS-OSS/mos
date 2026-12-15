@@ -100,7 +100,7 @@ namespace MOS.MANAGER.HisTreatment
                         treatment.TREATMENT_END_TYPE_EXT_ID = data.TreatmentEndTypeExtId;
 
                         if (treatment.TREATMENT_END_TYPE_EXT_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_DUONG_THAI
-                            || treatment.TREATMENT_END_TYPE_EXT_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM)
+                            || (treatment.TREATMENT_END_TYPE_EXT_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM || treatment.TREATMENT_END_TYPE_EXT_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH))
                         {
                             //cap nhat thong tin vao treatment 
                             treatment.SICK_LEAVE_DAY = data.SickLeaveDay;
@@ -113,7 +113,7 @@ namespace MOS.MANAGER.HisTreatment
                             treatment.SICK_USERNAME = data.SickUsername;
                             treatment.GESTATIONAL_AGE = data.GestationalAge;
 
-                            if (data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM)
+                            if ((data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM || data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH))
                             {
                                 treatment.DOCUMENT_BOOK_ID = data.DocumentBookId;
                                 if (data.IsPregnancyTermination == true)
@@ -251,7 +251,7 @@ namespace MOS.MANAGER.HisTreatment
                 hisPatient.RELATIVE_NAME = data.PatientRelativeName;
                 hisPatient.RELATIVE_TYPE = data.PatientRelativeType;
                 hisPatient.WORK_PLACE = data.PatientWorkPlace;
-                if (data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM)
+                if ((data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM || data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH))
                 {
                     hisPatient.FATHER_NAME = data.FatherName;
                     hisPatient.MOTHER_NAME = data.MotherName;
@@ -310,7 +310,7 @@ namespace MOS.MANAGER.HisTreatment
             try
             {
                 if (data != null
-                    && ((data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM))
+                    && (((data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM || data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH)))
                     && (data.IsPregnancyTermination == true)
                     && ((data.GestationalAge == null) || (data.PregnancyTerminationReason == null) || (data.PregnancyTerminationTime == null)))
                 {
