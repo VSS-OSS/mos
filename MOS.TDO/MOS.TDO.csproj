@@ -105,6 +105,7 @@
     <Compile Include="PacsStudyTDO.cs" />
     <Compile Include="PayBillTDO.cs" />
     <Compile Include="PaymentBidvResultTDO.cs" />
+    <Compile Include="PaymentCreditedBidvTDO.cs" />
     <Compile Include="PaymentBidvTDO.cs" />
     <Compile Include="PaymentPVcombankResultTDO.cs" />
     <Compile Include="PaymentPVcombankTDO.cs" />

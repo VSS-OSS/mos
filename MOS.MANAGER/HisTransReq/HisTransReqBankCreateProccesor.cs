@@ -34,6 +34,18 @@ namespace MOS.MANAGER.HisTransReq
         private List<HIS_TRANSACTION> recentTransactions = new List<HIS_TRANSACTION>();
         private List<HIS_TRANS_REQ> recentTransReqs = new List<HIS_TRANS_REQ>();
 
+        /// <summary>
+        /// Thong bao cua loi lam Run() that bai. Chi de ben goi ghi lai nguyen nhan cho nguoi
+        /// van hanh doc (TKT-63); khong doi hanh vi cu cua bat ky ngan hang nao.
+        /// </summary>
+        internal string LastErrorMessage { get; private set; }
+
+        /// <summary>
+        /// Danh sach bien lai vua lap, chi de ben goi lay ma bien lai tra lai cho ngan hang
+        /// (TKT-63). Chi doc, khong doi hanh vi cu cua bat ky ngan hang nao.
+        /// </summary>
+        internal List<HIS_TRANSACTION> RecentTransactions { get { return this.recentTransactions; } }
+
         internal HisTransReqBankCreateProccesor(CommonParam param)
             : base(param)
         {
@@ -95,6 +107,7 @@ namespace MOS.MANAGER.HisTransReq
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
+                this.LastErrorMessage = ex.Message;
                 param.HasException = true;
                 this.Rollback();
                 result = false;

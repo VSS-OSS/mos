@@ -1349,6 +1349,7 @@
                     case Enum.HisTransReq_GiaoDichKhongHopLe: message = MessageViResource.HisTransReq_GiaoDichKhongHopLe; break;
                     case Enum.HisTransReq_GiaoDichDaDuocThanhToanTruocDo: message = MessageViResource.HisTransReq_GiaoDichDaDuocThanhToanTruocDo; break;
                     case Enum.HisTransReq_GiaoDichKhongTimThay: message = MessageViResource.HisTransReq_GiaoDichKhongTimThay; break;
+                    case Enum.HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat: message = MessageViResource.HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat; break;
                     case Enum.HisTransReq_GiaoDichDaHetHanThanhToan: message = MessageViResource.HisTransReq_GiaoDichDaHetHanThanhToan; break;
                     case Enum.HisTransReq_TimeoutChuaXacDinhDuoc: message = MessageViResource.HisTransReq_TimeoutChuaXacDinhDuoc; break;
                     case Enum.HisTransReq_BaoTri: message = MessageViResource.HisTransReq_BaoTri; break;

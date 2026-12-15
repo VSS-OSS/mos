@@ -1353,6 +1353,7 @@
             HisTransReq_GiaoDichKhongHopLe,
             HisTransReq_GiaoDichDaDuocThanhToanTruocDo,
             HisTransReq_GiaoDichKhongTimThay,
+            HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat,
             HisTransReq_GiaoDichDaHetHanThanhToan,
             HisTransReq_TimeoutChuaXacDinhDuoc,
             HisTransReq_BaoTri,

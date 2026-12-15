@@ -1680,6 +1680,8 @@
     <Compile Include="HisTransReq\BIDV\Dpp\BidvDppGetPayment.cs" />
     <Compile Include="HisTransReq\BIDV\Dpp\BidvDppNotifyPayment.cs" />
     <Compile Include="HisTransReq\BIDV\Dpp\BidvDppUtil.cs" />
+    <Compile Include="HisTransReq\BIDV\QrPaymentCredited.cs" />
+    <Compile Include="HisTransReq\HisTransReqHoldCheck.cs" />
     <Compile Include="HisTransReq\CheckQrStatus\DLTWProccesor.cs" />
     <Compile Include="HisTransReq\CheckQrStatus\PVCBBankProccesor.cs" />
     <Compile Include="HisTransReq\CheckQrStatus\VietinBankProccesor.cs" />
@@ -1696,6 +1698,7 @@
     <Compile Include="HisTransReq\HisTransReqGetView.cs" />
     <Compile Include="HisTransReq\HisTransReqManagerView.cs" />
     <Compile Include="HisTransReq\HisTransReqViewFilterQuery.cs" />
+    <Compile Include="HisTransReq\ResolveUnsettled\HisTransReqResolveUnsettled.cs" />
     <Compile Include="HisTransReq\MBB\MBBVietQrApiClient.cs" />
     <Compile Include="HisTransReq\QrPayment\Cancel\MBBankProccesor.cs" />
     <Compile Include="HisTransReq\QrPayment\Cancel\SHBBankProccesor.cs" />
