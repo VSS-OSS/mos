@@ -4152,6 +4152,9 @@ Mã điều trị: {1}</value>
   <data name="HisTransReq_GiaoDichDaHetHanThanhToan" xml:space="preserve">
     <value>Giao dịch đã hết hạn thanh toán</value>
   </data>
+  <data name="HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat" xml:space="preserve">
+    <value>Hồ sơ đang chờ người bệnh thanh toán qua mã QR, số tiền {0} (giữ chỗ đến {1}). Vui lòng chờ giao dịch kết thúc hoặc hủy mã QR trước khi thu tiền.</value>
+  </data>
   <data name="HisTransReq_GiaoDichKhongTimThay" xml:space="preserve">
     <value>Giao dịch không tìm thấy</value>
   </data>

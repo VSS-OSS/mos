@@ -178,6 +178,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             req.QR_TIME = Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(DateTime.Now);
             req.MERCHANT_CODE = config.MerchantCode;
             req.TERMINAL_ID = config.TerminalLabel;
+            //TKT-63: giu cho phan tien dang cho nguoi benh quet ma (luong kiosk / don mua ngoai).
+            HisTransReqUtil.ApplyHoldIfEnabled(req);
 
             return req;
         }

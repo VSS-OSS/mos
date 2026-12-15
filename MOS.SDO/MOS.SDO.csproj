@@ -53,6 +53,7 @@
   <ItemGroup>
     <Compile Include="CongMuaSam\CmsSDO.cs" />
     <Compile Include="HisImpMestUpdateTypeSDO.cs" />
+    <Compile Include="HisTransReqResolveUnsettledSDO.cs" />
     <Compile Include="AggrExamByTreatAndStockSDO.cs" />
     <Compile Include="AllDataOfPresSDO.cs" />
     <Compile Include="AppointmentCancelSDO.cs" />

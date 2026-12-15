@@ -295,6 +295,17 @@ namespace MOS.MANAGER.HisTransReq.CheckQrStatus
             try
             {
                 V_HIS_TREATMENT_FEE_1 treatmentFee = null;
+                //TKT-63: giao dich dang o trang thai "Tien da ve chua gach no" thi KHONG chot
+                //lan hai o day. Neu khong chan, nguoi dung bam Kiem tra trang thai se lap them
+                //bien lai cho giao dich ma ke toan dang xu ly tay tren man Danh sach QR.
+                if (HisTransReqCFG.QRPAYMENT_AUTO_CREDIT_MODE
+                    && HisTransReqUtil.IsCreditedUnsettled(raw))
+                {
+                    Inventec.Common.Logging.LogSystem.Info(string.Format(
+                        "TKT-63: bo qua chot trang thai vi giao dich dang cho ke toan xu ly. TRANS_REQ_ID = {0}", raw.ID));
+                    return false;
+                }
+
                 BillCheck billChecker = new BillCheck(param);
                 V_HIS_ROOM requestRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == (raw.REQUEST_ROOM_ID ?? -1));
                 if (HisTransReqCFG.QRPAYMENT_CASHIER_ROOM_OPTION == HisTransReqCFG.QrCashierRoomOption.BY_CASHIER_ROOM)
