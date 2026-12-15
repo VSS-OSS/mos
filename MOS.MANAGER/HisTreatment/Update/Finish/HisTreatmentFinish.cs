@@ -1440,9 +1440,10 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
         /// </summary>
         /// <param name="hisTreatment"></param>
         /// <param name="data"></param>
+        // TK-713: ID 3 (Nghi viec huong BHXH, code "XH" at BV Me Kong; code/name may differ per site, check HIS_TREATMENT_END_TYPE_EXT) is saved like ID 1
         private void SetSickLeaveInfo(HIS_TREATMENT hisTreatment, HisTreatmentFinishSDO data)
         {
-            if (data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM
+            if ((data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM || data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH)
                 || data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_DUONG_THAI)
             {
 
@@ -1474,7 +1475,7 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                 hisTreatment.PREGNANCY_TERMINATION_REASON = data.PregnancyTerminationReason;
                 hisTreatment.PREGNANCY_TERMINATION_TIME = data.PregnancyTerminationTime;
 
-                if (data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM)
+                if ((data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM || data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH))
                 {
                     hisTreatment.DOCUMENT_BOOK_ID = data.DocumentBookId;
                     hisTreatment.TDL_PATIENT_MOTHER_NAME = data.MotherName;
@@ -1761,7 +1762,7 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                 {
                     hisPatient.IS_CHRONIC = 0;
                 }
-                if (data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM
+                if ((data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM || data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH)
                 || data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_DUONG_THAI)
                 {
                     hisPatient.WORK_PLACE_ID = data.WorkPlaceId;
@@ -1769,7 +1770,7 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                     hisPatient.WORK_PLACE = data.PatientWorkPlace;
                     hisPatient.RELATIVE_NAME = data.PatientRelativeName;
                     hisPatient.RELATIVE_TYPE = data.PatientRelativeType;
-                    if (data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM)
+                    if ((data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM || data.TreatmentEndTypeExtId == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH))
                     {
                         hisPatient.FATHER_NAME = data.FatherName;
                         hisPatient.MOTHER_NAME = data.MotherName;
