@@ -286,6 +286,42 @@ namespace MOS.API.Controllers
             }
         }
 
+        /// <summary>
+        /// TKT-63. Ngan hang BIDV goi vao day khi DA ghi co tien vao tai khoan benh vien.
+        /// Cua rieng cho luong moi; cua cu QrPaymentBIDV giu nguyen cho cac vien chua chuyen.
+        /// </summary>
+        [HttpPost]
+        [AllowAnonymous]
+        [ResponseType(typeof(ApiResultObject<PaymentBidvResultTDO>))]
+        [ActionName("QrPaymentCreditedBIDV")]
+        public IHttpActionResult QrPaymentCreditedBIDV(PaymentCreditedBidvTDO param, [FromUri] long id)
+        {
+            try
+            {
+                if (id != 01043)
+                {
+                    return new ApiForbiddenResult(this.ActionContext.Request);
+                }
+                PaymentBidvResultTDO result = new PaymentBidvResultTDO();
+                if (param != null)
+                {
+                    CommonParam CommonParam = new CommonParam();
+                    HisTransReqManager mng = new HisTransReqManager(CommonParam);
+                    ApiResultObject<PaymentBidvResultTDO> resultData = mng.QrPaymentCreditedBIDV(param);
+                    if (resultData != null && resultData.Data != null)
+                    {
+                        result = resultData.Data;
+                    }
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
         [HttpPost]
         [AllowAnonymous]
         [ResponseType(typeof(ApiResultObject<PaymentBidvResultTDO>))]
@@ -838,6 +874,31 @@ namespace MOS.API.Controllers
                 {
                     HisTransReqManager mng = new HisTransReqManager(param.CommonParam);
                     result = mng.CheckRepayStatus(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// TKT-63. Ke toan dong giao dich "Tien da ve chua gach no" tai man Danh sach QR.
+        /// </summary>
+        [System.Web.Http.Description.ApiExplorerSettings(IgnoreApi = true)]
+        [HttpPost]
+        [ActionName("ResolveCreditedUnsettled")]
+        public ApiResult ResolveCreditedUnsettled(ApiParam<HisTransReqResolveUnsettledSDO> param)
+        {
+            try
+            {
+                ApiResultObject<HIS_TRANS_REQ> result = new ApiResultObject<HIS_TRANS_REQ>(null);
+                if (param != null)
+                {
+                    HisTransReqManager mng = new HisTransReqManager(param.CommonParam);
+                    result = mng.ResolveCreditedUnsettled(param.ApiData);
                 }
                 return new ApiResult(result, this.ActionContext);
             }

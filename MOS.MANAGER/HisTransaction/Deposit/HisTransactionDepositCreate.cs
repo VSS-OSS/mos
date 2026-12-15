@@ -69,6 +69,10 @@ namespace MOS.MANAGER.HisTransaction.Deposit
                 valid = valid && checker.IsValidNumOrder(data.Transaction, hisAccountBook);
                 valid = valid && (!data.Transaction.TREATMENT_ID.HasValue || treatmentChecker.VerifyId(data.Transaction.TREATMENT_ID.Value, ref treatment));
                 valid = valid && depositChecker.VerifyTransactionReason(data.Transaction.TRANSACTION_REASON_ID);
+                //TKT-63: ho so dang giu cho tien cho mot ma QR thi khong duoc thu tien mat cho
+                //phan do. Phai dat o day chu khong phai trong HisTransactionDepositCheck.Run:
+                //ham Run chi duoc goi tu API kiem-truoc, duong tao that su khong di qua no.
+                valid = valid && new HisTransReq.HisTransReqHoldCheck(param).IsNotHolding(data.Transaction.TREATMENT_ID);
                 valid = valid && this.HasNoBillSereServDeposit(data);
                 valid = valid && epaymentChecker.Run(data, treatment, ref epaymentAmount, ref theBranchCode, ref hisCard);
                 valid = valid && this.IsValidPayformDetails(data);

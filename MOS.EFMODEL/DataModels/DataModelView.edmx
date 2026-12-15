@@ -3377,6 +3377,13 @@
       "V_HIS_TRANS_REQ"."BANK_QUERY_TIME" AS "BANK_QUERY_TIME", 
       "V_HIS_TRANS_REQ"."BANK_QUERY_RESPONSE" AS "BANK_QUERY_RESPONSE", 
       "V_HIS_TRANS_REQ"."PROVIDER_ID" AS "PROVIDER_ID", 
+      "V_HIS_TRANS_REQ"."CREDIT_TIME" AS "CREDIT_TIME", 
+      "V_HIS_TRANS_REQ"."CREDIT_REF_NO" AS "CREDIT_REF_NO", 
+      "V_HIS_TRANS_REQ"."SETTLE_STT" AS "SETTLE_STT", 
+      "V_HIS_TRANS_REQ"."UNSETTLED_REASON" AS "UNSETTLED_REASON", 
+      "V_HIS_TRANS_REQ"."RESOLVE_TIME" AS "RESOLVE_TIME", 
+      "V_HIS_TRANS_REQ"."RESOLVER" AS "RESOLVER", 
+      "V_HIS_TRANS_REQ"."HOLD_EXPIRE_TIME" AS "HOLD_EXPIRE_TIME", 
       "V_HIS_TRANS_REQ"."DEPARTMENT_NAME" AS "DEPARTMENT_NAME", 
       "V_HIS_TRANS_REQ"."DEPARTMENT_CODE" AS "DEPARTMENT_CODE", 
       "V_HIS_TRANS_REQ"."ROOM_NAME" AS "ROOM_NAME", 
@@ -29447,6 +29454,13 @@
           <Property Name="BANK_QUERY_TIME" Type="number" Precision="14" />
           <Property Name="BANK_QUERY_RESPONSE" Type="varchar2" MaxLength="4000" />
           <Property Name="PROVIDER_ID" Type="varchar2" MaxLength="50" />
+          <Property Name="CREDIT_TIME" Type="number" Precision="14" />
+          <Property Name="CREDIT_REF_NO" Type="varchar2" MaxLength="100" />
+          <Property Name="SETTLE_STT" Type="number" Precision="2" />
+          <Property Name="UNSETTLED_REASON" Type="varchar2" MaxLength="2000" />
+          <Property Name="RESOLVE_TIME" Type="number" Precision="14" />
+          <Property Name="RESOLVER" Type="varchar2" MaxLength="50" />
+          <Property Name="HOLD_EXPIRE_TIME" Type="number" Precision="14" />
           <Property Name="DEPARTMENT_NAME" Type="varchar2" MaxLength="100" />
           <Property Name="DEPARTMENT_CODE" Type="varchar2" MaxLength="20" />
           <Property Name="ROOM_NAME" Type="varchar2" MaxLength="100" />
@@ -63737,6 +63751,13 @@
           <Property Name="BANK_QUERY_TIME" Type="Int64" />
           <Property Name="BANK_QUERY_RESPONSE" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
           <Property Name="PROVIDER_ID" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="CREDIT_TIME" Type="Int64" />
+          <Property Name="CREDIT_REF_NO" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
+          <Property Name="SETTLE_STT" Type="Int16" />
+          <Property Name="UNSETTLED_REASON" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
+          <Property Name="RESOLVE_TIME" Type="Int64" />
+          <Property Name="RESOLVER" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="HOLD_EXPIRE_TIME" Type="Int64" />
           <Property Name="DEPARTMENT_NAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="DEPARTMENT_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
           <Property Name="ROOM_NAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
@@ -97585,6 +97606,13 @@
                 <ScalarProperty Name="BANK_QUERY_TIME" ColumnName="BANK_QUERY_TIME" />
                 <ScalarProperty Name="BANK_QUERY_RESPONSE" ColumnName="BANK_QUERY_RESPONSE" />
                 <ScalarProperty Name="PROVIDER_ID" ColumnName="PROVIDER_ID" />
+                <ScalarProperty Name="CREDIT_TIME" ColumnName="CREDIT_TIME" />
+                <ScalarProperty Name="CREDIT_REF_NO" ColumnName="CREDIT_REF_NO" />
+                <ScalarProperty Name="SETTLE_STT" ColumnName="SETTLE_STT" />
+                <ScalarProperty Name="UNSETTLED_REASON" ColumnName="UNSETTLED_REASON" />
+                <ScalarProperty Name="RESOLVE_TIME" ColumnName="RESOLVE_TIME" />
+                <ScalarProperty Name="RESOLVER" ColumnName="RESOLVER" />
+                <ScalarProperty Name="HOLD_EXPIRE_TIME" ColumnName="HOLD_EXPIRE_TIME" />
                 <ScalarProperty Name="DEPARTMENT_NAME" ColumnName="DEPARTMENT_NAME" />
                 <ScalarProperty Name="DEPARTMENT_CODE" ColumnName="DEPARTMENT_CODE" />
                 <ScalarProperty Name="ROOM_NAME" ColumnName="ROOM_NAME" />
