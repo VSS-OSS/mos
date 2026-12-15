@@ -167,6 +167,10 @@ namespace MOS.MANAGER.HisTransReq.CreateSdo
                     tranReq.TDL_PATIENT_CODE = treatment.TDL_PATIENT_CODE;
                     tranReq.TDL_PATIENT_NAME = treatment.TDL_PATIENT_NAME;
                 }
+                //TKT-63: man Tao QR tao yeu cau thanh toan bang duong nay, nen han giu cho
+                //phai dat ngay tu day. Vien khong bat che do ghi co tu dong thi khong doi gi.
+                HisTransReqUtil.ApplyHoldIfEnabled(tranReq);
+
                 if (tranReq != null && !this.hisTransReqCreate.Create(tranReq))
                 {
                     throw new Exception("Tao du lieu HIS_TRANS_REQ that bai. Rollback du lieu. Ket thuc nghiep vu");

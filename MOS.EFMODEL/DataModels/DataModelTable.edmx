@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
   <!-- EF Runtime content -->
   <edmx:Runtime>
@@ -20689,6 +20689,13 @@
           <Property Name="BANK_REF_NO" Type="varchar2" MaxLength="500" />
           <Property Name="CHECKED_COUNT" Type="number" Precision="19" />
           <Property Name="BEN_DESCRIPTION" Type="varchar2" MaxLength="4000" />
+          <Property Name="CREDIT_TIME" Type="number" Precision="14" />
+          <Property Name="CREDIT_REF_NO" Type="varchar2" MaxLength="100" />
+          <Property Name="SETTLE_STT" Type="number" Precision="2" />
+          <Property Name="UNSETTLED_REASON" Type="varchar2" MaxLength="2000" />
+          <Property Name="RESOLVE_TIME" Type="number" Precision="14" />
+          <Property Name="RESOLVER" Type="varchar2" MaxLength="50" />
+          <Property Name="HOLD_EXPIRE_TIME" Type="number" Precision="14" />
         </EntityType>
         
         
@@ -58643,6 +58650,13 @@
           <Property Name="BANK_REF_NO" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
           <Property Name="CHECKED_COUNT" Type="Int64" />
           <Property Name="BEN_DESCRIPTION" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="CREDIT_TIME" Type="Int64" />
+          <Property Name="CREDIT_REF_NO" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
+          <Property Name="SETTLE_STT" Type="Int16" />
+          <Property Name="UNSETTLED_REASON" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
+          <Property Name="RESOLVE_TIME" Type="Int64" />
+          <Property Name="RESOLVER" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="HOLD_EXPIRE_TIME" Type="Int64" />
           <NavigationProperty Name="HIS_SESE_TRANS_REQ" Relationship="DataModels.HIS_SESE_TRANS_REQ_FK1" FromRole="HIS_TRANS_REQ" ToRole="HIS_SESE_TRANS_REQ" />
           <NavigationProperty Name="HIS_TREATMENT" Relationship="DataModels.HIS_TRANS_REQ_FK1" FromRole="HIS_TRANS_REQ" ToRole="HIS_TREATMENT" />
           <NavigationProperty Name="HIS_TRANSACTION" Relationship="DataModels.HIS_TRANSACTION_FK16" FromRole="HIS_TRANS_REQ" ToRole="HIS_TRANSACTION" />
@@ -90224,6 +90238,13 @@
                 <ScalarProperty Name="BANK_REF_NO" ColumnName="BANK_REF_NO" />
                 <ScalarProperty Name="CHECKED_COUNT" ColumnName="CHECKED_COUNT" />
                 <ScalarProperty Name="BEN_DESCRIPTION" ColumnName="BEN_DESCRIPTION" />
+                <ScalarProperty Name="CREDIT_TIME" ColumnName="CREDIT_TIME" />
+                <ScalarProperty Name="CREDIT_REF_NO" ColumnName="CREDIT_REF_NO" />
+                <ScalarProperty Name="SETTLE_STT" ColumnName="SETTLE_STT" />
+                <ScalarProperty Name="UNSETTLED_REASON" ColumnName="UNSETTLED_REASON" />
+                <ScalarProperty Name="RESOLVE_TIME" ColumnName="RESOLVE_TIME" />
+                <ScalarProperty Name="RESOLVER" ColumnName="RESOLVER" />
+                <ScalarProperty Name="HOLD_EXPIRE_TIME" ColumnName="HOLD_EXPIRE_TIME" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
