@@ -156,5 +156,6 @@ namespace MOS.EFMODEL.DataModels
         public string TEST_TYPE_NAME { get; set; }
         public string SUIM_INDEX_CODE { get; set; }
         public string SUIM_INDEX_NAME { get; set; }
+        public Nullable<short> IS_REQUIRE_MACHINE { get; set; }
     }
 }

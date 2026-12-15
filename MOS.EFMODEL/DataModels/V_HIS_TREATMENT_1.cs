@@ -469,5 +469,7 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<decimal> REQUEST_HOSPITALIZE_TIME { get; set; }
         public string SUBCLINICAL_RESULT { get; set; }
         public string CLINICAL_NOTE { get; set; }
+        public Nullable<long> SOPHIEUMAU38 { get; set; }
+        public Nullable<long> SOPHIEUMAU38_LOAI { get; set; }
     }
 }
