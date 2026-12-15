@@ -420,6 +420,51 @@ namespace MOS.MANAGER.HisTransReq
             return result;
         }
 
+        /// <summary>
+        /// BIDV Thu ho qua tai khoan dinh danh - API van tin (bidv/dpp/get-payment).
+        /// Luon tra ve resultData (ke ca khi loi) de controller tra dung dinh dang BIDV.
+        /// </summary>
+        [Logger]
+        public ApiResultObject<BidvDppResultTDO> BidvDppGetPayment(BidvDppGetPaymentTDO data)
+        {
+            ApiResultObject<BidvDppResultTDO> result = new ApiResultObject<BidvDppResultTDO>(null);
+            try
+            {
+                BidvDppResultTDO resultData = null;
+                bool isSuccess = new BIDV.Dpp.BidvDppGetPayment(param).Run(data, ref resultData);
+                result = this.PackResult(resultData, isSuccess);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// BIDV Thu ho qua tai khoan dinh danh - API bao co (bidv/dpp/notify-payment).
+        /// requestTime: header x-dpp-request-time, luu lam thoi gian giao dich ngan hang.
+        /// </summary>
+        [Logger]
+        public ApiResultObject<BidvDppResultTDO> BidvDppNotifyPayment(BidvDppNotifyPaymentTDO data, string requestTime)
+        {
+            ApiResultObject<BidvDppResultTDO> result = new ApiResultObject<BidvDppResultTDO>(null);
+            try
+            {
+                BidvDppResultTDO resultData = null;
+                bool isSuccess = new BIDV.Dpp.BidvDppNotifyPayment(param).Run(data, requestTime, ref resultData);
+                if (!isSuccess) Inventec.Common.Logging.LogSystem.Error("Bao co BIDV thu ho dinh danh that bai" + Inventec.Common.Logging.LogUtil.TraceData("ResultData", resultData));
+                result = this.PackResult(resultData, isSuccess);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
         [Logger]
         public ApiResultObject<HIS_TRANS_REQ> CreateSDO(TransReqCreateSDO data)
         {
