@@ -77,6 +77,8 @@ namespace MOS.MANAGER.HisSpecialistExam
             }
             catch (Exception ex)
             {
+                //Tra lai to dieu tri da tao/sua trong ProcessTracking khi cap nhat phieu that bai
+                this.RollbackData();
                 LogSystem.Error(ex);
                 param.HasException = true;
                 result = false;
@@ -354,6 +356,7 @@ namespace MOS.MANAGER.HisSpecialistExam
             }
             catch (Exception ex)
             {
+                this.RollbackData();
                 LogSystem.Error(ex);
                 param.HasException = true;
                 result = false;
