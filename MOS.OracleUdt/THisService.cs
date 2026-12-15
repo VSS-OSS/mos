@@ -235,6 +235,8 @@ namespace MOS.OracleUDT
         public string QD_DVKT { get; set; }
         [OracleObjectMappingAttribute("QD_PD_GIA")]
         public string QD_PD_GIA { get; set; }
+        [OracleObjectMappingAttribute("BED_AMOUNT_GROUP")]
+        public Nullable<long> BED_AMOUNT_GROUP { get; set; }
 
         public static THisService Null
         {
@@ -365,6 +367,7 @@ namespace MOS.OracleUDT
             OracleUdt.SetValue(con, pUdt, "CSKCB_CLS", CSKCB_CLS);
             OracleUdt.SetValue(con, pUdt, "QD_DVKT", QD_DVKT);
             OracleUdt.SetValue(con, pUdt, "QD_PD_GIA", QD_PD_GIA);
+            OracleUdt.SetValue(con, pUdt, "BED_AMOUNT_GROUP", BED_AMOUNT_GROUP);
         }
 
         public void ToCustomObject(Oracle.DataAccess.Client.OracleConnection con, IntPtr pUdt)
@@ -481,6 +484,7 @@ namespace MOS.OracleUDT
             CSKCB_CLS = (string)OracleUdt.GetValue(con, pUdt, "CSKCB_CLS");
             QD_DVKT = (string)OracleUdt.GetValue(con, pUdt, "QD_DVKT");
             QD_PD_GIA = (string)OracleUdt.GetValue(con, pUdt, "QD_PD_GIA");
+            BED_AMOUNT_GROUP = (long?)OracleUdt.GetValue(con, pUdt, "BED_AMOUNT_GROUP");
         }
     }
 }
