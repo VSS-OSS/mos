@@ -4773,6 +4773,9 @@ Mã điều trị: {1}</value>
   <data name="HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai" xml:space="preserve">
     <value>Thời gian thực hiện y lệnh của dịch vụ {0} không được sau thời điểm hiện tại</value>
   </data>
+  <data name="HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri" xml:space="preserve">
+    <value>Tài khoản của bạn không phải bác sĩ, không được phép tạo tờ điều trị. Vui lòng liên hệ bác sĩ điều trị.</value>
+  </data>
   <data name="HisServiceReq_YLenhDaKySoKhongChoPhepXoa" xml:space="preserve">
     <value>Y lệnh {0} đã được ký số trên bệnh án điện tử, chỉ người chỉ định hoặc người tạo y lệnh mới được xóa</value>
   </data>
