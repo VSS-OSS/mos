@@ -110,5 +110,24 @@ namespace MOS.MANAGER.HisTransReq
             }
             return result;
         }
+
+        /// <summary>
+        /// TKT-63: giu cho phan tien dang cho nguoi benh quet ma, de thu ngan khong thu tien mat
+        /// cho cung phan do. Dat o mot cho de moi luong tao yeu cau thanh toan QR deu giu cho
+        /// giong nhau.
+        ///
+        /// Chi lam khi vien bat che do ghi co tu dong. Vien khong bat: cot giu nguyen NULL,
+        /// khong co truy van nao them, hanh vi cu khong doi.
+        /// </summary>
+        public static void ApplyHoldIfEnabled(HIS_TRANS_REQ transReq)
+        {
+            if (transReq == null || !HisTransReqCFG.QRPAYMENT_AUTO_CREDIT_MODE)
+            {
+                return;
+            }
+
+            transReq.HOLD_EXPIRE_TIME = Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(
+                DateTime.Now.AddMinutes(HisTransReqCFG.QRPAYMENT_HOLD_MINUTES));
+        }
     }
 }

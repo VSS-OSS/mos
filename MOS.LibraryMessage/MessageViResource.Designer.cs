@@ -13401,6 +13401,16 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Hồ sơ đang chờ người bệnh thanh toán qua mã QR, số tiền {0} (giữ chỗ đến {1}). Vui lòng chờ giao dịch kết thúc hoặc hủy mã QR trước khi thu tiền.
+        /// </summary>
+        internal static string HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat {
+            get {
+                return ResourceManager.GetString("HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat", resourceCulture);
+            }
+        }
+        
+
+        /// <summary>
         ///   Looks up a localized string similar to Giao dịch thanh toán thất bại.
         /// </summary>
         internal static string HisTransReq_GiaoDichThanhToanThatBai

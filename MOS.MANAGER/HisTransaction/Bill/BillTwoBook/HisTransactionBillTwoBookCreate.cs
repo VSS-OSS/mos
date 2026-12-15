@@ -98,6 +98,10 @@ namespace MOS.MANAGER.HisTransaction.Bill.BillTwoBook
                 valid = valid && checker.Run(data, true, ref workPlace, ref recieptAccountBook, ref invoiceAccountBook, ref treatment, ref listSereServs, ref existsSereServBill);
                 valid = valid && checker.IsValidCardTransaction(data);
                 valid = valid && billChecker.IsValidCarerCardBorrow(listSereServs);
+                //TKT-63: man "Thanh toan hai so" khong di qua HisTransactionBillCheck.Run nen
+                //chot chan giu cho o do khong co tac dung tren duong nay. Gan rieng tai day.
+                valid = valid && new HisTransReq.HisTransReqHoldCheck(param).IsNotHolding(
+                    treatment != null ? treatment.ID : (long?)null);
                 valid = valid && this.IsValidTransactionDiscountAmount(data.RecieptTransaction, data.RecieptHisTransactionDiscounts);
                 valid = valid && this.IsValidTransactionDiscountAmount(data.InvoiceTransaction, data.InvoiceHisTransactionDiscounts);
                 valid = valid && this.IsValidPayformDetails(data);

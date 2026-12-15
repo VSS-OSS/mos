@@ -30,6 +30,34 @@ namespace MOS.MANAGER.Config
             IS_ACTIVE_FALSE = 0,
             IS_ACTIVE_TRUE = 1,
         }
+        /// <summary>
+        /// Trang thai gach no cua yeu cau thanh toan QR (cot HIS_TRANS_REQ.SETTLE_STT):
+        /// - 1: Tien da ve nhung chua gach no (chua lap duoc bien lai)
+        /// - 2: Da gach no (da lap bien lai)
+        /// - 3: Da hoan tien nguoi benh
+        /// </summary>
+        public enum SettleStt
+        {
+            CREDITED_UNSETTLED = 1,
+            SETTLED = 2,
+            REFUNDED = 3,
+        }
+
+        /// <summary>
+        /// Kieu xu ly tay cua ke toan tren man Danh sach QR (truong RESOLVE_TYPE trong SDO).
+        /// KHONG dung chung bang so voi SettleStt: hai thu mang nghia khac nhau, dung chung
+        /// bang so thi mot ben doi gia tri la ben kia hieu sai ma khong he bao loi.
+        /// - 1: Ke toan gach no tay -> SETTLE_STT thanh SETTLED (2)
+        /// - 2: Ke toan danh dau da hoan tien -> SETTLE_STT thanh REFUNDED (3)
+        /// Hai gia tri nay phai khop voi QrAutoCreditCFG ben Frontend.
+        /// </summary>
+        public enum ResolveType
+        {
+            MANUAL_SETTLE = 1,
+            MARK_REFUNDED = 2,
+        }
+
+
         public class ConfigVietinbank
         {
             public string payLoad { get; set; }
@@ -263,6 +291,8 @@ namespace MOS.MANAGER.Config
         private const string DELETE_TRANSACTION_ON_QR_CANCEL_CFG = "HIS.HIS_TRANS_REQ.DELETE_TRANSACTION_ON_QR_CANCEL";
 
         private const string REFUND_BY_TRANSFER_LIMIT_CFG = "MOS.HIS_TRANS_REQ.REFUND_BY_TRANSFER.LIMIT";
+        private const string QRPAYMENT_AUTO_CREDIT_MODE_CFG = "MOS.HIS_TRANSACTION.QR_PAYMENT.AUTO_CREDIT_MODE";
+        private const string QRPAYMENT_HOLD_MINUTES_CFG = "MOS.HIS_TRANS_REQ.QR_PAYMENT.HOLD_MINUTES";
 
         internal static string MB_BANK_PROD_BASE_URL = ConfigurationSettings.AppSettings["MOS.MANAGER.MB_BANK.BaseUrl"];
 
@@ -279,6 +309,45 @@ namespace MOS.MANAGER.Config
             }
         }
 
+
+        /// <summary>
+        /// Che do ghi nhan tien ve tu dong (TKT-63):
+        /// - 1: tien ve ma khong lap duoc bien lai thi van bao thanh cong cho ngan hang,
+        ///      danh dau SETTLE_STT = 1 de thu ngan xu ly sau.
+        /// - 0/null (mac dinh): giu nguyen hanh vi cu, lap bien lai that bai thi bao loi cho ngan hang.
+        /// </summary>
+        private static bool? qrPaymentAutoCreditMode;
+        public static bool QRPAYMENT_AUTO_CREDIT_MODE
+        {
+            get
+            {
+                if (!qrPaymentAutoCreditMode.HasValue)
+                {
+                    qrPaymentAutoCreditMode = ConfigUtil.GetIntConfig(QRPAYMENT_AUTO_CREDIT_MODE_CFG) == 1;
+                }
+                return qrPaymentAutoCreditMode.Value;
+            }
+        }
+
+        /// <summary>
+        /// So phut giu cho phan tien khi nguoi benh dang quet ma QR (TKT-63).
+        /// Chi co tac dung khi QRPAYMENT_AUTO_CREDIT_MODE dang bat.
+        /// Khong khai bao hoac <= 0 thi dung mac dinh 15 phut: neu hieu 0 la "khong giu cho"
+        /// thi vien bat che do ghi co lai mat luon chot chan thu hai lan ma khong he biet.
+        /// </summary>
+        internal const int QRPAYMENT_HOLD_MINUTES_DEFAULT = 15;
+        private static int? qrPaymentHoldMinutes;
+        public static int QRPAYMENT_HOLD_MINUTES
+        {
+            get
+            {
+                if (!qrPaymentHoldMinutes.HasValue)
+                {
+                    qrPaymentHoldMinutes = ConfigUtil.GetIntConfig(QRPAYMENT_HOLD_MINUTES_CFG);
+                }
+                return (qrPaymentHoldMinutes.Value > 0) ? qrPaymentHoldMinutes.Value : QRPAYMENT_HOLD_MINUTES_DEFAULT;
+            }
+        }
 
         private static bool? createPaymentTransaction;
         public static bool CREATE_PAYMENT_TRANSACTION
@@ -990,6 +1059,8 @@ namespace MOS.MANAGER.Config
             isSyncTransactionTimeFromBankRefund = ConfigUtil.GetIntConfig(IS_SYNC_TRANSACTION_TIME_FROM_BANK_REFUND_CFG) == 1;
 			refundByTransferLimit = ConfigUtil.GetDecimalConfig(REFUND_BY_TRANSFER_LIMIT_CFG);
             deleteTransactionOnQrCancel = ConfigUtil.GetIntConfig(DELETE_TRANSACTION_ON_QR_CANCEL_CFG);
+            qrPaymentAutoCreditMode = ConfigUtil.GetIntConfig(QRPAYMENT_AUTO_CREDIT_MODE_CFG) == 1;
+            qrPaymentHoldMinutes = ConfigUtil.GetIntConfig(QRPAYMENT_HOLD_MINUTES_CFG);
         }
     }
 

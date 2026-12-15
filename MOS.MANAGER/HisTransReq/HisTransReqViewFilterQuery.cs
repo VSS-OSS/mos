@@ -80,6 +80,10 @@ namespace MOS.MANAGER.HisTransReq
                 {
                     listVHisTransReqExpression.Add(o => o.TRANS_REQ_STT_ID == this.TRANS_REQ_STT_ID.Value);
                 }
+                if (this.SETTLE_STT.HasValue)
+                {
+                    listVHisTransReqExpression.Add(o => o.SETTLE_STT == this.SETTLE_STT.Value);
+                }
 
                 if (!String.IsNullOrWhiteSpace(this.KEY_WORD))
                 {
