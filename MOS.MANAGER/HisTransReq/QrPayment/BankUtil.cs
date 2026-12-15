@@ -39,6 +39,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
         public const string BANK_VPBank_STR = "VPB";
         //additionalData.purpose toi da 25 ky tu (dac ta VPBank QR Payment v1.7)
         internal const int VPBANK_PURPOSE_MAX_LENGTH = 25;
+        //additionalData.referenceLabel toi da 25 ky tu (dac ta VPBank QR Payment v1.7)
+        internal const int VPBANK_REFERENCE_LABEL_MAX_LENGTH = 25;
         internal const string VPBank__Grant_Type = "client_credentials";
         internal const string VPBank__Scope = "OAuth2-Partner";
 
