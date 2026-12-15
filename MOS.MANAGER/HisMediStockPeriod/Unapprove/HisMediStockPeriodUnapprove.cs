@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
 {
@@ -54,66 +53,81 @@ namespace MOS.MANAGER.HisMediStockPeriod.Unapprove
             bool result = false;
             try
             {
-                bool flag = true;
-                HIS_MEDI_STOCK_PERIOD data2 = null;
+                bool valid = true;
+                HIS_MEDI_STOCK_PERIOD raw = null;
                 HIS_EXP_MEST expMest = null;
                 HIS_IMP_MEST impMest = null;
-                WorkPlaceSDO workPlace = null;
-                HisMediStockPeriodUnapproveCheck hisMediStockPeriodUnapproveCheck = new HisMediStockPeriodUnapproveCheck(base.param);
-                HisMediStockPeriodCheck hisMediStockPeriodCheck = new HisMediStockPeriodCheck(base.param);
-                if (flag && hisMediStockPeriodCheck.VerifyRequireField(data) && hisMediStockPeriodCheck.VerifyId(data.MediStockPeriodId, ref data2) && hisMediStockPeriodCheck.IsUnLock(data2) && hisMediStockPeriodCheck.IsApprove(data2) && HasWorkPlaceInfo(data.WorkingRoomId, ref workPlace) && hisMediStockPeriodCheck.VerifyWokingInStock(data2, workPlace) && hisMediStockPeriodUnapproveCheck.ValidData(data2, ref expMest, ref impMest) && hisMediStockPeriodUnapproveCheck.VerifyExpMest(expMest) && hisMediStockPeriodUnapproveCheck.VerifyImpMest(impMest))
+                WorkPlaceSDO workplace = null;
+
+                HisMediStockPeriodUnapproveCheck checker = new HisMediStockPeriodUnapproveCheck(param);
+                HisMediStockPeriodCheck commonChecker = new HisMediStockPeriodCheck(param);
+
+                valid = valid && commonChecker.VerifyRequireField(data);
+                valid = valid && commonChecker.VerifyId(data.MediStockPeriodId, ref raw);
+                valid = valid && commonChecker.IsUnLock(raw);
+                valid = valid && commonChecker.IsApprove(raw);
+                valid = valid && this.HasWorkPlaceInfo(data.WorkingRoomId, ref workplace);
+                valid = valid && commonChecker.VerifyWokingInStock(raw, workplace);
+                valid = valid && checker.ValidData(raw, ref expMest, ref impMest);
+                valid = valid && checker.VerifyExpMest(expMest);
+                valid = valid && checker.VerifyImpMest(impMest);
+
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    if (!mediStockPeriodProcessor.Run(data2))
+
+                    if (!this.mediStockPeriodProcessor.Run(raw))
                     {
                         throw new Exception("mediStockPeriodProcessor. Ket thuc nghiep vu");
                     }
-                    if (!expMedicineProcessor.Run(expMest, ref sqls))
+                    if (!this.expMedicineProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMedicineProcessor. Ket thuc nghiep vu");
                     }
-                    if (!expMaterialProcessor.Run(expMest, ref sqls))
+                    if (!this.expMaterialProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMaterialProcessor. Ket thuc nghiep vu");
                     }
-                    if (!expMestMetyReqProcessor.Run(expMest, ref sqls, ref sqlParams))
+                    if (!this.expMestMetyReqProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMetyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!expMestMatyReqProcessor.Run(expMest, ref sqls, ref sqlParams))
+                    if (!this.expMestMatyReqProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestMetyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!expMestProcessor.Run(expMest, ref sqls, ref sqlParams))
+                    if (!this.expMestProcessor.Run(expMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestProcessor. Ket thuc nghiep vu");
                     }
-                    if (!impMedicineProcessor.Run(impMest, ref sqls, ref sqlParams))
+                    if (!this.impMedicineProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMedicineProcessor. Ket thuc nghiep vu");
                     }
-                    if (!impMaterialProcessor.Run(impMest, ref sqls, ref sqlParams))
+                    if (!this.impMaterialProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMaterialProcessor. Ket thuc nghiep vu");
                     }
-                    if (!impMestProcessor.Run(impMest, ref sqls, ref sqlParams))
+                    if (!this.impMestProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Ket thuc nghiep vu");
                     }
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+
+                    if (IsNotNullOrEmpty(sqls)&&!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sql: " + sqls.ToString());
                     }
+
                     result = true;
-                    resultData = data2;
+                    resultData = raw;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                Rollback();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                this.Rollback();
                 result = false;
             }
             return result;

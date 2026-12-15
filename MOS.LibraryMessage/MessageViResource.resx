@@ -5232,6 +5232,21 @@ Mã điều trị: {1}</value>
   <data name="HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc" xml:space="preserve">
     <value>Mã máy [{0}] không tồn tại trong danh mục máy HISPRO</value>
   </data>
+  <data name="HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat" xml:space="preserve">
+    <value>Phiếu xuất {0} thực xuất lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực xuất phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.</value>
+  </data>
+  <data name="HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet" xml:space="preserve">
+    <value>Phiếu xuất {0} duyệt lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy duyệt phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.</value>
+  </data>
+  <data name="HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap" xml:space="preserve">
+    <value>Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực nhập phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.</value>
+  </data>
+  <data name="HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy" xml:space="preserve">
+    <value>Phiếu xuất {0} {1} lúc {2} thuộc tháng đã qua. Vui lòng nhập lý do {3}.</value>
+  </data>
+  <data name="HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy" xml:space="preserve">
+    <value>Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Vui lòng nhập lý do hủy thực nhập.</value>
+  </data>
   <data name="HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe" xml:space="preserve">
     <value>Cơ số tủ trực nhỏ hơn số lượng duyệt thay thế, không chuyển được cơ số sang thuốc/vật tư thay thế: {0}</value>
   </data>

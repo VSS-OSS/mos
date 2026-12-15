@@ -770,7 +770,7 @@ namespace MOS.DAO.Sql
                     size--;
                     if (++i == MAX_IN_CLAUSE_SIZE)
                     {
-                        notInClause = elements[size] + ")";
+                        notInClause += elements[size] + ")";
                         if (size > 0)
                         {
                             notInClause += " AND " + property + " NOT IN (";

@@ -79,8 +79,8 @@ namespace MOS.MANAGER.HisImpMest.Common.Delete
                         string sql = "UPDATE HIS_EXP_MEST SET BILL_ID = :" + SqlBind.AddP(sqlParams, newTran.ID)
                             + ", CASHIER_LOGINNAME = :" + SqlBind.AddP(sqlParams, newTran.CASHIER_LOGINNAME ?? "")
                             + ", CASHIER_USERNAME = :" + SqlBind.AddP(sqlParams, newTran.CASHIER_USERNAME ?? "")
-                            + " WHERE %IN_CLAUSE% ";
-                        sqls.Add(DAOWorker.SqlDAO.AddInClause(expMests.Select(s => s.ID).ToList(), sql, "ID"));
+                            + " WHERE " + SqlBind.AddIn(sqlParams, "ID", expMests.Select(s => s.ID).ToList());
+                        sqls.Add(sql);
                     }
                 }
                 else

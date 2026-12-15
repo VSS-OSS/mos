@@ -38,25 +38,26 @@ namespace MOS.MANAGER.HisExpMestMetyReq
             {
                 if (increaseDic != null && increaseDic.Count > 0)
                 {
-                    List<string> list = new List<string>();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    foreach (long key in increaseDic.Keys)
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    foreach (long k in increaseDic.Keys)
                     {
-                        string item = "UPDATE HIS_EXP_MEST_METY_REQ SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT, 0) + :" + SqlBind.AddP(dictionary, increaseDic[key]) + " WHERE ID = :" + SqlBind.AddP(dictionary, key);
-                        list.Add(item);
+                        string sql = "UPDATE HIS_EXP_MEST_METY_REQ SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT, 0) + :" + SqlBind.AddP(sqlParams, increaseDic[k]) + " WHERE ID = :" + SqlBind.AddP(sqlParams, k);
+                        sqls.Add(sql);
                     }
-                    if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
+
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         LogSystem.Warn("Tang so luong BCS_REQ_AMOUNT that bai.");
                         return false;
                     }
-                    recentIncreaseDic = increaseDic;
+                    this.recentIncreaseDic = increaseDic;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 result = false;
             }
             return result;
@@ -66,21 +67,20 @@ namespace MOS.MANAGER.HisExpMestMetyReq
         {
             try
             {
-                if (recentIncreaseDic == null || recentIncreaseDic.Count <= 0)
+                if (this.recentIncreaseDic != null && this.recentIncreaseDic.Count > 0)
                 {
-                    return;
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    foreach (long k in this.recentIncreaseDic.Keys)
+                    {
+                        sqls.Add("UPDATE HIS_EXP_MEST_METY_REQ SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT, 0) - :" + SqlBind.AddP(sqlParams, this.recentIncreaseDic[k]) + " WHERE ID = :" + SqlBind.AddP(sqlParams, k));
+                    }
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                    {
+                        LogSystem.Warn("Rollback tang so luong BCS_REQ_AMOUNT that bai. Sql:" + string.Join("; ", sqls));
+                    }
+                    this.recentIncreaseDic = null;//tranh truong hop rollback hai lan
                 }
-                List<string> list = new List<string>();
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                foreach (long key in recentIncreaseDic.Keys)
-                {
-                    list.Add("UPDATE HIS_EXP_MEST_METY_REQ SET BCS_REQ_AMOUNT = NVL(BCS_REQ_AMOUNT, 0) - :" + SqlBind.AddP(dictionary, recentIncreaseDic[key]) + " WHERE ID = :" + SqlBind.AddP(dictionary, key));
-                }
-                if (!DAOWorker.SqlDAO.Execute(list, dictionary))
-                {
-                    LogSystem.Warn("Rollback tang so luong BCS_REQ_AMOUNT that bai. Sql:" + string.Join("; ", list));
-                }
-                recentIncreaseDic = null;
             }
             catch (Exception ex)
             {

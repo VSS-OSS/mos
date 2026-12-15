@@ -27,52 +27,62 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Epayment
             {
                 string theBranchCode = null;
                 HIS_CARD hisCard = null;
-                decimal? cardBalance = new HisPatientBalance().GetCardBalance(treatment.PATIENT_ID, ref theBranchCode, ref hisCard);
-                if (!cardBalance.HasValue)
+
+                //Lay so du cua tai khoan the cua BN
+                decimal? balance = new HisPatientBalance().GetCardBalance(treatment.PATIENT_ID, ref theBranchCode, ref hisCard);
+                if (!balance.HasValue || balance <= 0)
                 {
                     return;
                 }
-                decimal? num = cardBalance;
-                if ((num.GetValueOrDefault() <= 0m) & num.HasValue)
+
+                //Lay ra d/s cho phep thanh toan duoc voi so tien toi da
+                List<V_HIS_TRANSACTION> forPayments = this.MaximizePaymentAmount(balance.Value, transactions);
+
+                //Thuc hien tao giao dich chuyen tien
+                if (IsNotNullOrEmpty(forPayments) && hisCard != null && !string.IsNullOrWhiteSpace(hisCard.SERVICE_CODE))
                 {
-                    return;
+                    decimal total = forPayments.Sum(o => o.AMOUNT);
+                    long amount = (long) Math.Round(total, 0);
+
+                    YttHisDepositResultSDO yttResult = new YttDepositCreate(param).Create(amount, hisCard.SERVICE_CODE, theBranchCode);
+
+                    //Neu thanh toan the thanh cong thi cap nhat "hinh thuc" cua cac giao dich sang loai la "the"
+                    if (yttResult != null && yttResult.ResultCode == YttDepositCreate.SUCCESS)
+                    {
+                        List<long> transactionIds = forPayments.Select(o => o.ID).Distinct().ToList();
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                        string sql = "UPDATE HIS_TRANSACTION SET PAY_FORM_ID = :" + SqlBind.AddP(sqlParams, IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__THE)
+                            + ", TIG_TRANSACTION_CODE = :" + SqlBind.AddP(sqlParams, yttResult.TransactionCode)
+                            + ", TIG_TRANSACTION_TIME = :" + SqlBind.AddP(sqlParams, yttResult.TransactionTime)
+                            + ", CARD_ID = :" + SqlBind.AddP(sqlParams, hisCard.ID)
+                            + ", TDL_CARD_CODE = :" + SqlBind.AddP(sqlParams, hisCard.CARD_CODE)
+                            + ", TDL_BANK_CARD_CODE = :" + SqlBind.AddP(sqlParams, hisCard.BANK_CARD_CODE)
+                            + "  WHERE " + SqlBind.AddIn(sqlParams, "ID", transactionIds);
+
+                        if (!DAOWorker.SqlDAO.Execute(sql, sqlParams))
+                        {
+                            LogSystem.Warn("Cap nhat hinh thuc (pay_form_id) cua giao dich that bai");
+                        }
+                        else
+                        {
+                            //Update lai du lieu de tra ve client
+                            forPayments.ForEach(o => {
+                                o.PAY_FORM_ID = IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__THE;
+                                o.TIG_TRANSACTION_CODE = yttResult.TransactionCode;
+                                o.TIG_TRANSACTION_TIME = yttResult.TransactionTime;
+                                o.CARD_ID = hisCard.ID;
+                                o.TDL_BANK_CARD_CODE = hisCard.BANK_CARD_CODE;
+                                o.TDL_CARD_CODE = hisCard.CARD_CODE;
+                            });
+                            collectedTransactions = forPayments;
+                        }
+                    }
                 }
-                List<V_HIS_TRANSACTION> list = MaximizePaymentAmount(cardBalance.Value, transactions);
-                if (!IsNotNullOrEmpty(list) || hisCard == null || string.IsNullOrWhiteSpace(hisCard.SERVICE_CODE))
-                {
-                    return;
-                }
-                decimal d = list.Sum((V_HIS_TRANSACTION o) => o.AMOUNT);
-                long amount = (long)Math.Round(d, 0);
-                YttHisDepositResultSDO yttResult = new YttDepositCreate(base.param).Create(amount, hisCard.SERVICE_CODE, theBranchCode);
-                if (yttResult == null || !(yttResult.ResultCode == "00"))
-                {
-                    return;
-                }
-                List<long> elements = list.Select((V_HIS_TRANSACTION o) => o.ID).Distinct().ToList();
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string query = "UPDATE HIS_TRANSACTION SET PAY_FORM_ID = :" + SqlBind.AddP(dictionary, 4L) + ", TIG_TRANSACTION_CODE = :" + SqlBind.AddP(dictionary, yttResult.TransactionCode) + ", TIG_TRANSACTION_TIME = :" + SqlBind.AddP(dictionary, yttResult.TransactionTime) + ", CARD_ID = :" + SqlBind.AddP(dictionary, hisCard.ID) + ", TDL_CARD_CODE = :" + SqlBind.AddP(dictionary, hisCard.CARD_CODE) + ", TDL_BANK_CARD_CODE = :" + SqlBind.AddP(dictionary, hisCard.BANK_CARD_CODE) + "  WHERE %IN_CLAUSE%";
-                query = DAOWorker.SqlDAO.AddInClause(elements, query, "ID");
-                if (!DAOWorker.SqlDAO.Execute(query, dictionary))
-                {
-                    LogSystem.Warn("Cap nhat hinh thuc (pay_form_id) cua giao dich that bai");
-                    return;
-                }
-                list.ForEach(delegate(V_HIS_TRANSACTION o)
-                {
-                    o.PAY_FORM_ID = 4L;
-                    o.TIG_TRANSACTION_CODE = yttResult.TransactionCode;
-                    o.TIG_TRANSACTION_TIME = yttResult.TransactionTime;
-                    o.CARD_ID = hisCard.ID;
-                    o.TDL_BANK_CARD_CODE = hisCard.BANK_CARD_CODE;
-                    o.TDL_CARD_CODE = hisCard.CARD_CODE;
-                });
-                collectedTransactions = list;
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
             }
         }
 

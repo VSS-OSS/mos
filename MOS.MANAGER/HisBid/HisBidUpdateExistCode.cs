@@ -79,10 +79,11 @@ namespace MOS.MANAGER.HisBid
                         HisBidLogUtil.GenerateLogBid(data, raw, ref logs);
                         this.beforeUpdates.Add(raw);
                         List<string> sqls = new List<string>();
-                        this.ProcessBidMaterialType(data.ID, hisBidMaties, ref sqls, ref logs);
-                        this.ProcessBidMedicineType(data.ID, hisBidMeties, ref sqls, ref logs);
-                        this.ProcessBidBloodType(data.ID, hisBidBlties, ref sqls, ref logs);
-                        if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                        this.ProcessBidMaterialType(data.ID, hisBidMaties, ref sqls, ref sqlParams, ref logs);
+                        this.ProcessBidMedicineType(data.ID, hisBidMeties, ref sqls, ref sqlParams, ref logs);
+                        this.ProcessBidBloodType(data.ID, hisBidBlties, ref sqls, ref sqlParams, ref logs);
+                        if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                         {
                             throw new Exception("sql error: " + sqls.ToString());
                         }
@@ -259,7 +260,7 @@ namespace MOS.MANAGER.HisBid
             }
         }
 
-        private void ProcessBidMaterialType(long bidId, List<HIS_BID_MATERIAL_TYPE> hisBidMaties, ref List<string> sqls, ref List<string> logs)
+        private void ProcessBidMaterialType(long bidId, List<HIS_BID_MATERIAL_TYPE> hisBidMaties, ref List<string> sqls, ref Dictionary<string, object> sqlParams, ref List<string> logs) //them sqlParams: bind IN-list
         {
             List<HIS_BID_MATERIAL_TYPE> oldBidMaties = new HisBidMaterialTypeGet().GetByBidId(bidId);
             List<HIS_BID_MATERIAL_TYPE> updateList = new List<HIS_BID_MATERIAL_TYPE>();
@@ -342,14 +343,14 @@ namespace MOS.MANAGER.HisBid
 
             if (IsNotNullOrEmpty(deleteList))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(deleteList.Select(s => s.ID).ToList(), "DELETE HIS_BID_MATERIAL_TYPE WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_BID_MATERIAL_TYPE WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteList.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
 
             HisBidLogUtil.ProcessLogMaterial(createList, updateList, beforeList, deleteList, ref this.hisSuppliers, ref this.hisManufactures, ref logs);
         }
 
-        private void ProcessBidMedicineType(long bidId, List<HIS_BID_MEDICINE_TYPE> hisBidMeties, ref List<string> sqls, ref  List<string> logs)
+        private void ProcessBidMedicineType(long bidId, List<HIS_BID_MEDICINE_TYPE> hisBidMeties, ref List<string> sqls, ref Dictionary<string, object> sqlParams, ref  List<string> logs) //them sqlParams: bind IN-list
         {
             List<HIS_BID_MEDICINE_TYPE> oldBidMeties = new HisBidMedicineTypeGet().GetByBidId(bidId);
             List<HIS_BID_MEDICINE_TYPE> updateList = new List<HIS_BID_MEDICINE_TYPE>();
@@ -434,13 +435,13 @@ namespace MOS.MANAGER.HisBid
 
             if (IsNotNullOrEmpty(deleteList))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(deleteList.Select(s => s.ID).ToList(), "DELETE HIS_BID_MEDICINE_TYPE WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_BID_MEDICINE_TYPE WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteList.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
             HisBidLogUtil.ProcessLogMedicine(createList, updateList, beforeList, deleteList, ref this.hisSuppliers, ref this.hisManufactures, ref logs);
         }
 
-        private void ProcessBidBloodType(long bidId, List<HIS_BID_BLOOD_TYPE> hisBidBlties, ref List<string> sqls, ref  List<string> logs)
+        private void ProcessBidBloodType(long bidId, List<HIS_BID_BLOOD_TYPE> hisBidBlties, ref List<string> sqls, ref Dictionary<string, object> sqlParams, ref  List<string> logs) //them sqlParams: bind IN-list
         {
             List<HIS_BID_BLOOD_TYPE> oldBidBlties = new HisBidBloodTypeGet().GetByBidId(bidId);
             List<HIS_BID_BLOOD_TYPE> updateList = new List<HIS_BID_BLOOD_TYPE>();
@@ -503,7 +504,7 @@ namespace MOS.MANAGER.HisBid
 
             if (IsNotNullOrEmpty(deleteList))
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(deleteList.Select(s => s.ID).ToList(), "DELETE HIS_BID_BLOOD_TYPE WHERE %IN_CLAUSE% ", "ID");
+                string sql = "DELETE HIS_BID_BLOOD_TYPE WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteList.Select(s => s.ID).ToList());
                 sqls.Add(sql);
             }
             HisBidLogUtil.ProcessLogBlood(createList, updateList, beforeList, deleteList, ref this.hisSuppliers, ref logs);

@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisImpMest.Aggr
 {
@@ -24,46 +23,61 @@ namespace MOS.MANAGER.HisImpMest.Aggr
 
         }
 
+        /// <summary>
+        /// Bind ID vao sqlParams (ben goi Execute(sqls, sqlParams)).
+        /// </summary>
         internal bool Run(List<HIS_IMP_MEST_MEDICINE> allMedicines, List<HIS_IMP_MEST_MATERIAL> allMaterials, List<HIS_IMP_MEST_MEDICINE> deleteMedicines, List<HIS_IMP_MEST_MATERIAL> deleteMaterials, ref List<long> idDeletes, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
                 if (IsNotNullOrEmpty(deleteMedicines) || IsNotNullOrEmpty(deleteMaterials))
                 {
-                    List<long> list = new List<long>();
+                    List<long> impMestIds = new List<long>();
                     if (IsNotNullOrEmpty(deleteMaterials))
                     {
-                        list.AddRange(deleteMaterials.Select((HIS_IMP_MEST_MATERIAL s) => s.IMP_MEST_ID).Distinct().ToList());
-                        sqls.Add(DAOWorker.SqlDAO.AddInClause(deleteMaterials.Select((HIS_IMP_MEST_MATERIAL s) => s.ID).ToList(), "DELETE HIS_IMP_MEST_MATERIAL WHERE %IN_CLAUSE% ", "ID"));
+                        impMestIds.AddRange(deleteMaterials.Select(s => s.IMP_MEST_ID).Distinct().ToList());
+                        sqls.Add("DELETE HIS_IMP_MEST_MATERIAL WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteMaterials.Select(s => s.ID).ToList()));
                     }
                     if (IsNotNullOrEmpty(deleteMedicines))
                     {
-                        list.AddRange(deleteMedicines.Select((HIS_IMP_MEST_MEDICINE s) => s.IMP_MEST_ID).Distinct().ToList());
-                        sqls.Add(DAOWorker.SqlDAO.AddInClause(deleteMedicines.Select((HIS_IMP_MEST_MEDICINE s) => s.ID).ToList(), "DELETE HIS_IMP_MEST_MEDICINE WHERE %IN_CLAUSE% ", "ID"));
+                        impMestIds.AddRange(deleteMedicines.Select(s => s.IMP_MEST_ID).Distinct().ToList());
+                        sqls.Add("DELETE HIS_IMP_MEST_MEDICINE WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteMedicines.Select(s => s.ID).ToList()));
                     }
-                    list = list.Distinct().ToList();
-                    foreach (long impMestId in list)
+                    impMestIds = impMestIds.Distinct().ToList();
+                    foreach (var impMestId in impMestIds)
                     {
-                        List<HIS_IMP_MEST_MEDICINE> mediDeletes = deleteMedicines?.Where((HIS_IMP_MEST_MEDICINE o) => o.IMP_MEST_ID == impMestId).ToList();
-                        List<HIS_IMP_MEST_MATERIAL> mateDeletes = deleteMaterials?.Where((HIS_IMP_MEST_MATERIAL o) => o.IMP_MEST_ID == impMestId).ToList();
-                        List<HIS_IMP_MEST_MEDICINE> list2 = allMedicines?.Where((HIS_IMP_MEST_MEDICINE o) => o.IMP_MEST_ID == impMestId).ToList();
-                        List<HIS_IMP_MEST_MATERIAL> list3 = allMaterials?.Where((HIS_IMP_MEST_MATERIAL o) => o.IMP_MEST_ID == impMestId).ToList();
-                        if ((IsNotNullOrEmpty(mediDeletes) || !IsNotNullOrEmpty(list2)) && (!IsNotNullOrEmpty(mediDeletes) || !list2.Any((HIS_IMP_MEST_MEDICINE a) => !mediDeletes.Exists((HIS_IMP_MEST_MEDICINE e) => e.ID == a.ID))) && (IsNotNullOrEmpty(mateDeletes) || !IsNotNullOrEmpty(list3)) && (!IsNotNullOrEmpty(mateDeletes) || !list3.Any((HIS_IMP_MEST_MATERIAL a) => !mateDeletes.Exists((HIS_IMP_MEST_MATERIAL e) => e.ID == a.ID))))
+                        var mediDeletes = deleteMedicines != null ? deleteMedicines.Where(o => o.IMP_MEST_ID == impMestId).ToList() : null;
+                        var mateDeletes = deleteMaterials != null ? deleteMaterials.Where(o => o.IMP_MEST_ID == impMestId).ToList() : null;
+                        var mediAlls = allMedicines != null ? allMedicines.Where(o => o.IMP_MEST_ID == impMestId).ToList() : null;
+                        var mateAlls = allMaterials != null ? allMaterials.Where(o => o.IMP_MEST_ID == impMestId).ToList() : null;
+
+                        if (!IsNotNullOrEmpty(mediDeletes) && IsNotNullOrEmpty(mediAlls))
+                            continue;
+                        if (IsNotNullOrEmpty(mediDeletes) && mediAlls.Any(a => !mediDeletes.Exists(e => e.ID == a.ID)))
                         {
-                            sqls.Add("DELETE HIS_IMP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, impMestId));
-                            idDeletes.Add(impMestId);
+                            continue;
                         }
+
+                        if (!IsNotNullOrEmpty(mateDeletes) && IsNotNullOrEmpty(mateAlls))
+                            continue;
+                        if (IsNotNullOrEmpty(mateDeletes) && mateAlls.Any(a => !mateDeletes.Exists(e => e.ID == a.ID)))
+                        {
+                            continue;
+                        }
+                        sqls.Add("DELETE HIS_IMP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, impMestId));
+                        idDeletes.Add(impMestId);
                     }
                 }
-                return true;
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                return false;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                result = false;
             }
+            return result;
         }
     }
 }

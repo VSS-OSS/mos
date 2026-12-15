@@ -38,88 +38,101 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
             bool result = false;
             try
             {
-                if (PacsCFG.PACS_INTEGRATE_OPTION != 3)
-                {
+                if (PacsCFG.PACS_INTEGRATE_OPTION != (int)PacsIntegrateOption.PACS_BACH_KHOA)
                     return result;
-                }
-                if (string.IsNullOrWhiteSpace(PacsCFG.FHIR_CONNECT_INFO))
-                {
+
+                if (String.IsNullOrWhiteSpace(PacsCFG.FHIR_CONNECT_INFO))
                     throw new NullReferenceException("Cau hinh FHIR OPTION thieu thong tin");
-                }
-                List<string> list = PacsCFG.FHIR_CONNECT_INFO.Split('|').ToList();
-                if (list == null || list.Count < 5)
+
+                List<string> cfgs = PacsCFG.FHIR_CONNECT_INFO.Split('|').ToList();
+                if (cfgs == null || cfgs.Count < 5)
                 {
                     return false;
+                    //throw new ArgumentNullException("Cau hinh FHIR OPTION thieu thong tin");
                 }
-                string text = list[0];
-                string text2 = list[1];
-                string text3 = list[2];
-                string text4 = "";
-                if (list.Count > 5)
+
+                string uri = cfgs[0];
+                string loginname = cfgs[1];
+                string password = cfgs[2];
+                string IsSend = "";
+                if (cfgs.Count > 5)
                 {
-                    text4 = list[5];
+                    IsSend = cfgs[5];
                 }
-                if (text4 != "1")
+
+                if (IsSend != "1")
                 {
                     return result;
                 }
-                if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(text2) || string.IsNullOrWhiteSpace(text3))
-                {
+
+                if (String.IsNullOrWhiteSpace(uri) || String.IsNullOrWhiteSpace(loginname) || String.IsNullOrWhiteSpace(password))
                     throw new ArgumentNullException("Cau hinh FHIR OPTION thieu thong tin");
-                }
-                fhirProcessor = new FhirProcessor(text, text2, text3, HisEmployeeCFG.DATA, HisServiceCFG.DATA_VIEW, HisMachineCFG.DATA, PacsCFG.INSTRUCTION_NOTE_OPTION);
+
+                fhirProcessor = new FhirProcessor(uri, loginname, password, Config.HisEmployeeCFG.DATA, Config.HisServiceCFG.DATA_VIEW, Config.HisMachineCFG.DATA, PacsCFG.INSTRUCTION_NOTE_OPTION);
+
                 List<HIS_SERE_SERV_EXT> sereServExts = null;
                 List<HIS_SERE_SERV> sereServs = null;
                 List<HIS_TREATMENT> treatments = null;
                 List<HIS_SERVICE_REQ> serviceReqs = null;
                 GetData(ref sereServs, ref sereServExts, ref treatments, ref serviceReqs);
+
                 if (IsNotNullOrEmpty(sereServExts) && IsNotNullOrEmpty(sereServs) && IsNotNullOrEmpty(treatments))
                 {
-                    List<string> list2 = new List<string>();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    foreach (HIS_SERE_SERV_EXT ext in sereServExts)
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    foreach (var ext in sereServExts)
                     {
-                        HIS_SERE_SERV ss = sereServs.FirstOrDefault((HIS_SERE_SERV o) => o.ID == ext.SERE_SERV_ID);
+                        HIS_SERE_SERV ss = sereServs.FirstOrDefault(o => o.ID == ext.SERE_SERV_ID);
                         if (!IsNotNull(ss))
-                        {
                             continue;
-                        }
-                        HIS_TREATMENT hIS_TREATMENT = treatments.FirstOrDefault((HIS_TREATMENT o) => o.ID == ss.TDL_TREATMENT_ID);
-                        if (!IsNotNull(hIS_TREATMENT))
-                        {
+
+                        HIS_TREATMENT treatment = treatments.FirstOrDefault(o => o.ID == ss.TDL_TREATMENT_ID);
+                        if (!IsNotNull(treatment))
                             continue;
-                        }
-                        HIS_SERVICE_REQ serviceReq = serviceReqs.FirstOrDefault((HIS_SERVICE_REQ o) => o.ID == ss.SERVICE_REQ_ID);
-                        if (IsNotNull(serviceReq))
+
+                        HIS_SERVICE_REQ serviceReq = serviceReqs.FirstOrDefault(o => o.ID == ss.SERVICE_REQ_ID);
+                        if (!IsNotNull(serviceReq))
+                            continue;
+
+                        V_HIS_ROOM reqRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == serviceReq.REQUEST_ROOM_ID);
+                        string studyID = "";
+                        bool sendSuccess = false;
+
+                        if (PacsCFG.CONNECTION_TYPE == PacsConnectionType.FILE)
                         {
-                            V_HIS_ROOM v_HIS_ROOM = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == serviceReq.REQUEST_ROOM_ID);
-                            string studyID = "";
-                            bool flag = false;
-                            if ((PacsCFG.CONNECTION_TYPE != PacsConnectionType.FILE) ? fhirProcessor.SendResult(hIS_TREATMENT, serviceReq, ss, v_HIS_ROOM, ext, ref studyID) : SendResultByFile(hIS_TREATMENT, serviceReq, ss, v_HIS_ROOM, ext))
-                            {
-                                string item = "UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = :" + SqlBind.AddP(dictionary, "studyID:" + studyID) + " WHERE ID = :" + SqlBind.AddP(dictionary, ext.ID);
-                                list2.Add(item);
-                            }
-                            else
-                            {
-                                LogSystem.Warn($"Khong gui dc ket qua SERE_SERV_EXT_ID: {ext.ID} SERE_SERV_ID: {ss.ID} ");
-                                LogAction.Warn($"Khong gui dc ket qua SERE_SERV_EXT_ID: {ext.ID} SERE_SERV_ID: {ss.ID} ");
-                            }
+                            sendSuccess = SendResultByFile(treatment, serviceReq, ss, reqRoom, ext);
+                        }
+                        else
+                        {
+                            sendSuccess = fhirProcessor.SendResult(treatment, serviceReq, ss, reqRoom, ext, ref studyID);
+                        }
+
+                        if (sendSuccess)
+                        {
+                            //studyID do PACS tra ve -> bind
+                            string sql = "UPDATE HIS_SERE_SERV_EXT SET JSON_PRINT_ID = :" + SqlBind.AddP(sqlParams, "studyID:" + studyID) + " WHERE ID = :" + SqlBind.AddP(sqlParams, ext.ID);
+                            sqls.Add(sql);
+                        }
+                        else
+                        {
+                            Inventec.Common.Logging.LogSystem.Warn(string.Format("Khong gui dc ket qua SERE_SERV_EXT_ID: {0} SERE_SERV_ID: {1} ", ext.ID, ss.ID));
+                            Inventec.Common.Logging.LogAction.Warn(string.Format("Khong gui dc ket qua SERE_SERV_EXT_ID: {0} SERE_SERV_ID: {1} ", ext.ID, ss.ID));
                         }
                     }
-                    if (!DAOWorker.SqlDAO.Execute(list2, dictionary))
+
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
-                        LogSystem.Warn("Update Status Pacs that bai sql: " + list2.ToString());
-                        LogAction.Warn("Update Status Pacs that bai sql: " + list2.ToString());
+                        LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
+                        LogAction.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
                     }
                 }
             }
             catch (Exception ex)
             {
-                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, "", "", $". Kết quả: Thất bại. Nội dung: {ex.ToString()}").Run();
+                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, "", "", string.Format(". Kết quả: Thất bại. Nội dung: {0}", ex.ToString())).Run();
                 result = false;
-                LogSystem.Error(ex);
-                LogAction.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                Inventec.Common.Logging.LogAction.Error(ex);
             }
             return result;
         }
@@ -184,30 +197,32 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
         {
             try
             {
-                Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                string sql = "SELECT * FROM HIS_SERE_SERV_EXT EXT WHERE EXT.JSON_PRINT_ID IS NULL AND CREATE_TIME >= :" + SqlBind.AddP(dictionary, Convert.ToInt64(DateTime.Now.AddDays(-HisServiceReqCFG.INTEGRATE_SYSTEM_DAY_NUM_SYNC).ToString("yyyyMMdd") + "000000")) + " AND EXISTS (SELECT 1 FROM HIS_SERE_SERV SS WHERE EXT.SERE_SERV_ID = SS.ID AND SS.IS_DELETE = 0 AND SS.IS_SENT_EXT IS NULL AND SS.TDL_TREATMENT_ID IS NOT NULL AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE SS.SERVICE_REQ_ID = ID AND IS_SENT_EXT IS NULL AND PACS_STT_ID IS NULL AND PACS_STT_ID IS NULL AND ALLOW_SEND_PACS = 1))";
-                sereServExts = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql, dictionary);
-                if (!IsNotNullOrEmpty(sereServExts))
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                string sql = "SELECT * FROM HIS_SERE_SERV_EXT EXT WHERE EXT.JSON_PRINT_ID IS NULL AND CREATE_TIME >= :" + SqlBind.AddP(sqlParams, Convert.ToInt64(DateTime.Now.AddDays(-HisServiceReqCFG.INTEGRATE_SYSTEM_DAY_NUM_SYNC).ToString("yyyyMMdd") + "000000")) + " AND EXISTS (SELECT 1 FROM HIS_SERE_SERV SS WHERE EXT.SERE_SERV_ID = SS.ID AND SS.IS_DELETE = 0 AND SS.IS_SENT_EXT IS NULL AND SS.TDL_TREATMENT_ID IS NOT NULL AND EXISTS (SELECT 1 FROM HIS_SERVICE_REQ WHERE SS.SERVICE_REQ_ID = ID AND IS_SENT_EXT IS NULL AND PACS_STT_ID IS NULL AND PACS_STT_ID IS NULL AND ALLOW_SEND_PACS = 1))";
+
+                sereServExts = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV_EXT>(sql, sqlParams);
+                if (IsNotNullOrEmpty(sereServExts))
                 {
-                    return;
-                }
-                string query = "SELECT * FROM HIS_SERE_SERV WHERE %IN_CLAUSE%";
-                query = DAOWorker.SqlDAO.AddInClause(sereServExts.Select((HIS_SERE_SERV_EXT s) => s.SERE_SERV_ID).ToList(), query, "ID");
-                sereServs = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(query, new object[0]);
-                if (IsNotNullOrEmpty(sereServs))
-                {
-                    string query2 = "SELECT * FROM HIS_TREATMENT WHERE %IN_CLAUSE%";
-                    query2 = DAOWorker.SqlDAO.AddInClause(sereServs.Select((HIS_SERE_SERV s) => s.TDL_TREATMENT_ID.GetValueOrDefault()).Distinct().ToList(), query2, "ID");
-                    treatments = DAOWorker.SqlDAO.GetSql<HIS_TREATMENT>(query2, new object[0]);
-                    string query3 = "SELECT * FROM HIS_SERVICE_REQ WHERE %IN_CLAUSE%";
-                    query3 = DAOWorker.SqlDAO.AddInClause(sereServs.Select((HIS_SERE_SERV s) => s.SERVICE_REQ_ID.GetValueOrDefault()).Distinct().ToList(), query3, "ID");
-                    serviceReqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(query3, new object[0]);
+                    Dictionary<string, object> ssPs = new Dictionary<string, object>();
+                    string ssSql = "SELECT * FROM HIS_SERE_SERV WHERE " + SqlBind.AddIn(ssPs, "ID", sereServExts.Select(s => s.SERE_SERV_ID).ToList());
+                    sereServs = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(ssSql, ssPs);
+
+                    if (IsNotNullOrEmpty(sereServs))
+                    {
+                        Dictionary<string, object> treatPs = new Dictionary<string, object>();
+                        string treatSql = "SELECT * FROM HIS_TREATMENT WHERE " + SqlBind.AddIn(treatPs, "ID", sereServs.Select(s => s.TDL_TREATMENT_ID ?? 0).Distinct().ToList());
+                        treatments = DAOWorker.SqlDAO.GetSql<HIS_TREATMENT>(treatSql, treatPs);
+
+                        Dictionary<string, object> reqPs = new Dictionary<string, object>();
+                        string reqSql = "SELECT * FROM HIS_SERVICE_REQ WHERE " + SqlBind.AddIn(reqPs, "ID", sereServs.Select(s => s.SERVICE_REQ_ID ?? 0).Distinct().ToList());
+                        serviceReqs = DAOWorker.SqlDAO.GetSql<HIS_SERVICE_REQ>(reqSql, reqPs);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                LogAction.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                Inventec.Common.Logging.LogAction.Error(ex);
             }
         }
 

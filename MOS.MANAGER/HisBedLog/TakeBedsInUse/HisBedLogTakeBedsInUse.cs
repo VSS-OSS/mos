@@ -66,8 +66,11 @@ namespace MOS.MANAGER.HisBedLog.TakeBedsInUse
                 }
                 sbSql.Append(")");
                 LogSystem.Debug("HisBedLogTakeBedsInUse: " + sbSql.ToString());
-                string sql = DAOWorker.SqlDAO.AddInClause(data.BedIds, sbSql.ToString(), "BED_ID");
-                bedLogs = DAOWorker.SqlDAO.GetSql<HIS_BED_LOG>(sql, listParam.ToArray());
+                //%IN_CLAUSE% dung truoc :param1 trong cau, DAO bind theo vi tri => AddIn truoc roi moi den cac gia tri listParam
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string sql = sbSql.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "BED_ID", data.BedIds));
+                foreach (object v in listParam) SqlBind.AddP(ps, v);
+                bedLogs = DAOWorker.SqlDAO.GetSql<HIS_BED_LOG>(sql, ps);
                 resultData = bedLogs;
             }
             catch (Exception ex)

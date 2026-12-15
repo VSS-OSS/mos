@@ -52,14 +52,15 @@ namespace MOS.MANAGER.HisDispense.Handler.Update
             this.hisMedicineUpdate = new HisMedicineUpdate(param);
         }
 
-        internal bool Run(HisDispenseUpdateSDO data, HIS_DISPENSE dispense, HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, List<HIS_EXP_MEST_MATERIAL> expMestMaterials,ref HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(HisDispenseUpdateSDO data, HIS_DISPENSE dispense, HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, List<HIS_EXP_MEST_MATERIAL> expMestMaterials,ref HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
                 HIS_IMP_MEST_MEDICINE hisImpMestMedicine = null;
                 this.ProcessHisImpMest(data, dispense, impMest);
-                this.ProcessHisMedicine(data, expMestMaterials, expMestMedicines, ref hisImpMestMedicine, ref sqls);
+                this.ProcessHisMedicine(data, expMestMaterials, expMestMedicines, ref hisImpMestMedicine, ref sqls, sqlParams);
                 this.ProcessHisImpMestMedicine(hisImpMestMedicine);
                 impMestMedicine = hisImpMestMedicine;
                 result = true;
@@ -91,7 +92,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Update
             this.recentHisImpMest = impMest;
         }
 
-        private void ProcessHisMedicine(HisDispenseUpdateSDO data, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, ref HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls)
+        private void ProcessHisMedicine(HisDispenseUpdateSDO data, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, List<HIS_EXP_MEST_MEDICINE> expMestMedicines, ref HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_IMP_MEST_MEDICINE> olds = new HisImpMestMedicineGet().GetByImpMestId(this.recentHisImpMest.ID);
             if (olds == null || olds.Count != 1)
@@ -180,7 +181,7 @@ namespace MOS.MANAGER.HisDispense.Handler.Update
                 {
                     sqls = new List<string>();
                 }
-                string query = DAOWorker.SqlDAO.AddInClause(listToDelete.Select(s => s.MEDICINE_ID).ToList(), "DELETE HIS_MEDICINE_PATY WHERE %IN_CLAUSE%", "ID");
+                string query = "DELETE HIS_MEDICINE_PATY WHERE " + SqlBind.AddIn(sqlParams, "ID", listToDelete.Select(s => s.MEDICINE_ID).ToList());
                 sqls.Add(query);
             }
             #endregion

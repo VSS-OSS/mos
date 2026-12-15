@@ -34,7 +34,6 @@ namespace MOS.MANAGER.HisAccountBook
                 if (filter != null && IsNotNullOrEmpty(filter.ACCOUNT_BOOK_IDs))
                 {
                     string sqlTemp = "SELECT ACBO.ID AS AccountBookId, (SELECT SUM(TRAN.AMOUNT) FROM HIS_TRANSACTION TRAN WHERE TRAN.ACCOUNT_BOOK_ID = ACBO.ID AND (TRAN.IS_CANCEL IS NULL OR TRAN.IS_CANCEL <> 1) AND TRAN.TRANSACTION_TYPE_ID = :param1{0}{1}) AS TotalBillAmount FROM HIS_ACCOUNT_BOOK ACBO WHERE %IN_CLAUSE% GROUP BY ACBO.ID";
-                    string sqlAccBookId = DAOWorker.SqlDAO.AddInClause(filter.ACCOUNT_BOOK_IDs, sqlTemp, "ACBO.ID");
                     string sqlLoginname = "";
                     string sqlTransactionDate = "";
                     List<object> sqlValues = new List<object> { IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT };
@@ -49,9 +48,12 @@ namespace MOS.MANAGER.HisAccountBook
                         sqlValues.Add(filter.TRANSACTON_DATE.Value);
                     }
 
-                    string sql = String.Format(sqlAccBookId, sqlLoginname, sqlTransactionDate);
+                    //DAO bind theo vi tri: cac gia tri sqlValues (:param1..3) dung truoc IN-list => AddIn sau cung
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    foreach (object v in sqlValues) SqlBind.AddP(ps, v);
+                    string sql = String.Format(sqlTemp, sqlLoginname, sqlTransactionDate).Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "ACBO.ID", filter.ACCOUNT_BOOK_IDs));
                     LogSystem.Info("HisAccountBookGetSql.GetGeneralInfo. Sql: " + sql);
-                    result = DAOWorker.SqlDAO.GetSql<HisAccountBookGeneralInfoSDO>(sql, sqlValues.ToArray());
+                    result = DAOWorker.SqlDAO.GetSql<HisAccountBookGeneralInfoSDO>(sql, ps);
                     if (IsNotNullOrEmpty(result))
                     {
                         result.ForEach(f =>

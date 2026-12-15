@@ -29,8 +29,8 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Unapprove
         {
             try
             {
-                string item = "UPDATE HIS_EXP_MEST_MATERIAL SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, aggrExpMestId);
-                sqls.Add(item);
+                string sql = "UPDATE HIS_EXP_MEST_MATERIAL SET APPROVAL_TIME = NULL, APPROVAL_LOGINNAME = NULL, APPROVAL_USERNAME = NULL WHERE TDL_AGGR_EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, aggrExpMestId);
+                sqls.Add(sql);
                 return true;
             }
             catch (Exception ex)

@@ -85,11 +85,12 @@ namespace MOS.MANAGER.HisCare
                     }
                     this.beforeUpdate = raw;
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
-                    this.ProcessCareDetail(hisCareDetails, data, ref sqls);
-                    this.ProcessDhst(lstDhst, data, ref sqls);
+                    this.ProcessCareDetail(hisCareDetails, data, ref sqls, ref sqlParams);
+                    this.ProcessDhst(lstDhst, data, ref sqls, ref sqlParams);
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sqls: " + sqls.ToString());
                     }
@@ -106,7 +107,7 @@ namespace MOS.MANAGER.HisCare
             return result;
         }
 
-        private void ProcessCareDetail(List<HIS_CARE_DETAIL> lstCareDetail, HIS_CARE care, ref List<string> sqls)
+        private void ProcessCareDetail(List<HIS_CARE_DETAIL> lstCareDetail, HIS_CARE care, ref List<string> sqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list
         {
             List<HIS_CARE_DETAIL> lstOld = new HisCareDetailGet().GetByCareId(care.ID);
             if (IsNotNullOrEmpty(lstCareDetail) || IsNotNullOrEmpty(lstOld))
@@ -150,12 +151,12 @@ namespace MOS.MANAGER.HisCare
 
                 if (IsNotNullOrEmpty(deletes))
                 {
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(deletes.Select(s => s.ID).ToList(), "DELETE HIS_CARE_DETAIL WHERE %IN_CLAUSE% ", "ID"));
+                    sqls.Add("DELETE HIS_CARE_DETAIL WHERE " + SqlBind.AddIn(sqlParams, "ID", deletes.Select(s => s.ID).ToList()));
                 }
             }
         }
 
-        private void ProcessDhst(List<HIS_DHST> lstDhst, HIS_CARE care, ref List<string> sqls)
+        private void ProcessDhst(List<HIS_DHST> lstDhst, HIS_CARE care, ref List<string> sqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list
         {
             List<HIS_DHST> lstOld = new HisDhstGet().GetByCareId(care.ID);
             if (IsNotNullOrEmpty(lstDhst) || IsNotNullOrEmpty(lstOld))
@@ -178,7 +179,7 @@ namespace MOS.MANAGER.HisCare
 
                 if (IsNotNullOrEmpty(lstOld))
                 {
-                    sqls.Add(DAOWorker.SqlDAO.AddInClause(lstOld.Select(s => s.ID).ToList(), "DELETE HIS_DHST WHERE %IN_CLAUSE% ", "ID"));
+                    sqls.Add("DELETE HIS_DHST WHERE " + SqlBind.AddIn(sqlParams, "ID", lstOld.Select(s => s.ID).ToList()));
                 }
             }
         }

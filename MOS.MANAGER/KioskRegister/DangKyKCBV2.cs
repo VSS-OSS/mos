@@ -110,7 +110,11 @@ namespace MOS.MANAGER.KioskRegister
                 MA_BENH_CHUYEN_TUYEN = dangky.MA_BENH_CHUYEN_TUYEN,
                 DON_VI_CHUYEN_TUYEN = dangky.DON_VI_CHUYEN_TUYEN,
                 BN_UU_TIEN = dangky.BN_UU_TIEN,
-                BN_THU_SAU = dangky.BN_THU_SAU
+                BN_THU_SAU = dangky.BN_THU_SAU,
+                BN_MAN_TINH = dangky.BN_MAN_TINH,
+                BN_LAO = dangky.BN_LAO,
+                BN_HIV = dangky.BN_HIV,
+                BN_CAPD = dangky.BN_CAPD
             };
         }
 

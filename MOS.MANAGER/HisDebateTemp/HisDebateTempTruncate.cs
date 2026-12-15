@@ -37,14 +37,15 @@ namespace MOS.MANAGER.HisDebateTemp
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
-                    string sqlDebateInvite = DAOWorker.SqlDAO.AddInClause(new List<long> { id },"DELETE HIS_DEBATE_INVITE_USER WHERE %IN_CLAUSE%","DEBATE_TEMP_ID");
-                    string sqlDebateUser = DAOWorker.SqlDAO.AddInClause(new List<long> { id },"DELETE HIS_DEBATE_USER WHERE %IN_CLAUSE%","DEBATE_TEMP_ID");
-                    string sqlDebateTemp = DAOWorker.SqlDAO.AddInClause(new List<long> { id },"DELETE HIS_DEBATE_TEMP WHERE %IN_CLAUSE%","ID");
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    string sqlDebateInvite = "DELETE HIS_DEBATE_INVITE_USER WHERE " + SqlBind.AddIn(sqlParams, "DEBATE_TEMP_ID", new List<long> { id });
+                    string sqlDebateUser = "DELETE HIS_DEBATE_USER WHERE " + SqlBind.AddIn(sqlParams, "DEBATE_TEMP_ID", new List<long> { id });
+                    string sqlDebateTemp = "DELETE HIS_DEBATE_TEMP WHERE " + SqlBind.AddIn(sqlParams, "ID", new List<long> { id });
                     sqls.Add(sqlDebateInvite);
                     sqls.Add(sqlDebateUser);
                     sqls.Add(sqlDebateTemp);
 
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Xoa HIS_DEBATE_TEMP that bai");
                     }

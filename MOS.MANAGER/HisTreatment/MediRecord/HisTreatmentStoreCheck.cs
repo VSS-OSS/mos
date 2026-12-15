@@ -39,6 +39,8 @@ namespace MOS.MANAGER.HisTreatment.MediRecord
                 if (data.DataStoreId <= 0) throw new ArgumentNullException("data.DataStoreId");
                 if (data.StoreTime <= 0) throw new ArgumentNullException("data.StoreTime");
                 if (!data.IsOutPatient.HasValue) throw new ArgumentNullException("data.IsOutPatient");
+                //Khong bat buoc ProgramId khi luu BA ngoai tru: man Tu benh an (MedicalStoreV2) cho luu BA ngoai tru khong chon chuong trinh
+                //va ProcessMediRecord da xu ly ProgramId null (gom theo BN + nam luu tru). Bat buoc o day se chan luong dang dung.
                 if (IsNotNullOrEmpty(data.StoreCode) && IsNotNullOrEmpty(data.TreatmentIds) && data.TreatmentIds.Count > 1)
                 {
                     throw new ArgumentException("data.TreatmentIds, data.StoreCode: chi cho phep nhap ma luu tru khi luu tung ho so");

@@ -1,6 +1,7 @@
 ﻿using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.LibraryEventLog;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.EventLogUtil;
 using MOS.MANAGER.HisExpMest.Common;
@@ -11,7 +12,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unexport
 {
@@ -55,67 +55,95 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseHandler.Unexport
             bool result = false;
             try
             {
-                bool flag = true;
-                WorkPlaceSDO workPlace = null;
-                HIS_EXP_MEST data2 = null;
+                bool valid = true;
+                WorkPlaceSDO workplace = null;
+                HIS_EXP_MEST expMest = null;
                 HIS_IMP_MEST impMest = null;
                 List<HIS_EXP_MEST_MEDICINE> expMedicines = null;
                 List<HIS_EXP_MEST_MATERIAL> expMaterials = null;
                 List<HIS_IMP_MEST_MEDICINE> impMedicines = null;
                 List<HIS_IMP_MEST_MATERIAL> impMaterials = null;
-                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
-                HisImpMestCheck hisImpMestCheck = new HisImpMestCheck(base.param);
-                HisExpMestBaseHandlerCheck hisExpMestBaseHandlerCheck = new HisExpMestBaseHandlerCheck(base.param);
-                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestCheck.VerifyId(data.ExpMestId, ref data2) && HasWorkPlaceInfo(data.ReqRoomId, ref workPlace) && hisExpMestCheck.IsUnlock(data2) && hisExpMestCheck.IsFinished(data2) && hisExpMestCheck.HasNoNationalCode(data2) && hisExpMestCheck.IsChmsAdditionOrReduction(data2) && hisExpMestCheck.HasNotBill(data2) && hisExpMestCheck.HasNotInExpMestAggr(data2) && hisExpMestBaseHandlerCheck.IsStockAllowHandler(data2, workPlace) && hisExpMestBaseHandlerCheck.IsExistsImpMest(data2, ref impMest, ref expMedicines, ref expMaterials, ref impMedicines, ref impMaterials) && hisExpMestCheck.HasNoMediStockPeriod(expMedicines, expMaterials) && hisImpMestCheck.IsUnLock(impMest) && hisImpMestCheck.HasNoNationalCode(impMest) && hisImpMestCheck.HasNotInAggrImpMest(impMest) && hisImpMestCheck.HasNotMediStockPeriod(impMest) && hisExpMestBaseHandlerCheck.CheckExistsExpMestBase(data2))
+
+                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
+                HisImpMestCheck impChecker = new HisImpMestCheck(param);
+                HisExpMestBaseHandlerCheck checker = new HisExpMestBaseHandlerCheck(param);
+                valid = valid && commonChecker.VerifyRequireField(data);
+                valid = valid && commonChecker.VerifyId(data.ExpMestId, ref expMest);
+                valid = valid && this.HasWorkPlaceInfo(data.ReqRoomId, ref workplace);
+                valid = valid && commonChecker.IsUnlock(expMest);
+                valid = valid && commonChecker.IsFinished(expMest);
+                valid = valid && commonChecker.HasNoNationalCode(expMest);
+                valid = valid && commonChecker.IsChmsAdditionOrReduction(expMest);
+                valid = valid && commonChecker.HasNotBill(expMest);
+                valid = valid && commonChecker.HasNotInExpMestAggr(expMest);
+                valid = valid && checker.IsStockAllowHandler(expMest, workplace);
+                valid = valid && checker.IsExistsImpMest(expMest, ref impMest, ref expMedicines, ref expMaterials, ref impMedicines, ref impMaterials);
+                valid = valid && commonChecker.HasNoMediStockPeriod(expMedicines, expMaterials);
+                valid = valid && impChecker.IsUnLock(impMest);
+                valid = valid && impChecker.HasNoNationalCode(impMest);
+                valid = valid && impChecker.HasNotInAggrImpMest(impMest);
+                valid = valid && impChecker.HasNotMediStockPeriod(impMest);
+                valid = valid && checker.CheckExistsExpMestBase(expMest);
+                //60759: gioi han huy phieu cua thang da qua
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_XUAT,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByExportTime(expMest, expMedicines, expMaterials, null) },
+                    data.CancelReason, ref pastSlips, ref pastReason);
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    if (!mediStockMatyProcessor.Run(data2, expMaterials))
+
+                    if (!this.mediStockMatyProcessor.Run(expMest, expMaterials))
                     {
                         throw new Exception("mediStockMatyProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!mediStockMetyProcessor.Run(data2, expMedicines))
+                    if (!this.mediStockMetyProcessor.Run(expMest, expMedicines))
                     {
                         throw new Exception("mediStockMetyProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!impMaterialProcessor.Run(impMest, impMaterials, ref sqls, ref sqlParams))
+                    if (!this.impMaterialProcessor.Run(impMest, impMaterials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMaterialProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!impMedicineProcessor.Run(impMest, impMedicines, ref sqls, ref sqlParams))
+                    if (!this.impMedicineProcessor.Run(impMest, impMedicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMedicineProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!impMestProcessor.Run(impMest, ref sqls, ref sqlParams))
+                    if (!this.impMestProcessor.Run(impMest, ref sqls, ref sqlParams))
                     {
                         throw new Exception("impMestProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!expMestProcessor.Run(data2))
+                    if (!this.expMestProcessor.Run(expMest))
                     {
                         throw new Exception("expMestProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!expMaterialProcessor.Run(data2, expMaterials))
+                    if (!this.expMaterialProcessor.Run(expMest, expMaterials))
                     {
                         throw new Exception("expMaterialProcessor. Ket thuoc nghiep vu");
                     }
-                    if (!expMedicineProcessor.Run(data2, expMedicines))
+                    if (!this.expMedicineProcessor.Run(expMest, expMedicines))
                     {
                         throw new Exception("expMedicineProcessor. Ket thuoc nghiep vu");
                     }
+
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sqls: " + sqls.ToString());
                     }
                     result = true;
-                    resultData = data2;
-                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyThucXuatPhieuThayDoiCoSo).ExpMestCode(data2.EXP_MEST_CODE).ImpMestCode(impMest.IMP_MEST_CODE).Run();
+                    resultData = expMest;
+                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyThucXuatPhieuThayDoiCoSo).ExpMestCode(expMest.EXP_MEST_CODE).ImpMestCode(impMest.IMP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_THUC_XUAT, pastSlips, pastReason);
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                Rollback();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                this.Rollback();
                 result = false;
             }
             return result;

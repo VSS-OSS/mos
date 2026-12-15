@@ -9,8 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisImpMestPropose.Delete
 {
@@ -35,16 +33,23 @@ namespace MOS.MANAGER.HisImpMestPropose.Delete
             bool result = false;
             try
             {
-                bool flag = true;
-                HisImpMestProposeCheck hisImpMestProposeCheck = new HisImpMestProposeCheck(base.param);
+                bool valid = true;
+                HisImpMestProposeCheck checker = new HisImpMestProposeCheck(param);
                 WorkPlaceSDO workPlace = null;
-                HIS_IMP_MEST_PROPOSE data2 = null;
-                if (flag && IsNotNull(data) && hisImpMestProposeCheck.VerifyId(data.Id, ref data2) && hisImpMestProposeCheck.IsUnLock(data2) && HasWorkPlaceInfo(data.WorkingRoomId, ref workPlace) && hisImpMestProposeCheck.CheckWorkingRoom(data.WorkingRoomId, data2) && hisImpMestProposeCheck.IsNotExistsImpMestPay(data2))
+                HIS_IMP_MEST_PROPOSE raw = null;
+                valid = valid && IsNotNull(data);
+                valid = valid && checker.VerifyId(data.Id, ref raw);
+                valid = valid && checker.IsUnLock(raw);
+                valid = valid && this.HasWorkPlaceInfo(data.WorkingRoomId, ref workPlace);
+                valid = valid && checker.CheckWorkingRoom(data.WorkingRoomId, raw);
+                valid = valid && checker.IsNotExistsImpMestPay(raw);
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    ProcessHisImpMest(data2);
-                    ProcessHisImpMestPropose(data2, ref sqls, ref sqlParams);
+                    this.ProcessHisImpMest(raw);
+                    this.ProcessHisImpMestPropose(raw, ref sqls, ref sqlParams);
+
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls. Xoa HIS_IMP_MEST_PROPOSE that bai. Rollback du lieu. Sql: " + sqls.ToString());
@@ -54,9 +59,9 @@ namespace MOS.MANAGER.HisImpMestPropose.Delete
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                Rollback();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                this.Rollback();
                 result = false;
             }
             return result;
@@ -64,8 +69,8 @@ namespace MOS.MANAGER.HisImpMestPropose.Delete
 
         private void ProcessHisImpMestPropose(HIS_IMP_MEST_PROPOSE raw, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            string item = "DELETE HIS_IMP_MEST_PROPOSE WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID);
-            sqls.Add(item);
+            string sql = "DELETE HIS_IMP_MEST_PROPOSE WHERE ID = :" + SqlBind.AddP(sqlParams, raw.ID);
+            sqls.Add(sql);
         }
 
         private void ProcessHisImpMest(HIS_IMP_MEST_PROPOSE raw)

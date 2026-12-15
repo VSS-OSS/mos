@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisMedicalContract.CreateSdo
 {
@@ -45,46 +44,61 @@ namespace MOS.MANAGER.HisMedicalContract.CreateSdo
             bool result = false;
             try
             {
-                bool flag = true;
-                HIS_BID data2 = null;
-                HIS_SUPPLIER data3 = null;
-                List<HIS_BID_MATERIAL_TYPE> bidMaterialTypes = null;
-                List<HIS_BID_MEDICINE_TYPE> bidMedicineTypes = null;
-                List<HIS_MATERIAL_TYPE> materialTypes = null;
-                List<HIS_MEDICINE_TYPE> medicineTypes = null;
-                HisSupplierCheck hisSupplierCheck = new HisSupplierCheck(base.param);
-                HisBidCheck hisBidCheck = new HisBidCheck(base.param);
-                HisMedicalContractCheck hisMedicalContractCheck = new HisMedicalContractCheck(base.param);
-                if (flag && hisMedicalContractCheck.VerifyRequireField(data, isUpdate: false) && hisMedicalContractCheck.ValidData(data) && hisMedicalContractCheck.IsDuplicateData(data.MaterialTypes, data.MedicineTypes) && hisSupplierCheck.VerifyId(data.SupplierId, ref data3) && hisSupplierCheck.IsUnLock(data3) && (!data.BidId.HasValue || hisBidCheck.VerifyId(data.BidId.Value, ref data2)) && (!data.BidId.HasValue || hisBidCheck.IsUnLock(data2)) && hisMedicalContractCheck.VerifyBid(data, ref bidMaterialTypes, ref bidMedicineTypes) && hisMedicalContractCheck.VerifyType(data, ref materialTypes, ref medicineTypes))
+                bool valid = true;
+                HIS_BID bid = null;
+                HIS_SUPPLIER supplier = null;
+                List<HIS_BID_MATERIAL_TYPE> lstBidMaterialType = null;
+                List<HIS_BID_MEDICINE_TYPE> lstBidMedicineType = null;
+                List<HIS_MATERIAL_TYPE> lstMaterialType = null;
+                List<HIS_MEDICINE_TYPE> lstMedicineType = null;
+
+                HisSupplierCheck supplierChecker = new HisSupplierCheck(param);
+                HisBidCheck bidChecker = new HisBidCheck(param);
+                HisMedicalContractCheck checker = new HisMedicalContractCheck(param);
+                valid = valid && checker.VerifyRequireField(data, false);
+                valid = valid && checker.ValidData(data);
+                valid = valid && checker.IsDuplicateData(data.MaterialTypes, data.MedicineTypes);
+                valid = valid && supplierChecker.VerifyId(data.SupplierId, ref supplier);
+                valid = valid && supplierChecker.IsUnLock(supplier);
+                valid = valid && (!data.BidId.HasValue || bidChecker.VerifyId(data.BidId.Value, ref bid));
+                valid = valid && (!data.BidId.HasValue || bidChecker.IsUnLock(bid));
+                valid = valid && checker.VerifyBid(data, ref lstBidMaterialType, ref lstBidMedicineType);
+                valid = valid && checker.VerifyType(data, ref lstMaterialType, ref lstMedicineType);
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    if (!medicalContractProcessor.Run(data, ref recentContract))
+
+                    if (!this.medicalContractProcessor.Run(data, ref this.recentContract))
                     {
                         throw new Exception("medicalContractProcessor. Rollback du lieu");
                     }
-                    if (!materialProcessor.Run(recentContract, data.MaterialTypes, materialTypes, ref sqls, ref sqlParams))
+
+                    if (!this.materialProcessor.Run(this.recentContract, data.MaterialTypes, lstMaterialType, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Rollback du lieu");
                     }
-                    if (!medicineProcessor.Run(recentContract, data.MedicineTypes, medicineTypes, ref sqls, ref sqlParams))
+
+                    if (!this.medicineProcessor.Run(this.recentContract, data.MedicineTypes, lstMedicineType, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Rollback du lieu");
                     }
+
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls: " + sqls.ToString());
                     }
                     result = true;
-                    resultData = recentContract;
+                    resultData = this.recentContract;
                 }
+
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 result = false;
-                base.param.HasException = true;
-                Rollback();
+                param.HasException = true;
+                this.Rollback();
             }
             return result;
         }

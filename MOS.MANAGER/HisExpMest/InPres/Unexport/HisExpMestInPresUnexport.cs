@@ -1,6 +1,7 @@
 ﻿using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.LibraryEventLog;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.EventLogUtil;
 using MOS.MANAGER.HisExpMest.Common;
@@ -62,6 +63,12 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unexport
                 valid = valid && checker.HasNoMoba(expMest);
                 valid = valid && checker.HasNoMediStockPeriod(expMest, ref medicines, ref materials);
                 valid = valid && checker.IsValidCancellationOfExport(materials, expMest);
+                //60759: gioi han huy thuc xuat phieu cua thang da qua
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_XUAT,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByExportTime(expMest, medicines, materials, null) },
+                    data.CancelReason, ref pastSlips, ref pastReason);
                 if (valid)
                 {
                     //Xử lý phiếu lĩnh đầu tiên để, nếu có trường hợp 2 người cùng thực hiện hủy thực xuất
@@ -84,6 +91,7 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unexport
                     result = true;
 
                     new EventLogGenerator(EventLog.Enum.HisExpMest_HuyThucXuatPhieuXuat).ExpMestCode(expMest.EXP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_THUC_XUAT, pastSlips, pastReason);
                 }
             }
             catch (Exception ex)

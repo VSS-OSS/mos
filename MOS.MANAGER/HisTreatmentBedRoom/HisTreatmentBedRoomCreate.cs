@@ -9,18 +9,6 @@ using MOS.MANAGER.HisBedLog;
 using MOS.MANAGER.HisTreatment;
 using System;
 using System.Collections.Generic;
-using AutoMapper;
-using Inventec.Token.ResourceSystem;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
-using MOS.MANAGER.Config;
-using MOS.MANAGER.HisBedLog.HeldBed;
-using MOS.MANAGER.HisCoTreatment;
-using MOS.MANAGER.HisPatientTypeAlter;
-using MOS.MANAGER.HisTreatment.Csdl4750;
-using MOS.SDO;
-using System.Linq;
-using System.Threading;
 
 namespace MOS.MANAGER.HisTreatmentBedRoom
 {
@@ -41,6 +29,16 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
             this.hisBedLogCreate = new HisBedLogCreate(param);
         }
 
+        /// <summary>
+        /// Viec 63227: bo qua chot chan giu giuong (khoa 01412 = 2) khi tao ban ghi nam giuong kem lan vao buong.
+        /// Dung cho nghiep vu noi bo khong phai nguoi dung chon giuong (tao ho so moi khi ket thuc dieu tri).
+        /// </summary>
+        internal bool IsSkipHeldBedCheck
+        {
+            get { return this.hisBedLogCreate.IsSkipHeldBedCheck; }
+            set { this.hisBedLogCreate.IsSkipHeldBedCheck = value; }
+        }
+
         internal bool Create(HIS_TREATMENT_BED_ROOM data)
         {
             return this.Create(data, null, null, null, null);
@@ -51,29 +49,41 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
             bool result = false;
             try
             {
-                bool flag = true;
-                HIS_TREATMENT data2 = null;
-                data.ADD_LOGINNAME = ResourceTokenManager.GetLoginName();
-                data.ADD_USERNAME = ResourceTokenManager.GetUserName();
-                HisTreatmentBedRoomCheck hisTreatmentBedRoomCheck = new HisTreatmentBedRoomCheck(base.param);
-                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
-                if (flag && hisTreatmentBedRoomCheck.VerifyRequireField(data) && hisTreatmentBedRoomCheck.ValidTreatmentTypeCode(data) && hisTreatmentCheck.VerifyId(data.TREATMENT_ID, ref data2) && hisTreatmentBedRoomCheck.IsNotInRoom(data) && hisTreatmentBedRoomCheck.IsExistsDepartmentTran(data) && hisTreatmentBedRoomCheck.IsValidTime(data, data2))
+                bool valid = true;
+                HIS_TREATMENT treatment = null;
+
+                data.ADD_LOGINNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
+                data.ADD_USERNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();
+                HisTreatmentBedRoomCheck checker = new HisTreatmentBedRoomCheck(param);
+                HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
+
+                valid = valid && checker.VerifyRequireField(data);
+                valid = valid && checker.ValidTreatmentTypeCode(data);
+                valid = valid && treatmentChecker.VerifyId(data.TREATMENT_ID, ref treatment);
+                valid = valid && checker.IsNotInRoom(data);
+                valid = valid && checker.IsExistsDepartmentTran(data);
+                valid = valid && checker.IsValidTime(data, treatment);
+                if (valid)
                 {
                     if (!DAOWorker.HisTreatmentBedRoomDAO.Create(data))
                     {
-                        BugUtil.SetBugCode(base.param, Bug.Enum.HisTreatmentBedRoom_ThemMoiThatBai);
+                        MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisTreatmentBedRoom_ThemMoiThatBai);
                         throw new Exception("Them moi thong tin HisTreatmentBedRoom that bai." + LogUtil.TraceData("data", data));
                     }
-                    recentHisTreatmentBedRoom = data;
-                    ProcessBedLog(data, data2, bedServiceTypeId, shareCount, patientTypeId, primaryPatientTypeId);
+
+                    //Viec 63227: ghi nhan ngay sau khi them, truoc khi tao ban ghi nam giuong. Truoc day gan sau ProcessBedLog nen
+                    //tao ban ghi nam giuong that bai (vd giuong da du nguoi) thi RollbackData khong xoa duoc lan vao buong vua them.
+                    this.recentHisTreatmentBedRoom = data;
+                    this.ProcessBedLog(data, treatment, bedServiceTypeId, shareCount, patientTypeId, primaryPatientTypeId);
+
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                RollbackData();
+                this.RollbackData();
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 result = false;
             }
             return result;
@@ -101,30 +111,19 @@ namespace MOS.MANAGER.HisTreatmentBedRoom
 
         internal void RollbackData()
         {
-            if (recentHisTreatmentBedRoom != null)
+            if (this.recentHisTreatmentBedRoom != null)
             {
-                if (DAOWorker.HisTreatmentBedRoomDAO.Truncate(recentHisTreatmentBedRoom))
+                if (DAOWorker.HisTreatmentBedRoomDAO.Truncate(this.recentHisTreatmentBedRoom))
                 {
-                    recentHisTreatmentBedRoom = null;
+                    //Viec 63227: da xoa thi bo ghi nhan, tranh rollback lan hai (vd CreateSdo goi lai RollbackData) bao loi gia
+                    this.recentHisTreatmentBedRoom = null;
                 }
                 else
                 {
-                    LogSystem.Warn("Rollback du lieu HisTreatmentBedRoom that bai, can kiem tra lai." + LogUtil.TraceData("HisTreatmentBedRoom", recentHisTreatmentBedRoom));
+                    LogSystem.Warn("Rollback du lieu HisTreatmentBedRoom that bai, can kiem tra lai." + LogUtil.TraceData("HisTreatmentBedRoom", this.recentHisTreatmentBedRoom));
                 }
             }
-            hisBedLogCreate.RollbackData();
+            this.hisBedLogCreate.RollbackData();
         }
-        internal bool IsSkipHeldBedCheck
-        {
-            get
-            {
-                return hisBedLogCreate.IsSkipHeldBedCheck;
-            }
-            set
-            {
-                hisBedLogCreate.IsSkipHeldBedCheck = value;
-            }
-        }
-
     }
 }

@@ -69,9 +69,15 @@ namespace MOS.MANAGER.HisTransaction.Update
                     List<string> transactionCodes = transactions.Select(o => o.TRANSACTION_CODE).ToList();
                     string allTransactionCodesInInvoice = string.Join(",", transactionCodes);
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(data.Ids, "UPDATE HIS_TRANSACTION SET INVOICE_CODE = :param1, INVOICE_SYS = :param2, EINVOICE_NUM_ORDER = :param3, MODIFIER = :param4, ALL_TRANS_CODES_IN_INVOICE = :param5, EINVOICE_TIME = :param6, EINVOICE_LOGINNAME = :param7, INVOICE_LOOKUP_CODE =:param8 WHERE %IN_CLAUSE%", "ID");
+                    //Ids tu request: bind ca cau theo Dictionary (thu tu AddP/AddIn = thu tu placeholder)
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_TRANSACTION SET INVOICE_CODE = :" + SqlBind.AddP(ps, data.InvoiceCode) + ", INVOICE_SYS = :" + SqlBind.AddP(ps, data.InvoiceSys)
+                        + ", EINVOICE_NUM_ORDER = :" + SqlBind.AddP(ps, data.EinvoiceNumOrder) + ", MODIFIER = :" + SqlBind.AddP(ps, modifier)
+                        + ", ALL_TRANS_CODES_IN_INVOICE = :" + SqlBind.AddP(ps, allTransactionCodesInInvoice) + ", EINVOICE_TIME = :" + SqlBind.AddP(ps, data.EInvoiceTime)
+                        + ", EINVOICE_LOGINNAME = :" + SqlBind.AddP(ps, data.EinvoiceLoginname) + ", INVOICE_LOOKUP_CODE =:" + SqlBind.AddP(ps, data.InvoiceLookupCode)
+                        + " WHERE " + SqlBind.AddIn(ps, "ID", data.Ids);
 
-                    if (!DAOWorker.SqlDAO.Execute(sql, data.InvoiceCode, data.InvoiceSys, data.EinvoiceNumOrder, modifier, allTransactionCodesInInvoice, data.EInvoiceTime, data.EinvoiceLoginname, data.InvoiceLookupCode))
+                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         throw new Exception("Cap nhat thong tin hoa don dien tu cho bang HIS_TRANSACTION that bai");
                     }

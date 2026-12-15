@@ -241,221 +241,271 @@ namespace MOS.MANAGER.HisMaterial
         {
             try
             {
-                List<HisMaterialInStockSDO> list = new List<HisMaterialInStockSDO>();
-                HisMaterialBeanViewFilterQuery hisMaterialBeanViewFilterQuery = new HisMaterialBeanViewFilterQuery();
-                hisMaterialBeanViewFilterQuery.MEDI_STOCK_ID = filter.MEDI_STOCK_ID;
-                hisMaterialBeanViewFilterQuery.MEDI_STOCK_IDs = filter.MEDI_STOCK_IDs;
-                hisMaterialBeanViewFilterQuery.MATERIAL_ID = filter.ID;
-                hisMaterialBeanViewFilterQuery.MATERIAL_IDs = filter.IDs;
-                hisMaterialBeanViewFilterQuery.KEY_WORD = filter.KEY_WORD;
-                hisMaterialBeanViewFilterQuery.ORDER_FIELD = filter.ORDER_FIELD;
-                hisMaterialBeanViewFilterQuery.ORDER_DIRECTION = filter.ORDER_DIRECTION;
-                hisMaterialBeanViewFilterQuery.MATERIAL_TYPE_IS_ACTIVE = filter.MATERIAL_TYPE_IS_ACTIVE;
-                hisMaterialBeanViewFilterQuery.MATERIAL_TYPE_ID = filter.MATERIAL_TYPE_ID;
-                hisMaterialBeanViewFilterQuery.IN_STOCK = HisMaterialBeanViewFilter.InStockEnum.YES;
-                hisMaterialBeanViewFilterQuery.MATERIAL_IS_ACTIVE = filter.MATERIAL_IS_ACTIVE;
-                List<V_HIS_MATERIAL_BEAN> view = new HisMaterialBeanGet().GetView(hisMaterialBeanViewFilterQuery);
-                List<HIS_MEDI_STOCK_MATY> list2 = null;
-                bool flag = filter.INCLUDE_EXP_PRICE && filter.EXP_PATIENT_TYPE_ID.HasValue;
-                List<HIS_MATERIAL_PATY> materialPaty = GetMaterialPaty(view, filter);
-                bool flag2 = filter.MEDI_STOCK_ID.HasValue || (filter.MEDI_STOCK_IDs != null && filter.MEDI_STOCK_IDs.Count == 1);
-                if (flag2)
+                List<HisMaterialInStockSDO> result = new List<HisMaterialInStockSDO>();
+
+                //Lay ra danh sach toan bo material_bean
+                HisMaterialBeanViewFilterQuery materialBeanFilter = new HisMaterialBeanViewFilterQuery();
+                materialBeanFilter.MEDI_STOCK_ID = filter.MEDI_STOCK_ID;
+                materialBeanFilter.MEDI_STOCK_IDs = filter.MEDI_STOCK_IDs;
+                materialBeanFilter.MATERIAL_ID = filter.ID;
+                materialBeanFilter.MATERIAL_IDs = filter.IDs;
+                materialBeanFilter.KEY_WORD = filter.KEY_WORD;
+                materialBeanFilter.ORDER_FIELD = filter.ORDER_FIELD;
+                materialBeanFilter.ORDER_DIRECTION = filter.ORDER_DIRECTION;
+                //materialBeanFilter.MATERIAL_IS_ACTIVE = filter.IS_ACTIVE;
+                materialBeanFilter.MATERIAL_TYPE_IS_ACTIVE = filter.MATERIAL_TYPE_IS_ACTIVE;
+                materialBeanFilter.MATERIAL_TYPE_ID = filter.MATERIAL_TYPE_ID;
+                materialBeanFilter.IN_STOCK = MOS.Filter.HisMaterialBeanViewFilter.InStockEnum.YES;
+                materialBeanFilter.MATERIAL_IS_ACTIVE = filter.MATERIAL_IS_ACTIVE;
+
+                List<V_HIS_MATERIAL_BEAN> vMaterialBeans = new HisMaterialBeanGet().GetView(materialBeanFilter);
+
+                List<HIS_MEDI_STOCK_MATY> mediStockMatys = null;
+
+                //co lay thong tin gia ban khong
+                bool includeExpPrice = (filter.INCLUDE_EXP_PRICE && filter.EXP_PATIENT_TYPE_ID.HasValue);
+                List<HIS_MATERIAL_PATY> materialPatys = this.GetMaterialPaty(vMaterialBeans, filter);
+
+                //Chi lay cac thong tin cau hinh "thuoc-kho" trong truong hop xem theo tung kho
+                bool showByOneMedistock = filter.MEDI_STOCK_ID.HasValue || (filter.MEDI_STOCK_IDs != null && filter.MEDI_STOCK_IDs.Count == 1);
+                if (showByOneMedistock)
                 {
-                    HisMediStockMatyFilterQuery hisMediStockMatyFilterQuery = new HisMediStockMatyFilterQuery();
-                    hisMediStockMatyFilterQuery.MEDI_STOCK_ID = filter.MEDI_STOCK_ID;
-                    hisMediStockMatyFilterQuery.MEDI_STOCK_IDs = filter.MEDI_STOCK_IDs;
-                    hisMediStockMatyFilterQuery.MATERIAL_TYPE_ID = filter.MATERIAL_TYPE_ID;
-                    list2 = new HisMediStockMatyGet().Get(hisMediStockMatyFilterQuery);
+                    HisMediStockMatyFilterQuery stockMatyFilter = new HisMediStockMatyFilterQuery();
+                    stockMatyFilter.MEDI_STOCK_ID = filter.MEDI_STOCK_ID;
+                    stockMatyFilter.MEDI_STOCK_IDs = filter.MEDI_STOCK_IDs;
+                    stockMatyFilter.MATERIAL_TYPE_ID = filter.MATERIAL_TYPE_ID;
+                    mediStockMatys = new HisMediStockMatyGet().Get(stockMatyFilter);
                 }
+
+
+                //neu co' yeu cau lay danh sach bao gom ca cac material_type ko co thuoc trong kho
                 if (filter.INCLUDE_EMPTY)
                 {
-                    List<long> list3 = new List<long> { filter.MEDI_STOCK_ID.GetValueOrDefault() };
+                    List<long> mediStockIds = new List<long>() { filter.MEDI_STOCK_ID ?? 0 };
                     if (filter.GROUP_BY_MEDI_STOCK || (filter.MEDI_STOCK_IDs != null && filter.MEDI_STOCK_IDs.Count == 1))
                     {
-                        list3 = filter.MEDI_STOCK_IDs;
+                        mediStockIds = filter.MEDI_STOCK_IDs;
                     }
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    string sql = "SELECT * FROM V_HIS_MATERIAL_TYPE MATY WHERE EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MATERIAL IMMA WHERE IMMA.MATERIAL_TYPE_ID = MATY.ID AND " + SqlBind.AddIn(dictionary, "IMMA.MEDI_STOCK_ID", list3) + ")";
-                    List<V_HIS_MATERIAL_TYPE> sql2 = DAOWorker.SqlDAO.GetSql<V_HIS_MATERIAL_TYPE>(sql, dictionary);
+
+                    //Luu y (loi cu, chua sua): GROUP_BY_MEDI_STOCK ma MEDI_STOCK_IDs null -> mediStockIds null (truoc day string.Join nem loi, nay AddIn tra "1 = 0") va dong filter.MEDI_STOCK_IDs.Count ben duoi van NRE
+                    Dictionary<string, object> sqlParamsMaty = new Dictionary<string, object>();
+                    string sqlMaty = "SELECT * FROM V_HIS_MATERIAL_TYPE MATY WHERE EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MATERIAL IMMA WHERE IMMA.MATERIAL_TYPE_ID = MATY.ID AND " + SqlBind.AddIn(sqlParamsMaty, "IMMA.MEDI_STOCK_ID", mediStockIds) + ")";
+                    List<V_HIS_MATERIAL_TYPE> materialTypes = DAOWorker.SqlDAO.GetSql<V_HIS_MATERIAL_TYPE>(sqlMaty, sqlParamsMaty);
+
+
                     if (filter.MEDI_STOCK_IDs.Count > 1)
                     {
                         filter.INCLUDE_EMPTY_MATERIAL = null;
                     }
-                    List<V_HIS_MATERIAL> list4 = null;
-                    if (filter.INCLUDE_EMPTY_MATERIAL == true && IsNotNullOrEmpty(list3) && list3.Count == 1)
+
+                    List<V_HIS_MATERIAL> materials = null;
+                    if (filter.INCLUDE_EMPTY_MATERIAL == true && IsNotNullOrEmpty(mediStockIds) && mediStockIds.Count == 1)
                     {
-                        Dictionary<string, object> dictionary2 = new Dictionary<string, object>();
-                        string sql3 = "SELECT * FROM V_HIS_MATERIAL MATE WHERE (EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MATERIAL IMME WHERE IMME.MATERIAL_ID = MATE.ID AND IMME.MEDI_STOCK_ID IN (:" + SqlBind.AddP(dictionary2, list3[0]) + ") AND IMME.IMP_MEST_STT_ID = " + 5L + ") AND (NOT EXISTS (SELECT 1 FROM HIS_MATERIAL_BEAN BEA WHERE BEA.MATERIAL_ID = MATE.ID AND BEA.MEDI_STOCK_ID IN (:" + SqlBind.AddP(dictionary2, list3[0]) + "))))";
-                        list4 = DAOWorker.SqlDAO.GetSql<V_HIS_MATERIAL>(sql3, dictionary2);
+                        //mediStockIds chi co 1 phan tu (dieu kien if) -> bind; can AddP 2 lan vi 2 placeholder
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                        string sqlEmpty = "SELECT * FROM V_HIS_MATERIAL MATE WHERE (EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MATERIAL IMME WHERE IMME.MATERIAL_ID = MATE.ID AND IMME.MEDI_STOCK_ID IN (:" + SqlBind.AddP(sqlParams, mediStockIds[0]) + ") AND IMME.IMP_MEST_STT_ID = " + IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__IMPORT + ") AND (NOT EXISTS (SELECT 1 FROM HIS_MATERIAL_BEAN BEA WHERE BEA.MATERIAL_ID = MATE.ID AND BEA.MEDI_STOCK_ID IN (:" + SqlBind.AddP(sqlParams, mediStockIds[0]) + "))))";
+                        materials = DAOWorker.SqlDAO.GetSql<V_HIS_MATERIAL>(sqlEmpty, sqlParams);
+
                     }
-                    foreach (long mediStockId in list3)
+
+                    foreach (long mediStockId in mediStockIds)
                     {
-                        if (IsNotNullOrEmpty(list4))
+                        if (IsNotNullOrEmpty(materials))
                         {
-                            foreach (V_HIS_MATERIAL mate in list4)
+                            foreach (var mate in materials)
                             {
-                                V_HIS_MATERIAL_TYPE mateType = HisMaterialTypeCFG.DATAVIEW.FirstOrDefault((V_HIS_MATERIAL_TYPE o) => o.ID == mate.MATERIAL_TYPE_ID);
-                                HisMaterialInStockSDO hisMaterialInStockSDO = new HisMaterialInStockSDO();
+                                V_HIS_MATERIAL_TYPE mateType = HisMaterialTypeCFG.DATAVIEW.FirstOrDefault(o => o.ID == mate.MATERIAL_TYPE_ID);
+
+                                HisMaterialInStockSDO sdo = new HisMaterialInStockSDO();
                                 Mapper.CreateMap<V_HIS_MATERIAL, HisMaterialInStockSDO>();
-                                hisMaterialInStockSDO = Mapper.Map<HisMaterialInStockSDO>(mate);
-                                hisMaterialInStockSDO.IS_LEAF = 1;
-                                hisMaterialInStockSDO.MEDI_STOCK_ID = mediStockId;
-                                hisMaterialInStockSDO.AvailableAmount = 0m;
-                                hisMaterialInStockSDO.TotalAmount = 0m;
-                                hisMaterialInStockSDO.MATERIAL_TYPE_IS_ACTIVE = mateType.IS_ACTIVE;
-                                hisMaterialInStockSDO.PARENT_ID = mateType.PARENT_ID;
-                                hisMaterialInStockSDO.ALERT_EXPIRED_DATE = mateType.ALERT_EXPIRED_DATE;
-                                hisMaterialInStockSDO.NUM_ORDER = mateType.NUM_ORDER;
-                                hisMaterialInStockSDO.MANUFACTURER_NAME = mateType.MANUFACTURER_NAME;
-                                hisMaterialInStockSDO.IS_PRIORITY = mate.IS_PRIORITY;
-                                if (flag2)
+                                sdo = Mapper.Map<HisMaterialInStockSDO>(mate);
+
+                                sdo.IS_LEAF = Constant.IS_TRUE;
+                                sdo.MEDI_STOCK_ID = mediStockId;
+                                sdo.AvailableAmount = 0;
+                                sdo.TotalAmount = 0;
+                                sdo.MATERIAL_TYPE_IS_ACTIVE = mateType.IS_ACTIVE;
+                                sdo.PARENT_ID = mateType.PARENT_ID;
+                                sdo.ALERT_EXPIRED_DATE = mateType.ALERT_EXPIRED_DATE;
+                                sdo.NUM_ORDER = mateType.NUM_ORDER;
+                                sdo.MANUFACTURER_NAME = mateType.MANUFACTURER_NAME;
+                                sdo.IS_PRIORITY = mate.IS_PRIORITY;
+                                if (showByOneMedistock)
                                 {
-                                    HIS_MEDI_STOCK_MATY hIS_MEDI_STOCK_MATY = list2?.FirstOrDefault((HIS_MEDI_STOCK_MATY o) => o.MEDI_STOCK_ID == mediStockId && o.MATERIAL_TYPE_ID == mateType.ID);
-                                    hisMaterialInStockSDO.BaseAmount = hIS_MEDI_STOCK_MATY?.ALERT_MAX_IN_STOCK;
-                                    hisMaterialInStockSDO.ALERT_MIN_IN_STOCK = ((hIS_MEDI_STOCK_MATY != null && hIS_MEDI_STOCK_MATY.ALERT_MIN_IN_STOCK.HasValue) ? hIS_MEDI_STOCK_MATY.ALERT_MIN_IN_STOCK : mateType.ALERT_MIN_IN_STOCK);
+                                    HIS_MEDI_STOCK_MATY stockMaty = mediStockMatys != null ? mediStockMatys
+                                        .FirstOrDefault(o => o.MEDI_STOCK_ID == mediStockId && o.MATERIAL_TYPE_ID == mateType.ID) : null;
+
+                                    sdo.BaseAmount = stockMaty != null ? stockMaty.ALERT_MAX_IN_STOCK : null;
+                                    //neu co cau hinh theo kho thi lay theo kho, ko thi lay theo loai thuoc
+                                    sdo.ALERT_MIN_IN_STOCK = stockMaty != null && stockMaty.ALERT_MIN_IN_STOCK.HasValue ? stockMaty.ALERT_MIN_IN_STOCK : mateType.ALERT_MIN_IN_STOCK;
                                 }
-                                list.Add(hisMaterialInStockSDO);
+                                result.Add(sdo);
                             }
                         }
-                        foreach (V_HIS_MATERIAL_TYPE materialType in sql2)
+
+                        foreach (V_HIS_MATERIAL_TYPE materialType in materialTypes)
                         {
-                            if (materialType.IS_LEAF != 1 || (view != null && view.Exists((V_HIS_MATERIAL_BEAN o) => o.MATERIAL_TYPE_ID == materialType.ID)))
+                            //neu material_type co is_leaf = 1 va ko co trong danh sach bean thi tuc la khong co thuoc trong kho
+                            if (materialType.IS_LEAF == MOS.UTILITY.Constant.IS_TRUE &&
+                                (vMaterialBeans == null || !vMaterialBeans.Exists(o => o.MATERIAL_TYPE_ID == materialType.ID)))
                             {
-                                continue;
+                                HisMaterialInStockSDO sdo = new HisMaterialInStockSDO();
+                                //lay id cua material_type nhung nhan voi -1 de tranh trung voi ID cua material
+                                sdo.ID = -1 * materialType.ID;
+                                sdo.MATERIAL_TYPE_IS_ACTIVE = materialType.IS_ACTIVE;
+                                sdo.IS_LEAF = materialType.IS_LEAF;
+                                sdo.MATERIAL_TYPE_ID = materialType.ID;
+                                sdo.MATERIAL_TYPE_CODE = materialType.MATERIAL_TYPE_CODE;
+                                sdo.MATERIAL_TYPE_NAME = materialType.MATERIAL_TYPE_NAME;
+                                sdo.MEDI_STOCK_ID = mediStockId;
+                                sdo.PARENT_ID = materialType.PARENT_ID;
+                                sdo.SERVICE_ID = materialType.SERVICE_ID;
+                                sdo.SERVICE_UNIT_CODE = materialType.SERVICE_UNIT_CODE;
+                                sdo.SERVICE_UNIT_NAME = materialType.SERVICE_UNIT_NAME;
+                                sdo.ALERT_EXPIRED_DATE = materialType.ALERT_EXPIRED_DATE;
+                                sdo.NATIONAL_NAME = materialType.NATIONAL_NAME;
+                                sdo.MANUFACTURER_NAME = materialType.MANUFACTURER_NAME;
+                                sdo.CONCENTRA = materialType.CONCENTRA;
+                                sdo.LOCKING_REASON = materialType.LOCKING_REASON;
+                                sdo.TotalAmount = 0;
+                                sdo.AvailableAmount = 0;
+
+                                if (showByOneMedistock)
+                                {
+                                    HIS_MEDI_STOCK_MATY stockMaty = mediStockMatys != null ? mediStockMatys
+                                        .FirstOrDefault(o => o.MEDI_STOCK_ID == mediStockId && o.MATERIAL_TYPE_ID == materialType.ID) : null;
+
+                                    sdo.BaseAmount = stockMaty != null ? stockMaty.ALERT_MAX_IN_STOCK : null;
+                                    //neu co cau hinh theo kho thi lay theo kho, ko thi lay theo loai thuoc
+                                    sdo.ALERT_MIN_IN_STOCK = stockMaty != null && stockMaty.ALERT_MIN_IN_STOCK.HasValue ? stockMaty.ALERT_MIN_IN_STOCK : materialType.ALERT_MIN_IN_STOCK;
+                                }
+
+                                result.Add(sdo);
                             }
-                            HisMaterialInStockSDO hisMaterialInStockSDO2 = new HisMaterialInStockSDO();
-                            hisMaterialInStockSDO2.ID = -1 * materialType.ID;
-                            hisMaterialInStockSDO2.MATERIAL_TYPE_IS_ACTIVE = materialType.IS_ACTIVE;
-                            hisMaterialInStockSDO2.IS_LEAF = materialType.IS_LEAF;
-                            hisMaterialInStockSDO2.MATERIAL_TYPE_ID = materialType.ID;
-                            hisMaterialInStockSDO2.MATERIAL_TYPE_CODE = materialType.MATERIAL_TYPE_CODE;
-                            hisMaterialInStockSDO2.MATERIAL_TYPE_NAME = materialType.MATERIAL_TYPE_NAME;
-                            hisMaterialInStockSDO2.MEDI_STOCK_ID = mediStockId;
-                            hisMaterialInStockSDO2.PARENT_ID = materialType.PARENT_ID;
-                            hisMaterialInStockSDO2.SERVICE_ID = materialType.SERVICE_ID;
-                            hisMaterialInStockSDO2.SERVICE_UNIT_CODE = materialType.SERVICE_UNIT_CODE;
-                            hisMaterialInStockSDO2.SERVICE_UNIT_NAME = materialType.SERVICE_UNIT_NAME;
-                            hisMaterialInStockSDO2.ALERT_EXPIRED_DATE = materialType.ALERT_EXPIRED_DATE;
-                            hisMaterialInStockSDO2.NATIONAL_NAME = materialType.NATIONAL_NAME;
-                            hisMaterialInStockSDO2.MANUFACTURER_NAME = materialType.MANUFACTURER_NAME;
-                            hisMaterialInStockSDO2.CONCENTRA = materialType.CONCENTRA;
-                            hisMaterialInStockSDO2.LOCKING_REASON = materialType.LOCKING_REASON;
-                            hisMaterialInStockSDO2.TotalAmount = 0m;
-                            hisMaterialInStockSDO2.AvailableAmount = 0m;
-                            if (flag2)
-                            {
-                                HIS_MEDI_STOCK_MATY hIS_MEDI_STOCK_MATY2 = list2?.FirstOrDefault((HIS_MEDI_STOCK_MATY o) => o.MEDI_STOCK_ID == mediStockId && o.MATERIAL_TYPE_ID == materialType.ID);
-                                hisMaterialInStockSDO2.BaseAmount = hIS_MEDI_STOCK_MATY2?.ALERT_MAX_IN_STOCK;
-                                hisMaterialInStockSDO2.ALERT_MIN_IN_STOCK = ((hIS_MEDI_STOCK_MATY2 != null && hIS_MEDI_STOCK_MATY2.ALERT_MIN_IN_STOCK.HasValue) ? hIS_MEDI_STOCK_MATY2.ALERT_MIN_IN_STOCK : materialType.ALERT_MIN_IN_STOCK);
-                            }
-                            list.Add(hisMaterialInStockSDO2);
                         }
                     }
                 }
-                if (IsNotNullOrEmpty(view))
+
+                if (IsNotNullOrEmpty(vMaterialBeans))
                 {
-                    Dictionary<string, HisMaterialInStockSDO> dictionary3 = new Dictionary<string, HisMaterialInStockSDO>();
-                    foreach (V_HIS_MATERIAL_BEAN bean in view)
+                    Dictionary<string, HisMaterialInStockSDO> dic = new Dictionary<string, HisMaterialInStockSDO>();
+                    foreach (V_HIS_MATERIAL_BEAN bean in vMaterialBeans)
                     {
-                        string key = (filter.GROUP_BY_MEDI_STOCK ? $"{bean.MATERIAL_ID}-{bean.MEDI_STOCK_ID}" : bean.MATERIAL_ID.ToString());
-                        if (dictionary3.ContainsKey(key))
+                        string key = filter.GROUP_BY_MEDI_STOCK ? string.Format("{0}-{1}", bean.MATERIAL_ID, bean.MEDI_STOCK_ID) : bean.MATERIAL_ID.ToString();
+
+                        if (dic.ContainsKey(key))
                         {
-                            HisMaterialInStockSDO hisMaterialInStockSDO3 = dictionary3[key];
-                            hisMaterialInStockSDO3.TotalAmount += (decimal?)bean.AMOUNT;
-                            hisMaterialInStockSDO3.AvailableAmount += (decimal?)((bean.IS_ACTIVE == 1 && bean.MATERIAL_IS_ACTIVE == 1) ? bean.AMOUNT : 0m);
+                            HisMaterialInStockSDO sdo = dic[key];
+                            sdo.TotalAmount += bean.AMOUNT;
+                            sdo.AvailableAmount += bean.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE
+                                && bean.MATERIAL_IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE ? bean.AMOUNT : 0;
                             if (!string.IsNullOrWhiteSpace(bean.SERIAL_NUMBER))
                             {
-                                if (!string.IsNullOrWhiteSpace(hisMaterialInStockSDO3.SERIAL_NUMBER))
+                                if (!string.IsNullOrWhiteSpace(sdo.SERIAL_NUMBER))
                                 {
-                                    hisMaterialInStockSDO3.SERIAL_NUMBER = hisMaterialInStockSDO3.SERIAL_NUMBER + ";" + bean.SERIAL_NUMBER;
+                                    sdo.SERIAL_NUMBER += (";" + bean.SERIAL_NUMBER);
                                 }
                                 else
                                 {
-                                    hisMaterialInStockSDO3.SERIAL_NUMBER += bean.SERIAL_NUMBER;
+                                    sdo.SERIAL_NUMBER += bean.SERIAL_NUMBER;
                                 }
                             }
-                            if (string.IsNullOrWhiteSpace(hisMaterialInStockSDO3.LOCKING_REASON) && !string.IsNullOrWhiteSpace(bean.LOCKING_REASON))
+
+                            if (String.IsNullOrWhiteSpace(sdo.LOCKING_REASON) && !String.IsNullOrWhiteSpace(bean.LOCKING_REASON))
                             {
-                                hisMaterialInStockSDO3.LOCKING_REASON = bean.LOCKING_REASON;
+                                sdo.LOCKING_REASON = bean.LOCKING_REASON;
                             }
-                            continue;
                         }
-                        HisMaterialInStockSDO hisMaterialInStockSDO4 = new HisMaterialInStockSDO();
-                        hisMaterialInStockSDO4.ID = bean.MATERIAL_ID;
-                        hisMaterialInStockSDO4.IS_LEAF = 1;
-                        hisMaterialInStockSDO4.MATERIAL_TYPE_ID = bean.MATERIAL_TYPE_ID;
-                        hisMaterialInStockSDO4.MATERIAL_TYPE_CODE = bean.MATERIAL_TYPE_CODE;
-                        hisMaterialInStockSDO4.MATERIAL_TYPE_NAME = bean.MATERIAL_TYPE_NAME;
-                        hisMaterialInStockSDO4.MEDI_STOCK_ID = (filter.GROUP_BY_MEDI_STOCK ? bean.MEDI_STOCK_ID : filter.MEDI_STOCK_ID);
-                        if (filter.GROUP_BY_MEDI_STOCK)
+                        else
                         {
-                            hisMaterialInStockSDO4.MEDI_STOCK_CODE = bean.MEDI_STOCK_CODE;
-                            hisMaterialInStockSDO4.MEDI_STOCK_NAME = bean.MEDI_STOCK_NAME;
-                        }
-                        hisMaterialInStockSDO4.MATERIAL_TYPE_IS_ACTIVE = bean.MATERIAL_TYPE_IS_ACTIVE;
-                        hisMaterialInStockSDO4.IS_ACTIVE = bean.MATERIAL_IS_ACTIVE;
-                        hisMaterialInStockSDO4.PARENT_ID = bean.PARENT_ID;
-                        hisMaterialInStockSDO4.SERVICE_ID = bean.SERVICE_ID;
-                        hisMaterialInStockSDO4.SUPPLIER_ID = bean.SUPPLIER_ID;
-                        hisMaterialInStockSDO4.PACKAGE_NUMBER = bean.PACKAGE_NUMBER;
-                        hisMaterialInStockSDO4.IMP_TIME = bean.IMP_TIME;
-                        hisMaterialInStockSDO4.IMP_PRICE = bean.IMP_PRICE;
-                        hisMaterialInStockSDO4.IMP_VAT_RATIO = bean.IMP_VAT_RATIO;
-                        hisMaterialInStockSDO4.BID_NUMBER = bean.TDL_BID_NUMBER;
-                        hisMaterialInStockSDO4.EXPIRED_DATE = bean.EXPIRED_DATE;
-                        hisMaterialInStockSDO4.SERVICE_UNIT_CODE = bean.SERVICE_UNIT_CODE;
-                        hisMaterialInStockSDO4.SERVICE_UNIT_NAME = bean.SERVICE_UNIT_NAME;
-                        hisMaterialInStockSDO4.SUPPLIER_CODE = bean.SUPPLIER_CODE;
-                        hisMaterialInStockSDO4.SUPPLIER_NAME = bean.SUPPLIER_NAME;
-                        hisMaterialInStockSDO4.ALERT_EXPIRED_DATE = bean.ALERT_EXPIRED_DATE;
-                        hisMaterialInStockSDO4.NATIONAL_NAME = bean.NATIONAL_NAME;
-                        hisMaterialInStockSDO4.NUM_ORDER = bean.NUM_ORDER;
-                        hisMaterialInStockSDO4.MANUFACTURER_NAME = bean.MANUFACTURER_NAME;
-                        hisMaterialInStockSDO4.CONCENTRA = bean.CONCENTRA;
-                        hisMaterialInStockSDO4.REGISTER_NUMBER = bean.MATERIAL_REGISTER_NUMBER;
-                        hisMaterialInStockSDO4.TotalAmount = bean.AMOUNT;
-                        hisMaterialInStockSDO4.SERIAL_NUMBER = bean.SERIAL_NUMBER;
-                        hisMaterialInStockSDO4.LOCKING_REASON = bean.LOCKING_REASON;
-                        hisMaterialInStockSDO4.IS_PRIORITY = bean.IS_PRIORITY;
-                        hisMaterialInStockSDO4.AvailableAmount = ((bean.IS_ACTIVE == 1) ? bean.AMOUNT : 0m);
-                        if (flag2)
-                        {
-                            HIS_MEDI_STOCK_MATY hIS_MEDI_STOCK_MATY3 = list2?.FirstOrDefault((HIS_MEDI_STOCK_MATY o) => o.MEDI_STOCK_ID == bean.MEDI_STOCK_ID && o.MATERIAL_TYPE_ID == bean.MATERIAL_TYPE_ID);
-                            hisMaterialInStockSDO4.BaseAmount = hIS_MEDI_STOCK_MATY3?.ALERT_MAX_IN_STOCK;
-                            hisMaterialInStockSDO4.ALERT_MIN_IN_STOCK = ((hIS_MEDI_STOCK_MATY3 != null && hIS_MEDI_STOCK_MATY3.ALERT_MIN_IN_STOCK.HasValue) ? hIS_MEDI_STOCK_MATY3.ALERT_MIN_IN_STOCK : bean.ALERT_MIN_IN_STOCK);
-                        }
-                        if (flag)
-                        {
-                            if (bean.TDL_IS_SALE_EQUAL_IMP_PRICE.HasValue && bean.TDL_IS_SALE_EQUAL_IMP_PRICE.Value == 1)
+                            HisMaterialInStockSDO sdo = new HisMaterialInStockSDO();
+                            sdo.ID = bean.MATERIAL_ID;
+                            sdo.IS_LEAF = MOS.UTILITY.Constant.IS_TRUE;//material_bean thi is_leaf luon la true
+                            sdo.MATERIAL_TYPE_ID = bean.MATERIAL_TYPE_ID;
+                            sdo.MATERIAL_TYPE_CODE = bean.MATERIAL_TYPE_CODE;
+                            sdo.MATERIAL_TYPE_NAME = bean.MATERIAL_TYPE_NAME;
+                            //MEDI_STOCK_ID set theo filter chu ko lay trong bean,
+                            //tranh truong hop nguoi dung tim kiem o nhieu kho
+                            sdo.MEDI_STOCK_ID = filter.GROUP_BY_MEDI_STOCK ? bean.MEDI_STOCK_ID : filter.MEDI_STOCK_ID;
+                            //vCong 49141-GD2: chi khi xem theo tung kho moi mang theo ma/ten kho (tranh anh huong caller khac)
+                            if (filter.GROUP_BY_MEDI_STOCK)
                             {
-                                hisMaterialInStockSDO4.ExpPrice = bean.TDL_MATERIAL_IMP_PRICE;
-                                hisMaterialInStockSDO4.ExpVatRatio = bean.TDL_MATERIAL_IMP_VAT_RATIO;
+                                sdo.MEDI_STOCK_CODE = bean.MEDI_STOCK_CODE;
+                                sdo.MEDI_STOCK_NAME = bean.MEDI_STOCK_NAME;
                             }
-                            else
+                            sdo.MATERIAL_TYPE_IS_ACTIVE = bean.MATERIAL_TYPE_IS_ACTIVE;
+                            sdo.IS_ACTIVE = bean.MATERIAL_IS_ACTIVE;
+                            sdo.PARENT_ID = bean.PARENT_ID;
+                            sdo.SERVICE_ID = bean.SERVICE_ID;
+                            sdo.SUPPLIER_ID = bean.SUPPLIER_ID;
+                            sdo.PACKAGE_NUMBER = bean.PACKAGE_NUMBER;
+                            sdo.IMP_TIME = bean.IMP_TIME;
+                            sdo.IMP_PRICE = bean.IMP_PRICE;
+                            sdo.IMP_VAT_RATIO = bean.IMP_VAT_RATIO;
+                            sdo.BID_NUMBER = bean.TDL_BID_NUMBER;
+                            sdo.EXPIRED_DATE = bean.EXPIRED_DATE;
+                            sdo.SERVICE_UNIT_CODE = bean.SERVICE_UNIT_CODE;
+                            sdo.SERVICE_UNIT_NAME = bean.SERVICE_UNIT_NAME;
+                            sdo.SUPPLIER_CODE = bean.SUPPLIER_CODE;
+                            sdo.SUPPLIER_NAME = bean.SUPPLIER_NAME;
+                            sdo.ALERT_EXPIRED_DATE = bean.ALERT_EXPIRED_DATE;
+                            sdo.NATIONAL_NAME = bean.NATIONAL_NAME;
+                            sdo.NUM_ORDER = bean.NUM_ORDER;
+                            sdo.MANUFACTURER_NAME = bean.MANUFACTURER_NAME;
+                            sdo.CONCENTRA = bean.CONCENTRA;
+                            sdo.REGISTER_NUMBER = bean.MATERIAL_REGISTER_NUMBER;
+                            sdo.TotalAmount = bean.AMOUNT;
+                            sdo.SERIAL_NUMBER = bean.SERIAL_NUMBER;
+                            sdo.LOCKING_REASON = bean.LOCKING_REASON;
+                            sdo.IS_PRIORITY = bean.IS_PRIORITY;
+                            sdo.AvailableAmount = bean.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE ? bean.AMOUNT : 0;
+
+                            if (showByOneMedistock)
                             {
-                                HIS_MATERIAL_PATY hIS_MATERIAL_PATY = materialPaty?.FirstOrDefault((HIS_MATERIAL_PATY o) => o.MATERIAL_ID == bean.MATERIAL_ID);
-                                if (hIS_MATERIAL_PATY != null)
+                                HIS_MEDI_STOCK_MATY stockMaty = mediStockMatys != null ? mediStockMatys
+                                    .FirstOrDefault(o => o.MEDI_STOCK_ID == bean.MEDI_STOCK_ID && o.MATERIAL_TYPE_ID == bean.MATERIAL_TYPE_ID) : null;
+
+                                sdo.BaseAmount = stockMaty != null ? stockMaty.ALERT_MAX_IN_STOCK : null;
+                                //neu co cau hinh theo kho thi lay theo kho, ko thi lay theo loai thuoc
+                                sdo.ALERT_MIN_IN_STOCK = stockMaty != null && stockMaty.ALERT_MIN_IN_STOCK.HasValue ? stockMaty.ALERT_MIN_IN_STOCK : bean.ALERT_MIN_IN_STOCK;
+                            }
+
+                            if (includeExpPrice)
+                            {
+                                if (bean.TDL_IS_SALE_EQUAL_IMP_PRICE.HasValue && bean.TDL_IS_SALE_EQUAL_IMP_PRICE.Value == Constant.IS_TRUE)
                                 {
-                                    hisMaterialInStockSDO4.ExpPrice = hIS_MATERIAL_PATY.EXP_PRICE;
-                                    hisMaterialInStockSDO4.ExpVatRatio = hIS_MATERIAL_PATY.EXP_VAT_RATIO;
+                                    sdo.ExpPrice = bean.TDL_MATERIAL_IMP_PRICE;
+                                    sdo.ExpVatRatio = bean.TDL_MATERIAL_IMP_VAT_RATIO;
+                                }
+                                else
+                                {
+                                    HIS_MATERIAL_PATY paty = materialPatys != null ? materialPatys.FirstOrDefault(o => o.MATERIAL_ID == bean.MATERIAL_ID) : null;
+                                    if (paty != null)
+                                    {
+                                        sdo.ExpPrice = paty.EXP_PRICE;
+                                        sdo.ExpVatRatio = paty.EXP_VAT_RATIO;
+                                    }
                                 }
                             }
+
+                            dic.Add(key, sdo);
                         }
-                        dictionary3.Add(key, hisMaterialInStockSDO4);
                     }
-                    list.AddRange(dictionary3.Values.ToList());
+
+                    result.AddRange(dic.Values.ToList());
                 }
-                int count = (base.param.Start.HasValue ? base.param.Start.Value : 0);
-                int count2 = (base.param.Limit.HasValue ? base.param.Limit.Value : int.MaxValue);
-                base.param.Count = list.Count;
-                return list.AsQueryable().OrderByProperty(filter.ORDER_FIELD, filter.ORDER_DIRECTION).Skip(count)
-                    .Take(count2)
-                    .ToList();
+                //sort va paging lai du lieu
+                int start = param.Start.HasValue ? param.Start.Value : 0;
+                int limit = param.Limit.HasValue ? param.Limit.Value : Int32.MaxValue;
+                param.Count = result.Count;
+                result = result.AsQueryable().OrderByProperty(filter.ORDER_FIELD, filter.ORDER_DIRECTION).Skip(start).Take(limit).ToList();
+
+                return result;
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 return null;
             }
         }

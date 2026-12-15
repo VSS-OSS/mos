@@ -89,8 +89,9 @@ namespace MOS.MANAGER.HisBlood
             {
                 if (IsNotNullOrEmpty(ids))
                 {
-                    string query = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_BLOOD SET IS_ACTIVE = 1 WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_BLOOD SET IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(ps, "ID", ids);
+                    if (!DAOWorker.SqlDAO.Execute(query, ps))
                     {
                         LogSystem.Error("lock blood that bai");
                         return false;
@@ -147,8 +148,9 @@ namespace MOS.MANAGER.HisBlood
             {
                 if (IsNotNullOrEmpty(ids))
                 {
-                    string query = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_BLOOD SET IS_ACTIVE = 0 WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_BLOOD SET IS_ACTIVE = 0 WHERE " + SqlBind.AddIn(ps, "ID", ids);
+                    if (!DAOWorker.SqlDAO.Execute(query, ps))
                     {
                         LogSystem.Error("lock blood that bai");
                         return false;

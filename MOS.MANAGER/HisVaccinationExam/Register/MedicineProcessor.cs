@@ -166,9 +166,9 @@ namespace MOS.MANAGER.HisVaccinationExam.Register
             {
                 foreach (HIS_EXP_MEST_MEDICINE expMestMedicine in useBeandIdDic.Keys)
                 {
-                    //cap nhat danh sach cac bean da dung. IN-list ID noi bo giu inline qua AddInClause
+                    //cap nhat danh sach cac bean da dung. IN-list bind qua SqlBind.AddIn
                     List<long> beanIds = useBeandIdDic[expMestMedicine];
-                    string query = DAOWorker.SqlDAO.AddInClause(beanIds, "UPDATE HIS_MEDICINE_BEAN SET SESSION_KEY = NULL, SESSION_TIME = NULL, IS_ACTIVE = 0, EXP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, expMestMedicine.ID) + " WHERE %IN_CLAUSE% ", "ID");
+                    string query = "UPDATE HIS_MEDICINE_BEAN SET SESSION_KEY = NULL, SESSION_TIME = NULL, IS_ACTIVE = 0, EXP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, expMestMedicine.ID) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", beanIds);
                     sqls.Add(query);
                 }
             }

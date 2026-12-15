@@ -86,20 +86,24 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
 
         private MBBCreateOrderTDO MakeData(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.MBBConfigInfo mbbBankConfig, HIS_BRANCH branch)
         {
+            //Noi dung giao dich dong: co cau hinh TransContent thi dung tu mau (toi da 25 ky tu),
+            //khong co hoac dung ra rong thi giu nguyen nhu cu (ma dieu tri / "TT Benh vien")
             string orderInfo = !string.IsNullOrWhiteSpace(hisTransReq.TDL_TREATMENT_CODE) ? hisTransReq.TDL_TREATMENT_CODE : BankUtil.MBB_ORDER_INFO;
             if (!string.IsNullOrWhiteSpace(mbbBankConfig.TransContent))
             {
-                string text = TransContentUtil.Build(mbbBankConfig.TransContent, hisTransReq, branch, BankUtil.MBB_ORDER_INFO_MAX_LENGTH);
-                if (!string.IsNullOrWhiteSpace(text))
+                string content = TransContentUtil.Build(mbbBankConfig.TransContent, hisTransReq, branch, BankUtil.MBB_ORDER_INFO_MAX_LENGTH);
+                if (!string.IsNullOrWhiteSpace(content))
                 {
-                    orderInfo = text;
+                    orderInfo = content;
                 }
             }
+
             MBBCreateOrderTDO tdo = new MBBCreateOrderTDO();
             tdo.amount = hisTransReq.AMOUNT.ToString();
             tdo.currency = BankUtil.CURRENCY;
             tdo.access_code = BankUtil.MBBAccessCode;
             tdo.merchant_id = mbbBankConfig.MerchantCode;
+            //order_info nam trong chuoi ky MAC (MakeSign) - gan truoc khi ky
             tdo.order_info = orderInfo;
             tdo.order_reference = String.Format(BankUtil.MBB_ORDER_REFERENCE, mbbBankConfig.Channel, hisTransReq.TRANS_REQ_CODE);
             tdo.ipn_url = BankUtil.MBBLinkIPN;

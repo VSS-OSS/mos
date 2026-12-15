@@ -176,6 +176,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             tdo.currency = BankUtil.PVCBankCurrency;
             tdo.invoice_code = hisTransReq.TRANS_REQ_CODE;
             string type = hisTransReq.TRANS_REQ_TYPE == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_TYPE.ID__BY_DEPOSIT ? BankUtil.PVCBankDescriptionTUVP : BankUtil.PVCBankDescriptionTTVP;
+            //description phai trung voi orderId o CheckQrStatus/PVCBBankProccesor.MakeData
             tdo.description = BankUtil.PVCBankDescriptionPrefix + type + hisTransReq.TDL_TREATMENT_CODE + BankUtil.PVCBankDescriptionTNB + this.RemoveVietnameseDiacritics(hisTransReq.TDL_PATIENT_NAME) + BankUtil.PVCBankDescriptionHD + hisTransReq.TRANS_REQ_CODE + BankUtil.PVCBankDescriptionTTBV;
             tdo.payment_method = BankUtil.PVCBankPaymentMethod;
             tdo.payment_method_type = BankUtil.PVCBankPaymentMethodType;

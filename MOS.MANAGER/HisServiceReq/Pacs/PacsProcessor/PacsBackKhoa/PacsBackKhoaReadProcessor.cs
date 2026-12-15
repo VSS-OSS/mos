@@ -22,11 +22,6 @@ using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.DateTime;
-using Inventec.Common.String;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
-using MOS.MANAGER.Base.IntegrationError;
 
 namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 {
@@ -134,59 +129,53 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
         {
             try
             {
-                foreach (PacsFileAddress pACS_FILE_ADDRESS in PacsCFG.PACS_FILE_ADDRESSES)
+                foreach (var item in PacsCFG.PACS_FILE_ADDRESSES)
                 {
-                    FileHandlerType fileHandlerType = pACS_FILE_ADDRESS.GetFileHandlerType();
-                    List<FileInfo> list = FileHandler.Read(pACS_FILE_ADDRESS.Ip, pACS_FILE_ADDRESS.User, pACS_FILE_ADDRESS.Password, pACS_FILE_ADDRESS.ReadFolder, fileHandlerType);
-                    if (list != null && list.Count > 0)
+                    FileHandlerType handlerType = item.GetFileHandlerType();
+                    List<FileInfo> files = FileHandler.Read(item.Ip, item.User, item.Password, item.ReadFolder, handlerType);
+                    if (files != null && files.Count > 0)
                     {
-                        foreach (FileInfo item in list)
+                        foreach (var file in files)
                         {
-                            if (item == null || string.IsNullOrEmpty(item.FileName) || string.IsNullOrEmpty(item.Data))
+                            if (file != null && !String.IsNullOrEmpty(file.FileName) && !String.IsNullOrEmpty(file.Data))
                             {
-                                continue;
-                            }
-                            try
-                            {
-                                MOS.PACS.Fhir.PacsReceivedData pacsReceivedData = FhirProcessor.ParseResultFromJson(item.Data);
-                                if (pacsReceivedData == null || pacsReceivedData.SereServId <= 0)
+                                try
                                 {
-                                    goto IL_017e;
+                                    MOS.PACS.Fhir.PacsReceivedData dataResult = FhirProcessor.ParseResultFromJson(file.Data);
+                                    if (dataResult != null && dataResult.SereServId > 0)
+                                    {
+                                        HIS_SERE_SERV sereServ = new HisSereServ.HisSereServGet().GetById(dataResult.SereServId);
+                                        if (sereServ != null && sereServ.SERVICE_REQ_ID.HasValue)
+                                        {
+                                            HIS_SERVICE_REQ serviceReq = new HisServiceReqGet().GetById(sereServ.SERVICE_REQ_ID.Value);
+                                            HIS_TREATMENT treatment = new HisTreatmentGet().GetById(sereServ.TDL_TREATMENT_ID.Value);
+                                            if (serviceReq != null && UpdateReult(dataResult, sereServ, serviceReq, treatment, getServiceTime, createPDF))
+                                            {
+                                                FileHandler.Move(item.Ip, item.User, item.Password, file, "success", handlerType);
+                                                continue;
+                                            }
+                                        }
+                                    }
+                                    FileHandler.Move(item.Ip, item.User, item.Password, file, "fail", handlerType);
                                 }
-                                HIS_SERE_SERV byId = new HisSereServGet().GetById(pacsReceivedData.SereServId);
-                                if (byId == null || !byId.SERVICE_REQ_ID.HasValue)
+                                catch (Exception ex)
                                 {
-                                    goto IL_017e;
+                                    LogSystem.Error("Loi xu ly file FHIR: " + file.FileName + ". " + ex.Message);
+                                    FileHandler.Move(item.Ip, item.User, item.Password, file, "fail", handlerType);
                                 }
-                                HIS_SERVICE_REQ byId2 = new HisServiceReqGet().GetById(byId.SERVICE_REQ_ID.Value);
-                                HIS_TREATMENT byId3 = new HisTreatmentGet().GetById(byId.TDL_TREATMENT_ID.Value);
-                                if (byId2 == null || !UpdateReult(pacsReceivedData, byId, byId2, byId3, getServiceTime, createPDF))
-                                {
-                                    goto IL_017e;
-                                }
-                                FileHandler.Move(pACS_FILE_ADDRESS.Ip, pACS_FILE_ADDRESS.User, pACS_FILE_ADDRESS.Password, item, "success", fileHandlerType);
-                                goto end_IL_00a1;
-                                IL_017e:
-                                FileHandler.Move(pACS_FILE_ADDRESS.Ip, pACS_FILE_ADDRESS.User, pACS_FILE_ADDRESS.Password, item, "fail", fileHandlerType);
-                                end_IL_00a1:;
-                            }
-                            catch (Exception ex)
-                            {
-                                LogSystem.Error("Loi xu ly file FHIR: " + item.FileName + ". " + ex.Message);
-                                FileHandler.Move(pACS_FILE_ADDRESS.Ip, pACS_FILE_ADDRESS.User, pACS_FILE_ADDRESS.Password, item, "fail", fileHandlerType);
                             }
                         }
                     }
                     else
                     {
-                        LogSystem.Debug("Khong doc duoc file ket qua FHIR tu folder: " + pACS_FILE_ADDRESS.ReadFolder);
+                        LogSystem.Debug("Khong doc duoc file ket qua FHIR tu folder: " + item.ReadFolder);
                     }
                 }
             }
-            catch (Exception ex2)
+            catch (Exception ex)
             {
-                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, "", "", $". Kết quả: Thất bại. Nội dung: {ex2.ToString()}").Run();
-                LogSystem.Error(ex2);
+                new EventLogGenerator(EventLog.Enum.GuiYlenhPacs, "", "", string.Format(". Kết quả: Thất bại. Nội dung: {0}", ex.ToString())).Run();
+                LogSystem.Error(ex);
             }
         }
 
@@ -289,7 +278,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 
                                 if (!String.IsNullOrWhiteSpace(messageReceived.Machine))
                                 {
-                                    HIS_MACHINE machine = HisMachineCFG.DATA.FirstOrDefault(o => o.MACHINE_NAME.ToLower().Contains(messageReceived.Machine.ToLower()) || o.MACHINE_CODE.ToLower().Contains(messageReceived.Machine.ToLower()));
+                                    HIS_MACHINE machine = PacsMachineUtil.FindByCodeOrName(messageReceived.Machine);
                                     if (machine != null)
                                     {
                                         sereServExt.MACHINE_ID = machine.ID;
@@ -326,7 +315,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 
                                 if (!String.IsNullOrWhiteSpace(messageReceived.Machine))
                                 {
-                                    HIS_MACHINE machine = HisMachineCFG.DATA.FirstOrDefault(o => o.MACHINE_NAME.ToLower().Contains(messageReceived.Machine.ToLower()) || o.MACHINE_CODE.ToLower().Contains(messageReceived.Machine.ToLower()));
+                                    HIS_MACHINE machine = PacsMachineUtil.FindByCodeOrName(messageReceived.Machine);
                                     if (machine != null)
                                     {
                                         sereServExt.MACHINE_ID = machine.ID;
@@ -398,7 +387,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
                     doc.DocumentTypeId = IMSys.DbConfig.EMR_RS.EMR_DOCUMENT_TYPE.ID__SERVICE_RESULT;
                     doc.DocumentTime = messageReceived.FinishTime;
                     doc.OriginalVersion = new VersionTDO();
-                    doc.OriginalVersion.Base64Data = System.Convert.ToBase64String(messageReceived.PdfData);
+                    doc.OriginalVersion.Base64Data = Convert.ToBase64String(messageReceived.PdfData);
                     doc.FileType = EMR.TDO.FileType.PDF;
 
                     if (em != null)
@@ -447,7 +436,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
 
             string authenString = string.Format("{0}:{1}", loginname, password);
 
-            return System.Convert.ToBase64String(Encoding.Default.GetBytes(authenString));
+            return Convert.ToBase64String(Encoding.Default.GetBytes(authenString));
         }
 
         private void GetData(ref List<HIS_SERE_SERV> sereServs, ref List<HIS_SERVICE_REQ> serviceReqs, ref List<HIS_TREATMENT> treatments)
@@ -472,7 +461,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsBackKhoa
                 filter.SERVICE_REQ_STT_IDs = new List<long> { IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL };
                 filter.ALLOW_SEND_PACS = true;
                 filter.NOT_IN_SERVICE_REQ_TYPE_IDs = new List<long>() { IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN };
-                filter.CREATE_TIME_FROM = System.Convert.ToInt64(DateTime.Now.AddDays(-HisServiceReqCFG.INTEGRATE_SYSTEM_DAY_NUM_SYNC).ToString("yyyyMMdd") + "000000");
+                filter.CREATE_TIME_FROM = Convert.ToInt64(DateTime.Now.AddDays(-HisServiceReqCFG.INTEGRATE_SYSTEM_DAY_NUM_SYNC).ToString("yyyyMMdd") + "000000");
                 serviceReqs = new HisServiceReqGet().Get(filter);
 
                 if (IsNotNullOrEmpty(serviceReqs))

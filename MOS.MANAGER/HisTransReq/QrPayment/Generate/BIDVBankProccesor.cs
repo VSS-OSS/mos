@@ -58,6 +58,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             try
             {
                 string requestId = Guid.NewGuid().ToString();
+                //Noi dung giao dich dung chung cho ca 2 nhanh (goi API / sinh cuc bo)
                 string purpose = this.ResolvePurpose(hisTransReq, bidvBankConfig, branch);
                 if (!string.IsNullOrWhiteSpace(BIDVUtil.BIDV_ClientId)
                 && !string.IsNullOrWhiteSpace(BIDVUtil.BIDV_ClientSecret)
@@ -237,15 +238,19 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             }
         }
 
+        /// <summary>
+        /// Noi dung giao dich dong: co cau hinh TransContent thi dung tu mau (toi da 25 ky tu),
+        /// khong co hoac dung ra rong thi giu nguyen nhu cu (ma dieu tri)
+        /// </summary>
         private string ResolvePurpose(HIS_TRANS_REQ transReq, HisTransReqCFG.ConfigBIDVInfo config, HIS_BRANCH branch)
         {
             string purpose = transReq.TDL_TREATMENT_CODE;
             if (config != null && !string.IsNullOrWhiteSpace(config.TransContent))
             {
-                string text = TransContentUtil.Build(config.TransContent, transReq, branch, BankUtil.BIDV_PURPOSE_MAX_LENGTH);
-                if (!string.IsNullOrWhiteSpace(text))
+                string content = TransContentUtil.Build(config.TransContent, transReq, branch, BankUtil.BIDV_PURPOSE_MAX_LENGTH);
+                if (!string.IsNullOrWhiteSpace(content))
                 {
-                    purpose = text;
+                    purpose = content;
                 }
             }
             return purpose;
@@ -324,6 +329,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                 inputData.Amount = data.AMOUNT;
                 inputData.TransactionCode = data.TRANS_REQ_CODE;
                 inputData.SystemConfig = qrConfig.VALUE;
+                //tag 62.08
                 inputData.Purpose = purpose;
                 BankQrCodeProcessor bankQrCode = new BankQrCodeProcessor(inputData);
                 ProvinceType bankType = ProvinceType.BIDV;
