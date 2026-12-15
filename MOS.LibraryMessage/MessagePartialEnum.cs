@@ -1572,6 +1572,7 @@
             HisSereServ_ChuaNhapThoiGianThucHienYLenh,
             HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh,
             HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai,
+            HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri,
             HisServiceReq_YLenhDaKySoKhongChoPhepXoa,
             HisServiceReq_KhongKiemTraDuocVanBanKySo,
             HisSupportRequest_ChucNangChuaDuocBat,
