@@ -27,6 +27,7 @@ using MOS.MANAGER.HisMedicineBean.Handle;
 using MOS.MANAGER.EventLogUtil;
 using MOS.LibraryEventLog;
 using MOS.MANAGER.HisMediStock.PastMonthSlip;
+using MOS.MANAGER.HisExpMest.Common.BcsReplace;
 
 namespace MOS.MANAGER.HisExpMest.Common.Unapprove
 {
@@ -38,6 +39,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
         private HisExpMestUpdate hisExpMestUpdate;
         private HisServiceReqUpdate hisServiceReqUpdate;
         private BloodProcessor bloodProcessor;
+        private BcsReplaceBaseProcessor bcsReplaceBaseProcessor;
         private MedicineProcessor medicineProcessor;
         private MaterialProcessor materialProcessor;
 
@@ -60,6 +62,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
             this.medicineProcessor = new MedicineProcessor(param);
             this.materialProcessor = new MaterialProcessor(param);
             this.bloodProcessor = new BloodProcessor(param);
+            this.bcsReplaceBaseProcessor = new BcsReplaceBaseProcessor(param);
         }
 
         internal bool Run(HisExpMestSDO data, ref HIS_EXP_MEST resultData)
@@ -114,6 +117,11 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                     {
                         throw new Exception("Rollback");
                     }
+                    //TN-182: huy duyet phieu bu co so co dong thay the A bang B thi tra co so tu truc tu B ve A
+                    if (!this.bcsReplaceBaseProcessor.RunUnapprove(expMest, approveMedicines, approveMaterials))
+                    {
+                        throw new Exception("bcsReplaceBaseProcessor. Rollback");
+                    }
 
                     //Set TDL_TOTAL_PRICE
                     this.ProcessTdlTotalPrice(expMest, approveMaterials, approveMedicines, approveBloods, ref sqls, ref sqlParams);
@@ -128,6 +136,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                     result = true;
                     new EventLogGenerator(EventLog.Enum.HisExpMest_HuyDuyetPhieuXuat).ExpMestCode(expMest.EXP_MEST_CODE).Run();
                     HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_DUYET, pastSlips, pastReason);
+                    this.bcsReplaceBaseProcessor.WriteEventLog(expMest, false);
                 }
             }
             catch (Exception ex)
@@ -274,6 +283,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
 
         private void RollBack()
         {
+            this.bcsReplaceBaseProcessor.Rollback();
             this.hisExpMestUpdate.RollbackData();
             this.hisServiceReqUpdate.RollbackData();
         }

@@ -1730,6 +1730,7 @@
             HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap,
             HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy,
             HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy,
+            HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe,
 
         }
     }

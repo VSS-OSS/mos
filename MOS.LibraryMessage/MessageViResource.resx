@@ -5247,4 +5247,7 @@ Mã điều trị: {1}</value>
   <data name="HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy" xml:space="preserve">
     <value>Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Vui lòng nhập lý do hủy thực nhập.</value>
   </data>
+  <data name="HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe" xml:space="preserve">
+    <value>Cơ số tủ trực nhỏ hơn số lượng duyệt thay thế, không chuyển được cơ số sang thuốc/vật tư thay thế: {0}</value>
+  </data>
 </root>
