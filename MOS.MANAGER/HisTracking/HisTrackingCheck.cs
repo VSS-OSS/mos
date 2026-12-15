@@ -400,6 +400,35 @@ namespace MOS.MANAGER.HisTracking
 
 
         /// <summary>
+        /// Key MOS.HIS_TRACKING.ONLY_DOCTOR_CAN_CREATE = 1: chi tai khoan duoc tich "La bac si"
+        /// (HIS_EMPLOYEE.IS_DOCTOR) moi duoc tao moi to dieu tri. Key tat -> bo qua, khong truy van them.
+        /// </summary>
+        internal bool IsAllowCreateByAccount()
+        {
+            bool valid = true;
+            try
+            {
+                if (HisTrackingCFG.IS_ONLY_DOCTOR_CAN_CREATE)
+                {
+                    // Giong IsValidAccount cua HisServiceReqCheck: co thong tin dang nhap va khong phai bac si thi chan
+                    string loginName = ResourceTokenManager.GetLoginName();
+                    if (!string.IsNullOrWhiteSpace(loginName) && !MOS.MANAGER.HisEmployee.HisEmployeeUtil.IsDoctor(loginName))
+                    {
+                        MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri);
+                        return false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
+        /// <summary>
         /// Kiem tra cho phep sua to dieu tri hay khong 
         /// </summary>
         /// <param name="raw"></param>
