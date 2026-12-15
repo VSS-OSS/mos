@@ -513,6 +513,8 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<long> XML_48H_TIME { get; set; }
         public string XML_48H_FILE_PATH { get; set; }
         public string XML_48H_DESC { get; set; }
+        public Nullable<long> SOPHIEUMAU38 { get; set; }
+        public Nullable<long> SOPHIEUMAU38_LOAI { get; set; }
     
         public virtual ICollection<HIS_ACCIDENT_HURT> HIS_ACCIDENT_HURT { get; set; }
         public virtual ICollection<HIS_ADR> HIS_ADR { get; set; }
