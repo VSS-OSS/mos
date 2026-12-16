@@ -72,6 +72,11 @@ namespace MOS.MANAGER.HisDepartmentTran.Create
                     filter.REQUEST_DEPARTMENT_ID = workPlace.DepartmentId;
 
                     List<V_HIS_SERE_SERV_16> sereServs = new HisSereServGet().GetView16(filter);
+                    //TK-609: no AMOUNT_TEMP for bed services having bed amount group
+                    if (IsNotNullOrEmpty(sereServs))
+                    {
+                        sereServs = sereServs.Where(o => !MOS.MANAGER.HisBedLog.HisBedLogUtil.IsBedAmountGroupService(o.SERVICE_ID)).ToList();
+                    }
 
                     if (IsNotNullOrEmpty(sereServs))
                     {

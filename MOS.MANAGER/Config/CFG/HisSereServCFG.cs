@@ -134,8 +134,8 @@ namespace MOS.MANAGER.Config
         private const string IS_USING_BED_TEMP_CFG = "MOS.HIS_SERE_SERV.IS_USING_BED_TEMP";
         //Chinh sach phan bo ngay giuong cho chi phi giuong tam tinh (1 = ap dung quy tac theo Bien ban 2885/BB-BM)
         private const string BED_TEMP_POLICY_OPTION_CFG = "MOS.HIS_SERE_SERV.BED_TEMP_POLICY_OPTION";
-//TK-609: so luong tinh cho moi block 12 gio cua dich vu giuong theo nhom (Nhom 1;Nhom 2;Nhom 3)
-private const string BED_GROUP_AMOUNT_PER_12H_CFG = "MOS.HIS_SERE_SERV.BED_GROUP_AMOUNT_PER_12H";
+        //TK-609: so luong tinh cho moi block 12 gio cua dich vu giuong theo nhom (Nhom 1;Nhom 2;Nhom 3)
+        private const string BED_GROUP_AMOUNT_PER_12H_CFG = "MOS.HIS_SERE_SERV.BED_GROUP_AMOUNT_PER_12H";
         //Ma dich vu kham duoc tu ke thay tien giuong khi dot dieu tri noi tru <= 4 gio
         private const string BED_TEMP_EXAM_SERVICE_CODE_CFG = "MOS.HIS_SERE_SERV.BED_TEMP_EXAM_SERVICE_CODE";
         //Danh sach ma khoa Gay me hoi suc, phan cach bang dau phay
@@ -585,7 +585,7 @@ private const string BED_GROUP_AMOUNT_PER_12H_CFG = "MOS.HIS_SERE_SERV.BED_GROUP
             calc1ExamForInPatient = ConfigUtil.GetIntConfig(CALC_1_EXAM_FOR_IN_PATIENT_CFG) == 1;
             isUsingBedTemp = ConfigUtil.GetIntConfig(IS_USING_BED_TEMP_CFG) == 1;
             bedTempPolicyOption = ConfigUtil.GetIntConfig(BED_TEMP_POLICY_OPTION_CFG);
-bedGroupAmountPer12h = LoadBedGroupAmountPer12h();
+            bedGroupAmountPer12h = LoadBedGroupAmountPer12h();
             bedTempExamServiceCode = LoadBedTempExamServiceCode();
             isLoadedBedTempExamServiceCode = true;
             bedTempSurgeryDepartmentCodes = LoadCodeList(BED_TEMP_SURGERY_DEPARTMENT_CODES_CFG);
