@@ -446,6 +446,8 @@ namespace MOS.EFMODEL.DataModels
         public string EMR_TOOLKIT_DESC { get; set; }
         public Nullable<long> EMR_TOOLKIT_TIME { get; set; }
         public Nullable<long> PRES_APPOINTMENT_TIME { get; set; }
+        public Nullable<short> BLOOD_STOCK_STT { get; set; }
+        public Nullable<long> BLOOD_STOCK_TIME { get; set; }
     
         public virtual HIS_ASSIGN_REASON HIS_ASSIGN_REASON { get; set; }
         public virtual ICollection<HIS_BED_LOG> HIS_BED_LOG { get; set; }

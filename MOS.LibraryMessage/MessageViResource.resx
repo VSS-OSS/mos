@@ -5256,4 +5256,37 @@ Mã điều trị: {1}</value>
   <data name="HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe" xml:space="preserve">
     <value>Cơ số tủ trực nhỏ hơn số lượng duyệt thay thế, không chuyển được cơ số sang thuốc/vật tư thay thế: {0}</value>
   </data>
+  <data name="HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa" xml:space="preserve">
+    <value>Chế phẩm {0} - {1} chưa khai loại máu cùng mã (mã thành phần, thể tích) để gửi kho máu Minh Tâm</value>
+  </data>
+  <data name="HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho" xml:space="preserve">
+    <value>Túi máu của y lệnh {0} đang ở trạng thái {1}, không thể {2}</value>
+  </data>
+  <data name="HisServiceReq_YLenhKhongConDongMauKhongTheXuat" xml:space="preserve">
+    <value>Y lệnh {0} không còn dòng máu, không thể xuất</value>
+  </data>
+  <data name="HisServiceReq_TuiMauDaXuatKhongTheBoDongMau" xml:space="preserve">
+    <value>Túi máu {0} của y lệnh {1} đã được kho máu xuất. Chỉ xóa được dòng máu khi kho máu hoàn trả hoặc hủy</value>
+  </data>
+  <data name="HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh" xml:space="preserve">
+    <value>Túi máu của y lệnh {0} đã được kho máu xuất, không xóa được y lệnh. Kho máu hoàn trả hoặc hủy thì mới xóa được</value>
+  </data>
+  <data name="HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien" xml:space="preserve">
+    <value>Túi máu {0} của y lệnh {1} đã được kho máu xuất, không đánh dấu không thực hiện được</value>
+  </data>
+  <data name="HisServiceReq_KhongPhaiYLenhTuiMauGuiKho" xml:space="preserve">
+    <value>Y lệnh {0} không phải y lệnh túi máu gửi kho máu</value>
+  </data>
+  <data name="HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau" xml:space="preserve">
+    <value>Túi máu của y lệnh {0} đang ở trạng thái {1}. Chỉ xóa dòng máu khi kho máu đã hoàn trả hoặc hủy</value>
+  </data>
+  <data name="HisServiceReq_YLenhKhongConDongMau" xml:space="preserve">
+    <value>Y lệnh {0} không còn dòng máu</value>
+  </data>
+  <data name="HisServiceReq_YLenhChiCoDongMauDungXoaYLenh" xml:space="preserve">
+    <value>Y lệnh {0} chỉ có dòng máu. Dùng chức năng Xóa y lệnh</value>
+  </data>
+  <data name="HisServiceReq_ChuaCauHinhTaiKhoanKhoMau" xml:space="preserve">
+    <value>Chưa cấu hình tài khoản kho máu ({0}), không dùng được chức năng Xóa dòng máu</value>
+  </data>
 </root>

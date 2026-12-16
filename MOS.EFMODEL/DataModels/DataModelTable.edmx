@@ -19358,6 +19358,8 @@
           <Property Name="EMR_TOOLKIT_DESC" Type="varchar2" MaxLength="1000" />
           <Property Name="EMR_TOOLKIT_TIME" Type="number" Precision="14" />
           <Property Name="PRES_APPOINTMENT_TIME" Type="number" Precision="14" />
+          <Property Name="BLOOD_STOCK_STT" Type="number" Precision="2" />
+          <Property Name="BLOOD_STOCK_TIME" Type="number" Precision="14" />
         </EntityType>
         
 
@@ -57123,6 +57125,8 @@
           <Property Name="EMR_TOOLKIT_DESC" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
           <Property Name="EMR_TOOLKIT_TIME" Type="Int64" />
           <Property Name="PRES_APPOINTMENT_TIME" Type="Int64" />
+          <Property Name="BLOOD_STOCK_STT" Type="Int16" />
+          <Property Name="BLOOD_STOCK_TIME" Type="Int64" />
           <NavigationProperty Name="HIS_ASSIGN_REASON" Relationship="DataModels.HIS_SERVICE_REQ_FK12" FromRole="HIS_SERVICE_REQ" ToRole="HIS_ASSIGN_REASON" />
           <NavigationProperty Name="HIS_BED_LOG" Relationship="DataModels.HIS_BED_LOG_FK5" FromRole="HIS_SERVICE_REQ" ToRole="HIS_BED_LOG" />
           <NavigationProperty Name="HIS_BED_LOG1" Relationship="DataModels.HIS_SERVICE_REQ_FK39" FromRole="HIS_SERVICE_REQ" ToRole="HIS_BED_LOG" />
@@ -88877,6 +88881,8 @@
                 <ScalarProperty Name="EMR_TOOLKIT_DESC" ColumnName="EMR_TOOLKIT_DESC" />
                 <ScalarProperty Name="EMR_TOOLKIT_TIME" ColumnName="EMR_TOOLKIT_TIME" />
                 <ScalarProperty Name="PRES_APPOINTMENT_TIME" ColumnName="PRES_APPOINTMENT_TIME" />
+                <ScalarProperty Name="BLOOD_STOCK_STT" ColumnName="BLOOD_STOCK_STT" />
+                <ScalarProperty Name="BLOOD_STOCK_TIME" ColumnName="BLOOD_STOCK_TIME" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

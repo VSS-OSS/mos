@@ -505,6 +505,78 @@ namespace MOS.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Huy bat dau theo ma y lenh (BVNTP: kho mau Minh Tam goi theo ma phieu tui)
+        /// </summary>
+        [HttpPost]
+        [ActionName("UnstartByCode")]
+        public ApiResult UnstartByCode(ApiParam<string> param)
+        {
+            try
+            {
+                ApiResultObject<HIS_SERVICE_REQ> result = new ApiResultObject<HIS_SERVICE_REQ>(null);
+                if (param != null)
+                {
+                    HisServiceReqManager mng = new HisServiceReqManager(param.CommonParam);
+                    result = mng.Unstart(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Huy ket thuc theo ma y lenh (BVNTP: kho mau Minh Tam goi theo ma phieu tui)
+        /// </summary>
+        [HttpPost]
+        [ActionName("UnfinishByCode")]
+        public ApiResult UnfinishByCode(ApiParam<string> param)
+        {
+            try
+            {
+                ApiResultObject<HIS_SERVICE_REQ> result = new ApiResultObject<HIS_SERVICE_REQ>(null);
+                if (param != null)
+                {
+                    HisServiceReqManager mng = new HisServiceReqManager(param.CommonParam);
+                    result = mng.Unfinish(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// BVNTP - "Xoa dong mau": bo dong che pham khoi y lenh tui sau khi kho mau ngoai hoan tra hoac huy tui
+        /// </summary>
+        [HttpPost]
+        [ActionName("DeleteBloodBagService")]
+        public ApiResult DeleteBloodBagService(ApiParam<HisServiceReqSDO> param)
+        {
+            try
+            {
+                ApiResultObject<bool> result = new ApiResultObject<bool>(false);
+                if (param != null)
+                {
+                    HisServiceReqManager mng = new HisServiceReqManager(param.CommonParam);
+                    result = mng.DeleteBloodBagService(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
         [HttpPost]
         [ActionName("Call")]
         public ApiResult Call(ApiParam<long> param)

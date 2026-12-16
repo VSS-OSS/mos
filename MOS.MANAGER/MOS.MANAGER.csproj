@@ -1597,6 +1597,11 @@
     <Compile Include="HisServiceDefaultPaty\HisServiceDefaultPatyUpdate.cs" />
     <Compile Include="HisServiceDefaultPaty\HisServiceDefaultPatyViewFilterQuery.cs" />
     <Compile Include="HisServiceReq\AssignService\ExternalBloodApiProcessor.cs" />
+    <Compile Include="HisServiceReq\BloodStock\HisServiceReqBloodStockCheck.cs" />
+    <Compile Include="HisServiceReq\BloodStock\HisServiceReqBloodStockSend.cs" />
+    <Compile Include="HisServiceReq\BloodStock\HisServiceReqBloodStockStatus.cs" />
+    <Compile Include="HisServiceReq\BloodStock\HisServiceReqBloodStockUtil.cs" />
+    <Compile Include="HisServiceReq\BloodStock\HisServiceReqDeleteBloodBagService.cs" />
     <Compile Include="HisServiceReq\AssignService\HisServiceReqAssignServiceExternalBlood.cs" />
     <Compile Include="HisServiceReq\AssignService\HisServiceReqAssignServiceExternalBloodCheck.cs" />
     <Compile Include="HisServiceReq\CheckAssignSimultaneity\CheckAssignSimultaneityCheck.cs" />

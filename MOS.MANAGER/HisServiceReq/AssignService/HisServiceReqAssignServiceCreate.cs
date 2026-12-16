@@ -44,6 +44,7 @@ using System.IO;
 using Inventec.Fss.Client;
 using Inventec.Fss.Utility;
 using MOS.MANAGER.HisServiceReq.Prescription;
+using MOS.MANAGER.HisServiceReq.BloodStock;
 
 
 namespace MOS.MANAGER.HisServiceReq.AssignService
@@ -100,6 +101,9 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
 
         //Anh xa giua service_req va bed_log tuong ung (danh cho dich vu giuong)
         private Dictionary<HIS_SERVICE_REQ, HIS_BED_LOG> SR_BED_LOG_MAPPING = new Dictionary<HIS_SERVICE_REQ, HIS_BED_LOG>();
+
+        //Cac y lenh tui (chi dinh che pham mau theo tui), theo thu tu tui - de gui kho mau ngoai
+        private List<HIS_SERVICE_REQ> bloodBagServiceReqs = new List<HIS_SERVICE_REQ>();
 
         internal HisServiceReqAssignServiceCreate()
             : base()
@@ -462,6 +466,11 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
                     Inventec.Common.Logging.LogTime.Info("HisServiceReqAssignServiceCreate.CreateDeltail ProcessDepartmentTran");
                     this.ProcessBedLog(treatmentBedRoomDic, newSereServs, data.ServiceReqDetails);
                     Inventec.Common.Logging.LogTime.Info("HisServiceReqAssignServiceCreate.CreateDeltail ProcessBedLog");
+
+                    //BVNTP: gui moi y lenh tui mau 1 phieu sang kho mau ngoai (Minh Tam). Loi => throw, rollback ca lan chi dinh.
+                    //Dat truoc tam thu (DepositProcessor) vi giao dich tam thu khong nam trong RollbackData
+                    new HisServiceReqBloodStockSend(param).Run(treatment, this.bloodBagServiceReqs);
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqAssignServiceCreate.CreateDeltail HisServiceReqBloodStockSend");
 
                     List<long> serviceReqIds = serviceReqs != null ? serviceReqs.Select(o => o.ID).ToList() : null;
                     List<long> sereServIds = newSereServs != null ? newSereServs.Select(o => o.ID).ToList() : null;
@@ -1063,6 +1072,10 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
                         }
                         SR_SS_MAPPING.Add(serviceReq, ss);
                         result.Add(serviceReq);
+                        if (roomAssignData.BloodBagCode != null)
+                        {
+                            this.bloodBagServiceReqs.Add(serviceReq);
+                        }
                     }
                 }
             }
