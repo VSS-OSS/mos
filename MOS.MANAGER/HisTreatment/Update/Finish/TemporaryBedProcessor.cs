@@ -88,6 +88,13 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                             inDepartments.ForEach(o => o.FINISH_TIME = data.TreatmentFinishTime);
                         }
 
+                        //TK-609: bed services having bed amount group keep their amount, AMOUNT is not overwritten by AMOUNT_TEMP
+                        sereServs = sereServs.Where(o => !MOS.MANAGER.HisBedLog.HisBedLogUtil.IsBedAmountGroupService(o.SERVICE_ID)).ToList();
+                        if (!IsNotNullOrEmpty(sereServs))
+                        {
+                            return true;
+                        }
+
                         //Sap xep lai theo thoi gian y lenh
                         sereServs = sereServs.OrderBy(o => o.TDL_INTRUCTION_TIME).ToList();
 

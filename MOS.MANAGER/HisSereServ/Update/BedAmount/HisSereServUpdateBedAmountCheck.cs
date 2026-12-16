@@ -93,6 +93,15 @@ namespace MOS.MANAGER.HisSereServ.Update.BedAmount
                         MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisServiceReq_LichSuGiuongKhongCoThongTinThoiGianKetThuc);
                         return false;
                     }
+
+                    //TK-609: amount of bed services having bed amount group is calculated by the group formula, only admin can change it
+                    V_HIS_SERVICE service = HisServiceCFG.DATA_VIEW != null ? HisServiceCFG.DATA_VIEW.FirstOrDefault(o => o.ID == sereServ.SERVICE_ID) : null;
+                    if (service != null && service.BED_AMOUNT_GROUP.HasValue && !MOS.MANAGER.HisEmployee.HisEmployeeUtil.IsAdmin())
+                    {
+                        param.Messages.Add(String.Format("Dịch vụ {0} tính số lượng theo nhóm, chỉ tài khoản quản trị được sửa số lượng", service.SERVICE_NAME));
+                        LogSystem.Warn("TK-609: tai khoan khong phai quan tri sua so luong dich vu giuong co nhom." + LogUtil.TraceData("data", data));
+                        return false;
+                    }
                 }
             }
             catch (Exception ex)

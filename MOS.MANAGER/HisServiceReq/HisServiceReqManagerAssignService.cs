@@ -67,6 +67,8 @@ namespace MOS.MANAGER.HisServiceReq
                 bool rs = false;
                 if (valid)
                 {
+                    //TK-609: bed services having bed amount group get amount by the group formula (admin keeps the sent amount)
+                    MOS.MANAGER.HisBedLog.HisBedLogUtil.ApplyBedAmountGroup(data.ServiceReqDetails, null, null);
                     rs = new HisServiceReqAssignServiceCreate(param).Create(data, true, ref resultData);
                 }
                 if (rs)
@@ -116,6 +118,8 @@ namespace MOS.MANAGER.HisServiceReq
                 bool rs = false;
                 if (valid)
                 {
+                    //TK-609: bed services having bed amount group get amount by the group formula (admin keeps the sent amount)
+                    MOS.MANAGER.HisBedLog.HisBedLogUtil.ApplyBedAmountGroup(data.ServiceReqDetails, null, null);
                     rs = new HisServiceReqAssignServiceCreate(param).Create(data, true, ref resultData);
                 }
                 if (rs)

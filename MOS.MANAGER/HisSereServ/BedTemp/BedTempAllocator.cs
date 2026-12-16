@@ -177,6 +177,11 @@ namespace MOS.MANAGER.HisSereServ.BedTemp
             filter.HAS_BED_LOG_ID = true;
 
             List<V_HIS_SERE_SERV_16> result = new HisSereServGet(param).GetView16(filter);
+            //TK-609: bed services having bed amount group keep their amount, not allocated by bed temp
+            if (result != null)
+            {
+                result = result.Where(o => !MOS.MANAGER.HisBedLog.HisBedLogUtil.IsBedAmountGroupService(o.SERVICE_ID)).ToList();
+            }
             return result ?? new List<V_HIS_SERE_SERV_16>();
         }
 

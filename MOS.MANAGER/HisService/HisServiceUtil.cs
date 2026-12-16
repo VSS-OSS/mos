@@ -16,6 +16,24 @@ namespace MOS.MANAGER.HisService
         private const string FORMAT_BASE = "00000";
         private static string SQL = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,3,length(SERVICE_CODE)-2))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like 'DV%' and REGEXP_LIKE(SUBSTR(SERVICE_CODE,3,length(SERVICE_CODE)-2), '^[[:digit:]]+$')";
 
+        /// <summary>
+        /// TK-609: keep BED_AMOUNT_GROUP only for bed services with a value in 1..3, otherwise null.
+        /// </summary>
+        internal static void NormalizeBedAmountGroup(HIS_SERVICE data)
+        {
+            if (data == null)
+            {
+                return;
+            }
+            if (data.SERVICE_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__G
+                || !data.BED_AMOUNT_GROUP.HasValue
+                || data.BED_AMOUNT_GROUP.Value < HisSereServCFG.BED_AMOUNT_GROUP__MIN
+                || data.BED_AMOUNT_GROUP.Value > HisSereServCFG.BED_AMOUNT_GROUP__MAX)
+            {
+                data.BED_AMOUNT_GROUP = null;
+            }
+        }
+
         internal static bool GenerateServiceCode(HIS_SERVICE data)
         {
             if (data != null && String.IsNullOrWhiteSpace(data.SERVICE_CODE))
