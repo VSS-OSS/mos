@@ -1733,6 +1733,17 @@
             HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy,
             HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy,
             HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe,
+            HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa,
+            HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho,
+            HisServiceReq_YLenhKhongConDongMauKhongTheXuat,
+            HisServiceReq_TuiMauDaXuatKhongTheBoDongMau,
+            HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh,
+            HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien,
+            HisServiceReq_KhongPhaiYLenhTuiMauGuiKho,
+            HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau,
+            HisServiceReq_YLenhKhongConDongMau,
+            HisServiceReq_YLenhChiCoDongMauDungXoaYLenh,
+            HisServiceReq_ChuaCauHinhTaiKhoanKhoMau,
 
         }
     }
