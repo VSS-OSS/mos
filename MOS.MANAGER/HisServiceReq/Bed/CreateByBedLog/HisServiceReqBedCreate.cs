@@ -73,6 +73,9 @@ namespace MOS.MANAGER.HisServiceReq.Bed.CreateByBedLog
                 
                 if (valid)
                 {
+                    //TK-609: bed services having bed amount group get amount by the group formula (admin keeps the sent amount)
+                    this.ApplyBedAmountGroup(sdo);
+
                     Dictionary<HIS_SERVICE_REQ, List<HIS_SERE_SERV>> dicSereServ = null;
                     Dictionary<long, List<HIS_SERVICE_REQ>> dicBedLog = null;
                     this.hisServiceReqProcessor.Run(sdo, treatment, sessionCode, workPlace, ptas, ref dicSereServ, ref dicBedLog);
@@ -98,6 +101,37 @@ namespace MOS.MANAGER.HisServiceReq.Bed.CreateByBedLog
                 result = false;
             }
             return result;
+        }
+
+        /// <summary>
+        /// TK-609: amount of bed services having bed amount group follows START_TIME, FINISH_TIME of the bed log
+        /// </summary>
+        private void ApplyBedAmountGroup(HisBedServiceReqSDO sdo)
+        {
+            try
+            {
+                if (sdo == null || !IsNotNullOrEmpty(sdo.BedServices))
+                {
+                    return;
+                }
+                List<long> bedLogIds = sdo.BedServices.Select(o => o.BedLogId).Distinct().ToList();
+                List<HIS_BED_LOG> bedLogs = new MOS.MANAGER.HisBedLog.HisBedLogGet().GetByIds(bedLogIds);
+                Dictionary<long, HIS_BED_LOG> dicBedLog = bedLogs != null ? bedLogs.GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First()) : new Dictionary<long, HIS_BED_LOG>();
+                foreach (HisBedServiceSDO bs in sdo.BedServices)
+                {
+                    HIS_BED_LOG bedLog = null;
+                    dicBedLog.TryGetValue(bs.BedLogId, out bedLog);
+                    if (bedLog == null)
+                    {
+                        continue;
+                    }
+                    MOS.MANAGER.HisBedLog.HisBedLogUtil.ApplyBedAmountGroup(bs.ServiceReqDetails, bedLog.START_TIME, bedLog.FINISH_TIME);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+            }
         }
 
         private void PassResult(Dictionary<HIS_SERVICE_REQ, List<HIS_SERE_SERV>> dicSereServ, ref HisServiceReqListResultSDO resultData)

@@ -107,6 +107,8 @@ namespace MOS.MANAGER.HisService
                     data.IS_BLOCK_HOSPITALIZE = data.IS_BLOCK_HOSPITALIZE != MOS.UTILITY.Constant.IS_TRUE ? null : data.IS_BLOCK_HOSPITALIZE;
                     //Co "Co thuoc, vat tu di kem" chi luu 1 hoac NULL theo quy uoc cot IS_* (client co the gui 0 khi bo tich)
                     data.IS_REQUIRE_MEDI_MATE = data.IS_REQUIRE_MEDI_MATE != MOS.UTILITY.Constant.IS_TRUE ? null : data.IS_REQUIRE_MEDI_MATE;
+                    //TK-609: bed amount group only applies to bed services
+                    HisServiceUtil.NormalizeBedAmountGroup(data);
                     if (!DAOWorker.HisServiceDAO.Update(data))
                     {
                         MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisService_CapNhatThatBai);
@@ -168,6 +170,7 @@ namespace MOS.MANAGER.HisService
                 {
                     valid = valid && checker.VerifyRequireField(data);
                     valid = valid && checker.IsValidData(data);
+                    HisServiceUtil.NormalizeBedAmountGroup(data);
                 }
                 if (valid)
                 {

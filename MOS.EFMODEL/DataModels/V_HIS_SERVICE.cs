@@ -130,6 +130,7 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<short> IS_BLOCK_HOSPITALIZE { get; set; }
         public Nullable<long> BED_PTTT_GROUP_ID { get; set; }
         public Nullable<short> IS_REQUIRE_MEDI_MATE { get; set; }
+        public Nullable<long> BED_AMOUNT_GROUP { get; set; }
         public string SERVICE_TYPE_CODE { get; set; }
         public string SERVICE_TYPE_NAME { get; set; }
         public Nullable<long> SETY_EXE_SERVICE_MODULE_ID { get; set; }

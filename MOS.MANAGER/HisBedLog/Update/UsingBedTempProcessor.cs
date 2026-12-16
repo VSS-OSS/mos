@@ -66,6 +66,15 @@ namespace MOS.MANAGER.HisBedLog.Update
                     Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicUpdateSRSS = new Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV>();
 
                     sereServs = new HisSereServGet().GetByServiceReqIds(serviceReqs.Select(o => o.ID).ToList());
+
+                    //TK-609: bed services having bed amount group are not split by day and keep their amount
+                    List<long> groupReqIds = IsNotNullOrEmpty(sereServs) ? sereServs.Where(o => o.SERVICE_REQ_ID.HasValue && HisBedLogUtil.IsBedAmountGroupService(o.SERVICE_ID)).Select(o => o.SERVICE_REQ_ID.Value).Distinct().ToList() : null;
+                    if (IsNotNullOrEmpty(groupReqIds))
+                    {
+                        sereServs = sereServs.Where(o => !o.SERVICE_REQ_ID.HasValue || !groupReqIds.Contains(o.SERVICE_REQ_ID.Value)).ToList();
+                        serviceReqs = serviceReqs.Where(o => !groupReqIds.Contains(o.ID)).ToList();
+                    }
+
                     // Khi lich su giuong thay doi thoi gian bat dau
                     if (newBedLog.START_TIME != oldBedLog.START_TIME)
                     {
