@@ -21484,6 +21484,11 @@
           <Property Name="XML_48H_TIME" Type="number" Precision="14" />
           <Property Name="XML_48H_FILE_PATH" Type="varchar2" MaxLength="1000" />
           <Property Name="XML_48H_DESC" Type="varchar2" MaxLength="4000" />
+          <Property Name="KBTT_RESULT" Type="number" Precision="2" />
+          <Property Name="KBTT_TIME" Type="number" Precision="14" />
+          <Property Name="KBTT_LOGINNAME" Type="varchar2" MaxLength="50" />
+          <Property Name="KBTT_USERNAME" Type="varchar2" MaxLength="100" />
+          <Property Name="KBTT_DESC" Type="varchar2" MaxLength="4000" />
             <Property Name="SOPHIEUMAU38" Type="number" Precision="19" />
             <Property Name="SOPHIEUMAU38_LOAI" Type="number" Precision="19" />
         </EntityType>
@@ -59514,6 +59519,11 @@
           <Property Name="XML_48H_TIME" Type="Int64" />
           <Property Name="XML_48H_FILE_PATH" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
           <Property Name="XML_48H_DESC" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="KBTT_RESULT" Type="Int16" />
+          <Property Name="KBTT_TIME" Type="Int64" />
+          <Property Name="KBTT_LOGINNAME" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="KBTT_USERNAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
+          <Property Name="KBTT_DESC" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
           <NavigationProperty Name="HIS_ACCIDENT_HURT" Relationship="DataModels.HIS_ACCIDENT_HURT_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_ACCIDENT_HURT" />
           <NavigationProperty Name="HIS_ADR" Relationship="DataModels.HIS_ADR_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_ADR" />
           <NavigationProperty Name="HIS_ALLERGY_CARD" Relationship="DataModels.HIS_ALLERGY_CARD_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_ALLERGY_CARD" />
@@ -91046,6 +91056,11 @@
                 <ScalarProperty Name="XML_48H_TIME" ColumnName="XML_48H_TIME" />
                 <ScalarProperty Name="XML_48H_FILE_PATH" ColumnName="XML_48H_FILE_PATH" />
                 <ScalarProperty Name="XML_48H_DESC" ColumnName="XML_48H_DESC" />
+                <ScalarProperty Name="KBTT_RESULT" ColumnName="KBTT_RESULT" />
+                <ScalarProperty Name="KBTT_TIME" ColumnName="KBTT_TIME" />
+                <ScalarProperty Name="KBTT_LOGINNAME" ColumnName="KBTT_LOGINNAME" />
+                <ScalarProperty Name="KBTT_USERNAME" ColumnName="KBTT_USERNAME" />
+                <ScalarProperty Name="KBTT_DESC" ColumnName="KBTT_DESC" />
                 <ScalarProperty Name="SOPHIEUMAU38" ColumnName="SOPHIEUMAU38" />
                 <ScalarProperty Name="SOPHIEUMAU38_LOAI" ColumnName="SOPHIEUMAU38_LOAI" />
               </MappingFragment>

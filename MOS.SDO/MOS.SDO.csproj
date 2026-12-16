@@ -700,6 +700,7 @@
     <Compile Include="HisTreatmentFinishSDO.cs" />
     <Compile Include="HisTreatmentXmlPrecheckSDO.cs" />
     <Compile Include="HisTreatmentXml48hResultSDO.cs" />
+    <Compile Include="HisTreatmentKbttResultSDO.cs" />
     <Compile Include="HisTreatmentSyncCsdl4750SDO.cs" />
     <Compile Include="HisPatientProfileSDO.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
