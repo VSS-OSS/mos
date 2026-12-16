@@ -3408,6 +3408,8 @@
     <Compile Include="HisTreatment\Xml\XmlSwitch.cs" />
     <Compile Include="HisTreatment\Xml\HisTreatmentUpdateXml48hResult.cs" />
     <Compile Include="HisTreatment\Xml\Xml48hResultOption.cs" />
+    <Compile Include="HisTreatment\Kbtt\HisTreatmentUpdateKbttResult.cs" />
+    <Compile Include="HisTreatment\Kbtt\KbttResultOption.cs" />
     <Compile Include="HisTuberculosisTreat\HisTuberculosisTreatCheck.cs" />
     <Compile Include="HisTuberculosisTreat\HisTuberculosisTreatCreate.cs" />
     <Compile Include="HisTuberculosisTreat\HisTuberculosisTreatDelete.cs" />
