@@ -23853,6 +23853,7 @@
           <Property Name="TEST_TYPE_NAME" Type="varchar2" MaxLength="100" />
           <Property Name="SUIM_INDEX_CODE" Type="varchar2" MaxLength="20" />
           <Property Name="SUIM_INDEX_NAME" Type="varchar2" MaxLength="1000" />
+            <Property Name="IS_REQUIRE_MACHINE" Type="number" Precision="2" />
         </EntityType>
                         <EntityType Name="V_HIS_SERVICE_1">
           <Key>
@@ -28899,9 +28900,9 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="number" Precision="19" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="number" Precision="2" />
           <Property Name="CONTENT" Type="clob" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="varchar2" MaxLength="4000" />
           <Property Name="IS_OPERATED" Type="number" Precision="1" />
           <Property Name="URGENCY_LEVEL" Type="number" Precision="2" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="clob" />
           <Property Name="BED_ROOM_CODE" Type="varchar2" MaxLength="20" />
           <Property Name="BED_ROOM_NAME" Type="varchar2" MaxLength="100" />
           <Property Name="BED_CODE" Type="varchar2" MaxLength="10" />
@@ -30988,6 +30989,8 @@
           <Property Name="REQUEST_HOSPITALIZE_TIME" Type="number" />
           <Property Name="SUBCLINICAL_RESULT" Type="clob" />
           <Property Name="CLINICAL_NOTE" Type="clob" />
+            <Property Name="SOPHIEUMAU38" Type="number" Precision="19" />
+            <Property Name="SOPHIEUMAU38_LOAI" Type="number" Precision="19" />
         </EntityType>
                         <EntityType Name="V_HIS_TREATMENT_10">
           <Key>
@@ -58156,6 +58159,7 @@
           <Property Name="TEST_TYPE_NAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="SUIM_INDEX_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
           <Property Name="SUIM_INDEX_NAME" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
+            <Property Name="IS_REQUIRE_MACHINE" Type="Int16" />
         </EntityType>
                         <EntityType Name="V_HIS_SERVICE_1">
           <Key>
@@ -63196,7 +63200,7 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="Int64" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="Int16" />
           <Property Name="CONTENT" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
           <Property Name="IS_OPERATED" Type="Int16" />
           <Property Name="URGENCY_LEVEL" Type="Int16" />
           <Property Name="BED_ROOM_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
@@ -65279,6 +65283,8 @@
           <Property Name="REQUEST_HOSPITALIZE_TIME" Type="Decimal" Precision="38" Scale="0" />
           <Property Name="SUBCLINICAL_RESULT" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
           <Property Name="CLINICAL_NOTE" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
+            <Property Name="SOPHIEUMAU38" Type="Int64" />
+            <Property Name="SOPHIEUMAU38_LOAI" Type="Int64" />
         </EntityType>
                         <EntityType Name="V_HIS_TREATMENT_10">
           <Key>
@@ -91956,6 +91962,7 @@
                 <ScalarProperty Name="TEST_TYPE_NAME" ColumnName="TEST_TYPE_NAME" />
                 <ScalarProperty Name="SUIM_INDEX_CODE" ColumnName="SUIM_INDEX_CODE" />
                 <ScalarProperty Name="SUIM_INDEX_NAME" ColumnName="SUIM_INDEX_NAME" />
+                <ScalarProperty Name="IS_REQUIRE_MACHINE" ColumnName="IS_REQUIRE_MACHINE" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -99134,6 +99141,8 @@
                 <ScalarProperty Name="REQUEST_HOSPITALIZE_TIME" ColumnName="REQUEST_HOSPITALIZE_TIME" />
                 <ScalarProperty Name="SUBCLINICAL_RESULT" ColumnName="SUBCLINICAL_RESULT" />
                 <ScalarProperty Name="CLINICAL_NOTE" ColumnName="CLINICAL_NOTE" />
+                <ScalarProperty Name="SOPHIEUMAU38" ColumnName="SOPHIEUMAU38" />
+                <ScalarProperty Name="SOPHIEUMAU38_LOAI" ColumnName="SOPHIEUMAU38_LOAI" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

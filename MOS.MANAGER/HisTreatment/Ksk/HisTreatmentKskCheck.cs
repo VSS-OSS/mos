@@ -153,9 +153,10 @@ namespace MOS.MANAGER.HisTreatment.Ksk
             bool valid = true;
             try
             {
-                string sql = DAOWorker.SqlDAO.AddInClause(treatmentIds, "SELECT DISTINCT(TDL_TREATMENT_CODE) FROM HIS_SERVICE_REQ WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND SERVICE_REQ_STT_ID <> 1 AND %IN_CLAUSE%", "TREATMENT_ID");
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string sql = "SELECT DISTINCT(TDL_TREATMENT_CODE) FROM HIS_SERVICE_REQ WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND (IS_NO_EXECUTE IS NULL OR IS_NO_EXECUTE <> 1) AND SERVICE_REQ_STT_ID <> 1 AND " + SqlBind.AddIn(ps, "TREATMENT_ID", treatmentIds);
 
-                List<string> isFinishOrProcessing = DAOWorker.SqlDAO.GetSql<string>(sql);
+                List<string> isFinishOrProcessing = DAOWorker.SqlDAO.GetSql<string>(sql, ps);
                 if (IsNotNullOrEmpty(isFinishOrProcessing))
                 {
                     string codes = String.Join(",", isFinishOrProcessing);

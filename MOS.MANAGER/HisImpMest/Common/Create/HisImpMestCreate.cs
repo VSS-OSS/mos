@@ -33,6 +33,10 @@ namespace MOS.MANAGER.HisImpMest
             return this.Create(data, false);
         }
 
+        /// <summary>
+        /// isKeepRequestUser = true: giu REQ_LOGINNAME/REQ_USERNAME ben goi da gan (vd phieu tra le tach tu phieu tra goc khi tong hop phieu tra),
+        /// khong ghi de theo tai khoan dang thao tac. Phong/khoa yeu cau van lay theo phong dang lam viec.
+        /// </summary>
         internal bool Create(HIS_IMP_MEST data, bool isKeepRequestUser)
         {
             bool result = false;
@@ -47,7 +51,7 @@ namespace MOS.MANAGER.HisImpMest
                 valid = valid && checker.CheckRequestRoomPermission(data, ref workPlace);
                 if (valid)
                 {
-                    if (!isKeepRequestUser || string.IsNullOrWhiteSpace(data.REQ_LOGINNAME))
+                    if (!isKeepRequestUser || String.IsNullOrWhiteSpace(data.REQ_LOGINNAME))
                     {
                         data.REQ_LOGINNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
                         data.REQ_USERNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName();

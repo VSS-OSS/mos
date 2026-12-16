@@ -20,6 +20,7 @@ using MOS.MANAGER.HisExpMest.Common.Update;
 using MOS.MANAGER.HisServiceReq;
 using MOS.MANAGER.EventLogUtil;
 using MOS.LibraryEventLog;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 
 namespace MOS.MANAGER.HisExpMest.Common.Unexport
 {
@@ -102,7 +103,14 @@ namespace MOS.MANAGER.HisExpMest.Common.Unexport
                 valid = valid && checker.CheckVerifyBaseAmount(expMest, medicines, materials);
                 valid = valid && checker.IsValidCancellationOfExport(materials, expMest);
                 valid = valid && checker.HasNoActiveSaleTransaction(expMest);
-                valid = valid && (isAuto || new CongMuaSamCheck(param).CheckDelete(expMest, CongMuaSamCheck.REASON_CANCEL_EXPORT, null));
+                //60759: gioi han huy thuc xuat phieu cua thang da qua (dat sau kiem tra ky kiem ke,
+                //truoc CongMuaSam vi CheckDelete goi xoa phieu tren cong mua sam)
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_XUAT,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByExportTime(expMest, medicines, materials, bloods) },
+                    data.CancelReason, ref pastSlips, ref pastReason);
+                valid = valid && (isAuto || new CongMuaSamCheck(param).CheckDelete(expMest, CongMuaSamCheck.REASON_CANCEL_EXPORT, pastReason));
                 if (valid)
                 {
                     HIS_SERVICE_REQ serviceReq = null;
@@ -144,6 +152,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unexport
                     resultData = expMest;
                     result = true;
                     new EventLogGenerator(EventLog.Enum.HisExpMest_HuyThucXuatPhieuXuat).ExpMestCode(expMest.EXP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_THUC_XUAT, pastSlips, pastReason);
                 }
             }
             catch (Exception ex)

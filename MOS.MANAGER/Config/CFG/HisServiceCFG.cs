@@ -33,7 +33,15 @@ namespace MOS.MANAGER.Config
             {
                 if (serviceIdOverExpend == 0)
                 {
-                    serviceIdOverExpend = GetId(SERVICE_CODE__OVER_EXPEND);
+                    long id = GetId(SERVICE_CODE__OVER_EXPEND);
+                    //Chi cache khi da nap duoc danh muc dich vu hoac khong co cau hinh.
+                    //Neu tra ve -1 do DATA_VIEW chua nap (luc khoi dong) thi khong cache,
+                    //tranh instance bo qua co che vuot dinh muc hao phi cho den khi restart.
+                    if (id > 0 || DATA_VIEW != null || string.IsNullOrWhiteSpace(ConfigUtil.GetStrConfig(SERVICE_CODE__OVER_EXPEND)))
+                    {
+                        serviceIdOverExpend = id;
+                    }
+                    return id;
                 }
                 return serviceIdOverExpend;
             }

@@ -40,7 +40,8 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
             this.hisExpMestMaterialUpdate = new HisExpMestMaterialUpdate(param);
         }
 
-        internal bool Run(List<HIS_EXP_MEST_MATERIAL> expMestMaterials, HIS_EXP_MEST expMest, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause)
+        internal bool Run(List<HIS_EXP_MEST_MATERIAL> expMestMaterials, HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -50,7 +51,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                     //Nguoc lai, chi xoa thong tin duyet chu khong xoa toan bo lenh
                     if (HisExpMestConstant.HAS_REQ_EXP_MEST_TYPE_IDs.Contains(expMest.EXP_MEST_TYPE_ID) && expMest.IS_REQUEST_BY_PACKAGE != Constant.IS_TRUE)
                     {
-                        this.DeleteExpMestMaterial(expMest.ID, expMestMaterials, ref sqls);
+                        this.DeleteExpMestMaterial(expMest.ID, expMestMaterials, ref sqls, sqlParams);
                     }
                     else
                     {
@@ -66,7 +67,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
             }
         }
 
-        private void DeleteExpMestMaterial(long expMestId, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, ref List<string> sqls)
+        private void DeleteExpMestMaterial(long expMestId, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_EXP_MEST_MATY_REQ> metyReqs = new HisExpMestMatyReqGet().GetByExpMestId(expMestId);
 
@@ -79,8 +80,8 @@ namespace MOS.MANAGER.HisExpMest.Common.Unapprove
                     sqls = new List<string>();
                 }
 
-                string sqlUpdateBean = this.beanUnlock.GenSql(expMestMaterialIds);
-                string sqlDeleteExpMestMaterial = DAOWorker.SqlDAO.AddInClause(expMestMaterialIds, "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                string sqlUpdateBean = this.beanUnlock.GenSql(expMestMaterialIds, sqlParams);
+                string sqlDeleteExpMestMaterial = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMestMaterialIds);
 
                 //Luu y: can cap nhat bean truoc khi xoa exp_mest_material (tranh loi FK)
                 sqls.Add(sqlUpdateBean);

@@ -13,15 +13,11 @@ using MOS.SDO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 
 namespace MOS.MANAGER.HisPatient
 {
     class HisPatientCheck : BusinessBase
     {
-        private const int FIRST_NAME_MAX_BYTE = 30;
-        private const int LAST_NAME_MAX_BYTE = 70;
-
         internal HisPatientCheck()
             : base()
         {
@@ -32,34 +28,6 @@ namespace MOS.MANAGER.HisPatient
             : base(paramCheck)
         {
 
-        }
-
-        internal bool IsValidNameLength(HIS_PATIENT data)
-        {
-            bool valid = true;
-            try
-            {
-                if (data != null)
-                {
-                    if (!string.IsNullOrEmpty(data.FIRST_NAME) && Encoding.UTF8.GetByteCount(data.FIRST_NAME) > FIRST_NAME_MAX_BYTE)
-                    {
-                        MOS.MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupportRequest_TruongVuotQuaDoDaiChoPhep, "Tên bệnh nhân", FIRST_NAME_MAX_BYTE.ToString());
-                        valid = false;
-                    }
-                    if (!string.IsNullOrEmpty(data.LAST_NAME) && Encoding.UTF8.GetByteCount(data.LAST_NAME) > LAST_NAME_MAX_BYTE)
-                    {
-                        MOS.MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupportRequest_TruongVuotQuaDoDaiChoPhep, "Họ và tên đệm bệnh nhân", LAST_NAME_MAX_BYTE.ToString());
-                        valid = false;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogSystem.Error(ex);
-                valid = false;
-                param.HasException = true;
-            }
-            return valid;
         }
 
         internal bool VerifyRequireField(HisPatientProfileSDO data)
@@ -79,6 +47,42 @@ namespace MOS.MANAGER.HisPatient
                 BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.ThieuThongTinBatBuoc);
                 LogSystem.Warn(ex);
                 valid = false;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
+        //Do dai cot HIS_PATIENT (VARCHAR2 BYTE, CSDL AL32UTF8) => dem theo so byte UTF-8, khong theo so ky tu
+        private const int FIRST_NAME_MAX_BYTE = 30;
+        private const int LAST_NAME_MAX_BYTE = 70;
+
+        /// <summary>
+        /// Ho, ten BN vuot do dai cot thi DB tu choi insert va API chi tra BugCode MOS026 (khong co thong bao).
+        /// Kiem tra truoc de bao ro cho nguoi dung.
+        /// </summary>
+        internal bool IsValidNameLength(HIS_PATIENT data)
+        {
+            bool valid = true;
+            try
+            {
+                if (data != null)
+                {
+                    if (!string.IsNullOrEmpty(data.FIRST_NAME) && System.Text.Encoding.UTF8.GetByteCount(data.FIRST_NAME) > FIRST_NAME_MAX_BYTE)
+                    {
+                        MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupportRequest_TruongVuotQuaDoDaiChoPhep, "Tên bệnh nhân", FIRST_NAME_MAX_BYTE.ToString());
+                        valid = false;
+                    }
+                    if (!string.IsNullOrEmpty(data.LAST_NAME) && System.Text.Encoding.UTF8.GetByteCount(data.LAST_NAME) > LAST_NAME_MAX_BYTE)
+                    {
+                        MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupportRequest_TruongVuotQuaDoDaiChoPhep, "Họ và tên đệm bệnh nhân", LAST_NAME_MAX_BYTE.ToString());
+                        valid = false;
+                    }
+                }
             }
             catch (Exception ex)
             {

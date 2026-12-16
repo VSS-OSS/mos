@@ -58,7 +58,37 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             try
             {
                 string requestId = Guid.NewGuid().ToString();
+                //Noi dung giao dich dung chung cho ca 2 nhanh (goi API / sinh cuc bo)
                 string purpose = this.ResolvePurpose(hisTransReq, bidvBankConfig, branch);
+                if (bidvBankConfig != null && bidvBankConfig.DppQrOption == 1)
+                {
+                    //Thu ho qua tai khoan dinh danh (chi khi bat DppQrOption = 1, mac dinh giu luong cu ben duoi):
+                    //VietQR chuyen khoan vao TK dinh danh = DppPrefix + TRANS_REQ_CODE, BIDV goi van tin/bao co ve bidv/dpp/*.
+                    if (string.IsNullOrWhiteSpace(bidvBankConfig.DppPrefix))
+                    {
+                        IntegrationErrorUtil.SetMessage(param, MSG, ErrorSource.Config, PARTNER,
+                            "Cấu hình BIDVInfo bật DppQrOption = 1 (QR tài khoản định danh) nhưng chưa khai báo mã đầu DppPrefix do BIDV cấp");
+                        this.errorReported = true;
+                        throw new Exception("BIDVInfo DppQrOption = 1 nhung thieu DppPrefix");
+                    }
+                    string virtualAccount = MOS.MANAGER.HisTransReq.BIDV.Dpp.BidvDppUtil.BuildVirtualAccount(bidvBankConfig.DppPrefix, hisTransReq.TRANS_REQ_CODE);
+                    if (virtualAccount.Length > MOS.MANAGER.HisTransReq.BIDV.Dpp.BidvDppUtil.VA_MAX_LENGTH)
+                    {
+                        IntegrationErrorUtil.SetMessage(param, MSG, ErrorSource.Config, PARTNER, string.Format(
+                            "Số tài khoản định danh BIDV {0} dài {1} ký tự, vượt quá {2} ký tự BIDV cho phép (mã đầu DppPrefix + mã yêu cầu thanh toán)",
+                            virtualAccount, virtualAccount.Length, MOS.MANAGER.HisTransReq.BIDV.Dpp.BidvDppUtil.VA_MAX_LENGTH));
+                        this.errorReported = true;
+                        throw new Exception("So tai khoan dinh danh BIDV vuot qua do dai cho phep: " + virtualAccount);
+                    }
+                    Inventec.Common.Logging.LogSystem.Info("GenQR BIDV thu ho dinh danh, TK dinh danh: " + virtualAccount);
+                    string vaQr = MOS.MANAGER.HisTransReq.BIDV.Dpp.BidvDppUtil.BuildVietQrText(virtualAccount, hisTransReq.AMOUNT, purpose);
+                    updateTransReq = this.MakeTransReq(tdo, hisTransReq, requestId, vaQr, bidvBankConfig);
+                    if (!string.IsNullOrWhiteSpace(bidvBankConfig.DppTerminalCode))
+                    {
+                        updateTransReq.TERMINAL_ID = bidvBankConfig.DppTerminalCode.Trim();
+                    }
+                    return result;
+                }
                 if (!string.IsNullOrWhiteSpace(BIDVUtil.BIDV_ClientId)
                 && !string.IsNullOrWhiteSpace(BIDVUtil.BIDV_ClientSecret)
                 && !string.IsNullOrWhiteSpace(BIDVUtil.BIDV_GenQRUrl)
@@ -148,6 +178,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             req.QR_TIME = Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(DateTime.Now);
             req.MERCHANT_CODE = config.MerchantCode;
             req.TERMINAL_ID = config.TerminalLabel;
+            //TKT-63: giu cho phan tien dang cho nguoi benh quet ma (luong kiosk / don mua ngoai).
+            HisTransReqUtil.ApplyHoldIfEnabled(req);
 
             return req;
         }
@@ -237,15 +269,19 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             }
         }
 
+        /// <summary>
+        /// Noi dung giao dich dong: co cau hinh TransContent thi dung tu mau (toi da 25 ky tu),
+        /// khong co hoac dung ra rong thi giu nguyen nhu cu (ma dieu tri)
+        /// </summary>
         private string ResolvePurpose(HIS_TRANS_REQ transReq, HisTransReqCFG.ConfigBIDVInfo config, HIS_BRANCH branch)
         {
             string purpose = transReq.TDL_TREATMENT_CODE;
             if (config != null && !string.IsNullOrWhiteSpace(config.TransContent))
             {
-                string text = TransContentUtil.Build(config.TransContent, transReq, branch, BankUtil.BIDV_PURPOSE_MAX_LENGTH);
-                if (!string.IsNullOrWhiteSpace(text))
+                string content = TransContentUtil.Build(config.TransContent, transReq, branch, BankUtil.BIDV_PURPOSE_MAX_LENGTH);
+                if (!string.IsNullOrWhiteSpace(content))
                 {
-                    purpose = text;
+                    purpose = content;
                 }
             }
             return purpose;
@@ -324,6 +360,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                 inputData.Amount = data.AMOUNT;
                 inputData.TransactionCode = data.TRANS_REQ_CODE;
                 inputData.SystemConfig = qrConfig.VALUE;
+                //tag 62.08
                 inputData.Purpose = purpose;
                 BankQrCodeProcessor bankQrCode = new BankQrCodeProcessor(inputData);
                 ProvinceType bankType = ProvinceType.BIDV;

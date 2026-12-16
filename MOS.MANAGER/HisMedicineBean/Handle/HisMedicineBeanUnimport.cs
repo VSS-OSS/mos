@@ -34,8 +34,9 @@ namespace MOS.MANAGER.HisMedicineBean.Handle
                 {
                     if (mediStockId <= 0)
                         throw new Exception("mediStockId invalid: " + mediStockId);
-                    string sql = DAOWorker.SqlDAO.AddInClause(beanIds, "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, MEDI_STOCK_ID = NULL WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, MEDI_STOCK_ID = NULL WHERE " + SqlBind.AddIn(ps, "ID", beanIds);
+                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.HisMedicineBean_CapNhatThatBai);
                         throw new Exception("Update MedicineBean that bai sql: " + sql);
@@ -60,8 +61,9 @@ namespace MOS.MANAGER.HisMedicineBean.Handle
             {
                 if (IsNotNullOrEmpty(this.medicineBeanIds) && this.hisMediStockId > 0)
                 {
-                    string sql = DAOWorker.SqlDAO.AddInClause(this.medicineBeanIds, new StringBuilder().Append("UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, MEDI_STOCK_ID = ").Append(this.hisMediStockId).Append(" WHERE %IN_CLAUSE% ").ToString(), "ID");
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, MEDI_STOCK_ID = :" + SqlBind.AddP(ps, this.hisMediStockId) + " WHERE " + SqlBind.AddIn(ps, "ID", this.medicineBeanIds);
+                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         LogSystem.Warn("Rollback MedicineBean that bai sql: " + sql);
                     }

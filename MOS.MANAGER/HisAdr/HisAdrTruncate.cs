@@ -29,18 +29,22 @@ namespace MOS.MANAGER.HisAdr
             bool result = false;
             try
             {
-                bool flag = true;
-                HisAdrCheck hisAdrCheck = new HisAdrCheck(base.param);
-                HisAdrMedicineTypeCheck hisAdrMedicineTypeCheck = new HisAdrMedicineTypeCheck(base.param);
-                HIS_ADR data = null;
-                List<HIS_ADR_MEDICINE_TYPE> medicineTypes = null;
-                if (flag && hisAdrCheck.VerifyId(id, ref data) && hisAdrCheck.IsUnLock(data) && hisAdrCheck.AllowUpdateOrDeleteLoginname(data, ref medicineTypes) && hisAdrMedicineTypeCheck.IsUnLock(medicineTypes))
+                bool valid = true;
+                HisAdrCheck checker = new HisAdrCheck(param);
+                HisAdrMedicineTypeCheck medicineTypeChecker = new HisAdrMedicineTypeCheck(param);
+                HIS_ADR raw = null;
+                List<HIS_ADR_MEDICINE_TYPE> adrMedicineTypes = null;
+                valid = valid && checker.VerifyId(id, ref raw);
+                valid = valid && checker.IsUnLock(raw);
+                valid = valid && checker.AllowUpdateOrDeleteLoginname(raw, ref adrMedicineTypes);
+                valid = valid && medicineTypeChecker.IsUnLock(adrMedicineTypes);
+                if (valid)
                 {
-                    List<string> list = new List<string>();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    list.Add("DELETE HIS_ADR_MEDICINE_TYPE WHERE ADR_ID = :" + SqlBind.AddP(dictionary, id));
-                    list.Add("DELETE HIS_ADR WHERE ID = :" + SqlBind.AddP(dictionary, id));
-                    if (!DAOWorker.SqlDAO.Execute(list, dictionary))
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    sqls.Add("DELETE HIS_ADR_MEDICINE_TYPE WHERE ADR_ID = :" + SqlBind.AddP(sqlParams, id));
+                    sqls.Add("DELETE HIS_ADR WHERE ID = :" + SqlBind.AddP(sqlParams, id));
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Xoa HIS_ADR that bai");
                     }
@@ -50,7 +54,7 @@ namespace MOS.MANAGER.HisAdr
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 result = false;
             }
             return result;

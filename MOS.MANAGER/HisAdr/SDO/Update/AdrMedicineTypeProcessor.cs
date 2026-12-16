@@ -35,7 +35,7 @@ namespace MOS.MANAGER.HisAdr.SDO.Update
             this.hisAdrMedicineTypeUpdate = new HisAdrMedicineTypeUpdate(param);
         }
 
-        internal bool Run(HisAdrSDO data, HIS_ADR adr,List<HIS_ADR_MEDICINE_TYPE> olds, ref List<HIS_ADR_MEDICINE_TYPE> adrMedicineTypes, ref List<string> sqls)
+        internal bool Run(HisAdrSDO data, HIS_ADR adr,List<HIS_ADR_MEDICINE_TYPE> olds, ref List<HIS_ADR_MEDICINE_TYPE> adrMedicineTypes, ref List<string> sqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list (thay AddInClause)
         {
             bool result = false;
             try
@@ -90,7 +90,7 @@ namespace MOS.MANAGER.HisAdr.SDO.Update
                     if (IsNotNullOrEmpty(deletes))
                     {
                         if (sqls == null) sqls = new List<string>();
-                        string sqlDelete = DAOWorker.SqlDAO.AddInClause(deletes.Select(s => s.ID).ToList(), "DELETE HIS_ADR_MEDICINE_TYPE WHERE %IN_CLAUSE% ", "ID");
+                        string sqlDelete = "DELETE HIS_ADR_MEDICINE_TYPE WHERE " + SqlBind.AddIn(sqlParams, "ID", deletes.Select(s => s.ID).ToList());
                         sqls.Add(sqlDelete);
                     }
 

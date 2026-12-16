@@ -127,6 +127,78 @@
     <Reference Include="His.Bhyt.InsuranceExpertise">
       <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.InsuranceExpertise\His.Bhyt.InsuranceExpertise.dll</HintPath>
     </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML1">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML1.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML2">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML2.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML3">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML3.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML4">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML4.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML5">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML5.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML6">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML6.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML7">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML7.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML8">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML8.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML9">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML9.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML10">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML10.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML11">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML11.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML12">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML12.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML13">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML13.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML14">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML14.dll</HintPath>
+    </Reference>
+    <Reference Include="His.Bhyt.ExportXml.XML130.XML15">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\His.Bhyt.ExportXml.XML130.XML15.dll</HintPath>
+    </Reference>
+    <Reference Include="Inventec.Common.IntegrationError">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\Inventec.Common.IntegrationError.dll</HintPath>
+    </Reference>
+    <Reference Include="HIS.Desktop.LocalStorage.HisConfig">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\RELEASE\HIS\His.Bhyt.ExportXml.XML130\HIS.Desktop.LocalStorage.HisConfig.dll</HintPath>
+    </Reference>
     <Reference Include="HIS.ERXConnect, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\RELEASE\HIS\HIS.ERXConnect\HIS.ERXConnect.dll</HintPath>
@@ -458,6 +530,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Config\CFG\HisCongMuaSamCFG.cs" />
+    <Compile Include="Config\CFG\BidvDppCFG.cs" />
     <Compile Include="CongMuaSam\CmsUtil.cs" />
     <Compile Include="CongMuaSam\CmsRaw.cs" />
     <Compile Include="CongMuaSam\CmsCatalogGet.cs" />
@@ -1603,6 +1676,12 @@
     <Compile Include="HisTransReq\BIDV\BIDVUtil.cs" />
     <Compile Include="HisTransReq\BIDV\QrPayment.cs" />
     <Compile Include="HisTransReq\BIDV\QrPaymentCheck.cs" />
+    <Compile Include="HisTransReq\BIDV\Dpp\BidvDppCheck.cs" />
+    <Compile Include="HisTransReq\BIDV\Dpp\BidvDppGetPayment.cs" />
+    <Compile Include="HisTransReq\BIDV\Dpp\BidvDppNotifyPayment.cs" />
+    <Compile Include="HisTransReq\BIDV\Dpp\BidvDppUtil.cs" />
+    <Compile Include="HisTransReq\BIDV\QrPaymentCredited.cs" />
+    <Compile Include="HisTransReq\HisTransReqHoldCheck.cs" />
     <Compile Include="HisTransReq\CheckQrStatus\DLTWProccesor.cs" />
     <Compile Include="HisTransReq\CheckQrStatus\PVCBBankProccesor.cs" />
     <Compile Include="HisTransReq\CheckQrStatus\VietinBankProccesor.cs" />
@@ -1619,6 +1698,7 @@
     <Compile Include="HisTransReq\HisTransReqGetView.cs" />
     <Compile Include="HisTransReq\HisTransReqManagerView.cs" />
     <Compile Include="HisTransReq\HisTransReqViewFilterQuery.cs" />
+    <Compile Include="HisTransReq\ResolveUnsettled\HisTransReqResolveUnsettled.cs" />
     <Compile Include="HisTransReq\MBB\MBBVietQrApiClient.cs" />
     <Compile Include="HisTransReq\QrPayment\Cancel\MBBankProccesor.cs" />
     <Compile Include="HisTransReq\QrPayment\Cancel\SHBBankProccesor.cs" />
@@ -1983,6 +2063,9 @@
     <Compile Include="HisBedLog\Create\HisBedLogCreateList.cs" />
     <Compile Include="HisBedLog\HisBedLogUtil.cs" />
     <Compile Include="HisBedLog\TakeBedsInUse\HisBedLogTakeBedsInUse.cs" />
+    <Compile Include="HisBedLog\HeldBed\HisBedHeldGet.cs" />
+    <Compile Include="HisBedLog\HeldBed\HisBedCapacityCheck.cs" />
+    <Compile Include="HisBedLog\HeldBed\ConfirmChangeBedLog.cs" />
     <Compile Include="HisBedLog\UpdateShareCount\HisBedLogUpdateShareCount.cs" />
     <Compile Include="HisBedLog\UpdateShareCount\HisBedLogUpdateShareCountCheck.cs" />
     <Compile Include="HisBedLog\Update\UsingBedTemChangeInfoProcessor.cs" />
@@ -2883,6 +2966,7 @@
     <Compile Include="HisTransReq\QrPayment\Generate\VCBankProccesor.cs" />
     <Compile Include="HisTransReq\QrPayment\Generate\MBBankProccesor.cs" />
     <Compile Include="HisTransReq\QrPayment\BankUtil.cs" />
+    <Compile Include="HisTransReq\QrPayment\TransContentUtil.cs" />
     <Compile Include="HisTransReq\QrPayment\Generate\QrPaymentGenerate.cs" />
     <Compile Include="HisTransReq\QrPayment\Generate\QrPaymentGenerateCheck.cs" />
     <Compile Include="HisTransReq\Vietinbank\Crypto.cs" />
@@ -5409,6 +5493,7 @@
     <Compile Include="HisImpMestMaterial\HisImpMestMaterialManagerView3.cs" />
     <Compile Include="HisImpMestMaterial\HisImpMestMaterialTruncate.cs" />
     <Compile Include="HisImpMestMaterial\HisImpMestMaterialUpdate.cs" />
+    <Compile Include="HisImpMestMaterial\HisImpMestMaterialSyncPrice.cs" />
     <Compile Include="HisImpMestMaterial\HisImpMestMaterialView2FilterQuery.cs" />
     <Compile Include="HisImpMestMaterial\HisImpMestMaterialView3FilterQuery.cs" />
     <Compile Include="HisImpMestMaterial\HisImpMestMaterialViewFilterQuery.cs" />
@@ -5427,6 +5512,7 @@
     <Compile Include="HisImpMestMedicine\HisImpMestMedicineManagerView3.cs" />
     <Compile Include="HisImpMestMedicine\HisImpMestMedicineTruncate.cs" />
     <Compile Include="HisImpMestMedicine\HisImpMestMedicineUpdate.cs" />
+    <Compile Include="HisImpMestMedicine\HisImpMestMedicineSyncPrice.cs" />
     <Compile Include="HisImpMestMedicine\HisImpMestMedicineView2FilterQuery.cs" />
     <Compile Include="HisImpMestMedicine\HisImpMestMedicineView3FilterQuery.cs" />
     <Compile Include="HisImpMestMedicine\HisImpMestMedicineViewFilterQuery.cs" />
@@ -5646,6 +5732,7 @@
     <Compile Include="HisImpMest\UpdateDetail\HisImpMestUpdateDetail.cs" />
     <Compile Include="HisImpMest\UpdateDetail\HisImpMestUpdateDetailCheck.cs" />
     <Compile Include="HisImpMest\UpdateDetail\MedicineProcessor.cs" />
+    <Compile Include="HisImpMest\UpdateType\HisImpMestUpdateType.cs" />
     <Compile Include="HisImpSource\HisImpSourceCheck.cs" />
     <Compile Include="HisImpSource\HisImpSourceCheckCode.cs" />
     <Compile Include="HisImpSource\HisImpSourceCreateExistCode.cs" />
@@ -6140,6 +6227,7 @@
     <Compile Include="HisMediStock\Inventory\ExpMestProcessor.cs" />
     <Compile Include="HisMediStock\Inventory\HisMediStockInventory.cs" />
     <Compile Include="HisMediStock\Inventory\HisMediStockInventoryCheck.cs" />
+    <Compile Include="HisMediStock\PastMonthSlip\HisMediStockPastMonthSlipCheck.cs" />
     <Compile Include="HisMediStock\Inventory\ImpMaterialProcessor.cs" />
     <Compile Include="HisMediStock\Inventory\ImpMedicineProcessor.cs" />
     <Compile Include="HisMediStock\Inventory\ImpMestProcessor.cs" />
@@ -7619,6 +7707,8 @@
     <Compile Include="HisTreatment\MediRecord\StoreCodeGeneratorFactory.cs" />
     <Compile Include="HisTreatment\Update\HisTreatmentUpdateAppointmentInfo.cs" />
     <Compile Include="HisTreatment\Update\Finish\AutoExportXml4210Collinear.cs" />
+    <Compile Include="HisTreatment\Update\Finish\AutoExportXml130Collinear.cs" />
+    <Compile Include="HisTreatment\Update\Finish\Xml130CollinearInputBuilder.cs" />
     <Compile Include="HisTreatment\Update\Finish\AutoExportXml2076Processor.cs" />
     <Compile Include="HisTreatment\Update\Finish\HisTreatmentFinishCheck.cs" />
     <Compile Include="HisTreatment\Update\HisTreatmentUpdateEmrCover.cs" />
@@ -7722,6 +7812,7 @@
     <Compile Include="HisServiceReq\Paan\HisServiceReqPaanCreate.cs" />
     <Compile Include="HisServiceReq\Pacs\IPacsProcessor.cs" />
     <Compile Include="HisServiceReq\Pacs\PacsFactory.cs" />
+    <Compile Include="HisServiceReq\Pacs\PacsMachineUtil.cs" />
     <Compile Include="HisServiceReq\Pacs\PacsProcessor\PacsSancy\PacsSancyProcessor.cs" />
     <Compile Include="HisServiceReq\Pacs\PacsProcessor\PacsVietsens\PacsVietsensProcessor.cs" />
     <Compile Include="HisServiceReq\Pacs\PacsSwitch.cs" />
@@ -8142,14 +8233,6 @@
     <Compile Include="HisTreatment\Update\Chronic\ChronicOutPatientTimeUtil.cs" />
     <Compile Include="HisTreatment\Update\Chronic\HisTreatmentSetChronic.cs" />
     <Compile Include="HisTreatment\Update\Emergency\EmergencyInPatientUtil.cs" />
-    <Compile Include="HisTransReq\QrPayment\TransContentUtil.cs" />
-    <Compile Include="HisImpMestMedicine\HisImpMestMedicineSyncPrice.cs" />
-    <Compile Include="HisImpMestMaterial\HisImpMestMaterialSyncPrice.cs" />
-    <Compile Include="HisImpMest\UpdateType\HisImpMestUpdateType.cs" />
-    <Compile Include="HisBedLog\HeldBed\BedUsingRange.cs" />
-    <Compile Include="HisBedLog\HeldBed\ConfirmChangeBedLog.cs" />
-    <Compile Include="HisBedLog\HeldBed\HisBedCapacityCheck.cs" />
-    <Compile Include="HisBedLog\HeldBed\HisBedHeldGet.cs" />
     <Compile Include="HisTreatment\Update\Emergency\HisTreatmentEmergencyInPatient.cs" />
     <Compile Include="HisTreatment\Update\Emergency\HisTreatmentEmergencyInPatientProcessor.cs" />
     <Compile Include="HisTreatment\Update\Finish\HisTreatmentFinish.cs" />

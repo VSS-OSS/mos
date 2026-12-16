@@ -35,12 +35,6 @@ using Newtonsoft.Json;
 using System.Text;
 using AutoMapper;
 using MOS.MANAGER.HisDhst;
-using Inventec.Common.DateTime;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
-using MOS.MANAGER.Base.IntegrationError;
-using MOS.MANAGER.HisCard;
-using SDA.EFMODEL.DataModels;
 
 namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
 {
@@ -298,6 +292,27 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
                 patientProfile.CardServiceCode = sdo.CardServiceCode;
                 patientProfile.DepartmentId = room.DEPARTMENT_ID;
 
+                //Cac co BN (man tinh, lao, HIV, CAPD): chi bat co khi client truyen true, khong xoa co dang luu cua BN cu
+                if (sdo.IsChronic)
+                {
+                    hisPatient.IS_CHRONIC = Constant.IS_TRUE;
+                    patientProfile.IsChronic = true; //HisPatientRegister se gan HIS_TREATMENT.IS_CHRONIC
+                }
+                if (sdo.IsTuberculosis)
+                {
+                    hisPatient.IS_TUBERCULOSIS = Constant.IS_TRUE;
+                }
+                if (sdo.IsHiv)
+                {
+                    hisPatient.IS_HIV = Constant.IS_TRUE;
+                    treatment.IS_HIV = Constant.IS_TRUE;
+                }
+                if (sdo.IsCapd)
+                {
+                    hisPatient.IS_CAPD = Constant.IS_TRUE;
+                    patientProfile.IsCAPD = true; //HisPatientRegister se gan HIS_TREATMENT.IS_CAPD
+                }
+
                 result = new HisServiceReqExamRegisterSDO();
                 result.InstructionTimes = new List<long>() { treatmentTime };
                 result.InstructionTime = treatmentTime;
@@ -337,23 +352,27 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
             {
                 if (IsNotNullOrEmpty(mediOrgCode))
                 {
-                    HIS_MEDI_ORG byCode = HisMediOrgCFG.GetByCode(mediOrgCode);
-                    if (byCode != null && byCode.IS_ACTIVE == 1)
-                    {
-                        result = byCode.MEDI_ORG_NAME;
-                    }
+                    var mediOrg = HisMediOrgCFG.GetByCode(mediOrgCode);
+                    if (mediOrg != null && mediOrg.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE) result = mediOrg.MEDI_ORG_NAME;
                 }
             }
             catch (Exception ex)
             {
                 result = mediOrgCode;
-                LogSystem.Error($"Khong lay duoc ten CSKCBBD theo ma: {mediOrgCode}", ex);
+                Inventec.Common.Logging.LogSystem.Error(String.Format("Khong lay duoc ten CSKCBBD theo ma: {0}", mediOrgCode), ex);
             }
             return result;
         }
 
         private void ProcessUpadatePatientInfo(HisExamRegisterDkkSDO sdo, ref HIS_PATIENT hisPatient)
         {
+            //Thong tin nguoi nha: chi gan khi co truyen gia tri (BN cu khong bi xoa thong tin da nhap truoc do)
+            if (!String.IsNullOrWhiteSpace(sdo.RelativeName)) hisPatient.RELATIVE_NAME = sdo.RelativeName.Trim();
+            if (!String.IsNullOrWhiteSpace(sdo.RelativeType)) hisPatient.RELATIVE_TYPE = sdo.RelativeType.Trim();
+            if (!String.IsNullOrWhiteSpace(sdo.RelativeAddress)) hisPatient.RELATIVE_ADDRESS = sdo.RelativeAddress.Trim();
+            if (!String.IsNullOrWhiteSpace(sdo.RelativePhone)) hisPatient.RELATIVE_PHONE = sdo.RelativePhone.Trim();
+            if (!String.IsNullOrWhiteSpace(sdo.RelativeCmndNumber)) hisPatient.RELATIVE_CMND_NUMBER = sdo.RelativeCmndNumber.Trim();
+
             if ((String.IsNullOrWhiteSpace(hisPatient.REGISTER_CODE) && !String.IsNullOrWhiteSpace(sdo.PeopleRegisterCode))
                 || (!String.IsNullOrWhiteSpace(hisPatient.REGISTER_CODE) && !String.IsNullOrWhiteSpace(sdo.PeopleRegisterCode) && hisPatient.REGISTER_CODE != sdo.PeopleRegisterCode))
             {
@@ -583,7 +602,7 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Dkk
                 {
                     List<FileHolder> fileHolders = new List<FileHolder>();
                     // Convert chuỗi base64 thành file
-                    byte[] patientAvatarBytes = System.Convert.FromBase64String(data.PatientAvatar);
+                    byte[] patientAvatarBytes = Convert.FromBase64String(data.PatientAvatar);
                     if (data.PatientAvatar != null && data.PatientAvatar.Length > 0)
                     {
                         FileHolder avaFile = new FileHolder();

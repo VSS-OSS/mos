@@ -13401,6 +13401,16 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Hồ sơ đang chờ người bệnh thanh toán qua mã QR, số tiền {0} (giữ chỗ đến {1}). Vui lòng chờ giao dịch kết thúc hoặc hủy mã QR trước khi thu tiền.
+        /// </summary>
+        internal static string HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat {
+            get {
+                return ResourceManager.GetString("HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat", resourceCulture);
+            }
+        }
+        
+
+        /// <summary>
         ///   Looks up a localized string similar to Giao dịch thanh toán thất bại.
         /// </summary>
         internal static string HisTransReq_GiaoDichThanhToanThatBai
@@ -17098,6 +17108,17 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Tài khoản của bạn không phải bác sĩ, không được phép tạo tờ điều trị. Vui lòng liên hệ bác sĩ điều trị..
+        /// </summary>
+        internal static string HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Y lệnh {0} đã được ký số trên bệnh án điện tử, chỉ người chỉ định hoặc người tạo y lệnh mới được xóa.
         /// </summary>
         internal static string HisServiceReq_YLenhDaKySoKhongChoPhepXoa
@@ -18770,6 +18791,17 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Phiếu xuất {0} thực xuất lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực xuất phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.
+        /// </summary>
+        internal static string HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Mã máy [{0}] không tồn tại trong danh mục máy HISPRO.
         /// </summary>
         internal static string HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc
@@ -18777,6 +18809,50 @@ namespace MOS.LibraryMessage
             get
             {
                 return ResourceManager.GetString("HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu xuất {0} duyệt lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy duyệt phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.
+        /// </summary>
+        internal static string HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực nhập phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.
+        /// </summary>
+        internal static string HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap
+        {
+            get
+            {
+                return ResourceManager.GetString("HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu xuất {0} {1} lúc {2} thuộc tháng đã qua. Vui lòng nhập lý do {3}.
+        /// </summary>
+        internal static string HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Vui lòng nhập lý do hủy thực nhập.
+        /// </summary>
+        internal static string HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy
+        {
+            get
+            {
+                return ResourceManager.GetString("HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy", resourceCulture);
             }
         }
 

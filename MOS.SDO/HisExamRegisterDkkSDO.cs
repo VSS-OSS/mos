@@ -60,6 +60,19 @@ namespace MOS.SDO
         public bool IsRegisterByApp { get; set; }
         public bool IsNotRequireFee { get; set; } //la thu sau
 
+        //Cac co BN: true = danh dau; false = giu nguyen co dang luu cua BN
+        public bool IsChronic { get; set; } //Man tinh
+        public bool IsTuberculosis { get; set; } //BN lao
+        public bool IsHiv { get; set; } //BN HIV/AIDS
+        public bool IsCapd { get; set; } //BN CAPD
+
+        //Thong tin nguoi nha
+        public string RelativeName { get; set; }
+        public string RelativeType { get; set; }
+        public string RelativeAddress { get; set; }
+        public string RelativePhone { get; set; }
+        public string RelativeCmndNumber { get; set; }
+
         public string Weight { get; set; }
         public string Height { get; set; }
         public string Temperature { get; set; }

@@ -4152,6 +4152,9 @@ Mã điều trị: {1}</value>
   <data name="HisTransReq_GiaoDichDaHetHanThanhToan" xml:space="preserve">
     <value>Giao dịch đã hết hạn thanh toán</value>
   </data>
+  <data name="HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat" xml:space="preserve">
+    <value>Hồ sơ đang chờ người bệnh thanh toán qua mã QR, số tiền {0} (giữ chỗ đến {1}). Vui lòng chờ giao dịch kết thúc hoặc hủy mã QR trước khi thu tiền.</value>
+  </data>
   <data name="HisTransReq_GiaoDichKhongTimThay" xml:space="preserve">
     <value>Giao dịch không tìm thấy</value>
   </data>
@@ -4773,6 +4776,9 @@ Mã điều trị: {1}</value>
   <data name="HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai" xml:space="preserve">
     <value>Thời gian thực hiện y lệnh của dịch vụ {0} không được sau thời điểm hiện tại</value>
   </data>
+  <data name="HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri" xml:space="preserve">
+    <value>Tài khoản của bạn không phải bác sĩ, không được phép tạo tờ điều trị. Vui lòng liên hệ bác sĩ điều trị.</value>
+  </data>
   <data name="HisServiceReq_YLenhDaKySoKhongChoPhepXoa" xml:space="preserve">
     <value>Y lệnh {0} đã được ký số trên bệnh án điện tử, chỉ người chỉ định hoặc người tạo y lệnh mới được xóa</value>
   </data>
@@ -5231,6 +5237,21 @@ Mã điều trị: {1}</value>
   </data>
   <data name="HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc" xml:space="preserve">
     <value>Mã máy [{0}] không tồn tại trong danh mục máy HISPRO</value>
+  </data>
+  <data name="HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat" xml:space="preserve">
+    <value>Phiếu xuất {0} thực xuất lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực xuất phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.</value>
+  </data>
+  <data name="HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet" xml:space="preserve">
+    <value>Phiếu xuất {0} duyệt lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy duyệt phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.</value>
+  </data>
+  <data name="HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap" xml:space="preserve">
+    <value>Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực nhập phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.</value>
+  </data>
+  <data name="HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy" xml:space="preserve">
+    <value>Phiếu xuất {0} {1} lúc {2} thuộc tháng đã qua. Vui lòng nhập lý do {3}.</value>
+  </data>
+  <data name="HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy" xml:space="preserve">
+    <value>Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Vui lòng nhập lý do hủy thực nhập.</value>
   </data>
   <data name="HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe" xml:space="preserve">
     <value>Cơ số tủ trực nhỏ hơn số lượng duyệt thay thế, không chuyển được cơ số sang thuốc/vật tư thay thế: {0}</value>

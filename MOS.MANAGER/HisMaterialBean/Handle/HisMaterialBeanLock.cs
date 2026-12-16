@@ -33,8 +33,9 @@ namespace MOS.MANAGER.HisMaterialBean.Handle
         {
             if (IsNotNullOrEmpty(ids))
             {
-                string query = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 0, IS_USE = 1 WHERE %IN_CLAUSE% ", "ID");
-                if (!DAOWorker.SqlDAO.Execute(query))
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string query = "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 0, IS_USE = 1 WHERE " + SqlBind.AddIn(ps, "ID", ids);
+                if (!DAOWorker.SqlDAO.Execute(query, ps))
                 {
                     LogSystem.Error("lock material_bean that bai");
                     return false;
@@ -50,8 +51,9 @@ namespace MOS.MANAGER.HisMaterialBean.Handle
             {
                 if (IsNotNullOrEmpty(this.recentMaterialBeanIds))
                 {
-                    string query = DAOWorker.SqlDAO.AddInClause(this.recentMaterialBeanIds, "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1 WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(ps, "ID", this.recentMaterialBeanIds);
+                    if (!DAOWorker.SqlDAO.Execute(query, ps))
                     {
                         LogSystem.Warn("Rollback lock material_bean that bai");
                     }

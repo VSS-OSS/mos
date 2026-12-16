@@ -11,8 +11,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisMedicalContract.Import
 {
@@ -148,7 +146,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
             return valid;
         }
 
-
         internal bool IsDuplicateOrExists(List<HIS_MEDICAL_CONTRACT> data)
         {
             bool valid = true;
@@ -275,7 +272,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                                 continue;
                             }
 
-
                             if (g.Any(a => (type.IMP_VAT_RATIO ?? 0) < (a.IMP_VAT_RATIO ?? 0)))
                             {
                                 HIS_MATERIAL_TYPE mate = HisMaterialTypeCFG.DATA.FirstOrDefault(o => o.ID == g.First().MATERIAL_TYPE_ID);
@@ -327,7 +323,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                                 throw new Exception("MedicineTypeId khac MEDICINE_TYPE_ID trong HIS_BID_MEDICINE_TYPE: " + LogUtil.TraceData("sdo", g.ToList()));
                             }
 
-
                             decimal contractAmount = ((type.TDL_CONTRACT_AMOUNT ?? 0) + g.Sum(s => s.AMOUNT));
 
                             if (type.AMOUNT < contractAmount)
@@ -338,7 +333,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                                 continue;
                             }
 
-
                             if (g.Any(a => (type.IMP_PRICE ?? 0) < (a.IMP_PRICE ?? 0)))
                             {
                                 HIS_MEDICINE_TYPE medi = HisMedicineTypeCFG.DATA.FirstOrDefault(o => o.ID == g.First().MEDICINE_TYPE_ID);
@@ -346,7 +340,6 @@ namespace MOS.MANAGER.HisMedicalContract.Import
                                 metyErrorPrices.Add(String.Format(MessageUtil.GetMessage(LibraryMessage.Message.Enum.HisMedicalContract_GiaNhapHopDongVaThau, param.LanguageCode), name, (type.IMP_PRICE ?? 0), (g.First().IMP_PRICE ?? 0)));
                                 continue;
                             }
-
 
                             if (g.Any(a => (type.IMP_VAT_RATIO ?? 0) < (a.IMP_VAT_RATIO ?? 0)))
                             {
@@ -385,65 +378,73 @@ namespace MOS.MANAGER.HisMedicalContract.Import
             return valid;
         }
 
+        /// <summary>
+        /// Bind gia tri vao sqlParams (ben goi Execute(sqls, sqlParams)).
+        /// </summary>
         internal bool VerifyType(HIS_MEDICAL_CONTRACT data, ref List<HIS_MATERIAL_TYPE> materialTypes, ref List<HIS_MEDICINE_TYPE> medicineTypes, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool result = true;
+            bool valid = true;
             try
             {
                 if (data.HIS_MEDI_CONTRACT_MATY != null && data.HIS_MEDI_CONTRACT_MATY.Count > 0)
                 {
-                    List<long> materialIds = data.HIS_MEDI_CONTRACT_MATY.Select((HIS_MEDI_CONTRACT_MATY s) => s.MATERIAL_TYPE_ID).ToList();
-                    materialTypes = HisMaterialTypeCFG.DATA.Where((HIS_MATERIAL_TYPE o) => materialIds.Contains(o.ID)).ToList();
+                    List<long> materialIds = data.HIS_MEDI_CONTRACT_MATY.Select(s => s.MATERIAL_TYPE_ID).ToList();
+                    materialTypes = HisMaterialTypeCFG.DATA.Where(o => materialIds.Contains(o.ID)).ToList();
                     if (!IsNotNullOrEmpty(materialTypes))
                     {
-                        BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
+                        BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
                         throw new Exception("Khong lay duoc HisMaterialType: " + LogUtil.TraceData("materialIds", materialIds));
                     }
-                    foreach (HIS_MEDI_CONTRACT_MATY sdo in data.HIS_MEDI_CONTRACT_MATY)
+
+                    foreach (var sdo in data.HIS_MEDI_CONTRACT_MATY)
                     {
-                        HIS_MATERIAL_TYPE hIS_MATERIAL_TYPE = materialTypes.FirstOrDefault((HIS_MATERIAL_TYPE o) => o.ID == sdo.MATERIAL_TYPE_ID);
-                        if (hIS_MATERIAL_TYPE == null)
+                        HIS_MATERIAL_TYPE type = materialTypes.FirstOrDefault(o => o.ID == sdo.MATERIAL_TYPE_ID);
+                        if (type == null)
                         {
-                            BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
+                            BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
                             throw new Exception("MaterialTypeId Invalid: " + sdo.MATERIAL_TYPE_ID);
                         }
+
                         if (sdo.BID_MATERIAL_TYPE_ID.HasValue)
                         {
                             sqls.Add("UPDATE HIS_BID_MATERIAL_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+:" + SqlBind.AddP(sqlParams, sdo.AMOUNT) + ") WHERE ID = :" + SqlBind.AddP(sqlParams, sdo.BID_MATERIAL_TYPE_ID.Value));
                         }
                     }
                 }
+
                 if (data.HIS_MEDI_CONTRACT_METY != null && data.HIS_MEDI_CONTRACT_METY.Count > 0)
                 {
-                    List<long> medicineIds = data.HIS_MEDI_CONTRACT_METY.Select((HIS_MEDI_CONTRACT_METY s) => s.MEDICINE_TYPE_ID).ToList();
-                    medicineTypes = HisMedicineTypeCFG.DATA.Where((HIS_MEDICINE_TYPE o) => medicineIds.Contains(o.ID)).ToList();
+                    List<long> medicineIds = data.HIS_MEDI_CONTRACT_METY.Select(s => s.MEDICINE_TYPE_ID).ToList();
+                    medicineTypes = HisMedicineTypeCFG.DATA.Where(o => medicineIds.Contains(o.ID)).ToList();
                     if (!IsNotNullOrEmpty(medicineTypes))
                     {
-                        BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
+                        BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
                         throw new Exception("Khong lay duoc HisMedicineType: " + LogUtil.TraceData("medicineIds", medicineIds));
                     }
-                    foreach (HIS_MEDI_CONTRACT_METY sdo2 in data.HIS_MEDI_CONTRACT_METY)
+
+                    foreach (var sdo in data.HIS_MEDI_CONTRACT_METY)
                     {
-                        HIS_MEDICINE_TYPE hIS_MEDICINE_TYPE = medicineTypes.FirstOrDefault((HIS_MEDICINE_TYPE o) => o.ID == sdo2.MEDICINE_TYPE_ID);
-                        if (hIS_MEDICINE_TYPE == null)
+                        HIS_MEDICINE_TYPE type = medicineTypes.FirstOrDefault(o => o.ID == sdo.MEDICINE_TYPE_ID);
+                        if (type == null)
                         {
-                            BugUtil.SetBugCode(base.param, Bug.Enum.DuLieuDauVaoKhongHopLe);
-                            throw new Exception("MedicineTypeId Invalid: " + sdo2.MEDICINE_TYPE_ID);
+                            BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
+                            throw new Exception("MedicineTypeId Invalid: " + sdo.MEDICINE_TYPE_ID);
                         }
-                        if (sdo2.BID_MEDICINE_TYPE_ID.HasValue)
+
+                        if (sdo.BID_MEDICINE_TYPE_ID.HasValue)
                         {
-                            sqls.Add("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+:" + SqlBind.AddP(sqlParams, sdo2.AMOUNT) + ") WHERE ID = :" + SqlBind.AddP(sqlParams, sdo2.BID_MEDICINE_TYPE_ID.Value));
+                            sqls.Add("UPDATE HIS_BID_MEDICINE_TYPE SET TDL_CONTRACT_AMOUNT = (NVL(TDL_CONTRACT_AMOUNT,0)+:" + SqlBind.AddP(sqlParams, sdo.AMOUNT) + ") WHERE ID = :" + SqlBind.AddP(sqlParams, sdo.BID_MEDICINE_TYPE_ID.Value));
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                result = false;
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
             }
-            return result;
+            return valid;
         }
     }
 }

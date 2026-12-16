@@ -191,15 +191,18 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         /// Toan bo chuoi duoc bo dau tieng Viet va loai ky tu dac biet, vi noi dung nay
         /// se di qua he thong ngan hang va hien tren sao ke - ky tu co dau de bi loi font.
         /// Cat toi da 200 ky tu theo gioi han cua TCB.
+        ///
+        /// Noi dung giao dich dong: co cau hinh TransContent thi dung tu mau (toi da 200 ky tu),
+        /// khong co hoac dung ra rong thi giu nguyen cong thuc cu ben duoi.
         /// </summary>
         private string BuildOrderDescription(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.ConfigTCBInfo cfg, HIS_BRANCH branch)
         {
             if (cfg != null && !string.IsNullOrWhiteSpace(cfg.TransContent))
             {
-                string text = TransContentUtil.Build(cfg.TransContent, hisTransReq, branch, BankUtil.TCB_ORDER_DESCRIPTION_MAX_LENGTH);
-                if (!string.IsNullOrWhiteSpace(text))
+                string content = TransContentUtil.Build(cfg.TransContent, hisTransReq, branch, BankUtil.TCB_ORDER_DESCRIPTION_MAX_LENGTH);
+                if (!string.IsNullOrWhiteSpace(content))
                 {
-                    return text;
+                    return content;
                 }
             }
 

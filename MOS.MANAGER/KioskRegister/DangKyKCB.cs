@@ -444,9 +444,16 @@ namespace MOS.MANAGER.KioskRegister
                 }
                 hisExamRegisterDkkSDO.LastName = dangky.THONG_TIN_BENH_NHAN.HO_BN;
                 hisExamRegisterDkkSDO.MediOrgCode = dangky.THONG_TIN_BENH_NHAN.MA_DKBD;
+                hisExamRegisterDkkSDO.LiveCode = !String.IsNullOrWhiteSpace(dangky.THONG_TIN_BENH_NHAN.MA_KHUVUC) ? dangky.THONG_TIN_BENH_NHAN.MA_KHUVUC.Trim().ToUpper() : null;
                 hisExamRegisterDkkSDO.PatientId = IsNotNull(patient) ? patient.ID : 0;
                 hisExamRegisterDkkSDO.PatientTypeCode = IsNotNull(patientType) ? patientType.PATIENT_TYPE_CODE : null;
                 hisExamRegisterDkkSDO.Phone = dangky.THONG_TIN_BENH_NHAN.DIEN_THOAI;
+
+                hisExamRegisterDkkSDO.RelativeName = dangky.THONG_TIN_BENH_NHAN.HO_TEN_NGUOI_NHA;
+                hisExamRegisterDkkSDO.RelativeType = dangky.THONG_TIN_BENH_NHAN.QUAN_HE_NGUOI_NHA;
+                hisExamRegisterDkkSDO.RelativeAddress = dangky.THONG_TIN_BENH_NHAN.DIA_CHI_NGUOI_NHA;
+                hisExamRegisterDkkSDO.RelativePhone = dangky.THONG_TIN_BENH_NHAN.DIEN_THOAI_NGUOI_NHA;
+                hisExamRegisterDkkSDO.RelativeCmndNumber = dangky.THONG_TIN_BENH_NHAN.CCCD_NGUOI_NHA;
 
                 hisExamRegisterDkkSDO.Weight = dangky.THONG_TIN_BENH_NHAN.CS_CAN_NANG;
                 hisExamRegisterDkkSDO.Height = dangky.THONG_TIN_BENH_NHAN.CS_CHIEU_CAO;
@@ -467,6 +474,11 @@ namespace MOS.MANAGER.KioskRegister
 
                 hisExamRegisterDkkSDO.IsPriority = dangky.BN_UU_TIEN.HasValue && dangky.BN_UU_TIEN.Value == 1 ? true : false;
                 hisExamRegisterDkkSDO.IsNotRequireFee = dangky.BN_THU_SAU.HasValue && dangky.BN_THU_SAU.Value == 1 ? true : false;
+                hisExamRegisterDkkSDO.IsRegisterByApp = dangky.DANG_KY_QUA_APP.HasValue && dangky.DANG_KY_QUA_APP.Value == 1;
+                hisExamRegisterDkkSDO.IsChronic = dangky.BN_MAN_TINH.HasValue && dangky.BN_MAN_TINH.Value == 1;
+                hisExamRegisterDkkSDO.IsTuberculosis = dangky.BN_LAO.HasValue && dangky.BN_LAO.Value == 1;
+                hisExamRegisterDkkSDO.IsHiv = dangky.BN_HIV.HasValue && dangky.BN_HIV.Value == 1;
+                hisExamRegisterDkkSDO.IsCapd = dangky.BN_CAPD.HasValue && dangky.BN_CAPD.Value == 1;
                 return hisExamRegisterDkkSDO;
             }
             catch (Exception)

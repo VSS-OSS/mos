@@ -26,6 +26,7 @@ namespace MOS.MANAGER.Base
         /// </summary>
         /// <param name="ids"></param>
         /// <returns></returns>
+        [System.Obsolete("Noi suy gia tri vao SQL, khong bind. Dung SqlBind.AddIn + overload Dictionary")] //dot 4 sql bind: danh dau helper cu
         protected string AddInClause(List<long> elements, string query, string property)
         {
             string inClause;
@@ -63,6 +64,7 @@ namespace MOS.MANAGER.Base
         /**
          * Bo sung menh de NOT IN trong cau truy van
          */
+        [System.Obsolete("Noi suy gia tri vao SQL, khong bind. Dung SqlBind.AddNotIn + overload Dictionary")] //dot 4 sql bind: danh dau helper cu
         protected string AddNotInClause(List<long> elements, string query, string property)
         {
             string notInClause;
@@ -77,7 +79,7 @@ namespace MOS.MANAGER.Base
                     size--;
                     if (++i == MAX_IN_CLAUSE_SIZE)
                     {
-                        notInClause = elements[size] + ")";
+                        notInClause += elements[size] + ")";
                         if (size > 0)
                         {
                             notInClause += " AND " + property + " NOT IN (";
@@ -104,6 +106,7 @@ namespace MOS.MANAGER.Base
         /// </summary>
         /// <param name="ids"></param>
         /// <returns></returns>
+        [System.Obsolete("Noi suy gia tri vao SQL, khong bind. Dung SqlBind.AddIn + overload Dictionary")] //dot 4 sql bind: danh dau helper cu
         protected string AddInClause(List<string> elements, string query, string property)
         {
             string inClause;
@@ -141,6 +144,7 @@ namespace MOS.MANAGER.Base
         /**
          * Bo sung menh de NOT IN trong cau truy van
          */
+        [System.Obsolete("Noi suy gia tri vao SQL, khong bind. Dung SqlBind.AddNotIn + overload Dictionary")] //dot 4 sql bind: danh dau helper cu
         protected string AddNotInClause(List<string> elements, string query, string property)
         {
             string notInClause;
@@ -155,7 +159,7 @@ namespace MOS.MANAGER.Base
                     size--;
                     if (++i == MAX_IN_CLAUSE_SIZE)
                     {
-                        notInClause = elements[size] + "')";
+                        notInClause += elements[size] + "')";
                         if (size > 0)
                         {
                             notInClause += " AND " + property + " NOT IN ('";

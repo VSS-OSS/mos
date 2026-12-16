@@ -18596,6 +18596,7 @@
           <Property Name="IS_BLOCK_HOSPITALIZE" Type="number" Precision="2" />
           <Property Name="BED_PTTT_GROUP_ID" Type="number" Precision="19" />
           <Property Name="IS_REQUIRE_MEDI_MATE" Type="number" Precision="2" />
+            <Property Name="IS_REQUIRE_MACHINE" Type="number" Precision="2" />
           <Property Name="BED_AMOUNT_GROUP" Type="number" Precision="19" />
         </EntityType>
                         <EntityType Name="HIS_SERVICE_CHANGE_REQ">
@@ -19861,9 +19862,9 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="number" Precision="19" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="number" Precision="2" />
           <Property Name="CONTENT" Type="clob" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="varchar2" MaxLength="4000" />
           <Property Name="IS_OPERATED" Type="number" Precision="1" />
           <Property Name="URGENCY_LEVEL" Type="number" Precision="2" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="clob" />
         </EntityType>
                         <EntityType Name="HIS_SPECIALITY">
           <Key>
@@ -21483,6 +21484,8 @@
           <Property Name="XML_48H_TIME" Type="number" Precision="14" />
           <Property Name="XML_48H_FILE_PATH" Type="varchar2" MaxLength="1000" />
           <Property Name="XML_48H_DESC" Type="varchar2" MaxLength="4000" />
+            <Property Name="SOPHIEUMAU38" Type="number" Precision="19" />
+            <Property Name="SOPHIEUMAU38_LOAI" Type="number" Precision="19" />
         </EntityType>
         
 
@@ -56307,6 +56310,7 @@
           <NavigationProperty Name="HIS_SUIM_SETY_SUIN" Relationship="DataModels.HIS_SUIM_SETY_SUIN_FK1" FromRole="HIS_SERVICE" ToRole="HIS_SUIM_SETY_SUIN" />
           <NavigationProperty Name="HIS_TEST_INDEX" Relationship="DataModels.HIS_TEST_INDEX_FK2" FromRole="HIS_SERVICE" ToRole="HIS_TEST_INDEX" />
           <NavigationProperty Name="HIS_TREATMENT_TYPE" Relationship="DataModels.HIS_TREATMENT_TYPE_FK1" FromRole="HIS_SERVICE" ToRole="HIS_TREATMENT_TYPE" />
+            <Property Name="IS_REQUIRE_MACHINE" Type="Int16" />
         </EntityType>
                         <EntityType Name="HIS_SERVICE_CHANGE_REQ">
           <Key>
@@ -57733,7 +57737,7 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="Int64" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="Int16" />
           <Property Name="CONTENT" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
           <Property Name="IS_OPERATED" Type="Int16" />
           <Property Name="URGENCY_LEVEL" Type="Int16" />
           <NavigationProperty Name="HIS_DEPARTMENT" Relationship="DataModels.HIS_SPECIALIST_EXAM_FK1" FromRole="HIS_SPECIALIST_EXAM" ToRole="HIS_DEPARTMENT" />
@@ -59591,6 +59595,8 @@
           <NavigationProperty Name="HIS_TREATMENT_LOGGING" Relationship="DataModels.HIS_TREATMENT_LOGGING_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_TREATMENT_LOGGING" />
           <NavigationProperty Name="HIS_TREATMENT_UNLIMIT" Relationship="DataModels.HIS_TREATMENT_UNLIMIT_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_TREATMENT_UNLIMIT" />
           <NavigationProperty Name="HIS_TUBERCULOSIS_TREAT" Relationship="DataModels.HIS_TUBERCULOSIS_TREAT_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_TUBERCULOSIS_TREAT" />
+            <Property Name="SOPHIEUMAU38" Type="Int64" />
+            <Property Name="SOPHIEUMAU38_LOAI" Type="Int64" />
         </EntityType>
         
 
@@ -88083,6 +88089,7 @@
                 <ScalarProperty Name="IS_BLOCK_HOSPITALIZE" ColumnName="IS_BLOCK_HOSPITALIZE" />
                 <ScalarProperty Name="BED_PTTT_GROUP_ID" ColumnName="BED_PTTT_GROUP_ID" />
                 <ScalarProperty Name="IS_REQUIRE_MEDI_MATE" ColumnName="IS_REQUIRE_MEDI_MATE" />
+                <ScalarProperty Name="IS_REQUIRE_MACHINE" ColumnName="IS_REQUIRE_MACHINE" />
                 <ScalarProperty Name="BED_AMOUNT_GROUP" ColumnName="BED_AMOUNT_GROUP" />
               </MappingFragment>
             </EntityTypeMapping>
@@ -91039,6 +91046,8 @@
                 <ScalarProperty Name="XML_48H_TIME" ColumnName="XML_48H_TIME" />
                 <ScalarProperty Name="XML_48H_FILE_PATH" ColumnName="XML_48H_FILE_PATH" />
                 <ScalarProperty Name="XML_48H_DESC" ColumnName="XML_48H_DESC" />
+                <ScalarProperty Name="SOPHIEUMAU38" ColumnName="SOPHIEUMAU38" />
+                <ScalarProperty Name="SOPHIEUMAU38_LOAI" ColumnName="SOPHIEUMAU38_LOAI" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

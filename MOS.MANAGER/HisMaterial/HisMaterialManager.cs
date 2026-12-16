@@ -4,10 +4,10 @@ using MOS.EFMODEL.DataModels;
 using MOS.Filter;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.CongMuaSam;
+using MOS.MANAGER.HisImpMestMaterial;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
-using MOS.MANAGER.HisImpMestMaterial;
 
 namespace MOS.MANAGER.HisMaterial
 {
@@ -216,36 +216,42 @@ namespace MOS.MANAGER.HisMaterial
         [Logger]
         public ApiResultObject<HIS_MATERIAL> Update(HIS_MATERIAL data)
         {
-            ApiResultObject<HIS_MATERIAL> apiResultObject = new ApiResultObject<HIS_MATERIAL>(null);
+            ApiResultObject<HIS_MATERIAL> result = new ApiResultObject<HIS_MATERIAL>(null);
+
             try
             {
-                bool flag = true && IsNotNull(base.param) && IsNotNull(data) && new CongMuaSamCheck(base.param).CheckEditMaterialLot(data.ID);
-                HIS_MATERIAL data2 = null;
-                if (flag)
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                valid = valid && new CongMuaSamCheck(param).CheckEditMaterialLot(data.ID);
+                HIS_MATERIAL resultData = null;
+                if (valid)
                 {
-                    HisMaterialUpdate hisMaterialUpdate = new HisMaterialUpdate(base.param);
-                    if (hisMaterialUpdate.Update(data))
+                    HisMaterialUpdate materialUpdate = new HisMaterialUpdate(param);
+                    if (materialUpdate.Update(data))
                     {
-                        HisImpMestMaterialSyncPrice hisImpMestMaterialSyncPrice = new HisImpMestMaterialSyncPrice(base.param);
-                        if (hisImpMestMaterialSyncPrice.Run(data))
+                        //Dong bo don gia dong nhap goc theo gia lo, tranh chi tiet phieu nhap lech voi bao cao
+                        HisImpMestMaterialSyncPrice syncPrice = new HisImpMestMaterialSyncPrice(param);
+                        if (syncPrice.Run(data))
                         {
-                            data2 = data;
+                            resultData = data;
                         }
                         else
                         {
-                            hisImpMestMaterialSyncPrice.RollbackData();
-                            hisMaterialUpdate.RollbackData();
+                            syncPrice.RollbackData();
+                            materialUpdate.RollbackData();
                         }
                     }
                 }
-                apiResultObject = PackSingleResult(data2);
+                result = this.PackSingleResult(resultData);
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
             }
-            return apiResultObject;
+
+            return result;
         }
 
         [Logger]

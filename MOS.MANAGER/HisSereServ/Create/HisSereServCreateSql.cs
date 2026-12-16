@@ -154,7 +154,8 @@ namespace MOS.MANAGER.HisSereServ
                     //Luu y:
                     //+ can cap nhat medicine_id, material_id, blood_id ve null de tranh truong hop fk khi nguoi dung xoa thuoc/vat tu/mau sau khi xoa sere_serv
                     List<long> ids = this.recentHisSereServs.Select(o => o.ID).ToList();
-                    if (!DAOWorker.SqlDAO.Execute(DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_SERE_SERV SET IS_DELETE = 1, MEDICINE_ID = NULL, MATERIAL_ID = NULL, BLOOD_ID = NULL, EXP_MEST_MEDICINE_ID = NULL, EXP_MEST_MATERIAL_ID = NULL, IS_SENT_EXT = NULL WHERE %IN_CLAUSE%", "ID")))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    if (!DAOWorker.SqlDAO.Execute("UPDATE HIS_SERE_SERV SET IS_DELETE = 1, MEDICINE_ID = NULL, MATERIAL_ID = NULL, BLOOD_ID = NULL, EXP_MEST_MEDICINE_ID = NULL, EXP_MEST_MATERIAL_ID = NULL, IS_SENT_EXT = NULL WHERE " + SqlBind.AddIn(ps, "ID", ids), ps))
                     {
                         LogSystem.Error("Rollback du lieu that bai");
                     }

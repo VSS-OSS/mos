@@ -36,8 +36,7 @@ namespace MOS.MANAGER.HisMedicineBean.Handle
                 {
                     List<long> beanIds = useBeandIdDic[expMestMedicineId];
                     //cap nhat danh sach cac bean da dung
-                    //IN-list ID noi bo giu inline qua AddInClause
-                    string sql = DAOWorker.SqlDAO.AddInClause(beanIds, "UPDATE HIS_MEDICINE_BEAN SET SESSION_KEY = NULL, SESSION_TIME = NULL, IS_ACTIVE = 0, EXP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, expMestMedicineId) + " WHERE %IN_CLAUSE% ", "ID");
+                    string sql = "UPDATE HIS_MEDICINE_BEAN SET SESSION_KEY = NULL, SESSION_TIME = NULL, IS_ACTIVE = 0, EXP_MEST_MEDICINE_ID = :" + SqlBind.AddP(sqlParams, expMestMedicineId) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", beanIds);
                     sqls.Add(sql);
                 }
                 return sqls;

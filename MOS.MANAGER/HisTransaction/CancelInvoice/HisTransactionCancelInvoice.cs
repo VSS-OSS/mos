@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisTransaction.CancelInvoice
 {
@@ -102,15 +101,17 @@ namespace MOS.MANAGER.HisTransaction.CancelInvoice
             {
                 if (IsNotNull(raw.ALL_TRANS_CODES_IN_INVOICE))
                 {
-                    List<string> values = raw.ALL_TRANS_CODES_IN_INVOICE.Split(',').ToList();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    string sql = "SELECT * FROM HIS_TRANSACTION WHERE " + SqlBind.AddIn(dictionary, "TRANSACTION_CODE", values);
-                    ListDataSampleInvoice = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION>(sql, dictionary);
+                    List<string> codes = raw.ALL_TRANS_CODES_IN_INVOICE.Split(',').ToList();
+
+                    //Bind danh sach ma giao dich (chuoi lay tu DB, khong noi suy vao SQL)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    string sql = "SELECT * FROM HIS_TRANSACTION WHERE " + SqlBind.AddIn(sqlParams, "TRANSACTION_CODE", codes);
+                    ListDataSampleInvoice = DAOWorker.SqlDAO.GetSql<HIS_TRANSACTION>(sql, sqlParams);
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
 

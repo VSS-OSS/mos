@@ -295,6 +295,17 @@ namespace MOS.MANAGER.HisTransReq.CheckQrStatus
             try
             {
                 V_HIS_TREATMENT_FEE_1 treatmentFee = null;
+                //TKT-63: giao dich dang o trang thai "Tien da ve chua gach no" thi KHONG chot
+                //lan hai o day. Neu khong chan, nguoi dung bam Kiem tra trang thai se lap them
+                //bien lai cho giao dich ma ke toan dang xu ly tay tren man Danh sach QR.
+                if (HisTransReqCFG.QRPAYMENT_AUTO_CREDIT_MODE
+                    && HisTransReqUtil.IsCreditedUnsettled(raw))
+                {
+                    Inventec.Common.Logging.LogSystem.Info(string.Format(
+                        "TKT-63: bo qua chot trang thai vi giao dich dang cho ke toan xu ly. TRANS_REQ_ID = {0}", raw.ID));
+                    return false;
+                }
+
                 BillCheck billChecker = new BillCheck(param);
                 V_HIS_ROOM requestRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == (raw.REQUEST_ROOM_ID ?? -1));
                 if (HisTransReqCFG.QRPAYMENT_CASHIER_ROOM_OPTION == HisTransReqCFG.QrCashierRoomOption.BY_CASHIER_ROOM)
@@ -413,9 +424,10 @@ namespace MOS.MANAGER.HisTransReq.CheckQrStatus
                     sb.Append(" AND NOT EXISTS (SELECT 1 FROM HIS_SESE_DEPO_REPAY D WHERE D.SERE_SERV_DEPOSIT_ID = C.ID AND NVL(D.IS_CANCEL,0) = 0))) ");
                     sb.Append(" AND %IN_CLAUSE% ");
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(sereServId, sb.ToString(), "SESE.ID");
+                    Dictionary<string, object> ps = new Dictionary<string, object>(); //bind IN-list qua SqlBind.AddIn (thay AddInClause)
+                    string sql = sb.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "SESE.ID", sereServId));
 
-                    List<HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql);
+                    List<HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql, ps);
                     if (IsNotNullOrEmpty(ss))
                     {
                         List<long> ssId = ss.Select(s => s.ID).ToList();
@@ -459,9 +471,11 @@ namespace MOS.MANAGER.HisTransReq.CheckQrStatus
                     sb.Append(" AND NVL(SESE.IS_DELETE,0) = 0 ");
                     sb.Append(" AND %IN_CLAUSE% ");
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(sereServId, sb.ToString(), "SESE.ID");
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    SqlBind.AddP(ps, treatmentFee.ID); //:param1 dung truoc %IN_CLAUSE%, DAO bind theo vi tri => AddP truoc roi moi AddIn
+                    string sql = sb.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "SESE.ID", sereServId));
 
-                    sereServ = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql, treatmentFee.ID);
+                    sereServ = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql, ps);
 
                     if (!IsNotNullOrEmpty(sereServ) || sereServ.Count != hisSeseTransReq.Count)
                     {

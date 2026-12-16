@@ -3,10 +3,10 @@ using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.Filter;
 using MOS.MANAGER.Base;
+using MOS.MANAGER.HisImpMestMedicine;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
-using MOS.MANAGER.HisImpMestMedicine;
 
 namespace MOS.MANAGER.HisMedicine
 {
@@ -214,36 +214,41 @@ namespace MOS.MANAGER.HisMedicine
         [Logger]
         public ApiResultObject<HIS_MEDICINE> Update(HIS_MEDICINE data)
         {
-            ApiResultObject<HIS_MEDICINE> apiResultObject = new ApiResultObject<HIS_MEDICINE>(null);
+            ApiResultObject<HIS_MEDICINE> result = new ApiResultObject<HIS_MEDICINE>(null);
+
             try
             {
-                bool flag = true && IsNotNull(base.param) && IsNotNull(data);
-                HIS_MEDICINE data2 = null;
-                if (flag)
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                HIS_MEDICINE resultData = null;
+                if (valid)
                 {
-                    HisMedicineUpdate hisMedicineUpdate = new HisMedicineUpdate(base.param);
-                    if (hisMedicineUpdate.Update(data))
+                    HisMedicineUpdate medicineUpdate = new HisMedicineUpdate(param);
+                    if (medicineUpdate.Update(data))
                     {
-                        HisImpMestMedicineSyncPrice hisImpMestMedicineSyncPrice = new HisImpMestMedicineSyncPrice(base.param);
-                        if (hisImpMestMedicineSyncPrice.Run(data))
+                        //Dong bo don gia dong nhap goc theo gia lo, tranh chi tiet phieu nhap lech voi bao cao
+                        HisImpMestMedicineSyncPrice syncPrice = new HisImpMestMedicineSyncPrice(param);
+                        if (syncPrice.Run(data))
                         {
-                            data2 = data;
+                            resultData = data;
                         }
                         else
                         {
-                            hisImpMestMedicineSyncPrice.RollbackData();
-                            hisMedicineUpdate.RollbackData();
+                            syncPrice.RollbackData();
+                            medicineUpdate.RollbackData();
                         }
                     }
                 }
-                apiResultObject = PackSingleResult(data2);
+                result = this.PackSingleResult(resultData);
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
             }
-            return apiResultObject;
+
+            return result;
         }
 
         [Logger]

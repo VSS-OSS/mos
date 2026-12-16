@@ -36,9 +36,10 @@ namespace MOS.MANAGER.HisServiceReq.Test
                 if (IsNotNullOrEmpty(serviceReqs))
                 {
                     List<long> serviceReqIds = serviceReqs.Select(s => s.ID).ToList();
-                    string sqlSst = DAOWorker.SqlDAO.AddInClause(serviceReqIds, "SELECT * FROM V_HIS_SERE_SERV_TEIN WHERE %IN_CLAUSE%", "TDL_SERVICE_REQ_ID");
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sqlSst = "SELECT * FROM V_HIS_SERE_SERV_TEIN WHERE " + SqlBind.AddIn(ps, "TDL_SERVICE_REQ_ID", serviceReqIds);
 
-                    List<V_HIS_SERE_SERV_TEIN> sereServTeins = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV_TEIN>(sqlSst);
+                    List<V_HIS_SERE_SERV_TEIN> sereServTeins = DAOWorker.SqlDAO.GetSql<V_HIS_SERE_SERV_TEIN>(sqlSst, ps);
                     if (IsNotNullOrEmpty(sereServTeins))
                     {
                         result = new List<TestResultI3DrugsTDO>();

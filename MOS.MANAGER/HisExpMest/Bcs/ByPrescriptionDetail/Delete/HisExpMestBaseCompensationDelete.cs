@@ -12,8 +12,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
 {
@@ -47,40 +45,55 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Delete
             bool result = false;
             try
             {
-                bool flag = true;
-                HIS_EXP_MEST data2 = null;
-                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
-                HisExpMestBaseCompensationCheck hisExpMestBaseCompensationCheck = new HisExpMestBaseCompensationCheck(base.param);
-                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestCheck.VerifyId(data.ExpMestId, ref data2) && hisExpMestCheck.IsUnlock(data2) && hisExpMestCheck.IsUnNotTaken(data2) && hisExpMestCheck.IsNotBeingProcessed(data2) && hisExpMestCheck.HasNotInExpMestAggr(data2) && hisExpMestCheck.VerifyStatusForDelete(data2) && hisExpMestCheck.HasNoNationalCode(data2) && hisExpMestCheck.HasNotBill(data2) && hisExpMestBaseCompensationCheck.IsCompensationPresDetail(data2) && ValidData(data2))
+                bool valid = true;
+                HIS_EXP_MEST raw = null;
+                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
+                HisExpMestBaseCompensationCheck checker = new HisExpMestBaseCompensationCheck(param);
+                valid = valid && commonChecker.VerifyRequireField(data);
+                valid = valid && commonChecker.VerifyId(data.ExpMestId, ref raw);
+                valid = valid && commonChecker.IsUnlock(raw);
+                valid = valid && commonChecker.IsUnNotTaken(raw);
+                valid = valid && commonChecker.IsNotBeingProcessed(raw);//phieu dang tao (hoac dang duyet) thi ko cho xoa
+                valid = valid && commonChecker.HasNotInExpMestAggr(raw);//thuoc phieu nhap tong hop, ko cho xoa
+                valid = valid && commonChecker.VerifyStatusForDelete(raw);
+                valid = valid && commonChecker.HasNoNationalCode(raw);
+                valid = valid && commonChecker.HasNotBill(raw);
+                valid = valid && checker.IsCompensationPresDetail(raw);
+                valid = valid && this.ValidData(raw);
+                if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    if (!matyReqProcessor.Run(data2, ref sqls, ref sqlParams))
+
+                    if (!this.matyReqProcessor.Run(raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("matyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!metyReqProcessor.Run(data2, ref sqls, ref sqlParams))
+                    if (!this.metyReqProcessor.Run(raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("metyReqProcessor. Ket thuc nghiep vu");
                     }
-                    if (!expMestProcessor.Run(data2, ref sqls, ref sqlParams))
+                    if (!this.expMestProcessor.Run(raw, ref sqls, ref sqlParams))
                     {
                         throw new Exception("expMestProcessor. Ket thuc nghiep vu");
                     }
+
                     if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls:" + sqls.ToString());
                     }
-                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyPhieuXuat).ExpMestCode(data2.EXP_MEST_CODE).Run();
+
+                    new EventLogGenerator(EventLog.Enum.HisExpMest_HuyPhieuXuat).ExpMestCode(raw.EXP_MEST_CODE).Run();
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 result = false;
-                Rollback();
-                base.param.HasException = true;
+                this.Rollback();
+                param.HasException = true;
             }
             return result;
         }

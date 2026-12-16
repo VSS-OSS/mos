@@ -52,41 +52,50 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Remove
             try
             {
                 HIS_EXP_MEST expMest = null;
-                HIS_EXP_MEST data2 = null;
+                HIS_EXP_MEST parent = null;
                 List<HIS_EXP_MEST> allChilds = null;
-                bool flag = true;
-                HisExpMestAggrRemoveCheck hisExpMestAggrRemoveCheck = new HisExpMestAggrRemoveCheck(base.param);
-                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
-                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestAggrRemoveCheck.IsAllowed(data, ref expMest) && hisExpMestCheck.VerifyId(expMest.AGGR_EXP_MEST_ID.Value, ref data2) && hisExpMestAggrRemoveCheck.IsValidChilds(expMest.AGGR_EXP_MEST_ID.Value, expMest.EXP_MEST_CODE, ref allChilds))
+                bool valid = true;
+                HisExpMestAggrRemoveCheck checker = new HisExpMestAggrRemoveCheck(param);
+                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
+                valid = valid && commonChecker.VerifyRequireField(data);
+                valid = valid && checker.IsAllowed(data, ref expMest);
+                valid = valid && commonChecker.VerifyId(expMest.AGGR_EXP_MEST_ID.Value, ref parent);
+                valid = valid && checker.IsValidChilds(expMest.AGGR_EXP_MEST_ID.Value, expMest.EXP_MEST_CODE, ref allChilds);
+                if (valid)
                 {
                     Mapper.CreateMap<HIS_EXP_MEST, HIS_EXP_MEST>();
-                    HIS_EXP_MEST hIS_EXP_MEST = Mapper.Map<HIS_EXP_MEST>(expMest);
+                    HIS_EXP_MEST before = Mapper.Map<HIS_EXP_MEST>(expMest);
                     expMest.AGGR_EXP_MEST_ID = null;
                     expMest.TDL_AGGR_EXP_MEST_CODE = null;
-                    if (!hisExpMestUpdate.Update(expMest, hIS_EXP_MEST))
+                    if (!this.hisExpMestUpdate.Update(expMest, before))
                     {
                         throw new Exception("Cap nhat aggr_exp_mest_id ==> null that bai");
                     }
-                    ProcessParent(expMest, data2, allChilds);
-                    List<string> list = new List<string>();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    list.Add("UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(dictionary, expMest.ID));
-                    list.Add("UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(dictionary, expMest.ID));
-                    if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
+
+                    this.ProcessParent(expMest, parent, allChilds);
+
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    sqls.Add("UPDATE HIS_EXP_MEST_MEDICINE SET TDL_AGGR_EXP_MEST_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
+                    sqls.Add("UPDATE HIS_EXP_MEST_MATERIAL SET TDL_AGGR_EXP_MEST_ID = NULL WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
-                        throw new Exception("Sqls: " + list.ToString());
+                        throw new Exception("Sqls: " + sqls.ToString());
                     }
+
                     resultData = expMest;
-                    new EventLogGenerator(EventLog.Enum.HisExpMest_XoaKhoiPhieuLinh).AggrExpMestCode(hIS_EXP_MEST.TDL_AGGR_EXP_MEST_CODE).ExpMestCode(resultData.EXP_MEST_CODE).Run();
+
+                    new EventLogGenerator(EventLog.Enum.HisExpMest_XoaKhoiPhieuLinh).AggrExpMestCode(before.TDL_AGGR_EXP_MEST_CODE).ExpMestCode(resultData.EXP_MEST_CODE).Run();
+
                     result = true;
                 }
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 resultData = null;
-                RollBack();
+                this.RollBack();
                 result = false;
             }
             return result;

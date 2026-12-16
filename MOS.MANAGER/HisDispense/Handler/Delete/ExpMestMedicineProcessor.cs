@@ -25,7 +25,8 @@ namespace MOS.MANAGER.HisDispense.Handler.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -51,8 +52,8 @@ namespace MOS.MANAGER.HisDispense.Handler.Delete
 
                     List<long> expMestMedicineIds = hisExpMestMedicines.Select(o => o.ID).ToList();
 
-                    string updateBean = DAOWorker.SqlDAO.AddInClause(expMestMedicineIds, "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE %IN_CLAUSE% ", "EXP_MEST_MEDICINE_ID");
-                    string deleteMedicine = DAOWorker.SqlDAO.AddInClause(expMestMedicineIds, "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                    string updateBean = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "EXP_MEST_MEDICINE_ID", expMestMedicineIds);
+                    string deleteMedicine = "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMestMedicineIds);
                     sqls.Add(updateBean);
                     sqls.Add(deleteMedicine);//Luu y: can update bean truoc khi xoa medicine de tranh loi FK
                 }

@@ -46,20 +46,6 @@ namespace MOS.MANAGER.HisServiceReq.Test
         {
         }
 
-        private bool IsNotEnoughResult(List<HIS_SERE_SERV> sereServs, List<HIS_SERE_SERV_EXT> listSSExtHasResult)
-        {
-            if (HisServiceReqCFG.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE && IsNotNullOrEmpty(sereServs))
-            {
-                List<long> executeIds = sereServs.Where(o => o.IS_NO_EXECUTE != Constant.IS_TRUE).Select(o => o.ID).ToList();
-                if (IsNotNullOrEmpty(executeIds))
-                {
-                    List<long> hasResultIds = listSSExtHasResult != null ? listSSExtHasResult.Select(o => o.SERE_SERV_ID).ToList() : new List<long>();
-                    return executeIds.Exists(id => !hasResultIds.Contains(id));
-                }
-            }
-            return IsNotNullOrEmpty(sereServs) && sereServs.Count != listSSExtHasResult.Count;
-        }
-
         private bool ProcessEkip(List<EkipResultTDO> EkipDatas, ref HIS_EKIP ekip)
         {
             bool result = true;
@@ -594,6 +580,26 @@ namespace MOS.MANAGER.HisServiceReq.Test
             }
             Inventec.Common.Logging.LogTime.Info("HisServiceReqTestUpdate UpdateResult END");
             return result;
+        }
+
+        /// <summary>
+        /// Y lenh con dich vu chua co ket qua hay khong (quyet dinh giu "dang xu ly" hay cho "hoan thanh").
+        /// Cau hinh AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE bat: chi xet cac dich vu co thuc hien,
+        /// dich vu "khong thuc hien" khong bao gio co ket qua nen khong tinh.
+        /// Cau hinh tat (hoac y lenh khong con dich vu co thuc hien): giu nguyen dieu kien cu.
+        /// </summary>
+        private bool IsNotEnoughResult(List<HIS_SERE_SERV> sereServs, List<HIS_SERE_SERV_EXT> listSSExtHasResult)
+        {
+            if (HisServiceReqCFG.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE && IsNotNullOrEmpty(sereServs))
+            {
+                List<long> executeIds = sereServs.Where(o => o.IS_NO_EXECUTE != Constant.IS_TRUE).Select(o => o.ID).ToList();
+                if (IsNotNullOrEmpty(executeIds))
+                {
+                    List<long> hasResultIds = listSSExtHasResult != null ? listSSExtHasResult.Select(o => o.SERE_SERV_ID).ToList() : new List<long>();
+                    return executeIds.Exists(id => !hasResultIds.Contains(id));
+                }
+            }
+            return IsNotNullOrEmpty(sereServs) && sereServs.Count != listSSExtHasResult.Count;
         }
 
         private void ProcessTestIndex(HisTestResultTDO data, HisSereServTeinUpdate ssTeinUpdate, HisSereServTeinCreate ssTeinCreate, HisSereServUpdate ssUpdate, HisSereServPtttCreate ssPTTTCreate, HIS_SERVICE_REQ serviceReq, List<HIS_SERE_SERV> sereServs, List<HIS_PTTT_METHOD> lstPtttMethod, HisPatientUpdate hisPatientUpdate,

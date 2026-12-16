@@ -33,8 +33,9 @@ namespace MOS.MANAGER.HisMedicineBean.Handle
         {
             if (IsNotNullOrEmpty(ids))
             {
-                string query = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, IS_USE = 1 WHERE %IN_CLAUSE% ", "ID");
-                if (!DAOWorker.SqlDAO.Execute(query))
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string query = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 0, IS_USE = 1 WHERE " + SqlBind.AddIn(ps, "ID", ids);
+                if (!DAOWorker.SqlDAO.Execute(query, ps))
                 {
                     LogSystem.Error("lock medicine_bean that bai");
                     return false;
@@ -50,8 +51,9 @@ namespace MOS.MANAGER.HisMedicineBean.Handle
             {
                 if (IsNotNullOrEmpty(this.recentMedicineBeanIds))
                 {
-                    string query = DAOWorker.SqlDAO.AddInClause(this.recentMedicineBeanIds, "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1 WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(ps, "ID", this.recentMedicineBeanIds);
+                    if (!DAOWorker.SqlDAO.Execute(query, ps))
                     {
                         LogSystem.Warn("Rollback lock medicine_bean that bai");
                     }

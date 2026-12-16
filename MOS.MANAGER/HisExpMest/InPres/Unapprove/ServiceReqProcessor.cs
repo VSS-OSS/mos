@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisExpMest.InPres.Unapprove
 {
@@ -30,14 +29,16 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unapprove
             {
                 if (expMest.SERVICE_REQ_ID.HasValue)
                 {
-                    string item = $"UPDATE HIS_SERVICE_REQ SET SERVICE_REQ_STT_ID = {1L}, EXECUTE_LOGINNAME = NULL, EXECUTE_USERNAME = NULL, START_TIME = NULL WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.SERVICE_REQ_ID.Value);
-                    sqls.Add(item);
+                    string sqlServiceReq = string.Format("UPDATE HIS_SERVICE_REQ SET SERVICE_REQ_STT_ID = {0}, EXECUTE_LOGINNAME = NULL, EXECUTE_USERNAME = NULL, START_TIME = NULL WHERE ID = :", IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL) + SqlBind.AddP(sqlParams, expMest.SERVICE_REQ_ID.Value);
+
+                    sqls.Add(sqlServiceReq);
                 }
+
                 return true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 return false;
             }
         }

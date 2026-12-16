@@ -33,9 +33,10 @@ namespace MOS.MANAGER.HisBlood.Update
         {
             if (IsNotNullOrEmpty(ids))
             {
-                string query = DAOWorker.SqlDAO.AddInClause(ids, "UPDATE HIS_BLOOD SET IS_ACTIVE = 1 WHERE %IN_CLAUSE% ", "ID");
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string query = "UPDATE HIS_BLOOD SET IS_ACTIVE = 1 WHERE " + SqlBind.AddIn(ps, "ID", ids);
                 this.recentBloodIds = ids; //phuc vu rollback
-                if (!DAOWorker.SqlDAO.Execute(query))
+                if (!DAOWorker.SqlDAO.Execute(query, ps))
                 {
                     LogSystem.Error("unlock material_bean that bai");
                     return false;
@@ -50,8 +51,9 @@ namespace MOS.MANAGER.HisBlood.Update
             {
                 if (IsNotNullOrEmpty(this.recentBloodIds))
                 {
-                    string query = DAOWorker.SqlDAO.AddInClause(this.recentBloodIds, "UPDATE HIS_BLOOD SET IS_ACTIVE = 0 WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_BLOOD SET IS_ACTIVE = 0 WHERE " + SqlBind.AddIn(ps, "ID", this.recentBloodIds);
+                    if (!DAOWorker.SqlDAO.Execute(query, ps))
                     {
                         LogSystem.Warn("Rollback unlock material_bean that bai");
                     }

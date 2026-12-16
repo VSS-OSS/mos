@@ -43,19 +43,33 @@ namespace MOS.MANAGER.HisBloodType
 
         internal static bool GenerateBloodTypeCodeByName(HIS_BLOOD_TYPE data)
         {
-            if (data == null || string.IsNullOrWhiteSpace(data.BLOOD_TYPE_NAME))
+            if (data == null || String.IsNullOrWhiteSpace(data.BLOOD_TYPE_NAME))
             {
                 return false;
             }
-            string text = data.BLOOD_TYPE_NAME.Trim();
-            string first3LettersPrefix = GetFirst3LettersPrefix(text);
-            string sql = string.Format("SELECT NVL(MAX(TO_NUMBER(SUBSTR(BLOOD_TYPE_CODE,{0},length(BLOOD_TYPE_CODE)-{1}))), 0) FROM HIS_BLOOD_TYPE WHERE BLOOD_TYPE_CODE like :param1 and REGEXP_LIKE(SUBSTR(BLOOD_TYPE_CODE,{0},length(BLOOD_TYPE_CODE)-{1}), '^[[:digit:]]+$')", first3LettersPrefix.Length + 1, first3LettersPrefix.Length);
-            string sql2 = string.Format("SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like :param1 and REGEXP_LIKE(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}), '^[[:digit:]]+$')", first3LettersPrefix.Length + 1, first3LettersPrefix.Length);
-            int sqlSingle = DAOWorker.SqlDAO.GetSqlSingle<int>(sql, new object[1] { first3LettersPrefix + "%" });
-            int sqlSingle2 = DAOWorker.SqlDAO.GetSqlSingle<int>(sql2, new object[1] { first3LettersPrefix + "%" });
-            int num = Math.Max(sqlSingle, sqlSingle2);
-            string arg = (num + 1).ToString("0000");
-            data.BLOOD_TYPE_CODE = $"{first3LettersPrefix}{arg}";
+
+            string bloodName = data.BLOOD_TYPE_NAME.Trim();
+            string prefix = GetFirst3LettersPrefix(bloodName);
+
+            // Tìm MAX từ cả HIS_BLOOD_TYPE và HIS_SERVICE để tránh trùng lặp
+            string sqlBloodType = String.Format(
+                "SELECT NVL(MAX(TO_NUMBER(SUBSTR(BLOOD_TYPE_CODE,{0},length(BLOOD_TYPE_CODE)-{1}))), 0) FROM HIS_BLOOD_TYPE WHERE BLOOD_TYPE_CODE like :param1 and REGEXP_LIKE(SUBSTR(BLOOD_TYPE_CODE,{0},length(BLOOD_TYPE_CODE)-{1}), '^[[:digit:]]+$')",
+                prefix.Length + 1, prefix.Length);
+
+            string sqlService = String.Format(
+                "SELECT NVL(MAX(TO_NUMBER(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}))), 0) FROM HIS_SERVICE WHERE SERVICE_CODE like :param1 and REGEXP_LIKE(SUBSTR(SERVICE_CODE,{0},length(SERVICE_CODE)-{1}), '^[[:digit:]]+$')",
+                prefix.Length + 1, prefix.Length);
+
+            int maxBloodType = DAOWorker.SqlDAO.GetSqlSingle<int>(sqlBloodType, prefix + "%");
+            int maxService = DAOWorker.SqlDAO.GetSqlSingle<int>(sqlService, prefix + "%");
+            
+            // Lấy số lớn nhất từ 2 bảng
+            int max = Math.Max(maxBloodType, maxService);
+            max++;
+
+            string numberPart = max.ToString("0000");
+            data.BLOOD_TYPE_CODE = String.Format("{0}{1}", prefix, numberPart);
+
             return true;
         }
 

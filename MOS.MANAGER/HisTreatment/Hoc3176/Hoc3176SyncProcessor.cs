@@ -15,8 +15,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Inventec.Common.DateTime;
-using Inventec.Fss.Client;
 
 namespace MOS.MANAGER.HisTreatment.Hoc3176
 {
@@ -183,35 +181,47 @@ namespace MOS.MANAGER.HisTreatment.Hoc3176
                     LogSystem.Warn("HOC 3176: khong xac dinh duoc chi nhanh cua ho so, bo qua. Ma dieu tri: " + treatment.TREATMENT_CODE);
                     return null;
                 }
+
                 if (exam == null)
                 {
-                    exam = GetExamServiceReq(treatment.ID);
+                    //Diem goi o luong TIEP DON khong co san y lenh trong tay -> tu truy van.
+                    //Luong tiep don dung rollback bu tru (khong phai giao dich CSDL) nen y lenh vua tao
+                    //DA ghi xuong, thread nen doc duoc.
+                    exam = this.GetExamServiceReq(treatment.ID);
                 }
+
                 if (exam == null)
                 {
+                    //Ban tin bam theo y lenh (MA_DICH_VU / MA_THUOC / MA_VAT_TU / NGAY_YL) nen ho so
+                    //chua co y lenh nao thi khong co gi de bao
                     LogSystem.Info("HOC 3176: ho so chua co y lenh, chua dung ban tin check-in. Ma dieu tri: " + treatment.TREATMENT_CODE);
                     return null;
                 }
-                InputADO inputADO = new InputADO();
-                inputADO.Treatment = new HisTreatmentGet().GetView3ById(treatment.ID);
-                inputADO.Branch = branch;
-                inputADO.ExamServiceReq = exam;
-                inputADO.TotalIcdData = new HisIcdGet().Get(new HisIcdFilterQuery());
-                inputADO.ListSereServ = new HisSereServGet().GetView2ByTreatmentId(treatment.ID);
-                inputADO.ListHeinMediOrg = HisMediOrgCFG.GetDataContainingCode(pta?.HEIN_MEDI_ORG_CODE);
+
+                InputADO ado = new InputADO();
+                ado.Treatment = new HisTreatmentGet().GetView3ById(treatment.ID);
+                ado.Branch = branch;
+                ado.ExamServiceReq = exam;
+                ado.TotalIcdData = new HisIcdGet().Get(new HisIcdFilterQuery());
+                ado.ListSereServ = new HisSereServGet().GetView2ByTreatmentId(treatment.ID);
+                ado.ListHeinMediOrg = HisMediOrgCFG.GetDataContainingCode(pta != null ? pta.HEIN_MEDI_ORG_CODE : null);
+
                 Mapper.CreateMap<HIS_PATIENT_TYPE_ALTER, V_HIS_PATIENT_TYPE_ALTER>();
-                inputADO.PatientTypeAlter = Mapper.Map<V_HIS_PATIENT_TYPE_ALTER>(pta);
+                ado.PatientTypeAlter = Mapper.Map<V_HIS_PATIENT_TYPE_ALTER>(pta);
+
                 string messageError = "";
                 string fileName = "";
-                CreateXmlMain createXmlMain = new CreateXmlMain(inputADO);
-                using (MemoryStream memoryStream = createXmlMain.RunQd130CheckInPlus(ref messageError, ref fileName))
+                CreateXmlMain xmlCreator = new CreateXmlMain(ado);
+
+                using (MemoryStream stream = xmlCreator.RunQd130CheckInPlus(ref messageError, ref fileName))
                 {
-                    if (memoryStream == null)
+                    if (stream == null)
                     {
-                        LogSystem.Warn(string.Format("HOC 3176: dung ban tin check-in that bai. Ma dieu tri: {0}. Ly do: {1}", treatment.TREATMENT_CODE, string.IsNullOrWhiteSpace(messageError) ? "(khong co mo ta)" : messageError));
+                        LogSystem.Warn(string.Format("HOC 3176: dung ban tin check-in that bai. Ma dieu tri: {0}. Ly do: {1}",
+                            treatment.TREATMENT_CODE, string.IsNullOrWhiteSpace(messageError) ? "(khong co mo ta)" : messageError));
                         return null;
                     }
-                    return memoryStream.ToArray();
+                    return stream.ToArray();
                 }
             }
             catch (Exception ex)

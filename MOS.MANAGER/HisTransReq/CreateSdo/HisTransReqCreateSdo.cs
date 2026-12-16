@@ -167,6 +167,10 @@ namespace MOS.MANAGER.HisTransReq.CreateSdo
                     tranReq.TDL_PATIENT_CODE = treatment.TDL_PATIENT_CODE;
                     tranReq.TDL_PATIENT_NAME = treatment.TDL_PATIENT_NAME;
                 }
+                //TKT-63: man Tao QR tao yeu cau thanh toan bang duong nay, nen han giu cho
+                //phai dat ngay tu day. Vien khong bat che do ghi co tu dong thi khong doi gi.
+                HisTransReqUtil.ApplyHoldIfEnabled(tranReq);
+
                 if (tranReq != null && !this.hisTransReqCreate.Create(tranReq))
                 {
                     throw new Exception("Tao du lieu HIS_TRANS_REQ that bai. Rollback du lieu. Ket thuc nghiep vu");
@@ -212,8 +216,9 @@ namespace MOS.MANAGER.HisTransReq.CreateSdo
             if (IsNotNullOrEmpty(transactions) && tranReq != null)
             {
                 List<long> transactionIds = transactions.Select(o => o.ID).ToList();
-                string query = DAOWorker.SqlDAO.AddInClause(transactionIds, "UPDATE HIS_TRANSACTION SET TRANS_REQ_ID = :param1 WHERE %IN_CLAUSE% ", "ID");
-                if (!DAOWorker.SqlDAO.Execute(query, tranReq.ID))
+                Dictionary<string, object> ps = new Dictionary<string, object>(); //bind IN-list qua SqlBind.AddIn (thay AddInClause)
+                string query = "UPDATE HIS_TRANSACTION SET TRANS_REQ_ID = :" + SqlBind.AddP(ps, tranReq.ID) + " WHERE " + SqlBind.AddIn(ps, "ID", transactionIds);
+                if (!DAOWorker.SqlDAO.Execute(query, ps))
                 {
                     throw new Exception("Cap nhat thong tin TRANS_REQ_ID cho bang HIS_TRANSACTION that bai. Rollback du lieu");
                 }

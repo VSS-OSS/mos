@@ -84,6 +84,7 @@ namespace MOS.MANAGER.HisEmployee
                 if (valid && new HisEmployeeCreate(param).Create(data))
                 {
                     resultData = data;
+                    Config.HisEmployeeCFG.Reload();
                 }
                 result = this.PackSingleResult(resultData);
             }
@@ -109,6 +110,7 @@ namespace MOS.MANAGER.HisEmployee
                 if (valid && new HisEmployeeCreate(param).CreateList(data))
                 {
                     resultData = data;
+                    Config.HisEmployeeCFG.Reload();
                 }
                 result = this.PackSingleResult(resultData);
             }
@@ -134,6 +136,8 @@ namespace MOS.MANAGER.HisEmployee
                 if (valid && new HisEmployeeUpdate(param).Update(data))
                 {
                     resultData = data;
+                    //52744: quyen huy ket thuc/huy bat dau y lenh CLS, quan tri... doc tu bo dem nay
+                    Config.HisEmployeeCFG.Reload();
                 }
                 result = this.PackSingleResult(resultData);
             }

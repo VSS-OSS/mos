@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.Common.Delete
 {
@@ -22,36 +21,36 @@ namespace MOS.MANAGER.HisExpMest.Common.Delete
 
         internal bool Run(HIS_EXP_MEST expMest, ref List<string> listSql, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
                 if (expMest != null)
                 {
-                    List<HIS_EXP_MEST_METY_REQ> byExpMestId = new HisExpMestMetyReqGet().GetByExpMestId(expMest.ID);
-                    if (IsNotNullOrEmpty(byExpMestId))
+                    List<HIS_EXP_MEST_METY_REQ> hisExpMestMetyReqs = new HisExpMestMetyReqGet().GetByExpMestId(expMest.ID);
+                    if (IsNotNullOrEmpty(hisExpMestMetyReqs))
                     {
-                        foreach (HIS_EXP_MEST_METY_REQ item2 in byExpMestId)
+                        foreach (var metyReq in hisExpMestMetyReqs)
                         {
-                            if (item2.IS_ACTIVE != 1)
+                            if (metyReq.IS_ACTIVE != IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE)
                             {
-                                MessageUtil.SetMessage(base.param, Message.Enum.DuLieuDangBiKhoa);
-                                LogSystem.Error("Ton tai HIS_EXP_MEST_METY_REQ dang bi khoa" + LogUtil.TraceData("metyReq", item2));
+                                MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.DuLieuDangBiKhoa);
+                                LogSystem.Error("Ton tai HIS_EXP_MEST_METY_REQ dang bi khoa" + LogUtil.TraceData("metyReq", metyReq));
                                 return false;
                             }
                         }
-                        string item = "DELETE HIS_EXP_MEST_METY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
-                        listSql.Add(item);
+                        string deleteMetyReq = "DELETE HIS_EXP_MEST_METY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID);
+                        listSql.Add(deleteMetyReq);
                     }
                 }
-                flag = true;
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                flag = false;
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = false;
+                param.HasException = true;
             }
-            return flag;
+            return result;
         }
     }
 }
