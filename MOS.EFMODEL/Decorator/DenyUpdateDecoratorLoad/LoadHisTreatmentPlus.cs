@@ -25,6 +25,11 @@ namespace MOS.EFMODEL.Decorator
             pies.Add("XML_48H_TIME");
             pies.Add("XML_48H_FILE_PATH");
             pies.Add("XML_48H_DESC");
+            pies.Add("KBTT_RESULT");
+            pies.Add("KBTT_TIME");
+            pies.Add("KBTT_LOGINNAME");
+            pies.Add("KBTT_USERNAME");
+            pies.Add("KBTT_DESC");
 
             properties[typeof(HIS_TREATMENT)] = pies;
         }

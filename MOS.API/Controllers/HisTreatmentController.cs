@@ -1214,6 +1214,30 @@ namespace MOS.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Ghi ket qua khai bao luu tru len he thong Bo Cong an (man Tiep nhan vao buong, man Danh sach khai bao luu tru)
+        /// </summary>
+        [HttpPost]
+        [ActionName("UpdateKbttResult")]
+        public ApiResult UpdateKbttResult(ApiParam<List<HisTreatmentKbttResultSDO>> param)
+        {
+            try
+            {
+                ApiResultObject<bool> result = new ApiResultObject<bool>(false);
+                if (param != null)
+                {
+                    HisTreatmentManager mng = new HisTreatmentManager(param.CommonParam);
+                    result = mng.UpdateKbttResult(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
         [HttpPost]
         [ActionName("UnapproveFinish")]
         public ApiResult UnapproveFinish(ApiParam<HisTreatmentApproveFinishSDO> param)
