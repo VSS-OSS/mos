@@ -415,5 +415,126 @@ namespace MOS.LibraryMessage {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Blood product {0} - {1} has no blood type with the same code (element, volume) to send to the Minh Tam blood bank.
+        /// </summary>
+        internal static string HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The blood bag of service request {0} is in blood bank status {1}, cannot {2}.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Service request {0} has no blood line left, cannot export.
+        /// </summary>
+        internal static string HisServiceReq_YLenhKhongConDongMauKhongTheXuat
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_YLenhKhongConDongMauKhongTheXuat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Blood bag {0} of service request {1} has been exported by the blood bank. The blood line can only be removed after the blood bank returns or cancels it.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauDaXuatKhongTheBoDongMau
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauDaXuatKhongTheBoDongMau", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The blood bag of service request {0} has been exported by the blood bank, the service request cannot be deleted until the blood bank returns or cancels it.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Blood bag {0} of service request {1} has been exported by the blood bank, it cannot be marked as not executed.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Service request {0} is not a blood bag request sent to the blood bank.
+        /// </summary>
+        internal static string HisServiceReq_KhongPhaiYLenhTuiMauGuiKho
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_KhongPhaiYLenhTuiMauGuiKho", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The blood bag of service request {0} is in blood bank status {1}. The blood line can only be removed after the blood bank returns or cancels it.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Service request {0} has no blood line left.
+        /// </summary>
+        internal static string HisServiceReq_YLenhKhongConDongMau
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_YLenhKhongConDongMau", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Service request {0} only has the blood line. Use the Delete service request function.
+        /// </summary>
+        internal static string HisServiceReq_YLenhChiCoDongMauDungXoaYLenh
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_YLenhChiCoDongMauDungXoaYLenh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The blood bank account ({0}) is not configured, the Remove blood line function is unavailable.
+        /// </summary>
+        internal static string HisServiceReq_ChuaCauHinhTaiKhoanKhoMau
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_ChuaCauHinhTaiKhoanKhoMau", resourceCulture);
+            }
+        }
+
     }
 }

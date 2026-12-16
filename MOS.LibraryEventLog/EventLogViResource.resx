@@ -2478,4 +2478,10 @@
   <data name="HisExpMest_TraCoSoTuTrucDoHuyDuyetThayThe" xml:space="preserve">
     <value>Trả cơ số tủ trực do hủy duyệt thay thế. %EXP_MEST_CODE%. Tủ trực: {0}. {1}</value>
   </data>
+  <data name="HisServiceReq_CapNhatTrangThaiTuiMauKhoMau" xml:space="preserve">
+    <value>Cập nhật trạng thái túi máu ở kho máu: {0} ==&gt; {1}. %TREATMENT_CODE%. %SERVICE_REQ_CODE%</value>
+  </data>
+  <data name="HisServiceReq_XoaDongMauSauKhiKhoMauHoanTraHuy" xml:space="preserve">
+    <value>Xóa dòng máu {0} khỏi y lệnh sau khi kho máu {1}. %TREATMENT_CODE%. %SERVICE_REQ_CODE%</value>
+  </data>
 </root>

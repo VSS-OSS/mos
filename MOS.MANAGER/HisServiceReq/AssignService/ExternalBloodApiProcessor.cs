@@ -36,6 +36,22 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
 
         internal bool SavePatient(HisServiceExternalBloodSDO data, HIS_TREATMENT treatment, HIS_SERVICE_REQ serviceReq)
         {
+            return this.Send(HEADLINE, true, () => this.PrepareRequestData(data, treatment, serviceReq));
+        }
+
+        /// <summary>
+        /// BVNTP: gui 1 phieu cho 1 y lenh tui (chi dinh che pham mau theo tui). Dung chung API, thoi gian cho, cach nhan biet thanh cong
+        /// voi SavePatient nhung KHONG ghi log noi dung phieu (co ho ten, dia chi, so the bao hiem cua benh nhan)
+        /// </summary>
+        /// <param name="headline">Cau bao loi mo dau, kem thu tu tui va ten che pham</param>
+        internal bool SaveBloodBag(HIS_TREATMENT treatment, V_HIS_PATIENT patient, HIS_SERVICE_REQ serviceReq, HIS_SERE_SERV bloodSereServ, HIS_BLOOD_TYPE bloodType, int volume, string headline)
+        {
+            return this.Send(headline, false, () => this.PrepareBloodBagRequestData(treatment, patient, serviceReq, bloodSereServ, bloodType, volume));
+        }
+
+        /// <param name="logPayload">Ghi log noi dung phieu va phan hoi (giu nguyen hanh vi cu cua SavePatient)</param>
+        private bool Send(string headline, bool logPayload, Func<object> makeRequestData)
+        {
             bool result = false;
             string apiUrl = null;
             bool isCalling = false;
@@ -47,15 +63,18 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
                     LogSystem.Warn("Chua cau hinh BaseUrl cho API Kho mau Minh Tam");
                     MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
                     IntegrationErrorUtil.Add(param, IntegrationErrorMessage.ConfigError(PARTNER,
-                        HEADLINE + ": chưa cấu hình địa chỉ hệ thống kho máu (khóa " + BASE_URL_CFG + ")"));
+                        headline + ": chưa cấu hình địa chỉ hệ thống kho máu (khóa " + BASE_URL_CFG + ")"));
                     return false;
                 }
 
                 apiUrl = string.Format("{0}/LisReceiver/web/SavePatient", baseUrl.TrimEnd('/'));
 
-                var requestData = this.PrepareRequestData(data, treatment, serviceReq);
+                var requestData = makeRequestData();
                 string jsonData = Newtonsoft.Json.JsonConvert.SerializeObject(requestData, Newtonsoft.Json.Formatting.Indented);
-                LogSystem.Info("API Kho mau Minh Tam - Request Data: " + jsonData);
+                if (logPayload)
+                {
+                    LogSystem.Info("API Kho mau Minh Tam - Request Data: " + jsonData);
+                }
 
                 using (HttpClient client = new HttpClient())
                 {
@@ -67,8 +86,15 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
 
                     string responseContent = response.Content.ReadAsStringAsync().Result;
                     isCalling = false;
-                    LogSystem.Info("API Kho mau Minh Tam - Response Data: " + responseContent);
-                    
+                    if (logPayload)
+                    {
+                        LogSystem.Info("API Kho mau Minh Tam - Response Data: " + responseContent);
+                    }
+                    else
+                    {
+                        LogSystem.Info("API Kho mau Minh Tam - HTTP status: " + (int)response.StatusCode);
+                    }
+
                     if (response.IsSuccessStatusCode)
                     {
                         try
@@ -86,7 +112,7 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
                                     string errorMessage = responseObj.ErrorMessage != null ? responseObj.ErrorMessage.ToString() : "IsSuccess = false, không kèm mô tả lỗi";
                                     MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
                                     //vCong 62522: truoc day dua nguyen van loi kho mau len, nguoi dung khong biet loi tu dau
-                                    IntegrationErrorUtil.Add(param, IntegrationErrorMessage.PartnerError(PARTNER, errorMessage, HEADLINE));
+                                    IntegrationErrorUtil.Add(param, IntegrationErrorMessage.PartnerError(PARTNER, errorMessage, headline));
                                     result = false;
                                 }
                             }
@@ -117,7 +143,7 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
                         MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
                         //vCong 62522: HTTP loi -> phan loai theo ma (401/403/404 cau hinh, 502/503/504 ket noi, con lai phia kho mau)
                         IntegrationErrorUtil.Add(param, IntegrationErrorMessage.FromException(
-                            IntegrationHttpError.FromStatus(PARTNER, apiUrl, (int)response.StatusCode, response.ReasonPhrase, errorMessage), PARTNER, null, HEADLINE));
+                            IntegrationHttpError.FromStatus(PARTNER, apiUrl, (int)response.StatusCode, response.ReasonPhrase, errorMessage), PARTNER, null, headline));
                         result = false;
                     }
                 }
@@ -129,10 +155,81 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
                 //vCong 62522: truoc day khong co thong bao nao. Loi luc goi (mat ket noi, het thoi gian cho...) gan dia chi kho mau,
                 //loi chuan bi du lieu truoc khi goi thi phan loai theo exception
                 IntegrationErrorUtil.Add(param, IntegrationErrorMessage.FromException(
-                    isCalling ? IntegrationHttpError.WrapCall(ex, PARTNER, apiUrl) : ex, PARTNER, null, HEADLINE));
+                    isCalling ? IntegrationHttpError.WrapCall(ex, PARTNER, apiUrl) : ex, PARTNER, null, headline));
                 result = false;
             }
             return result;
+        }
+
+        /// <summary>
+        /// BVNTP: phieu cua 1 y lenh tui: chi 1 dong che pham (so luong 1), khong co xet nghiem; nhom mau, Rh de trong
+        /// (bac si ghi trong ghi chu, khong co cau truc)
+        /// </summary>
+        private object PrepareBloodBagRequestData(HIS_TREATMENT treatment, V_HIS_PATIENT patient, HIS_SERVICE_REQ serviceReq, HIS_SERE_SERV bloodSereServ, HIS_BLOOD_TYPE bloodType, int volume)
+        {
+            string dateTimeFormat = "dd/MM/yyyy HH:mm:ss";
+            //Vien chot: thoi gian phieu = thoi gian y lenh
+            string orderDate = DateTime.Now.ToString(dateTimeFormat);
+            if (serviceReq.INTRUCTION_TIME > 0)
+            {
+                try
+                {
+                    orderDate = DateTime.ParseExact(serviceReq.INTRUCTION_TIME.ToString(), "yyyyMMddHHmmss", null).ToString(dateTimeFormat);
+                }
+                catch
+                {
+                    LogSystem.Warn("Khong parse duoc INTRUCTION_TIME, su dung thoi gian hien tai. SERVICE_REQ_CODE: " + serviceReq.SERVICE_REQ_CODE);
+                }
+            }
+
+            string age = "";
+            string sex = "";
+            if (patient != null)
+            {
+                string dobStr = patient.DOB > 0 ? patient.DOB.ToString() : "";
+                if (dobStr.Length >= 4)
+                {
+                    age = (DateTime.Now.Year - int.Parse(dobStr.Substring(0, 4))).ToString();
+                }
+                if (!string.IsNullOrWhiteSpace(patient.GENDER_NAME))
+                {
+                    sex = patient.GENDER_NAME.ToUpper().Contains("NAM") ? "M" : "F";
+                }
+            }
+
+            V_HIS_ROOM requestRoom = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == serviceReq.REQUEST_ROOM_ID);
+            HIS_PATIENT_TYPE paty = HisPatientTypeCFG.DATA.FirstOrDefault(o => o.ID == bloodSereServ.PATIENT_TYPE_ID);
+
+            List<object> listOrder = new List<object>();
+            listOrder.Add(new
+            {
+                Quantity = "1",
+                ElementID = bloodType.ELEMENT ?? "",
+                Volume = volume
+            });
+
+            return new
+            {
+                PID = patient != null && !string.IsNullOrWhiteSpace(patient.PATIENT_CODE) ? patient.PATIENT_CODE : "",
+                OrderID = serviceReq.SERVICE_REQ_CODE ?? "",
+                SID = serviceReq.ASSIGN_TURN_CODE ?? "",
+                ObjectID = paty != null && !string.IsNullOrWhiteSpace(paty.PATIENT_TYPE_CODE) ? paty.PATIENT_TYPE_CODE : "",
+                TenDoiTuong = paty != null && !string.IsNullOrWhiteSpace(paty.PATIENT_TYPE_NAME) ? paty.PATIENT_TYPE_NAME : "",
+                PatientName = patient != null && !string.IsNullOrWhiteSpace(patient.VIR_PATIENT_NAME) ? patient.VIR_PATIENT_NAME : "",
+                InsureNumber = !string.IsNullOrWhiteSpace(treatment.TDL_HEIN_CARD_NUMBER) ? treatment.TDL_HEIN_CARD_NUMBER : "",
+                TREATMENT_CODE = !string.IsNullOrWhiteSpace(treatment.TREATMENT_CODE) ? treatment.TREATMENT_CODE : "",
+                OrderDate = orderDate,
+                Age = age,
+                Sex = sex,
+                BloodGroup = "",
+                Rh = "",
+                Address = patient != null && !string.IsNullOrWhiteSpace(patient.VIR_ADDRESS) ? patient.VIR_ADDRESS : "",
+                DoctorID = serviceReq.REQUEST_LOGINNAME ?? "",
+                DoctorName = serviceReq.REQUEST_USERNAME ?? "",
+                LocationID = requestRoom != null && !string.IsNullOrWhiteSpace(requestRoom.ROOM_CODE) ? requestRoom.ROOM_CODE : "",
+                LocationName = requestRoom != null && !string.IsNullOrWhiteSpace(requestRoom.ROOM_NAME) ? requestRoom.ROOM_NAME : "",
+                ListOrder = listOrder
+            };
         }
 
         private object PrepareRequestData(HisServiceExternalBloodSDO data, HIS_TREATMENT treatment, HIS_SERVICE_REQ serviceReq)

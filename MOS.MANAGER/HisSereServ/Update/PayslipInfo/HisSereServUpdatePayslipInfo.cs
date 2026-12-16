@@ -100,6 +100,8 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
                     ? affectList.Where(o => !noExecuteExemptIds.Contains(o.ID)).ToList() : affectList;
 
                 valid = valid && payslipInfoChecker.IsAllowed(affectList, noExecuteExemptIds);
+                //BVNTP: khong cho danh dau "khong thuc hien" dong che pham cua y lenh tui da duoc kho mau ngoai xuat
+                valid = valid && new MOS.MANAGER.HisServiceReq.BloodStock.HisServiceReqBloodStockCheck(param).IsAllowNoExecute(data, affectList, affectServiceReqs);
                 valid = valid && payslipInfoChecker.ValidateInCaseOfPackageService(data.Field, data.SereServs, affectList);
                 if (HisSereServCFG.IS_NOT_ALLOW_TO_UPDATE_WHEN_TREATMENT_IS_FINISHED)
                 {

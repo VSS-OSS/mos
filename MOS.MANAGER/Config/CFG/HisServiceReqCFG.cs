@@ -239,6 +239,9 @@ namespace MOS.MANAGER.Config
         private const string SPLIT_BY_PATIENT_TYPE_CFG = "MOS.HIS_SERVICE_REQ.SPLIT_BY_PATIENT_TYPE";
         //1: chi dinh che pham mau theo tui - cac dong cung "ma tui mau" (BloodBagCode) tao thanh 1 y lenh rieng
         private const string SPLIT_BLOOD_SERVICE_BY_BAG_CFG = "MOS.HIS_SERVICE_REQ.SPLIT_BLOOD_SERVICE_BY_BAG";
+        //Ten dang nhap tai khoan kho mau ngoai (Minh Tam) goi HIS, nhieu tai khoan cach nhau dau phay. Trong: tat tinh nang
+        //gui tui mau sang kho mau khi chi dinh theo tui + trang thai kho tren y lenh tui + khoa/mo dong mau theo trang thai kho
+        internal const string BLOOD_BAG_EXTERNAL_STOCK_LOGINNAME_CFG = "MOS.HIS_SERVICE_REQ.BLOOD_BAG_EXTERNAL_STOCK_LOGINNAME";
         private const string NUM_ORDER_ISSUE_OPTION_CFG = "MOS.HIS_SERVICE_REQ.NUM_ORDER_ISSUE_OPTION";
 
         //Tach rieng don ke ngoai kho
@@ -1032,6 +1035,28 @@ namespace MOS.MANAGER.Config
             }
         }
 
+        private static List<string> bloodBagExternalStockLoginnames;
+        /// <summary>
+        /// Danh sach ten dang nhap cua kho mau ngoai (da trim, bo dong rong). Rong = tat tinh nang kho mau ngoai cho y lenh tui
+        /// </summary>
+        public static List<string> BLOOD_BAG_EXTERNAL_STOCK_LOGINNAMES
+        {
+            get
+            {
+                if (bloodBagExternalStockLoginnames == null)
+                {
+                    bloodBagExternalStockLoginnames = GetLoginnames(BLOOD_BAG_EXTERNAL_STOCK_LOGINNAME_CFG);
+                }
+                return bloodBagExternalStockLoginnames;
+            }
+        }
+
+        private static List<string> GetLoginnames(string code)
+        {
+            List<string> codes = ConfigUtil.GetStrConfigs(code);
+            return codes != null ? codes.Where(o => !String.IsNullOrWhiteSpace(o)).Select(o => o.Trim()).Distinct().ToList() : new List<string>();
+        }
+
         private static bool? prescriptionSplitOutMediStock;
         public static bool PRESCRIPTION_SPLIT_OUT_MEDISTOCK
         {
@@ -1767,6 +1792,7 @@ namespace MOS.MANAGER.Config
             paylaterOnSaveOption = (HisTreatmentCFG.PaylaterWarningOption)ConfigUtil.GetIntConfig(PAYLATER_ON_SAVE_OPTION_CFG);
             splitByPatientType = ConfigUtil.GetIntConfig(SPLIT_BY_PATIENT_TYPE_CFG) == 1;
             splitBloodServiceByBag = ConfigUtil.GetIntConfig(SPLIT_BLOOD_SERVICE_BY_BAG_CFG) == 1;
+            bloodBagExternalStockLoginnames = GetLoginnames(BLOOD_BAG_EXTERNAL_STOCK_LOGINNAME_CFG);
             allowModifyingOfStarted = (AllowModifyingStartedOption)ConfigUtil.GetIntConfig(ALLOW_MODIFYING_OF_STARTED_CFG);
             prescriptionSplitOutMediStock = ConfigUtil.GetIntConfig(PRESCRIPTION_SPLIT_OUT_MEDISTOCK_CFG) == 1;
             checkExamRoomLimit = ConfigUtil.GetIntConfig(CHECK_EXAM_ROOM_LIMIT_CFG) == 1;

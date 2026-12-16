@@ -352,6 +352,11 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                     MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_ChiChoPhepThucHienKhiChuaBatDau);
                     return false;
                 }
+                //BVNTP: y lenh tui mau da duoc kho mau ngoai xuat thi khong cho xoa
+                if (!new MOS.MANAGER.HisServiceReq.BloodStock.HisServiceReqBloodStockCheck(param).IsAllowDeleteServiceReq(raw))
+                {
+                    return false;
+                }
             }
             catch (Exception ex)
             {

@@ -7176,5 +7176,23 @@ namespace MOS.LibraryEventLog {
                 return ResourceManager.GetString("HisExpMest_TraCoSoTuTrucDoHuyDuyetThayThe", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cập nhật trạng thái túi máu ở kho máu: {0} ==&gt; {1}. %TREATMENT_CODE%. %SERVICE_REQ_CODE%.
+        /// </summary>
+        internal static string HisServiceReq_CapNhatTrangThaiTuiMauKhoMau {
+            get {
+                return ResourceManager.GetString("HisServiceReq_CapNhatTrangThaiTuiMauKhoMau", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Xóa dòng máu {0} khỏi y lệnh sau khi kho máu {1}. %TREATMENT_CODE%. %SERVICE_REQ_CODE%.
+        /// </summary>
+        internal static string HisServiceReq_XoaDongMauSauKhiKhoMauHoanTraHuy {
+            get {
+                return ResourceManager.GetString("HisServiceReq_XoaDongMauSauKhiKhoMauHoanTraHuy", resourceCulture);
+            }
+        }
     }
 }

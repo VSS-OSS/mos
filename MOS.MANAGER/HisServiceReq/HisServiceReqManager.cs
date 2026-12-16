@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using MOS.MANAGER.HisServiceReq.Common.Update;
 using MOS.MANAGER.Config;
 using MOS.MANAGER.HisServiceReq.Prescription.TemporaryPres;
+using MOS.MANAGER.HisServiceReq.BloodStock;
 
 
 namespace MOS.MANAGER.HisServiceReq
@@ -408,7 +409,8 @@ namespace MOS.MANAGER.HisServiceReq
                 valid = valid && IsNotNull(data);
                 valid = valid && IsGreaterThanZero(data.ID);
                 HIS_SERVICE_REQ resultData = null;
-                if (valid)
+                //BVNTP: lenh cua tai khoan kho mau ngoai tren y lenh tui chi doi trang thai kho
+                if (valid && !new HisServiceReqBloodStockStatus(param).TryRun(data.ID, null, BloodStockCommand.START, null, ref resultData))
                 {
                     new HisServiceReqUpdateStart(param).Start(data, ref resultData);
                 }
@@ -437,7 +439,15 @@ namespace MOS.MANAGER.HisServiceReq
                 bool isSuccess = false;
                 if (valid)
                 {
-                    isSuccess = new HisServiceReqUpdateStart(param).StartWithTime(data, ref resultData);
+                    //BVNTP: lenh cua tai khoan kho mau ngoai tren y lenh tui chi doi trang thai kho (thoi diem = gio kho mau gui kem)
+                    if (new HisServiceReqBloodStockStatus(param).TryRun(data.ID, null, BloodStockCommand.START, data.START_TIME, ref resultData))
+                    {
+                        isSuccess = resultData != null;
+                    }
+                    else
+                    {
+                        isSuccess = new HisServiceReqUpdateStart(param).StartWithTime(data, ref resultData);
+                    }
                 }
                 result = this.PackResult(resultData, isSuccess);
             }
@@ -460,7 +470,8 @@ namespace MOS.MANAGER.HisServiceReq
                 bool valid = true;
                 valid = valid && IsNotNull(param);
                 HIS_SERVICE_REQ resultData = null;
-                if (valid)
+                //BVNTP: lenh cua tai khoan kho mau ngoai tren y lenh tui chi doi trang thai kho
+                if (valid && !new HisServiceReqBloodStockStatus(param).TryRun(null, code, BloodStockCommand.START, null, ref resultData))
                 {
                     new HisServiceReqUpdateStart(param).Start(code, ref resultData);
                 }
@@ -485,13 +496,18 @@ namespace MOS.MANAGER.HisServiceReq
                 bool valid = true;
                 valid = valid && IsNotNull(param);
                 valid = valid && IsGreaterThanZero(id);
-                //Phan quyen huy bat dau y lenh CLS. Dat o day (cong vao API) de khong chan cac luong
-                //noi bo tu dong goi lai Unstart (LIS/PACS/duyet mau) von chay khong co token nguoi dung.
-                valid = valid && new HisServiceReqStatusCheck(param).IsAllowUnfinishUnstartCls(new HisServiceReqGet().GetById(id));
                 HIS_SERVICE_REQ resultData = null;
-                if (valid)
+                //BVNTP: lenh cua tai khoan kho mau ngoai tren y lenh tui chi doi trang thai kho, khong can quyen huy y lenh CLS
+                //(y lenh khong doi trang thai) nen dat truoc kiem tra phan quyen
+                if (valid && !new HisServiceReqBloodStockStatus(param).TryRun(id, null, BloodStockCommand.UNSTART, null, ref resultData))
                 {
-                    new HisServiceReqUpdateStart(param).Unstart(id, ref resultData);
+                    //Phan quyen huy bat dau y lenh CLS. Dat o day (cong vao API) de khong chan cac luong
+                    //noi bo tu dong goi lai Unstart (LIS/PACS/duyet mau) von chay khong co token nguoi dung.
+                    valid = valid && new HisServiceReqStatusCheck(param).IsAllowUnfinishUnstartCls(new HisServiceReqGet().GetById(id));
+                    if (valid)
+                    {
+                        new HisServiceReqUpdateStart(param).Unstart(id, ref resultData);
+                    }
                 }
                 result = this.PackSingleResult(resultData);
             }
@@ -541,7 +557,8 @@ namespace MOS.MANAGER.HisServiceReq
                 valid = valid && IsNotNull(param);
                 valid = valid && IsGreaterThanZero(id);
                 HIS_SERVICE_REQ resultData = null;
-                if (valid)
+                //BVNTP: lenh cua tai khoan kho mau ngoai tren y lenh tui chi doi trang thai kho
+                if (valid && !new HisServiceReqBloodStockStatus(param).TryRun(id, null, BloodStockCommand.FINISH, null, ref resultData))
                 {
                     new HisServiceReqUpdateFinish(param).Finish(id, ref resultData);
                 }
@@ -566,7 +583,8 @@ namespace MOS.MANAGER.HisServiceReq
                 bool valid = true;
                 valid = valid && IsNotNull(param);
                 HIS_SERVICE_REQ resultData = null;
-                if (valid)
+                //BVNTP: lenh cua tai khoan kho mau ngoai tren y lenh tui chi doi trang thai kho
+                if (valid && !new HisServiceReqBloodStockStatus(param).TryRun(null, code, BloodStockCommand.FINISH, null, ref resultData))
                 {
                     new HisServiceReqUpdateFinish(param).Finish(code, ref resultData);
                 }
@@ -591,7 +609,8 @@ namespace MOS.MANAGER.HisServiceReq
                 bool valid = true;
                 valid = valid && IsNotNull(param);
                 HIS_SERVICE_REQ resultData = null;
-                if (valid)
+                //BVNTP: lenh cua tai khoan kho mau ngoai tren y lenh tui chi doi trang thai kho (thoi diem = gio kho mau gui kem)
+                if (valid && (data == null || !new HisServiceReqBloodStockStatus(param).TryRun(data.ID, null, BloodStockCommand.FINISH, data.FINISH_TIME, ref resultData)))
                 {
                     new HisServiceReqUpdateFinish(param).FinishWithTime(data, ref resultData);
                 }
@@ -616,13 +635,122 @@ namespace MOS.MANAGER.HisServiceReq
                 bool valid = true;
                 valid = valid && IsNotNull(param);
                 valid = valid && IsGreaterThanZero(id);
-                //Phan quyen huy ket thuc y lenh CLS. Dat o day (cong vao API) de khong chan cac luong
-                //noi bo tu dong goi lai Unfinish (LIS/PACS/duyet mau) von chay khong co token nguoi dung.
-                valid = valid && new HisServiceReqStatusCheck(param).IsAllowUnfinishUnstartCls(new HisServiceReqGet().GetById(id));
                 HIS_SERVICE_REQ resultData = null;
+                //BVNTP: lenh cua tai khoan kho mau ngoai tren y lenh tui chi doi trang thai kho, khong can quyen huy y lenh CLS
+                //(y lenh khong doi trang thai) nen dat truoc kiem tra phan quyen
+                if (valid && !new HisServiceReqBloodStockStatus(param).TryRun(id, null, BloodStockCommand.UNFINISH, null, ref resultData))
+                {
+                    //Phan quyen huy ket thuc y lenh CLS. Dat o day (cong vao API) de khong chan cac luong
+                    //noi bo tu dong goi lai Unfinish (LIS/PACS/duyet mau) von chay khong co token nguoi dung.
+                    valid = valid && new HisServiceReqStatusCheck(param).IsAllowUnfinishUnstartCls(new HisServiceReqGet().GetById(id));
+                    if (valid)
+                    {
+                        new HisServiceReqUpdateUnfinish(param).Run(id, ref resultData);
+                    }
+                }
+                result = this.PackSingleResult(resultData);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Huy bat dau theo ma y lenh (ma du 12 so hoac bo so 0 o dau). Xu ly nhu Unstart(id).
+        /// BVNTP: kho mau Minh Tam chi biet ma y lenh (ma phieu tui)
+        /// </summary>
+        [Logger]
+        public ApiResultObject<HIS_SERVICE_REQ> Unstart(string code)
+        {
+            ApiResultObject<HIS_SERVICE_REQ> result = new ApiResultObject<HIS_SERVICE_REQ>(null);
+
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                HIS_SERVICE_REQ resultData = null;
+                if (valid && !new HisServiceReqBloodStockStatus(param).TryRun(null, code, BloodStockCommand.UNSTART, null, ref resultData))
+                {
+                    HIS_SERVICE_REQ serviceReq = new HisServiceReqBloodStockStatus(param).GetByCode(code);
+                    if (serviceReq == null)
+                    {
+                        MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
+                    }
+                    else if (new HisServiceReqStatusCheck(param).IsAllowUnfinishUnstartCls(serviceReq))
+                    {
+                        new HisServiceReqUpdateStart(param).Unstart(serviceReq.ID, ref resultData);
+                    }
+                }
+                result = this.PackSingleResult(resultData);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Huy ket thuc theo ma y lenh (ma du 12 so hoac bo so 0 o dau). Xu ly nhu Unfinish(id).
+        /// BVNTP: kho mau Minh Tam chi biet ma y lenh (ma phieu tui)
+        /// </summary>
+        [Logger]
+        public ApiResultObject<HIS_SERVICE_REQ> Unfinish(string code)
+        {
+            ApiResultObject<HIS_SERVICE_REQ> result = new ApiResultObject<HIS_SERVICE_REQ>(null);
+
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                HIS_SERVICE_REQ resultData = null;
+                if (valid && !new HisServiceReqBloodStockStatus(param).TryRun(null, code, BloodStockCommand.UNFINISH, null, ref resultData))
+                {
+                    HIS_SERVICE_REQ serviceReq = new HisServiceReqBloodStockStatus(param).GetByCode(code);
+                    if (serviceReq == null)
+                    {
+                        MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
+                    }
+                    else if (new HisServiceReqStatusCheck(param).IsAllowUnfinishUnstartCls(serviceReq))
+                    {
+                        new HisServiceReqUpdateUnfinish(param).Run(serviceReq.ID, ref resultData);
+                    }
+                }
+                result = this.PackSingleResult(resultData);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// BVNTP - "Xoa dong mau": bo dong che pham khoi y lenh tui khi kho mau ngoai da hoan tra hoac huy tui.
+        /// Dau vao dung lai HisServiceReqSDO (Id, RequestRoomId)
+        /// </summary>
+        [Logger]
+        public ApiResultObject<bool> DeleteBloodBagService(HisServiceReqSDO data)
+        {
+            ApiResultObject<bool> result = new ApiResultObject<bool>(false);
+
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                bool resultData = false;
                 if (valid)
                 {
-                    new HisServiceReqUpdateUnfinish(param).Run(id, ref resultData);
+                    new HisServiceReqDeleteBloodBagService(param).Run(data, ref resultData);
                 }
                 result = this.PackSingleResult(resultData);
             }

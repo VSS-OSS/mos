@@ -89,6 +89,8 @@ namespace MOS.MANAGER.HisServiceReq.Common.Update.SereServ
                 valid = valid && (!IsNotNullOrEmpty(data.InsertServices) || checker.IsMatchingServiceTypeId(data.InsertServices, raw.SERVICE_REQ_TYPE_ID, raw.EXE_SERVICE_MODULE_ID));
                 valid = valid && updateChecker.IsValidData(data.UpdateServices);
                 valid = valid && updateChecker.IsAllowed(raw, hisSereServs, data);
+                //BVNTP: khong cho bo dong che pham cua y lenh tui da duoc kho mau ngoai xuat
+                valid = valid && new MOS.MANAGER.HisServiceReq.BloodStock.HisServiceReqBloodStockCheck(param).IsAllowRemoveBloodLine(raw, hisSereServs, data.DeleteSereServIds);
                 valid = valid && updateChecker.IsValidAmount(raw, hisSereServs, data.DeleteSereServIds, data.InsertServices);
                 valid = valid && checker.HasNoTempBed(hisSereServs);
                 valid = valid && treatmentChecker.IsUnLock(raw.TREATMENT_ID, ref hisTreatment);
