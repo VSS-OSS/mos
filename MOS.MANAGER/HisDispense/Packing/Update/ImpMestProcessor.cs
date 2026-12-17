@@ -51,14 +51,15 @@ namespace MOS.MANAGER.HisDispense.Packing.Update
             this.hisMaterialUpdate = new HisMaterialUpdate(param);
         }
 
-        internal bool Run(HisPackingUpdateSDO data, HIS_DISPENSE dispense, HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, ref HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(HisPackingUpdateSDO data, HIS_DISPENSE dispense, HIS_IMP_MEST impMest, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, ref HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
             {
                 HIS_IMP_MEST_MATERIAL hisImpMestMaterial = null;
                 this.ProcessHisImpMest(data, dispense, impMest);
-                this.ProcessHisMaterial(data, expMestMaterials, ref hisImpMestMaterial, ref sqls);
+                this.ProcessHisMaterial(data, expMestMaterials, ref hisImpMestMaterial, ref sqls, sqlParams);
                 this.ProcessHisImpMestMaterial(hisImpMestMaterial);
                 impMestMaterial = hisImpMestMaterial;
                 result = true;
@@ -90,7 +91,7 @@ namespace MOS.MANAGER.HisDispense.Packing.Update
             this.recentHisImpMest = impMest;
         }
 
-        private void ProcessHisMaterial(HisPackingUpdateSDO data, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, ref HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls)
+        private void ProcessHisMaterial(HisPackingUpdateSDO data, List<HIS_EXP_MEST_MATERIAL> expMestMaterials, ref HIS_IMP_MEST_MATERIAL impMestMaterial, ref List<string> sqls, Dictionary<string, object> sqlParams)
         {
             List<HIS_IMP_MEST_MATERIAL> olds = new HisImpMestMaterialGet().GetByImpMestId(this.recentHisImpMest.ID);
             if (olds == null || olds.Count != 1)
@@ -175,7 +176,7 @@ namespace MOS.MANAGER.HisDispense.Packing.Update
                 {
                     sqls = new List<string>();
                 }
-                string query = DAOWorker.SqlDAO.AddInClause(listToDelete.Select(s => s.MATERIAL_ID).ToList(), "DELETE HIS_MATERIAL_PATY WHERE %IN_CLAUSE%", "ID");
+                string query = "DELETE HIS_MATERIAL_PATY WHERE " + SqlBind.AddIn(sqlParams, "ID", listToDelete.Select(s => s.MATERIAL_ID).ToList());
                 sqls.Add(query);
             }
             #endregion

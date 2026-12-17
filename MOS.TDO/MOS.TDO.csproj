@@ -46,6 +46,7 @@
     <Compile Include="AntibioticMapResultTDO.cs" />
     <Compile Include="AntibioticResultTDO.cs" />
     <Compile Include="BIDVModels.cs" />
+    <Compile Include="BidvDppTDO.cs" />
     <Compile Include="BillResultDetailTDO.cs" />
     <Compile Include="BillResultTDO.cs" />
     <Compile Include="SHBBankTDO.cs" />
@@ -104,6 +105,7 @@
     <Compile Include="PacsStudyTDO.cs" />
     <Compile Include="PayBillTDO.cs" />
     <Compile Include="PaymentBidvResultTDO.cs" />
+    <Compile Include="PaymentCreditedBidvTDO.cs" />
     <Compile Include="PaymentBidvTDO.cs" />
     <Compile Include="PaymentPVcombankResultTDO.cs" />
     <Compile Include="PaymentPVcombankTDO.cs" />

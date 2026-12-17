@@ -248,9 +248,10 @@ namespace MOS.MANAGER.Vietinbank.InqBill
                     sb.Append(" AND NOT EXISTS (SELECT 1 FROM HIS_SESE_DEPO_REPAY D WHERE D.SERE_SERV_DEPOSIT_ID = C.ID AND NVL(D.IS_CANCEL,0) = 0))) ");
                     sb.Append(" AND %IN_CLAUSE% ");
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(sereServId, sb.ToString(), "SESE.ID");
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = sb.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "SESE.ID", sereServId));
 
-                    List<HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql);
+                    List<HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql, ps);
                     if (IsNotNullOrEmpty(ss))
                     {
                         error = new VietinbankError(BankUtil.CTG_TransReq__Fail, "Dich vu da duoc thanh toan");
@@ -296,9 +297,12 @@ namespace MOS.MANAGER.Vietinbank.InqBill
                     sb.Append(" AND NVL(SESE.IS_DELETE,0) = 0 ");
                     sb.Append(" AND %IN_CLAUSE% ");
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(sereServId, sb.ToString(), "SESE.ID");
+                    //DAO bind theo vi tri: :param1 (TDL_TREATMENT_ID) dung truoc IN-list
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    SqlBind.AddP(ps, treatmentFee.ID);
+                    string sql = sb.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "SESE.ID", sereServId));
 
-                    List<HIS_SERE_SERV> sereServ = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql, treatmentFee.ID);
+                    List<HIS_SERE_SERV> sereServ = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql, ps);
 
                     if (!IsNotNullOrEmpty(sereServ) || sereServ.Count != hisSeseTransReq.Count)
                     {

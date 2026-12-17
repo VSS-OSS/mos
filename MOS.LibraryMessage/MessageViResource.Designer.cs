@@ -13412,6 +13412,16 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Hồ sơ đang chờ người bệnh thanh toán qua mã QR, số tiền {0} (giữ chỗ đến {1}). Vui lòng chờ giao dịch kết thúc hoặc hủy mã QR trước khi thu tiền.
+        /// </summary>
+        internal static string HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat {
+            get {
+                return ResourceManager.GetString("HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat", resourceCulture);
+            }
+        }
+        
+
+        /// <summary>
         ///   Looks up a localized string similar to Giao dịch thanh toán thất bại.
         /// </summary>
         internal static string HisTransReq_GiaoDichThanhToanThatBai
@@ -17109,6 +17119,17 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Tài khoản của bạn không phải bác sĩ, không được phép tạo tờ điều trị. Vui lòng liên hệ bác sĩ điều trị..
+        /// </summary>
+        internal static string HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Y lệnh {0} đã được ký số trên bệnh án điện tử, chỉ người chỉ định hoặc người tạo y lệnh mới được xóa.
         /// </summary>
         internal static string HisServiceReq_YLenhDaKySoKhongChoPhepXoa
@@ -18781,6 +18802,17 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Phiếu xuất {0} thực xuất lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực xuất phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.
+        /// </summary>
+        internal static string HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Mã máy [{0}] không tồn tại trong danh mục máy HISPRO.
         /// </summary>
         internal static string HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc
@@ -18792,6 +18824,94 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Phiếu xuất {0} duyệt lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy duyệt phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.
+        /// </summary>
+        internal static string HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Chế phẩm {0} - {1} chưa khai loại máu cùng mã (mã thành phần, thể tích) để gửi kho máu Minh Tâm.
+        /// </summary>
+        internal static string HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Tài khoản không có quyền hủy thực nhập phiếu của tháng đã qua, vui lòng liên hệ người được phân quyền.
+        /// </summary>
+        internal static string HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap
+        {
+            get
+            {
+                return ResourceManager.GetString("HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Túi máu của y lệnh {0} đang ở trạng thái {1}, không thể {2}.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu xuất {0} {1} lúc {2} thuộc tháng đã qua. Vui lòng nhập lý do {3}.
+        /// </summary>
+        internal static string HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Y lệnh {0} không còn dòng máu, không thể xuất.
+        /// </summary>
+        internal static string HisServiceReq_YLenhKhongConDongMauKhongTheXuat
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_YLenhKhongConDongMauKhongTheXuat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Phiếu nhập {0} thực nhập lúc {1} thuộc tháng đã qua. Vui lòng nhập lý do hủy thực nhập.
+        /// </summary>
+        internal static string HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy
+        {
+            get
+            {
+                return ResourceManager.GetString("HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Túi máu {0} của y lệnh {1} đã được kho máu xuất. Chỉ xóa được dòng máu khi kho máu hoàn trả hoặc hủy.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauDaXuatKhongTheBoDongMau
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauDaXuatKhongTheBoDongMau", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Cơ số tủ trực nhỏ hơn số lượng duyệt thay thế, không chuyển được cơ số sang thuốc/vật tư thay thế: {0}.
         /// </summary>
         internal static string HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe
@@ -18799,6 +18919,83 @@ namespace MOS.LibraryMessage
             get
             {
                 return ResourceManager.GetString("HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Túi máu của y lệnh {0} đã được kho máu xuất, không xóa được y lệnh. Kho máu hoàn trả hoặc hủy thì mới xóa được.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Túi máu {0} của y lệnh {1} đã được kho máu xuất, không đánh dấu không thực hiện được.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Y lệnh {0} không phải y lệnh túi máu gửi kho máu.
+        /// </summary>
+        internal static string HisServiceReq_KhongPhaiYLenhTuiMauGuiKho
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_KhongPhaiYLenhTuiMauGuiKho", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Túi máu của y lệnh {0} đang ở trạng thái {1}. Chỉ xóa dòng máu khi kho máu đã hoàn trả hoặc hủy.
+        /// </summary>
+        internal static string HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Y lệnh {0} không còn dòng máu.
+        /// </summary>
+        internal static string HisServiceReq_YLenhKhongConDongMau
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_YLenhKhongConDongMau", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Y lệnh {0} chỉ có dòng máu. Dùng chức năng Xóa y lệnh.
+        /// </summary>
+        internal static string HisServiceReq_YLenhChiCoDongMauDungXoaYLenh
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_YLenhChiCoDongMauDungXoaYLenh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Chưa cấu hình tài khoản kho máu ({0}), không dùng được chức năng Xóa dòng máu.
+        /// </summary>
+        internal static string HisServiceReq_ChuaCauHinhTaiKhoanKhoMau
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_ChuaCauHinhTaiKhoanKhoMau", resourceCulture);
             }
         }
 

@@ -25,19 +25,18 @@ using MOS.UTILITY;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MOS.LibraryBug;
 
 namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
 {
     class UpdateData
     {
         public string FieldName { get; set; }
-        public object Value { get; set; }
+        public object Value { get; set; } //gia tri bind (null -> DBNull)
 
         public UpdateData(string fieldName, object value)
         {
-            FieldName = fieldName;
-            Value = value;
+            this.FieldName = fieldName;
+            this.Value = value;
         }
     }
 
@@ -101,6 +100,8 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
                     ? affectList.Where(o => !noExecuteExemptIds.Contains(o.ID)).ToList() : affectList;
 
                 valid = valid && payslipInfoChecker.IsAllowed(affectList, noExecuteExemptIds);
+                //BVNTP: khong cho danh dau "khong thuc hien" dong che pham cua y lenh tui da duoc kho mau ngoai xuat
+                valid = valid && new MOS.MANAGER.HisServiceReq.BloodStock.HisServiceReqBloodStockCheck(param).IsAllowNoExecute(data, affectList, affectServiceReqs);
                 valid = valid && payslipInfoChecker.ValidateInCaseOfPackageService(data.Field, data.SereServs, affectList);
                 if (HisSereServCFG.IS_NOT_ALLOW_TO_UPDATE_WHEN_TREATMENT_IS_FINISHED)
                 {
@@ -147,92 +148,113 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
         /// <param name="noExecuteExemptIds">Id cac dich vu da duoc hoan ung theo dich vu thanh toan, duoc phep cap nhat "khong thuc hien" (giu nguyen gia)</param>
         private bool RunWithoutChecking(List<HIS_SERE_SERV> allExists, List<HIS_SERVICE_REQ> affectSReqs, HisSereServPayslipSDO data, HIS_TREATMENT treatment, List<HIS_SERE_SERV> affectList, List<long> noExecuteExemptIds, ref List<HIS_SERE_SERV> resultData, bool isCheckNoPaid)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
                 Mapper.CreateMap<HIS_SERE_SERV, HIS_SERE_SERV>();
-                List<HIS_SERE_SERV> list = Mapper.Map<List<HIS_SERE_SERV>>(allExists);
-                List<HIS_PATIENT_TYPE_ALTER> byTreatmentId = new HisPatientTypeAlterGet().GetByTreatmentId(treatment.ID);
-                ChangeData(allExists, data, treatment, byTreatmentId, affectSReqs);
-                hisSereServUpdateHein = new HisSereServUpdateHein(base.param, treatment, byTreatmentId, verifyTreatment: false);
-                hisSereServUpdateHein.NoExecuteExemptIds = noExecuteExemptIds;
-                List<HIS_SERE_SERV> changeRecords = null;
-                List<HIS_SERE_SERV> oldOfChangeRecords = null;
-                if (hisSereServUpdateHein.Update(list, allExists, ref changeRecords, ref oldOfChangeRecords, isCheckNoPaid))
+                List<HIS_SERE_SERV> befores = Mapper.Map<List<HIS_SERE_SERV>>(allExists);
+                List<HIS_PATIENT_TYPE_ALTER> patientTypeAlters = new HisPatientTypeAlterGet().GetByTreatmentId(treatment.ID);
+
+                this.ChangeData(allExists, data, treatment, patientTypeAlters, affectSReqs);
+
+                this.hisSereServUpdateHein = new HisSereServUpdateHein(param, treatment, patientTypeAlters, false);
+                this.hisSereServUpdateHein.NoExecuteExemptIds = noExecuteExemptIds;
+
+                List<HIS_SERE_SERV> changes = null;
+                List<HIS_SERE_SERV> oldOfChanges = null;
+
+                if (this.hisSereServUpdateHein.Update(befores, allExists, ref changes, ref oldOfChanges, isCheckNoPaid))
                 {
-                    if (IsNotNullOrEmpty(changeRecords))
+
+                    //HisSereServUtil.GetChangeRecord(befores, allExists, ref changes, ref oldOfChanges);
+
+                    if (IsNotNullOrEmpty(changes))
                     {
-                        HisSereServUpdatePayslipInfoCheck hisSereServUpdatePayslipInfoCheck = new HisSereServUpdatePayslipInfoCheck(base.param);
-                        if (!hisSereServUpdatePayslipInfoCheck.ValidInCaseOfUpdateExpend(data.Field, changeRecords, treatment))
+                        HisSereServUpdatePayslipInfoCheck payslipInfoChecker = new HisSereServUpdatePayslipInfoCheck(param);
+                        if (!payslipInfoChecker.ValidInCaseOfUpdateExpend(data.Field, changes, treatment))
                         {
                             return false;
                         }
-                        beforeUpdateHisSereServs.AddRange(oldOfChangeRecords);
-                        if (hisSereServUpdateSql.Run(changeRecords))
+
+                        this.beforeUpdateHisSereServs.AddRange(oldOfChanges);//phuc vu rollback
+
+                        if (this.hisSereServUpdateSql.Run(changes))
                         {
-                            List<HIS_SERE_SERV> byIds = new HisSereServGet().GetByIds(changeRecords.Select((HIS_SERE_SERV o) => o.ID).ToList());
-                            if (IsRequiredToCreateHisTransReq(byIds, oldOfChangeRecords))
+                            var dataChanges = new HisSereServGet().GetByIds(changes.Select(o=>o.ID).ToList());
+                            if (IsRequiredToCreateHisTransReq(dataChanges, oldOfChanges))
                             {
-                                WorkPlaceSDO workPlaceSDO = new WorkPlaceSDO();
-                                HIS_SERE_SERV hIS_SERE_SERV = byIds.FirstOrDefault((HIS_SERE_SERV o) => o.TDL_IS_MAIN_EXAM == 1);
-                                if (hIS_SERE_SERV != null)
+                                WorkPlaceSDO workPlace = new WorkPlaceSDO();
+                                var ss = dataChanges.FirstOrDefault(o => o.TDL_IS_MAIN_EXAM == Constant.IS_TRUE);
+                                if (ss != null)
                                 {
-                                    workPlaceSDO.RoomId = hIS_SERE_SERV.TDL_EXECUTE_ROOM_ID;
-                                    workPlaceSDO.BranchId = hIS_SERE_SERV.TDL_EXECUTE_BRANCH_ID;
-                                    workPlaceSDO.DepartmentId = hIS_SERE_SERV.TDL_EXECUTE_DEPARTMENT_ID;
+                                    workPlace.RoomId = ss.TDL_EXECUTE_ROOM_ID;
+                                    workPlace.BranchId = ss.TDL_EXECUTE_BRANCH_ID;
+                                    workPlace.DepartmentId = ss.TDL_EXECUTE_DEPARTMENT_ID;
                                 }
                                 else
                                 {
-                                    HIS_SERE_SERV hIS_SERE_SERV2 = byIds.OrderByDescending((HIS_SERE_SERV o) => o.TDL_INTRUCTION_TIME).FirstOrDefault();
-                                    if (hIS_SERE_SERV2 != null)
+                                    var sereServ = dataChanges.OrderByDescending(o => o.TDL_INTRUCTION_TIME).FirstOrDefault();
+                                    if (sereServ != null)
                                     {
-                                        workPlaceSDO.RoomId = hIS_SERE_SERV2.TDL_EXECUTE_ROOM_ID;
-                                        workPlaceSDO.BranchId = hIS_SERE_SERV2.TDL_EXECUTE_BRANCH_ID;
-                                        workPlaceSDO.DepartmentId = hIS_SERE_SERV2.TDL_EXECUTE_DEPARTMENT_ID;
+                                        workPlace.RoomId = sereServ.TDL_EXECUTE_ROOM_ID;
+                                        workPlace.BranchId = sereServ.TDL_EXECUTE_BRANCH_ID;
+                                        workPlace.DepartmentId = sereServ.TDL_EXECUTE_DEPARTMENT_ID;
                                     }
                                 }
-                                if (!new HisTransReqCreateByService(base.param).Run(treatment, affectSReqs, workPlaceSDO.RoomId, workPlaceSDO.BranchId))
+                                if (!new HisTransReqCreateByService(param).Run(treatment, affectSReqs, workPlace.RoomId, workPlace.BranchId))
                                 {
-                                    LogSystem.Error("Tao HisTransReq that bai");
-                                    LogSystem.Debug(LogUtil.TraceData(LogUtil.GetMemberName(() => param), base.param));
+                                    Inventec.Common.Logging.LogSystem.Error("Tao HisTransReq that bai");
+                                    Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => param), param));
                                 }
                             }
                             List<string> sqls = new List<string>();
                             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                             List<long> changeHeinCardNumberOrPatientTypeIdServiceReqIds = new List<long>();
-                            UpdateServiceReq(data.TreatmentId, changeRecords, oldOfChangeRecords, ref changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref sqls, ref sqlParams);
-                            UpdateExpMest(data, oldOfChangeRecords, changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref sqls, ref sqlParams);
+
+                            //Thuc hien xu ly exp_mest cuoi cung de ko phai rollback (xu ly exp_mest su dung sql)
+                            this.UpdateServiceReq(data.TreatmentId, changes, oldOfChanges, ref changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref sqls, ref sqlParams);
+
+                            //Thuc hien xu ly exp_mest cuoi cung de ko phai rollback (xu ly exp_mest su dung sql)
+                            this.UpdateExpMest(data, oldOfChanges, changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref sqls, ref sqlParams);
+
                             if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                             {
                                 throw new Exception("Rollback du lieu");
                             }
-                            flag = true;
-                            SyncGpblToPacs(changeRecords, oldOfChangeRecords, treatment);
+                            result = true;
+
+                            //Bo sung dong bo GPBL sang PACS Sancy (option=2): NEW khi bo "Khong thuc hien", CANCEL khi bat "Khong thuc hien"
+                            //Chi log warn neu PACS that bai, KHONG rollback DB
+                            this.SyncGpblToPacs(changes, oldOfChanges, treatment);
+
+                            //Co cau hinh: y lenh xet nghiem vua co dich vu chuyen "khong thuc hien" ma cac dich vu
+                            //co thuc hien con lai da co ket qua thi tu dong hoan thanh. Loi chi ghi log, ko rollback DB
                             if (data.Field == UpdateField.IS_NO_EXECUTE && HisServiceReqCFG.AUTO_FINISH_TEST_SERVICE_REQ_IGNORING_NO_EXECUTE)
                             {
-                                new HisServiceReq.Test.HisServiceReqTestAutoFinishByNoExecute().Run(changeRecords, oldOfChangeRecords);
+                                new HisServiceReqTestAutoFinishByNoExecute().Run(changes, oldOfChanges);
                             }
                         }
                     }
                     else
                     {
-                        flag = true;
+                        result = true;
                     }
-                    if (flag)
+
+                    if (result)
                     {
                         resultData = new HisSereServGet().GetByTreatmentId(treatment.ID);
-                        HisSereServUpdatePayslipInfoLog.Log(data, list, treatment);
+                        HisSereServUpdatePayslipInfoLog.Log(data, befores, treatment);
                     }
                 }
             }
             catch (Exception ex)
             {
-                Rollback();
+                this.Rollback();
                 LogSystem.Error(ex);
-                base.param.HasException = true;
-                flag = false;
+                param.HasException = true;
+                result = false;
             }
-            return flag;
+            return result;
         }
 
         private bool IsRequiredToCreateHisTransReq(List<HIS_SERE_SERV> changes, List<HIS_SERE_SERV> oldOfChanges)
@@ -265,65 +287,85 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
 
         private void UpdateServiceReq(long treatmentId, List<HIS_SERE_SERV> changes, List<HIS_SERE_SERV> olds, ref List<long> changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            List<long> list = new List<long>();
+            List<long> toNoExecuteServiceReqIds = new List<long>();
             List<long> toExecuteServiceReqIds = new List<long>();
             changeHeinCardNumberOrPatientTypeIdServiceReqIds = new List<long>();
-            List<long> list2 = new List<long>();
-            bool hasExam = false;
-            bool hasExam2 = false;
+            List<long> lisServiceReqIds = new List<long>();
+            bool hasNoExecuteExam = false;
+            bool hasExecuteExam = false;
+
             foreach (HIS_SERE_SERV t in changes)
             {
-                HIS_SERE_SERV hIS_SERE_SERV = olds.Where((HIS_SERE_SERV o) => o.ID == t.ID).FirstOrDefault();
-                if (hIS_SERE_SERV != null && t.IS_NO_EXECUTE == 1 && hIS_SERE_SERV.IS_NO_EXECUTE != 1 && hIS_SERE_SERV.SERVICE_REQ_ID.HasValue)
+                HIS_SERE_SERV old = olds.Where(o => o.ID == t.ID).FirstOrDefault();
+
+                //lay ra danh sach update thanh "ko o thuc hien"
+                if (old != null && t.IS_NO_EXECUTE == Constant.IS_TRUE && old.IS_NO_EXECUTE != Constant.IS_TRUE && old.SERVICE_REQ_ID.HasValue)
                 {
-                    list.Add(hIS_SERE_SERV.SERVICE_REQ_ID.Value);
-                    if (hIS_SERE_SERV.TDL_SERVICE_TYPE_ID == 1)
+                    toNoExecuteServiceReqIds.Add(old.SERVICE_REQ_ID.Value);
+                    if (old.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH)
                     {
-                        hasExam = true;
+                        hasNoExecuteExam = true;
                     }
-                    else if (hIS_SERE_SERV.TDL_SERVICE_REQ_TYPE_ID == 2 || HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(hIS_SERE_SERV.TDL_SERVICE_REQ_TYPE_ID) || hIS_SERE_SERV.TDL_SERVICE_REQ_TYPE_ID == 13)
+                    else if (old.TDL_SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN
+                        || HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(old.TDL_SERVICE_REQ_TYPE_ID)
+                        || old.TDL_SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__GPBL)
                     {
-                        list2.Add(hIS_SERE_SERV.SERVICE_REQ_ID.Value);
+                        lisServiceReqIds.Add(old.SERVICE_REQ_ID.Value);
                     }
                 }
-                else if (hIS_SERE_SERV != null && t.IS_NO_EXECUTE != 1 && hIS_SERE_SERV.IS_NO_EXECUTE == 1 && hIS_SERE_SERV.SERVICE_REQ_ID.HasValue)
+                //lay ra danh sach update thanh "co o thuc hien"
+                else if (old != null && t.IS_NO_EXECUTE != Constant.IS_TRUE && old.IS_NO_EXECUTE == Constant.IS_TRUE && old.SERVICE_REQ_ID.HasValue)
                 {
-                    toExecuteServiceReqIds.Add(hIS_SERE_SERV.SERVICE_REQ_ID.Value);
-                    if (hIS_SERE_SERV.TDL_SERVICE_TYPE_ID == 1)
+                    toExecuteServiceReqIds.Add(old.SERVICE_REQ_ID.Value);
+                    if (old.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH)
                     {
-                        hasExam2 = true;
+                        hasExecuteExam = true;
                     }
-                    else if (hIS_SERE_SERV.TDL_SERVICE_REQ_TYPE_ID == 2 || HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(hIS_SERE_SERV.TDL_SERVICE_REQ_TYPE_ID) || hIS_SERE_SERV.TDL_SERVICE_REQ_TYPE_ID == 13)
+                    else if (old.TDL_SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__XN
+                        || HisServiceReqTypeCFG.PACS_TYPE_IDs.Contains(old.TDL_SERVICE_REQ_TYPE_ID)
+                        || old.TDL_SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__GPBL)
                     {
-                        list2.Add(hIS_SERE_SERV.SERVICE_REQ_ID.Value);
+                        lisServiceReqIds.Add(old.SERVICE_REQ_ID.Value);
                     }
                 }
-                else if (hIS_SERE_SERV != null && hIS_SERE_SERV.SERVICE_REQ_ID.HasValue && (hIS_SERE_SERV.HEIN_CARD_NUMBER != t.HEIN_CARD_NUMBER || hIS_SERE_SERV.PATIENT_TYPE_ID != t.PATIENT_TYPE_ID))
+                else if (old != null && old.SERVICE_REQ_ID.HasValue && (old.HEIN_CARD_NUMBER != t.HEIN_CARD_NUMBER || old.PATIENT_TYPE_ID != t.PATIENT_TYPE_ID))
                 {
-                    changeHeinCardNumberOrPatientTypeIdServiceReqIds.Add(hIS_SERE_SERV.SERVICE_REQ_ID.Value);
+                    changeHeinCardNumberOrPatientTypeIdServiceReqIds.Add(old.SERVICE_REQ_ID.Value);
                 }
             }
-            if (IsNotNullOrEmpty(list) && IsNotNullOrEmpty(toExecuteServiceReqIds))
+
+            //lay cac service_req_id cua cac sere_serv cap nhat "thuc hien"
+            //va loai cac service_req_id cua cac sere_serv co cap nhat "khong thuc hien"
+            //vi: 1 sere_serv la "thuc hien" thi service_req tuong ung luon la "thuc hien",
+            //nhung 1 sere_serv la "khong thuc hien" thi chua xac dinh duoc service_req co thuc hien hay ko 
+            //(can kiem tra them cac sere_serv khac trong cung service_req)
+            if (IsNotNullOrEmpty(toNoExecuteServiceReqIds) && IsNotNullOrEmpty(toExecuteServiceReqIds))
             {
-                list.RemoveAll((long item) => toExecuteServiceReqIds.Contains(item));
+                toNoExecuteServiceReqIds.RemoveAll(t => toExecuteServiceReqIds.Contains(t));
             }
+
             if (IsNotNullOrEmpty(toExecuteServiceReqIds))
             {
-                sqls.AddRange(HisServiceReqUpdateNoExecuteUtil.GenSql(toExecuteServiceReqIds, ServiceReqUpdateExecuteOption.EXECUTE, hasExam2, treatmentId, ref sqlParams));
+                sqls.AddRange(HisServiceReqUpdateNoExecuteUtil.GenSql(toExecuteServiceReqIds, ServiceReqUpdateExecuteOption.EXECUTE, hasExecuteExam, treatmentId, ref sqlParams));
             }
-            if (IsNotNullOrEmpty(list))
+            if (IsNotNullOrEmpty(toNoExecuteServiceReqIds))
             {
-                sqls.AddRange(HisServiceReqUpdateNoExecuteUtil.GenSql(list, ServiceReqUpdateExecuteOption.CHECK_SERE_SERV, hasExam, treatmentId, ref sqlParams));
+                sqls.AddRange(HisServiceReqUpdateNoExecuteUtil.GenSql(toNoExecuteServiceReqIds, ServiceReqUpdateExecuteOption.CHECK_SERE_SERV, hasNoExecuteExam, treatmentId, ref sqlParams));
             }
-            if (IsNotNullOrEmpty(list2))
+
+            //Neu co cap nhat ko thuc hien service_req XN/PACS thi can update lai LIS_STT_ID de danh dau phuc vu tien trinh gui lai sang he thong LIS/PACS
+            if (IsNotNullOrEmpty(lisServiceReqIds))
             {
-                list2 = list2.Distinct().ToList();
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(list2, $"UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = {2L}, IS_UPDATED_EXT = 1 WHERE %IN_CLAUSE% AND IS_SENT_EXT = 1", "ID"));
+                lisServiceReqIds = lisServiceReqIds.Distinct().ToList();
+
+                sqls.Add(String.Format("UPDATE HIS_SERVICE_REQ SET LIS_STT_ID = {0}, IS_UPDATED_EXT = 1 WHERE ", LisUtil.LIS_STT_ID__UPDATE) + SqlBind.AddIn(sqlParams, "ID", lisServiceReqIds) + " AND IS_SENT_EXT = 1");
             }
+            //Cap nhat thong tin TDL_HEIN_CARD_NUMBER trong his_service_req khi co thay doi thong tin sere_serv
             if (IsNotNullOrEmpty(changeHeinCardNumberOrPatientTypeIdServiceReqIds))
             {
                 changeHeinCardNumberOrPatientTypeIdServiceReqIds = changeHeinCardNumberOrPatientTypeIdServiceReqIds.Distinct().ToList();
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(changeHeinCardNumberOrPatientTypeIdServiceReqIds, "UPDATE HIS_SERVICE_REQ REQ SET REQ.TDL_HEIN_CARD_NUMBER = (SELECT HEIN_CARD_NUMBER FROM HIS_SERE_SERV S WHERE S.SERVICE_REQ_ID = REQ.ID ORDER BY S.HEIN_CARD_NUMBER, S.ID FETCH FIRST ROWS ONLY), REQ.TDL_PATIENT_TYPE_ID = (SELECT PATIENT_TYPE_ID FROM HIS_SERE_SERV S WHERE S.SERVICE_REQ_ID = REQ.ID ORDER BY S.HEIN_CARD_NUMBER, S.ID FETCH FIRST ROWS ONLY) WHERE %IN_CLAUSE% ", "ID"));
+
+                sqls.Add("UPDATE HIS_SERVICE_REQ REQ SET REQ.TDL_HEIN_CARD_NUMBER = (SELECT HEIN_CARD_NUMBER FROM HIS_SERE_SERV S WHERE S.SERVICE_REQ_ID = REQ.ID ORDER BY S.HEIN_CARD_NUMBER, S.ID FETCH FIRST ROWS ONLY), REQ.TDL_PATIENT_TYPE_ID = (SELECT PATIENT_TYPE_ID FROM HIS_SERE_SERV S WHERE S.SERVICE_REQ_ID = REQ.ID ORDER BY S.HEIN_CARD_NUMBER, S.ID FETCH FIRST ROWS ONLY) WHERE " + SqlBind.AddIn(sqlParams, "ID", changeHeinCardNumberOrPatientTypeIdServiceReqIds));
             }
         }
 
@@ -482,72 +524,73 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
         {
             try
             {
-                if (PacsCFG.PACS_INTEGRATE_OPTION != 2 || !IsNotNullOrEmpty(changes) || !IsNotNullOrEmpty(oldOfChanges))
+                if (PacsCFG.PACS_INTEGRATE_OPTION != (int)PacsIntegrateOption.PACS_SANCY)
                 {
                     return;
                 }
-                Dictionary<long, PacsOrderData> dictionary = new Dictionary<long, PacsOrderData>();
+                if (!IsNotNullOrEmpty(changes) || !IsNotNullOrEmpty(oldOfChanges))
+                {
+                    return;
+                }
+
+                Dictionary<long, PacsOrderData> ordersBySrId = new Dictionary<long, PacsOrderData>();
+
                 foreach (HIS_SERE_SERV change in changes)
                 {
-                    HIS_SERE_SERV hIS_SERE_SERV = oldOfChanges.FirstOrDefault((HIS_SERE_SERV o) => o.ID == change.ID);
-                    if (hIS_SERE_SERV == null || hIS_SERE_SERV.TDL_SERVICE_REQ_TYPE_ID != 13 || hIS_SERE_SERV.IS_SENT_EXT != 1 || !hIS_SERE_SERV.SERVICE_REQ_ID.HasValue)
+                    HIS_SERE_SERV old = oldOfChanges.FirstOrDefault(o => o.ID == change.ID);
+                    if (old == null) continue;
+                    if (old.TDL_SERVICE_REQ_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__GPBL) continue;
+                    if (old.IS_SENT_EXT != Constant.IS_TRUE) continue;//chi xu ly dv da tung gui PACS
+                    if (!old.SERVICE_REQ_ID.HasValue) continue;
+
+                    bool toNoExecute = (change.IS_NO_EXECUTE == Constant.IS_TRUE && old.IS_NO_EXECUTE != Constant.IS_TRUE);
+                    bool toExecute = (change.IS_NO_EXECUTE != Constant.IS_TRUE && old.IS_NO_EXECUTE == Constant.IS_TRUE);
+                    if (!toNoExecute && !toExecute) continue;
+
+                    long srId = old.SERVICE_REQ_ID.Value;
+                    PacsOrderData orderData = null;
+                    if (!ordersBySrId.TryGetValue(srId, out orderData))
                     {
-                        continue;
+                        HIS_SERVICE_REQ sr = new HisServiceReqGet().GetById(srId);
+                        if (sr == null) continue;
+                        orderData = new PacsOrderData();
+                        orderData.ServiceReq = sr;
+                        orderData.Treatment = treatment;
+                        orderData.Availables = new HisSereServGet().GetByServiceReqId(srId);
+                        orderData.Inserts = new List<HIS_SERE_SERV>();
+                        orderData.Deletes = new List<HIS_SERE_SERV>();
+                        ordersBySrId[srId] = orderData;
                     }
-                    bool flag = change.IS_NO_EXECUTE == 1 && hIS_SERE_SERV.IS_NO_EXECUTE != 1;
-                    bool flag2 = change.IS_NO_EXECUTE != 1 && hIS_SERE_SERV.IS_NO_EXECUTE == 1;
-                    if (!flag && !flag2)
+
+                    if (toNoExecute)
                     {
-                        continue;
-                    }
-                    long value = hIS_SERE_SERV.SERVICE_REQ_ID.Value;
-                    PacsOrderData value2 = null;
-                    if (!dictionary.TryGetValue(value, out value2))
-                    {
-                        HIS_SERVICE_REQ byId = new HisServiceReqGet().GetById(value);
-                        if (byId == null)
-                        {
-                            continue;
-                        }
-                        value2 = new PacsOrderData();
-                        value2.ServiceReq = byId;
-                        value2.Treatment = treatment;
-                        value2.Availables = new HisSereServGet().GetByServiceReqId(value);
-                        value2.Inserts = new List<HIS_SERE_SERV>();
-                        value2.Deletes = new List<HIS_SERE_SERV>();
-                        dictionary[value] = value2;
-                    }
-                    if (flag)
-                    {
-                        value2.Deletes.Add(change);
+                        orderData.Deletes.Add(change);
                     }
                     else
                     {
-                        value2.Inserts.Add(change);
+                        orderData.Inserts.Add(change);
                     }
                 }
-                if (dictionary.Count == 0)
-                {
-                    return;
-                }
-                IPacsProcessor processor = PacsFactory.GetProcessor(base.param);
-                if (processor == null)
-                {
-                    return;
-                }
-                foreach (PacsOrderData value3 in dictionary.Values)
+
+                if (ordersBySrId.Count == 0) return;
+
+                IPacsProcessor processor = PacsFactory.GetProcessor(param);
+                if (processor == null) return;
+
+                foreach (PacsOrderData orderData in ordersBySrId.Values)
                 {
                     try
                     {
-                        List<string> sqls = new List<string>();
-                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                        if (!processor.SendOrder(value3, ref sqls, ref sqlParams))
+                        List<string> pacsSqls = new List<string>();
+                        Dictionary<string, object> pacsSqlParams = new Dictionary<string, object>();
+                        if (!processor.SendOrder(orderData, ref pacsSqls, ref pacsSqlParams))
                         {
-                            LogSystem.Warn($"Dong bo GPBL sang PACS that bai. service_req_id={((value3.ServiceReq != null) ? value3.ServiceReq.ID : 0)}");
+                            LogSystem.Warn(string.Format("Dong bo GPBL sang PACS that bai. service_req_id={0}", orderData.ServiceReq != null ? orderData.ServiceReq.ID : 0));
+                            continue;
                         }
-                        else if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                        if (IsNotNullOrEmpty(pacsSqls) && !DAOWorker.SqlDAO.Execute(pacsSqls, pacsSqlParams))
                         {
-                            LogSystem.Warn($"Cap nhat trang thai sau khi dong bo GPBL sang PACS that bai. service_req_id={((value3.ServiceReq != null) ? value3.ServiceReq.ID : 0)}");
+                            LogSystem.Warn(string.Format("Cap nhat trang thai sau khi dong bo GPBL sang PACS that bai. service_req_id={0}", orderData.ServiceReq != null ? orderData.ServiceReq.ID : 0));
                         }
                     }
                     catch (Exception ex)
@@ -556,24 +599,28 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
                     }
                 }
             }
-            catch (Exception ex2)
+            catch (Exception ex)
             {
-                LogSystem.Warn("Loi khi dong bo GPBL sang PACS: " + ex2.Message);
+                //KHONG rollback DB neu loi PACS — chi log warn
+                LogSystem.Warn("Loi khi dong bo GPBL sang PACS: " + ex.Message);
             }
         }
 
         //Cap nhat thong tin exp_mest tuong ung
         private void UpdateExpMest(HisSereServPayslipSDO sdo, List<HIS_SERE_SERV> olds, List<long> changeHeinCardNumberOrPatientTypeIdServiceReqIds, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            if (IsNotNullOrEmpty(olds) && sdo.Field != UpdateField.IS_NO_EXECUTE)
+            if (IsNotNullOrEmpty(olds) && sdo.Field != UpdateField.IS_NO_EXECUTE) //thuoc/vat tu/mau ko cap nhat truong ko thuc hien
             {
-                List<HIS_SERE_SERV> list = olds.Where((HIS_SERE_SERV o) => o.MEDICINE_ID.HasValue || o.MATERIAL_ID.HasValue || o.BLOOD_ID.HasValue).ToList();
-                if (IsNotNullOrEmpty(list))
+                //Lay ra cac sere_serv co thay doi lien quan den thuoc/vat tu/mau
+                List<HIS_SERE_SERV> checkLists = olds.Where(o => o.MEDICINE_ID.HasValue || o.MATERIAL_ID.HasValue || o.BLOOD_ID.HasValue).ToList();
+
+                if (IsNotNullOrEmpty(checkLists))
                 {
-                    UpdateExpMestMedicine(sdo, list, ref sqls, ref sqlParams);
-                    UpdateExpMestMaterial(sdo, list, ref sqls, ref sqlParams);
-                    string item = DAOWorker.SqlDAO.AddInClause(changeHeinCardNumberOrPatientTypeIdServiceReqIds, "UPDATE HIS_EXP_MEST EXP SET EXP.TDL_HEIN_CARD_NUMBER = (SELECT TDL_HEIN_CARD_NUMBER FROM HIS_SERVICE_REQ REQ WHERE EXP.SERVICE_REQ_ID = REQ.ID), EXP.TDL_PATIENT_TYPE_ID = (SELECT TDL_PATIENT_TYPE_ID FROM HIS_SERVICE_REQ REQ WHERE EXP.SERVICE_REQ_ID = REQ.ID) WHERE %IN_CLAUSE% ", "SERVICE_REQ_ID");
-                    sqls.Add(item);
+                    this.UpdateExpMestMedicine(sdo, checkLists, ref sqls, ref sqlParams);
+                    this.UpdateExpMestMaterial(sdo, checkLists, ref sqls, ref sqlParams);
+
+                    string updateExpMestSql = "UPDATE HIS_EXP_MEST EXP SET EXP.TDL_HEIN_CARD_NUMBER = (SELECT TDL_HEIN_CARD_NUMBER FROM HIS_SERVICE_REQ REQ WHERE EXP.SERVICE_REQ_ID = REQ.ID), EXP.TDL_PATIENT_TYPE_ID = (SELECT TDL_PATIENT_TYPE_ID FROM HIS_SERVICE_REQ REQ WHERE EXP.SERVICE_REQ_ID = REQ.ID) WHERE " + SqlBind.AddIn(sqlParams, "SERVICE_REQ_ID", changeHeinCardNumberOrPatientTypeIdServiceReqIds);
+                    sqls.Add(updateExpMestSql);
                 }
             }
         }
@@ -581,132 +628,170 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
         //Cap nhat thong tin exp_mest_medicine tuong ung
         private void UpdateExpMestMedicine(HisSereServPayslipSDO sdo, List<HIS_SERE_SERV> oldOfchangeSereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            List<long> list = (from o in oldOfchangeSereServs
-                where o.MEDICINE_ID.HasValue
-                select o.MEDICINE_ID.Value).ToList();
-            if (!IsNotNullOrEmpty(list))
+            List<long> medicineIds = oldOfchangeSereServs.Where(o => o.MEDICINE_ID.HasValue).Select(o => o.MEDICINE_ID.Value).ToList();
+            if (IsNotNullOrEmpty(medicineIds))
             {
-                return;
-            }
-            HisExpMestMedicineFilterQuery hisExpMestMedicineFilterQuery = new HisExpMestMedicineFilterQuery();
-            hisExpMestMedicineFilterQuery.TDL_SERVICE_REQ_IDs = (from o in oldOfchangeSereServs
-                where o.SERVICE_REQ_ID.HasValue
-                select o.SERVICE_REQ_ID.Value).ToList();
-            hisExpMestMedicineFilterQuery.MEDICINE_IDs = list;
-            List<HIS_EXP_MEST_MEDICINE> list2 = new HisExpMestMedicineGet().Get(hisExpMestMedicineFilterQuery);
-            if (!IsNotNullOrEmpty(list2))
-            {
-                return;
-            }
-            Dictionary<UpdateData, List<long>> dictionary = new Dictionary<UpdateData, List<long>>();
-            foreach (HIS_SERE_SERV oldSs in oldOfchangeSereServs)
-            {
-                if (!oldSs.MEDICINE_ID.HasValue)
+                HisExpMestMedicineFilterQuery filter = new HisExpMestMedicineFilterQuery();
+                filter.TDL_SERVICE_REQ_IDs = oldOfchangeSereServs.Where(o => o.SERVICE_REQ_ID.HasValue).Select(o => o.SERVICE_REQ_ID.Value).ToList();
+                filter.MEDICINE_IDs = medicineIds;
+                List<HIS_EXP_MEST_MEDICINE> expMestMedicines = new HisExpMestMedicineGet().Get(filter);
+
+                if (IsNotNullOrEmpty(expMestMedicines))
                 {
-                    continue;
-                }
-                HIS_SERE_SERV newSereServ = sdo.SereServs.Where((HIS_SERE_SERV o) => o.ID == oldSs.ID).FirstOrDefault();
-                List<UpdateData> updateData = null;
-                bool newValue = GetNewValue(newSereServ, oldSs, sdo.Field, ref updateData);
-                HIS_EXP_MEST_MEDICINE hIS_EXP_MEST_MEDICINE = null;
-                hIS_EXP_MEST_MEDICINE = ((!oldSs.EXP_MEST_MEDICINE_ID.HasValue) ? list2.Where((HIS_EXP_MEST_MEDICINE o) => o.TDL_SERVICE_REQ_ID == oldSs.SERVICE_REQ_ID && o.MEDICINE_ID == oldSs.MEDICINE_ID && o.PATIENT_TYPE_ID == oldSs.PATIENT_TYPE_ID && o.IS_EXPEND == oldSs.IS_EXPEND && o.SERE_SERV_PARENT_ID == oldSs.PARENT_ID && o.AMOUNT - o.TH_AMOUNT.GetValueOrDefault() == oldSs.AMOUNT).FirstOrDefault() : list2.Where((HIS_EXP_MEST_MEDICINE o) => o.ID == oldSs.EXP_MEST_MEDICINE_ID.Value).FirstOrDefault());
-                if (newValue && hIS_EXP_MEST_MEDICINE != null)
-                {
-                    if (!IsNotNullOrEmpty(updateData))
+                    Dictionary<UpdateData, List<long>> updateDic = new Dictionary<UpdateData, List<long>>();
+
+                    //<List<long> toUpdateIds = new List<long>();
+                    foreach (HIS_SERE_SERV oldSs in oldOfchangeSereServs)
                     {
-                        continue;
-                    }
-                    foreach (UpdateData item2 in updateData)
-                    {
-                        if (dictionary.ContainsKey(item2))
+                        if (!oldSs.MEDICINE_ID.HasValue)
                         {
-                            dictionary[item2].Add(hIS_EXP_MEST_MEDICINE.ID);
                             continue;
                         }
-                        dictionary.Add(item2, new List<long> { hIS_EXP_MEST_MEDICINE.ID });
+
+                        HIS_SERE_SERV newSs = sdo.SereServs.Where(o => o.ID == oldSs.ID).FirstOrDefault();
+                        List<UpdateData> updateData = null;
+                        bool isChange = this.GetNewValue(newSs, oldSs, sdo.Field, ref updateData);
+
+                        HIS_EXP_MEST_MEDICINE toUpdate = null;
+                        if (oldSs.EXP_MEST_MEDICINE_ID.HasValue)
+                        {
+                            toUpdate = expMestMedicines.Where(o => o.ID == oldSs.EXP_MEST_MEDICINE_ID.Value).FirstOrDefault();
+                        }
+                        else
+                        {
+                            toUpdate = expMestMedicines
+                            .Where(o => o.TDL_SERVICE_REQ_ID == oldSs.SERVICE_REQ_ID
+                                && o.MEDICINE_ID == oldSs.MEDICINE_ID
+                                && o.PATIENT_TYPE_ID == oldSs.PATIENT_TYPE_ID
+                                && o.IS_EXPEND == oldSs.IS_EXPEND
+                                //&& o.IS_OUT_PARENT_FEE == oldSs.IS_OUT_PARENT_FEE
+                                && o.SERE_SERV_PARENT_ID == oldSs.PARENT_ID
+                                && (o.AMOUNT - (o.TH_AMOUNT ?? 0)) == oldSs.AMOUNT
+                                )
+                            .FirstOrDefault();
+                        }
+
+                        if (isChange && toUpdate != null)
+                        {
+                            if (IsNotNullOrEmpty(updateData))
+                            {
+                                foreach (UpdateData newVal in updateData)
+                                {
+                                    if (updateDic.ContainsKey(newVal))
+                                    {
+                                        updateDic[newVal].Add(toUpdate.ID);
+                                    }
+                                    else
+                                    {
+                                        updateDic.Add(newVal, new List<long>() { toUpdate.ID });
+                                    }
+                                }
+                            }
+                        }
+                        else if (isChange && toUpdate == null)
+                        {
+                            BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.KXDDDuLieuCanXuLy);
+                            throw new Exception("Khong tim thay HIS_EXP_MEST_MEDICINE tuong ung voi HIS_SERE_SERV: " + LogUtil.TraceData("SereServ", oldSs));
+                        }
+                    }
+
+                    if (IsNotNullOrEmpty(updateDic))
+                    {
+                        foreach (UpdateData val in updateDic.Keys)
+                        {
+                            List<long> toUpdateIds = updateDic[val];
+                            //FieldName la ten cot co dinh trong code; gia tri bind
+                            string sql = "UPDATE HIS_EXP_MEST_MEDICINE SET " + val.FieldName + " = :" + SqlBind.AddP(sqlParams, val.Value) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", toUpdateIds);
+                            sqls.Add(sql);
+                        }
                     }
                 }
-                else if (newValue && hIS_EXP_MEST_MEDICINE == null)
-                {
-                    BugUtil.SetBugCode(base.param, Bug.Enum.KXDDDuLieuCanXuLy);
-                    throw new Exception("Khong tim thay HIS_EXP_MEST_MEDICINE tuong ung voi HIS_SERE_SERV: " + LogUtil.TraceData("SereServ", oldSs));
-                }
-            }
-            if (!IsNotNullOrEmpty(dictionary))
-            {
-                return;
-            }
-            foreach (UpdateData key in dictionary.Keys)
-            {
-                List<long> elements = dictionary[key];
-                string item = DAOWorker.SqlDAO.AddInClause(elements, "UPDATE HIS_EXP_MEST_MEDICINE SET " + key.FieldName + " = :" + SqlBind.AddP(sqlParams, key.Value) + " WHERE %IN_CLAUSE%", "ID");
-                sqls.Add(item);
             }
         }
 
         //Cap nhat thong tin exp_mest_material tuong ung
         private void UpdateExpMestMaterial(HisSereServPayslipSDO sdo, List<HIS_SERE_SERV> oldOfchangeSereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            List<long> list = (from o in oldOfchangeSereServs
-                where o.MATERIAL_ID.HasValue
-                select o.MATERIAL_ID.Value).ToList();
-            if (!IsNotNullOrEmpty(list))
+            List<long> materialIds = oldOfchangeSereServs.Where(o => o.MATERIAL_ID.HasValue).Select(o => o.MATERIAL_ID.Value).ToList();
+            if (IsNotNullOrEmpty(materialIds))
             {
-                return;
-            }
-            HisExpMestMaterialFilterQuery hisExpMestMaterialFilterQuery = new HisExpMestMaterialFilterQuery();
-            hisExpMestMaterialFilterQuery.TDL_SERVICE_REQ_IDs = (from o in oldOfchangeSereServs
-                where o.SERVICE_REQ_ID.HasValue
-                select o.SERVICE_REQ_ID.Value).ToList();
-            hisExpMestMaterialFilterQuery.MATERIAL_IDs = list;
-            List<HIS_EXP_MEST_MATERIAL> list2 = new HisExpMestMaterialGet().Get(hisExpMestMaterialFilterQuery);
-            if (!IsNotNullOrEmpty(list2))
-            {
-                return;
-            }
-            Dictionary<UpdateData, List<long>> dictionary = new Dictionary<UpdateData, List<long>>();
-            foreach (HIS_SERE_SERV oldSs in oldOfchangeSereServs)
-            {
-                if (!oldSs.MATERIAL_ID.HasValue)
+                HisExpMestMaterialFilterQuery filter = new HisExpMestMaterialFilterQuery();
+                filter.TDL_SERVICE_REQ_IDs = oldOfchangeSereServs.Where(o => o.SERVICE_REQ_ID.HasValue).Select(o => o.SERVICE_REQ_ID.Value).ToList();
+                filter.MATERIAL_IDs = materialIds;
+                List<HIS_EXP_MEST_MATERIAL> expMestMaterials = new HisExpMestMaterialGet().Get(filter);
+
+                if (IsNotNullOrEmpty(expMestMaterials))
                 {
-                    continue;
-                }
-                HIS_SERE_SERV newSereServ = sdo.SereServs.Where((HIS_SERE_SERV o) => o.ID == oldSs.ID).FirstOrDefault();
-                List<UpdateData> updateData = null;
-                bool newValue = GetNewValue(newSereServ, oldSs, sdo.Field, ref updateData);
-                HIS_EXP_MEST_MATERIAL hIS_EXP_MEST_MATERIAL = null;
-                hIS_EXP_MEST_MATERIAL = ((!oldSs.EXP_MEST_MATERIAL_ID.HasValue) ? list2.Where((HIS_EXP_MEST_MATERIAL o) => o.TDL_SERVICE_REQ_ID == oldSs.SERVICE_REQ_ID && o.MATERIAL_ID == oldSs.MATERIAL_ID && o.PATIENT_TYPE_ID == oldSs.PATIENT_TYPE_ID && o.IS_EXPEND == oldSs.IS_EXPEND && o.SERE_SERV_PARENT_ID == oldSs.PARENT_ID && o.STENT_ORDER == oldSs.STENT_ORDER && o.EQUIPMENT_SET_ID == oldSs.EQUIPMENT_SET_ID && o.EQUIPMENT_SET_ORDER == oldSs.EQUIPMENT_SET_ORDER && o.AMOUNT - o.TH_AMOUNT.GetValueOrDefault() == oldSs.AMOUNT).FirstOrDefault() : list2.Where((HIS_EXP_MEST_MATERIAL o) => o.ID == oldSs.EXP_MEST_MATERIAL_ID.Value).FirstOrDefault());
-                if (newValue && hIS_EXP_MEST_MATERIAL != null)
-                {
-                    if (!IsNotNullOrEmpty(updateData))
+                    Dictionary<UpdateData, List<long>> updateDic = new Dictionary<UpdateData, List<long>>();
+
+                    //<List<long> toUpdateIds = new List<long>();
+                    foreach (HIS_SERE_SERV oldSs in oldOfchangeSereServs)
                     {
-                        continue;
-                    }
-                    foreach (UpdateData item2 in updateData)
-                    {
-                        if (dictionary.ContainsKey(item2))
+                        if (!oldSs.MATERIAL_ID.HasValue)
                         {
-                            dictionary[item2].Add(hIS_EXP_MEST_MATERIAL.ID);
                             continue;
                         }
-                        dictionary.Add(item2, new List<long> { hIS_EXP_MEST_MATERIAL.ID });
+
+                        HIS_SERE_SERV newSs = sdo.SereServs.Where(o => o.ID == oldSs.ID).FirstOrDefault();
+                        List<UpdateData> updateData = null;
+                        bool isChange = this.GetNewValue(newSs, oldSs, sdo.Field, ref updateData);
+
+                        HIS_EXP_MEST_MATERIAL toUpdate = null;
+                        if (oldSs.EXP_MEST_MATERIAL_ID.HasValue)
+                        {
+                            toUpdate = expMestMaterials.Where(o => o.ID == oldSs.EXP_MEST_MATERIAL_ID.Value).FirstOrDefault();
+                        }
+                        else
+                        {
+                            toUpdate = expMestMaterials
+                            .Where(o => o.TDL_SERVICE_REQ_ID == oldSs.SERVICE_REQ_ID
+                                && o.MATERIAL_ID == oldSs.MATERIAL_ID
+                                && o.PATIENT_TYPE_ID == oldSs.PATIENT_TYPE_ID
+                                && o.IS_EXPEND == oldSs.IS_EXPEND
+                                //&& o.IS_OUT_PARENT_FEE == oldSs.IS_OUT_PARENT_FEE
+                                && o.SERE_SERV_PARENT_ID == oldSs.PARENT_ID
+                                && o.STENT_ORDER == oldSs.STENT_ORDER
+                                && o.EQUIPMENT_SET_ID == oldSs.EQUIPMENT_SET_ID
+                                && o.EQUIPMENT_SET_ORDER == oldSs.EQUIPMENT_SET_ORDER
+                                && (o.AMOUNT - (o.TH_AMOUNT ?? 0)) == oldSs.AMOUNT)
+                            .FirstOrDefault();
+                        }
+
+                        if (isChange && toUpdate != null)
+                        {
+                            if (IsNotNullOrEmpty(updateData))
+                            {
+                                foreach (UpdateData newVal in updateData)
+                                {
+                                    if (updateDic.ContainsKey(newVal))
+                                    {
+                                        updateDic[newVal].Add(toUpdate.ID);
+                                    }
+                                    else
+                                    {
+                                        updateDic.Add(newVal, new List<long>() { toUpdate.ID });
+                                    }
+                                }
+                            }
+                        }
+                        else if (isChange && toUpdate == null)
+                        {
+                            BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.KXDDDuLieuCanXuLy);
+                            throw new Exception("Khong tim thay HIS_EXP_MEST_MATERIAL tuong ung voi HIS_SERE_SERV: " + LogUtil.TraceData("SereServ", oldSs));
+                        }
+                    }
+
+                    if (IsNotNullOrEmpty(updateDic))
+                    {
+                        foreach (UpdateData val in updateDic.Keys)
+                        {
+                            List<long> toUpdateIds = updateDic[val];
+                            //FieldName la ten cot co dinh trong code; gia tri bind
+                            string sql = "UPDATE HIS_EXP_MEST_MATERIAL SET " + val.FieldName + " = :" + SqlBind.AddP(sqlParams, val.Value) + " WHERE " + SqlBind.AddIn(sqlParams, "ID", toUpdateIds);
+                            sqls.Add(sql);
+                        }
                     }
                 }
-                else if (newValue && hIS_EXP_MEST_MATERIAL == null)
-                {
-                    BugUtil.SetBugCode(base.param, Bug.Enum.KXDDDuLieuCanXuLy);
-                    throw new Exception("Khong tim thay HIS_EXP_MEST_MATERIAL tuong ung voi HIS_SERE_SERV: " + LogUtil.TraceData("SereServ", oldSs));
-                }
-            }
-            if (!IsNotNullOrEmpty(dictionary))
-            {
-                return;
-            }
-            foreach (UpdateData key in dictionary.Keys)
-            {
-                List<long> elements = dictionary[key];
-                string item = DAOWorker.SqlDAO.AddInClause(elements, "UPDATE HIS_EXP_MEST_MATERIAL SET " + key.FieldName + " = :" + SqlBind.AddP(sqlParams, key.Value) + " WHERE %IN_CLAUSE%", "ID");
-                sqls.Add(item);
             }
         }
 
@@ -753,6 +838,7 @@ namespace MOS.MANAGER.HisSereServ.Update.PayslipInfo
 
         private object Value(object val)
         {
+            //Tra ve gia tri goc de bind (null -> DBNull, tuong duong "NULL" cu)
             return val;
         }
 

@@ -47,13 +47,17 @@ namespace MOS.MANAGER.HisDepartmentTran.Receive
                     MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisDepartmentTran_BenhNhanDangThuocKhoa, departmentName);
                     return false;
                 }
+
+                //Khong truyen TreatmentTypeId = giu dien dieu tri hien tai (HisDepartmentTranReceive chi doi dien khi co gia tri)
+                //=> kiem tra khoa co cho phep dien dieu tri hien tai cua ho so. Truoc day doc thang data.TreatmentTypeId => treatmentType null => NullReference, API tra that bai khong thong bao
                 long? checkTreatmentTypeId = data.TreatmentTypeId;
                 if (!checkTreatmentTypeId.HasValue)
                 {
-                    HIS_TREATMENT treatment = new HisTreatmentGet().GetById(dt.TREATMENT_ID);
-                    checkTreatmentTypeId = treatment != null ? treatment.TDL_TREATMENT_TYPE_ID : null;
+                    HIS_TREATMENT currentTreatment = new HisTreatmentGet().GetById(dt.TREATMENT_ID);
+                    checkTreatmentTypeId = currentTreatment != null ? currentTreatment.TDL_TREATMENT_TYPE_ID : null;
                 }
-                if (checkTreatmentTypeId.HasValue && (department.ALLOW_TREATMENT_TYPE_IDS == null || !("," + department.ALLOW_TREATMENT_TYPE_IDS + ",").Contains("," + checkTreatmentTypeId.Value + ",")))
+                if (checkTreatmentTypeId.HasValue
+                    && (department.ALLOW_TREATMENT_TYPE_IDS == null || !("," + department.ALLOW_TREATMENT_TYPE_IDS + ",").Contains("," + checkTreatmentTypeId.Value + ",")))
                 {
                     HIS_TREATMENT_TYPE treatmentType = HisTreatmentTypeCFG.DATA != null ? HisTreatmentTypeCFG.DATA.Where(o => o.ID == checkTreatmentTypeId.Value).FirstOrDefault() : null;
                     MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisDepartmentTran_KhoaKhongChoPhepDienDieuTri, department.DEPARTMENT_NAME, treatmentType != null ? treatmentType.TREATMENT_TYPE_NAME : checkTreatmentTypeId.Value.ToString());

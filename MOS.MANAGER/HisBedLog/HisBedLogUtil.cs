@@ -13,6 +13,97 @@ namespace MOS.MANAGER.HisBedLog
 {
     public class HisBedLogUtil : BusinessBase
     {
+        /// <summary>
+        /// TK-609: amount of a bed service having BED_AMOUNT_GROUP.
+        /// Blocks = ceiling(minutes / 720), at least 1; amount = blocks x ratio of the group (HisSereServCFG.BED_GROUP_AMOUNT_PER_12H).
+        /// Returns null when the group is invalid or a time is missing.
+        /// </summary>
+        internal static decimal? CalculateBedAmountByGroup(long? bedAmountGroup, long? startTime, long? finishTime)
+        {
+            decimal? result = null;
+            try
+            {
+                if (!bedAmountGroup.HasValue || bedAmountGroup.Value < HisSereServCFG.BED_AMOUNT_GROUP__MIN || bedAmountGroup.Value > HisSereServCFG.BED_AMOUNT_GROUP__MAX
+                    || !startTime.HasValue || !finishTime.HasValue)
+                {
+                    return null;
+                }
+                DateTime? start = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(startTime.Value);
+                DateTime? finish = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(finishTime.Value);
+                if (!start.HasValue || !finish.HasValue)
+                {
+                    return null;
+                }
+                long minutes = (long)Math.Floor((finish.Value - start.Value).TotalMinutes);
+                long blocks = minutes <= 0 ? 1 : (minutes + 719) / 720;
+                decimal ratio = HisSereServCFG.BED_GROUP_AMOUNT_PER_12H[(int)(bedAmountGroup.Value - HisSereServCFG.BED_AMOUNT_GROUP__MIN)];
+                result = blocks * ratio;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                result = null;
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// TK-609: true when the service is a bed service having BED_AMOUNT_GROUP (amount by group formula, not by bed temp)
+        /// </summary>
+        internal static bool IsBedAmountGroupService(long serviceId)
+        {
+            bool result = false;
+            try
+            {
+                V_HIS_SERVICE service = HisServiceCFG.DATA_VIEW != null ? HisServiceCFG.DATA_VIEW.FirstOrDefault(o => o.ID == serviceId) : null;
+                result = service != null && service.BED_AMOUNT_GROUP.HasValue && service.SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__G;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// TK-609: set Amount of bed services having BED_AMOUNT_GROUP by the group formula.
+        /// Admin accounts (HIS_EMPLOYEE.IS_ADMIN) keep the amount they sent.
+        /// startTime/finishTime are used when a detail has no BedStartTime/BedFinishTime of its own.
+        /// </summary>
+        internal static void ApplyBedAmountGroup(List<MOS.SDO.ServiceReqDetailSDO> details, long? startTime, long? finishTime)
+        {
+            try
+            {
+                if (details == null || details.Count == 0 || HisServiceCFG.DATA_VIEW == null)
+                {
+                    return;
+                }
+                if (MOS.MANAGER.HisEmployee.HisEmployeeUtil.IsAdmin())
+                {
+                    return;
+                }
+                foreach (MOS.SDO.ServiceReqDetailSDO detail in details)
+                {
+                    V_HIS_SERVICE service = HisServiceCFG.DATA_VIEW.FirstOrDefault(o => o.ID == detail.ServiceId);
+                    if (service == null || !service.BED_AMOUNT_GROUP.HasValue || service.SERVICE_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__G)
+                    {
+                        continue;
+                    }
+                    long? start = detail.BedStartTime.HasValue ? detail.BedStartTime : startTime;
+                    long? finish = detail.BedFinishTime.HasValue ? detail.BedFinishTime : finishTime;
+                    decimal? amount = CalculateBedAmountByGroup(service.BED_AMOUNT_GROUP, start, finish);
+                    if (amount.HasValue)
+                    {
+                        detail.Amount = amount.Value;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+            }
+        }
+
         internal static decimal? CalculateBedAmount(List<HIS_SERVICE_REQ> serviceReqs, HIS_SERVICE_REQ X1, HIS_BED_LOG newBedLog, long reqDepartmentId, DateTime dtStart, DateTime dtIntruc, DateTime dtIncome)
         {
             decimal? K = null;

@@ -150,7 +150,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
 
                             if (!String.IsNullOrWhiteSpace(messageReceived.Machine))
                             {
-                                HIS_MACHINE machine = HisMachineCFG.DATA.FirstOrDefault(o => (!String.IsNullOrWhiteSpace(o.MACHINE_NAME) && o.MACHINE_NAME.ToLower().Contains(messageReceived.Machine.ToLower())) || o.MACHINE_CODE.ToLower().Contains(messageReceived.Machine.ToLower()));
+                                HIS_MACHINE machine = PacsMachineUtil.FindByCodeOrName(messageReceived.Machine);
                                 if (machine != null)
                                 {
                                     sereServExt.MACHINE_ID = machine.ID;
@@ -193,7 +193,7 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsSancy
 
                             if (!String.IsNullOrWhiteSpace(messageReceived.Machine))
                             {
-                                HIS_MACHINE machine = HisMachineCFG.DATA.FirstOrDefault(o => (!String.IsNullOrWhiteSpace(o.MACHINE_NAME) && o.MACHINE_NAME.ToLower().Contains(messageReceived.Machine.ToLower())) || o.MACHINE_CODE.ToLower().Contains(messageReceived.Machine.ToLower()));
+                                HIS_MACHINE machine = PacsMachineUtil.FindByCodeOrName(messageReceived.Machine);
                                 if (machine != null)
                                 {
                                     sereServExt.MACHINE_ID = machine.ID;

@@ -27,22 +27,21 @@ namespace MOS.MANAGER.HisServiceReq.Bed.CreateByBedLog
 
         internal void Run(Dictionary<long, List<HIS_SERVICE_REQ>> dicData)
         {
-            if (dicData == null || dicData.Count <= 0)
+            if (dicData != null && dicData.Count > 0)
             {
-                return;
-            }
-            List<string> list = new List<string>();
-            Dictionary<string, object> dictionary = new Dictionary<string, object>();
-            foreach (KeyValuePair<long, List<HIS_SERVICE_REQ>> dicDatum in dicData)
-            {
-                List<long> elements = dicDatum.Value.Select((HIS_SERVICE_REQ s) => s.ID).ToList();
-                string query = "UPDATE HIS_SERVICE_REQ SET BED_LOG_ID = :" + SqlBind.AddP(dictionary, dicDatum.Key) + " WHERE  %IN_CLAUSE%";
-                query = DAOWorker.SqlDAO.AddInClause(elements, query, "ID");
-                list.Add(query);
-            }
-            if (IsNotNullOrEmpty(list) && !DAOWorker.SqlDAO.Execute(list, dictionary))
-            {
-                throw new Exception("Cap nhat HIS_SERVICE_REQ that bai. rollback du lieu");
+                List<string> sqls = new List<string>();
+                Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                foreach (var item in dicData)
+                {
+                    List<long> serviceReqIds = item.Value.Select(s=>s.ID).ToList();
+                    string sql = "UPDATE HIS_SERVICE_REQ SET BED_LOG_ID = :" + SqlBind.AddP(sqlParams, item.Key) + " WHERE  " + SqlBind.AddIn(sqlParams, "ID", serviceReqIds);
+                    sqls.Add(sql);
+                }
+
+                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                {
+                    throw new Exception("Cap nhat HIS_SERVICE_REQ that bai. rollback du lieu");
+                }
             }
         }
     }

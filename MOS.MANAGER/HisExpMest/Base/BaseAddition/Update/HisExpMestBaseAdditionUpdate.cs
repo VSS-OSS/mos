@@ -77,6 +77,8 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseAddition.Update
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    //tham so bind IN-list cua sqls, chay Execute(List, Dictionary)
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     List<HIS_EXP_MEST_METY_REQ> newMetyReqs = null;
                     List<HIS_EXP_MEST_MATY_REQ> newMatyReqs = null;
 
@@ -85,17 +87,17 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseAddition.Update
                         throw new Exception("expMestProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!this.materialProcessor.Run(data.MaterialTypes, raw, matyReqs, ref newMatyReqs, ref sqls))
+                    if (!this.materialProcessor.Run(data.MaterialTypes, raw, matyReqs, ref newMatyReqs, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!this.medicineProcessor.Run(data.MedicineTypes, raw, metyReqs, ref newMetyReqs, ref sqls))
+                    if (!this.medicineProcessor.Run(data.MedicineTypes, raw, metyReqs, ref newMetyReqs, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls: " + sqls.ToString());
                     }

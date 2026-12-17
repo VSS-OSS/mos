@@ -6,8 +6,6 @@ using System.Configuration;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using Newtonsoft.Json;
 
 namespace MOS.MANAGER.Config
 {
@@ -32,6 +30,37 @@ namespace MOS.MANAGER.Config
             IS_ACTIVE_FALSE = 0,
             IS_ACTIVE_TRUE = 1,
         }
+        /// <summary>
+        /// TKT-63. Tinh trang gach no cua yeu cau thanh toan QR. KHONG co cot nao trong bang
+        /// luu gia tri nay: no duoc suy ra tu cac cot san co (xem HisTransReqUtil.IsCreditedUnsettled).
+        /// Dung lam gia tri loc tren man Danh sach QR va lam ma trang thai tra ve cho Frontend.
+        /// - 1: Tien da ve nhung chua gach no  = TRANS_REQ_STT_ID REQUEST + co BANK_TRANS_CODE
+        ///      + chua co giao dich nao tro toi yeu cau.
+        /// - 2: Da gach no                     = da co giao dich (bien lai) tro toi yeu cau.
+        /// - 3: Da hoan tien nguoi benh        = TRANS_REQ_STT_ID CANCEL.
+        /// </summary>
+        public enum QrSettleOption
+        {
+            CREDITED_UNSETTLED = 1,
+            SETTLED = 2,
+            REFUNDED = 3,
+        }
+
+        /// <summary>
+        /// Kieu xu ly tay cua ke toan tren man Danh sach QR (truong RESOLVE_TYPE trong SDO).
+        /// KHONG dung chung bang so voi QrSettleOption: hai thu mang nghia khac nhau, dung chung
+        /// bang so thi mot ben doi gia tri la ben kia hieu sai ma khong he bao loi.
+        /// - 1: Ke toan gach no tay       -> lap bien lai, yeu cau chuyen sang FINISHED
+        /// - 2: Ke toan danh dau da hoan tien -> yeu cau chuyen sang CANCEL
+        /// Hai gia tri nay phai khop voi QrAutoCreditCFG ben Frontend.
+        /// </summary>
+        public enum ResolveType
+        {
+            MANUAL_SETTLE = 1,
+            MARK_REFUNDED = 2,
+        }
+
+
         public class ConfigVietinbank
         {
             public string payLoad { get; set; }
@@ -65,6 +94,8 @@ namespace MOS.MANAGER.Config
             public string ChannelUser { get; set; }
             public string ChannelUserBranch { get; set; }
             public string ExpDate { get; set; }
+            //Mẫu nội dung giao dịch động -> order_info (tối đa 25 ký tự). Rỗng thì giữ như cũ (mã điều trị / "TT Benh vien").
+            //Tham số: xem MOS.MANAGER.HisTransReq.QrPayment.TransContentUtil. VD: "MBB {0} {1} thanh toan bv {2}"
             public string TransContent { get; set; }
         }
 
@@ -117,8 +148,9 @@ namespace MOS.MANAGER.Config
             public string languagePreference { get; set; }
             //Tên đơn vị chấp nhận thanh toán - tương ứng với MID trong cấu hình kết nối
             public string merchantName { get; set; }
+            //Mẫu nội dung giao dịch động -> additionalData.purpose (tối đa 25 ký tự). Rỗng thì dùng purpose như cũ.
+            //Tham số: xem MOS.MANAGER.HisTransReq.QrPayment.TransContentUtil. VD: "VPB {0} {1} thanh toan bv {2}"
             public string TransContent { get; set; }
-
         }
 
         public class ConfigBIDVInfo
@@ -137,7 +169,17 @@ namespace MOS.MANAGER.Config
             public string PostalCode { get; set; }
             public string Channel { get; set; }
             public string GenQrMethod { get; set; }//LOCAL or OPEN_API
+            //Mẫu nội dung giao dịch động -> purpose (gọi API) / tag 62.08 (sinh cục bộ), tối đa 25 ký tự. Rỗng thì giữ như cũ (mã điều trị).
+            //Tham số: xem MOS.MANAGER.HisTransReq.QrPayment.TransContentUtil. VD: "BIDV {0} {3}"
             public string TransContent { get; set; }
+            //Thu ho qua tai khoan dinh danh (BIDV DPP) - mac dinh tat, khong anh huong luong QR cu:
+            //DppQrOption = 1: sinh VietQR chuyen khoan vao TK dinh danh = DppPrefix + TRANS_REQ_CODE (<= 19 ky tu) thay cho QR merchant.
+            //Khong khai bao/khac 1: giu nguyen luong cu (goi API BIDV hoac sinh QR merchant cuc bo).
+            public int? DppQrOption { get; set; }
+            //Ma dau TK dinh danh BIDV cap (VD V4DKNA). Dung khi DppQrOption = 1 va de bo ma dau khi BIDV van tin bang ca so TK dinh danh.
+            public string DppPrefix { get; set; }
+            //Ma diem thu thu ho dinh danh BIDV cap (VD 06D3001001) - terminalCode tra o API van tin. Trong thi dung TerminalLabel.
+            public string DppTerminalCode { get; set; }
         }
 
         public class ConfigPVcombank
@@ -196,6 +238,8 @@ namespace MOS.MANAGER.Config
             public string ServiceCode { get; set; }     //Mac dinh TQR
             public string OrderDuration { get; set; }   //Thoi gian hieu luc QR (phut). Rong => TCB ap 4320
             public string Source { get; set; }          //Tuy chon: TCB | VINID
+            //Mẫu nội dung giao dịch động -> order_description (tối đa 200 ký tự). Rỗng thì giữ như cũ (tên BN + mã điều trị + mã YCTT).
+            //Tham số: xem MOS.MANAGER.HisTransReq.QrPayment.TransContentUtil. VD: "{2} {3} {0} thanh toan vien phi"
             public string TransContent { get; set; }
         }
 
@@ -250,6 +294,8 @@ namespace MOS.MANAGER.Config
         private const string DELETE_TRANSACTION_ON_QR_CANCEL_CFG = "HIS.HIS_TRANS_REQ.DELETE_TRANSACTION_ON_QR_CANCEL";
 
         private const string REFUND_BY_TRANSFER_LIMIT_CFG = "MOS.HIS_TRANS_REQ.REFUND_BY_TRANSFER.LIMIT";
+        private const string QRPAYMENT_AUTO_CREDIT_MODE_CFG = "MOS.HIS_TRANSACTION.QR_PAYMENT.AUTO_CREDIT_MODE";
+        private const string QRPAYMENT_HOLD_MINUTES_CFG = "MOS.HIS_TRANS_REQ.QR_PAYMENT.HOLD_MINUTES";
 
         internal static string MB_BANK_PROD_BASE_URL = ConfigurationSettings.AppSettings["MOS.MANAGER.MB_BANK.BaseUrl"];
 
@@ -266,6 +312,45 @@ namespace MOS.MANAGER.Config
             }
         }
 
+
+        /// <summary>
+        /// Che do ghi nhan tien ve tu dong (TKT-63):
+        /// - 1: tien ve ma khong lap duoc bien lai thi van bao thanh cong cho ngan hang,
+        ///      de lai cho ke toan xu ly tay tren man Danh sach QR.
+        /// - 0/null (mac dinh): giu nguyen hanh vi cu, lap bien lai that bai thi bao loi cho ngan hang.
+        /// </summary>
+        private static bool? qrPaymentAutoCreditMode;
+        public static bool QRPAYMENT_AUTO_CREDIT_MODE
+        {
+            get
+            {
+                if (!qrPaymentAutoCreditMode.HasValue)
+                {
+                    qrPaymentAutoCreditMode = ConfigUtil.GetIntConfig(QRPAYMENT_AUTO_CREDIT_MODE_CFG) == 1;
+                }
+                return qrPaymentAutoCreditMode.Value;
+            }
+        }
+
+        /// <summary>
+        /// So phut giu cho phan tien khi nguoi benh dang quet ma QR (TKT-63).
+        /// Chi co tac dung khi QRPAYMENT_AUTO_CREDIT_MODE dang bat.
+        /// Khong khai bao hoac <= 0 thi dung mac dinh 15 phut: neu hieu 0 la "khong giu cho"
+        /// thi vien bat che do ghi co lai mat luon chot chan thu hai lan ma khong he biet.
+        /// </summary>
+        internal const int QRPAYMENT_HOLD_MINUTES_DEFAULT = 15;
+        private static int? qrPaymentHoldMinutes;
+        public static int QRPAYMENT_HOLD_MINUTES
+        {
+            get
+            {
+                if (!qrPaymentHoldMinutes.HasValue)
+                {
+                    qrPaymentHoldMinutes = ConfigUtil.GetIntConfig(QRPAYMENT_HOLD_MINUTES_CFG);
+                }
+                return (qrPaymentHoldMinutes.Value > 0) ? qrPaymentHoldMinutes.Value : QRPAYMENT_HOLD_MINUTES_DEFAULT;
+            }
+        }
 
         private static bool? createPaymentTransaction;
         public static bool CREATE_PAYMENT_TRANSACTION
@@ -977,6 +1062,8 @@ namespace MOS.MANAGER.Config
             isSyncTransactionTimeFromBankRefund = ConfigUtil.GetIntConfig(IS_SYNC_TRANSACTION_TIME_FROM_BANK_REFUND_CFG) == 1;
 			refundByTransferLimit = ConfigUtil.GetDecimalConfig(REFUND_BY_TRANSFER_LIMIT_CFG);
             deleteTransactionOnQrCancel = ConfigUtil.GetIntConfig(DELETE_TRANSACTION_ON_QR_CANCEL_CFG);
+            qrPaymentAutoCreditMode = ConfigUtil.GetIntConfig(QRPAYMENT_AUTO_CREDIT_MODE_CFG) == 1;
+            qrPaymentHoldMinutes = ConfigUtil.GetIntConfig(QRPAYMENT_HOLD_MINUTES_CFG);
         }
     }
 

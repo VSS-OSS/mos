@@ -25,7 +25,8 @@ namespace MOS.MANAGER.HisDispense.Packing.Delete
 
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(HIS_EXP_MEST expMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             bool result = false;
             try
@@ -51,8 +52,8 @@ namespace MOS.MANAGER.HisDispense.Packing.Delete
 
                     List<long> expMestMaterialIds = hisExpMestMaterials.Select(o => o.ID).ToList();
 
-                    string updateBean = DAOWorker.SqlDAO.AddInClause(expMestMaterialIds, "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1, EXP_MEST_MATERIAL_ID = NULL WHERE %IN_CLAUSE% ", "EXP_MEST_MATERIAL_ID");
-                    string deleteMaterial = DAOWorker.SqlDAO.AddInClause(expMestMaterialIds, "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                    string updateBean = "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1, EXP_MEST_MATERIAL_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "EXP_MEST_MATERIAL_ID", expMestMaterialIds);
+                    string deleteMaterial = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMestMaterialIds);
                     sqls.Add(updateBean);
                     sqls.Add(deleteMaterial);//Luu y: can update bean truoc khi xoa material de tranh loi FK
                 }

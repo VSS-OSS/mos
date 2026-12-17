@@ -55,6 +55,8 @@ namespace MOS.MANAGER.HisService
                 
                 foreach (HIS_SERVICE data in listData)
                 {
+                    //TK-609: bed amount group only applies to bed services
+                    HisServiceUtil.NormalizeBedAmountGroup(data);
                     // Nếu cấu hình SERVICE_CODE_OPTION = 1, tự động sinh mã dịch vụ
                     if (HisServiceCFG.SERVICE_CODE_OPTION == 1)
                     {

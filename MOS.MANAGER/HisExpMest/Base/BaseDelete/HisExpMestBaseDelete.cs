@@ -17,9 +17,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.BaseDelete
 {
@@ -42,33 +39,48 @@ namespace MOS.MANAGER.HisExpMest.BaseDelete
             bool result = false;
             try
             {
-                bool flag = true;
-                HIS_EXP_MEST data2 = null;
+                bool valid = true;
+                HIS_EXP_MEST expMest = null;
                 List<HIS_EXP_MEST_METY_REQ> metyReqs = null;
                 List<HIS_EXP_MEST_MATY_REQ> matyReqs = null;
                 WorkPlaceSDO workPlace = null;
-                HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
-                HisExpMestBaseHandlerCheck hisExpMestBaseHandlerCheck = new HisExpMestBaseHandlerCheck(base.param);
-                HisExpMestApproveCheck hisExpMestApproveCheck = new HisExpMestApproveCheck(base.param);
-                if (flag && hisExpMestCheck.VerifyRequireField(data) && hisExpMestCheck.VerifyId(data.ExpMestId, ref data2) && hisExpMestCheck.IsUnlock(data2) && hisExpMestCheck.IsChmsAdditionOrReduction(data2) && HasWorkPlaceInfo(data.ReqRoomId, ref workPlace) && hisExpMestBaseHandlerCheck.IsNotExistsImpMest(data2) && hisExpMestCheck.IsInRequest(data2) && hisExpMestCheck.IsUnNotTaken(data2) && hisExpMestCheck.HasNotInExpMestAggr(data2) && hisExpMestCheck.HasNoNationalCode(data2) && hisExpMestCheck.HasNotBill(data2) && ValidData(data2, workPlace, ref metyReqs, ref matyReqs))
+
+                HisExpMestCheck commonChecker = new HisExpMestCheck(param);
+                HisExpMestBaseHandlerCheck checker = new HisExpMestBaseHandlerCheck(param);
+                HisExpMestApproveCheck approveChecker = new HisExpMestApproveCheck(param);
+                valid = valid && commonChecker.VerifyRequireField(data);
+                valid = valid && commonChecker.VerifyId(data.ExpMestId, ref expMest);
+                valid = valid && commonChecker.IsUnlock(expMest);
+                valid = valid && commonChecker.IsChmsAdditionOrReduction(expMest);
+                valid = valid && this.HasWorkPlaceInfo(data.ReqRoomId, ref workPlace);
+                valid = valid && checker.IsNotExistsImpMest(expMest);
+                valid = valid && commonChecker.IsInRequest(expMest);
+                valid = valid && commonChecker.IsUnNotTaken(expMest);
+                valid = valid && commonChecker.HasNotInExpMestAggr(expMest);
+                valid = valid && commonChecker.HasNoNationalCode(expMest);
+                valid = valid && commonChecker.HasNotBill(expMest);
+                valid = valid && this.ValidData(expMest, workPlace, ref metyReqs, ref matyReqs);
+
+                if (valid)
                 {
-                    List<string> list = new List<string>();
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    list.Add("DELETE HIS_EXP_MEST_METY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(dictionary, data2.ID));
-                    list.Add("DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(dictionary, data2.ID));
-                    list.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(dictionary, data2.ID));
-                    if (!DAOWorker.SqlDAO.Execute(list, dictionary))
+                    List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                    sqls.Add("DELETE HIS_EXP_MEST_METY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
+                    sqls.Add("DELETE HIS_EXP_MEST_MATY_REQ WHERE EXP_MEST_ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
+                    sqls.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
+
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
-                        throw new Exception("Sqls: " + list.ToString());
+                        throw new Exception("Sqls: " + sqls.ToString());
                     }
                     result = true;
-                    new EventLogGenerator(EventLog.Enum.HisExpMest_XoaPhieuThayDoiCoSo).ExpMestCode(data2.EXP_MEST_CODE).Run();
+                    new EventLogGenerator(EventLog.Enum.HisExpMest_XoaPhieuThayDoiCoSo).ExpMestCode(expMest.EXP_MEST_CODE).Run();
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
                 result = false;
             }
             return result;

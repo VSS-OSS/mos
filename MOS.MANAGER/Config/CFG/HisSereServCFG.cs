@@ -134,6 +134,8 @@ namespace MOS.MANAGER.Config
         private const string IS_USING_BED_TEMP_CFG = "MOS.HIS_SERE_SERV.IS_USING_BED_TEMP";
         //Chinh sach phan bo ngay giuong cho chi phi giuong tam tinh (1 = ap dung quy tac theo Bien ban 2885/BB-BM)
         private const string BED_TEMP_POLICY_OPTION_CFG = "MOS.HIS_SERE_SERV.BED_TEMP_POLICY_OPTION";
+        //TK-609: so luong tinh cho moi block 12 gio cua dich vu giuong theo nhom (Nhom 1;Nhom 2;Nhom 3)
+        private const string BED_GROUP_AMOUNT_PER_12H_CFG = "MOS.HIS_SERE_SERV.BED_GROUP_AMOUNT_PER_12H";
         //Ma dich vu kham duoc tu ke thay tien giuong khi dot dieu tri noi tru <= 4 gio
         private const string BED_TEMP_EXAM_SERVICE_CODE_CFG = "MOS.HIS_SERE_SERV.BED_TEMP_EXAM_SERVICE_CODE";
         //Danh sach ma khoa Gay me hoi suc, phan cach bang dau phay
@@ -365,6 +367,56 @@ namespace MOS.MANAGER.Config
             }
         }
 
+        /// <summary>
+        /// TK-609: smallest and largest value of HIS_SERVICE.BED_AMOUNT_GROUP
+        /// </summary>
+        public const long BED_AMOUNT_GROUP__MIN = 1;
+        public const long BED_AMOUNT_GROUP__MAX = 3;
+        private static readonly decimal[] BED_GROUP_AMOUNT_PER_12H__DEFAULT = new decimal[] { 1m, 0.5m, 0.5m };
+
+        private static decimal[] bedGroupAmountPer12h;
+        /// <summary>
+        /// TK-609: amount per 12-hour block of each bed amount group (index 0 = group 1).
+        /// Empty, invalid or non-positive items fall back to the default 1;0.5;0.5 per item.
+        /// </summary>
+        public static decimal[] BED_GROUP_AMOUNT_PER_12H
+        {
+            get
+            {
+                if (bedGroupAmountPer12h == null)
+                {
+                    bedGroupAmountPer12h = LoadBedGroupAmountPer12h();
+                }
+                return bedGroupAmountPer12h;
+            }
+        }
+
+        private static decimal[] LoadBedGroupAmountPer12h()
+        {
+            decimal[] result = (decimal[])BED_GROUP_AMOUNT_PER_12H__DEFAULT.Clone();
+            try
+            {
+                string value = ConfigUtil.GetStrConfig(BED_GROUP_AMOUNT_PER_12H_CFG);
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    string[] items = value.Split(';');
+                    for (int i = 0; i < result.Length && i < items.Length; i++)
+                    {
+                        decimal ratio;
+                        if (decimal.TryParse(items[i].Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out ratio) && ratio > 0)
+                        {
+                            result[i] = ratio;
+                        }
+                    }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return result;
+        }
+
         private static int? bedTempPolicyOption;
         /// <summary>
         /// Chinh sach phan bo ngay giuong tam tinh. 1 = ap dung quy tac theo Bien ban 2885/BB-BM.
@@ -533,6 +585,7 @@ namespace MOS.MANAGER.Config
             calc1ExamForInPatient = ConfigUtil.GetIntConfig(CALC_1_EXAM_FOR_IN_PATIENT_CFG) == 1;
             isUsingBedTemp = ConfigUtil.GetIntConfig(IS_USING_BED_TEMP_CFG) == 1;
             bedTempPolicyOption = ConfigUtil.GetIntConfig(BED_TEMP_POLICY_OPTION_CFG);
+            bedGroupAmountPer12h = LoadBedGroupAmountPer12h();
             bedTempExamServiceCode = LoadBedTempExamServiceCode();
             isLoadedBedTempExamServiceCode = true;
             bedTempSurgeryDepartmentCodes = LoadCodeList(BED_TEMP_SURGERY_DEPARTMENT_CODES_CFG);

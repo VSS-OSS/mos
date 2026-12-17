@@ -27,9 +27,6 @@ using MOS.UTILITY;
 using Inventec.Fss.Utility;
 using Inventec.Fss.Client;
 using MOS.MANAGER.HisTreatment.Update;
-using Inventec.Common.DateTime;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 
 namespace MOS.MANAGER.HisPatientTypeAlter
@@ -230,48 +227,57 @@ namespace MOS.MANAGER.HisPatientTypeAlter
 
         private void ProcessChildrenBhyt(HIS_TREATMENT treatment, HIS_PATIENT_TYPE_ALTER data, HIS_PATIENT patient, bool setWorkPlaceInfo)
         {
-            if (data.PATIENT_TYPE_ID != HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
+            if (data.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT)
             {
-                return;
-            }
-            HIS_BRANCH branchForHein = GetBranchForHein(patient, setWorkPlaceInfo);
-            data.LEVEL_CODE = branchForHein.HEIN_LEVEL_CODE;
-            data.CLASSIFY_POINT = (branchForHein.BHYT_CLASSIFY_POINT.HasValue ? new long?((long)Math.Round(branchForHein.BHYT_CLASSIFY_POINT.Value, 0)) : ((long?)null));
-            data.FACILITY_CLASS = branchForHein.HEIN_FACILITY_CLASS;
-            data.FORMER_LEVEL_CODE = branchForHein.HEIN_FORMER_LEVEL_CODE;
-            if (string.IsNullOrWhiteSpace(data.HEIN_CARD_NUMBER))
-            {
-                List<HIS_PATIENT_TYPE_ALTER> hasBirthCertificate = GetHasBirthCertificate();
-                List<HIS_PATIENT_TYPE_ALTER> list = hasBirthCertificate?.Where((HIS_PATIENT_TYPE_ALTER o) => o.TREATMENT_ID == treatment.ID).ToList();
-                HIS_PATIENT_TYPE_ALTER hIS_PATIENT_TYPE_ALTER = null;
-                if (IsNotNullOrEmpty(list))
+                HIS_BRANCH branch = this.GetBranchForHein(patient, setWorkPlaceInfo);
+                data.LEVEL_CODE = branch.HEIN_LEVEL_CODE;
+                data.CLASSIFY_POINT = branch.BHYT_CLASSIFY_POINT.HasValue ? (long?)Math.Round(branch.BHYT_CLASSIFY_POINT.Value, 0) : null;
+                data.FACILITY_CLASS = branch.HEIN_FACILITY_CLASS;
+                data.FORMER_LEVEL_CODE = branch.HEIN_FORMER_LEVEL_CODE;
+                //neu ko co so the BHYT thi kiem tra xem he thong co the generate ra du lieu ko
+                if (string.IsNullOrWhiteSpace(data.HEIN_CARD_NUMBER))
                 {
-                    hIS_PATIENT_TYPE_ALTER = list.OrderByDescending((HIS_PATIENT_TYPE_ALTER o) => o.ID).FirstOrDefault();
+                    List<HIS_PATIENT_TYPE_ALTER> generated = this.GetHasBirthCertificate();
+                    List<HIS_PATIENT_TYPE_ALTER> generatedOfPatients = generated != null ? generated.Where(o => o.TREATMENT_ID == treatment.ID).ToList() : null;
+                    HIS_PATIENT_TYPE_ALTER newData = null;
+                    //Neu BN da duoc tao the BHYT thi lay lai thong tin the BHYT cu de su dung
+                    if (IsNotNullOrEmpty(generatedOfPatients))
+                    {
+                        newData = generatedOfPatients.OrderByDescending(o => o.ID).FirstOrDefault();
+                    }
+                    else
+                    {
+                        List<string> heinCardNumbers = generated != null ? generated.Select(o => o.HEIN_CARD_NUMBER).ToList() : null;
+
+                        DateTime? dateOfBirth = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(patient.DOB) ?? DateTime.MinValue;
+
+                        Mapper.CreateMap<HIS_PATIENT_TYPE_ALTER, BhytPatientTypeData>();
+                        BhytPatientTypeData pta = Mapper.Map<BhytPatientTypeData>(data);
+                        //tu dong sinh so the
+                        bool canUpdate = pta.UpdateInCaseOfHavingBirthCertificate(heinCardNumbers, dateOfBirth.Value, patient.DISTRICT_CODE, patient.DISTRICT_NAME, patient.PROVINCE_CODE, patient.PROVINCE_NAME, patient.COMMUNE_NAME, patient.ADDRESS, branch.HEIN_LEVEL_CODE);
+                        if (!canUpdate)
+                        {
+                            MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisPatientTypeAlter_ThieuThongTinTheBhyt);
+                            throw new Exception("Ko co thong tin the BHYT va ko the tu dong sinh the BHYT." + LogUtil.TraceData("data", data));
+                        }
+                        Mapper.CreateMap<BhytPatientTypeData, HIS_PATIENT_TYPE_ALTER>();
+                        newData = Mapper.Map<HIS_PATIENT_TYPE_ALTER>(pta);
+                        //Theo CV 468/BHXH, thoi han the tu lay theo ngay vao vien
+                        newData.HEIN_CARD_FROM_TIME = treatment.IN_TIME;
+                    }
+                    this.generateHeinCardNumber = true;
+                    this.UpdateBhytInfo(data, newData);
                 }
                 else
                 {
-                    List<string> heinCardNumbers = hasBirthCertificate?.Select((HIS_PATIENT_TYPE_ALTER o) => o.HEIN_CARD_NUMBER).ToList();
-                    DateTime? dateTime = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(patient.DOB) ?? DateTime.MinValue;
-                    Mapper.CreateMap<HIS_PATIENT_TYPE_ALTER, BhytPatientTypeData>();
-                    BhytPatientTypeData bhytPatientTypeData = Mapper.Map<BhytPatientTypeData>(data);
-                    if (!bhytPatientTypeData.UpdateInCaseOfHavingBirthCertificate(heinCardNumbers, dateTime.Value, patient.DISTRICT_CODE, patient.DISTRICT_NAME, patient.PROVINCE_CODE, patient.PROVINCE_NAME, patient.COMMUNE_NAME, patient.ADDRESS, branchForHein.HEIN_LEVEL_CODE))
+                    DateTime? dateOfBirth = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(patient.DOB) ?? DateTime.MinValue;
+                    if (BhytPatientTypeData.IsChild(dateOfBirth.Value) && HeinHasBirthCertificateCode.TRUE.Equals(data.HAS_BIRTH_CERTIFICATE))
                     {
-                        MessageUtil.SetMessage(base.param, Message.Enum.HisPatientTypeAlter_ThieuThongTinTheBhyt);
-                        throw new Exception("Ko co thong tin the BHYT va ko the tu dong sinh the BHYT." + LogUtil.TraceData("data", data));
+                        if (data.HEIN_CARD_FROM_TIME.HasValue && !string.IsNullOrWhiteSpace(data.ADDRESS) && !string.IsNullOrWhiteSpace(data.HEIN_MEDI_ORG_CODE) && !string.IsNullOrWhiteSpace(data.HEIN_MEDI_ORG_NAME))
+                        {
+                            data.IS_NO_CHECK_EXPIRE = Constant.IS_TRUE;
+                        }
                     }
-                    Mapper.CreateMap<BhytPatientTypeData, HIS_PATIENT_TYPE_ALTER>();
-                    hIS_PATIENT_TYPE_ALTER = Mapper.Map<HIS_PATIENT_TYPE_ALTER>(bhytPatientTypeData);
-                    hIS_PATIENT_TYPE_ALTER.HEIN_CARD_FROM_TIME = treatment.IN_TIME;
-                }
-                generateHeinCardNumber = true;
-                UpdateBhytInfo(data, hIS_PATIENT_TYPE_ALTER);
-            }
-            else
-            {
-                DateTime? dateTime2 = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(patient.DOB) ?? DateTime.MinValue;
-                if (BhytPatientTypeData.IsChild(dateTime2.Value) && "C".Equals(data.HAS_BIRTH_CERTIFICATE) && data.HEIN_CARD_FROM_TIME.HasValue && !string.IsNullOrWhiteSpace(data.ADDRESS) && !string.IsNullOrWhiteSpace(data.HEIN_MEDI_ORG_CODE) && !string.IsNullOrWhiteSpace(data.HEIN_MEDI_ORG_NAME))
-                {
-                    data.IS_NO_CHECK_EXPIRE = 1;
                 }
             }
         }
@@ -487,40 +493,55 @@ namespace MOS.MANAGER.HisPatientTypeAlter
             return new HisPatientTypeAlterGet().Get(filter);
         }
 
-        private void SetBranchInfo(HIS_PATIENT_TYPE_ALTER pta, HIS_PATIENT patient, bool setWorkPlaceInfo)
-        {
-            HIS_BRANCH b = GetBranchForHein(patient, setWorkPlaceInfo);
-            if (pta != null && pta.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT && b != null)
-            {
-                HIS_BRANCH hIS_BRANCH = HisBranchCFG.DATA.Where((HIS_BRANCH o) => o.ID == b.ID).FirstOrDefault();
-                pta.LEVEL_CODE = hIS_BRANCH.HEIN_LEVEL_CODE;
-                pta.CLASSIFY_POINT = (hIS_BRANCH.BHYT_CLASSIFY_POINT.HasValue ? new long?((long)Math.Round(hIS_BRANCH.BHYT_CLASSIFY_POINT.Value, 0)) : ((long?)null));
-                pta.FACILITY_CLASS = hIS_BRANCH.HEIN_FACILITY_CLASS;
-                pta.FORMER_LEVEL_CODE = hIS_BRANCH.HEIN_FORMER_LEVEL_CODE;
-            }
-        }
+        /// <summary>
+        /// Lay chi nhanh de gan thong tin tuyen/hang the cho dien doi tuong BHYT.
+        /// Uu tien chi nhanh cua phien dang nhap. Cac luong KHONG co phien goi API (vi du tien trinh
+        /// chay nen Quartz) thi TokenManager nem loi; khi do lui ve chi nhanh cua ho so benh nhan -
+        /// dung nguon ma nhanh "setWorkPlaceInfo = false" van dung. Luong co phien dang nhap di duong cu,
+        /// khong doi hanh vi.
+        /// </summary>
         private HIS_BRANCH GetBranchForHein(HIS_PATIENT patient, bool setWorkPlaceInfo)
         {
-            HIS_BRANCH result = null;
-            bool flag = false;
+            HIS_BRANCH branch = null;
+            bool tokenFailed = false;
+
             if (setWorkPlaceInfo)
             {
                 try
                 {
-                    result = new TokenManager(base.param).GetBranch();
+                    branch = new TokenManager(param).GetBranch();
                 }
                 catch (Exception ex)
                 {
-                    flag = true;
-                    LogSystem.Warn("Khong lay duoc chi nhanh tu phien dang nhap (luong khong co token), lui ve chi nhanh cua ho so benh nhan. " + ex.Message);
+                    tokenFailed = true;
+                    LogSystem.Warn("Khong lay duoc chi nhanh tu phien dang nhap (luong khong co token),"
+                        + " lui ve chi nhanh cua ho so benh nhan. " + ex.Message);
                 }
             }
-            if ((!setWorkPlaceInfo | flag) && patient != null && HisBranchCFG.DATA != null)
+
+            if ((!setWorkPlaceInfo || tokenFailed) && patient != null && HisBranchCFG.DATA != null)
             {
-                result = HisBranchCFG.DATA.Where((HIS_BRANCH o) => o.ID == patient.BRANCH_ID).FirstOrDefault();
+                branch = HisBranchCFG.DATA.Where(o => o.ID == patient.BRANCH_ID).FirstOrDefault();
             }
-            return result;
+
+            return branch;
         }
 
+        private void SetBranchInfo(HIS_PATIENT_TYPE_ALTER pta, HIS_PATIENT patient, bool setWorkPlaceInfo)
+        {
+            HIS_BRANCH b = this.GetBranchForHein(patient, setWorkPlaceInfo);
+
+            if (pta != null && pta.PATIENT_TYPE_ID == HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT
+                && b != null)
+            {
+                //lay lai du lieu de tranh truong hop nguoi dung co thay doi du lieu chi nhanh sau khi dang nhap
+                HIS_BRANCH branch = HisBranchCFG.DATA.Where(o => o.ID == b.ID).FirstOrDefault();
+
+                pta.LEVEL_CODE = branch.HEIN_LEVEL_CODE;
+                pta.CLASSIFY_POINT = branch.BHYT_CLASSIFY_POINT.HasValue ? (long?)Math.Round(branch.BHYT_CLASSIFY_POINT.Value, 0) : null;
+                pta.FACILITY_CLASS = branch.HEIN_FACILITY_CLASS;
+                pta.FORMER_LEVEL_CODE = branch.HEIN_FORMER_LEVEL_CODE;
+            }
+        }
     }
 }

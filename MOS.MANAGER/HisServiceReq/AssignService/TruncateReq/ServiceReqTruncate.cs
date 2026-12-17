@@ -76,8 +76,9 @@ namespace MOS.MANAGER.HisServiceReq.AssignService.TruncateReq
                             throw new Exception("otherProcessor. Ket thuc nghiep vu");
                         }
 
-                        string sql = DAOWorker.SqlDAO.AddInClause(lstServiceReqTruncate.Select(s => s.ID).ToList(), "UPDATE HIS_SERVICE_REQ SET IS_DELETE = 1 WHERE %IN_CLAUSE% ", "ID");
-                        if (!DAOWorker.SqlDAO.Execute(sql))
+                        Dictionary<string, object> ps = new Dictionary<string, object>();
+                        string sql = "UPDATE HIS_SERVICE_REQ SET IS_DELETE = 1 WHERE " + SqlBind.AddIn(ps, "ID", lstServiceReqTruncate.Select(s => s.ID).ToList());
+                        if (!DAOWorker.SqlDAO.Execute(sql, ps))
                         {
                             throw new Exception("Xoa HIS_SERVICE_REQ that bai");
                         }

@@ -24,7 +24,8 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseAddition.Update
             this.hisExpMestMatyReqUpdate = new HisExpMestMatyReqUpdate(param);
         }
 
-        internal bool Run(List<ExpMaterialTypeSDO> medicines, HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATY_REQ> oldReqs, ref List<HIS_EXP_MEST_MATY_REQ> resultData, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause)
+        internal bool Run(List<ExpMaterialTypeSDO> medicines, HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MATY_REQ> oldReqs, ref List<HIS_EXP_MEST_MATY_REQ> resultData, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -82,7 +83,7 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseAddition.Update
 
                 if (IsNotNullOrEmpty(deletes))
                 {
-                    string sql = DAOWorker.SqlDAO.AddInClause(deletes.Select(s => s.ID).ToList(), "DELETE HIS_EXP_MEST_MATY_REQ WHERE %IN_CLAUSE% ", "ID");
+                    string sql = "DELETE HIS_EXP_MEST_MATY_REQ WHERE " + SqlBind.AddIn(sqlParams, "ID", deletes.Select(s => s.ID).ToList());
                     sqls.Add(sql);
                 }
 

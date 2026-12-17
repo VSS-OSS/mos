@@ -27,11 +27,12 @@ namespace MOS.MANAGER.HisMaterialBean.Handle
         /// </summary>
         /// <param name="listData"></param>
         /// <returns></returns>
-        internal string GenSql(List<long> expMestMaterialIds)
+        //them sqlParams: bind IN-list (thay AddInClause); caller chay bang Execute(List, Dictionary)
+        internal string GenSql(List<long> expMestMaterialIds, Dictionary<string, object> sqlParams)
         {
             if (IsNotNullOrEmpty(expMestMaterialIds))
             {
-                return DAOWorker.SqlDAO.AddInClause(expMestMaterialIds, "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1, EXP_MEST_MATERIAL_ID = NULL WHERE %IN_CLAUSE% ", "EXP_MEST_MATERIAL_ID");
+                return "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1, EXP_MEST_MATERIAL_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "EXP_MEST_MATERIAL_ID", expMestMaterialIds);
             }
             return null;
         }

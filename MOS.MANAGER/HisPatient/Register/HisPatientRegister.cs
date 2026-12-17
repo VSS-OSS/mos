@@ -152,6 +152,8 @@ namespace MOS.MANAGER.HisPatient.Register
                 }
                 else
                 {
+                    //Kiem tra khong dat thi phai tra that bai. Truoc day result khoi tao = true nen van tra thanh cong
+                    //ma khong tao ho so (ExamRegister tiep tuc chay voi HisTreatment.ID = 0, API bao Success = true)
                     result = false;
                 }
             }

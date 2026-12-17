@@ -254,8 +254,10 @@ namespace MOS.MANAGER.HisExpMest.Base.BaseCompensation.Create
             {
                 return true;
             }
-            string sql = DAOWorker.SqlDAO.AddInClause(expMests.Select(s => s.ID).ToList(), "UPDATE HIS_EXP_MEST SET IS_BEING_APPROVED = NULL WHERE %IN_CLAUSE% ", "ID");
-            if (!DAOWorker.SqlDAO.Execute(sql))
+            //bind IN-list, chay overload Dictionary
+            Dictionary<string, object> ps = new Dictionary<string, object>();
+            string sql = "UPDATE HIS_EXP_MEST SET IS_BEING_APPROVED = NULL WHERE " + SqlBind.AddIn(ps, "ID", expMests.Select(s => s.ID).ToList());
+            if (!DAOWorker.SqlDAO.Execute(sql, ps))
             {
                 return false;
             }

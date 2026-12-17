@@ -23,7 +23,7 @@ namespace MOS.MANAGER.HisPrepare.Update
             this.hisPrepareMetyUpdate = new HisPrepareMatyUpdate(param);
         }
 
-        internal bool Run(HIS_PREPARE hisPrepare, List<HIS_PREPARE_MATY> prepareMatys, ref List<HIS_PREPARE_MATY> materials, ref List<string> sqls)
+        internal bool Run(HIS_PREPARE hisPrepare, List<HIS_PREPARE_MATY> prepareMatys, ref List<HIS_PREPARE_MATY> materials, ref List<string> sqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list (thay AddInClause)
         {
             bool result = false;
             try
@@ -80,7 +80,7 @@ namespace MOS.MANAGER.HisPrepare.Update
 
                     if (IsNotNullOrEmpty(deleteList))
                     {
-                        string sql = DAOWorker.SqlDAO.AddInClause(deleteList.Select(s => s.ID).ToList(), "DELETE HIS_PREPARE_MATY WHERE %IN_CLAUSE% ", "ID");
+                        string sql = "DELETE HIS_PREPARE_MATY WHERE " + SqlBind.AddIn(sqlParams, "ID", deleteList.Select(s => s.ID).ToList());
                         sqls.Add(sql);
                     }
 

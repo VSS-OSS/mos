@@ -29,29 +29,35 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unapprove
         {
         }
 
-        internal bool Run(List<HIS_IMP_MEST> rejectedItemImpMests, ref List<string> sqls)
+        //them sqlParams: bind IN-list (thay AddInClause); ben goi Execute(sqls, sqlParams)
+        internal bool Run(List<HIS_IMP_MEST> rejectedItemImpMests, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
                 if (IsNotNullOrEmpty(rejectedItemImpMests))
                 {
-                    List<long> elements = rejectedItemImpMests.Select((HIS_IMP_MEST o) => o.ID).ToList();
-                    string item = DAOWorker.SqlDAO.AddInClause(elements, "DELETE FROM HIS_IMP_MEST_MEDICINE WHERE %IN_CLAUSE% ", "IMP_MEST_ID");
-                    string item2 = DAOWorker.SqlDAO.AddInClause(elements, "DELETE FROM HIS_IMP_MEST_MATERIAL WHERE %IN_CLAUSE% ", "IMP_MEST_ID");
-                    string item3 = DAOWorker.SqlDAO.AddInClause(elements, "DELETE FROM HIS_IMP_MEST WHERE %IN_CLAUSE% ", "ID");
-                    sqls.Add(item);
-                    sqls.Add(item2);
-                    sqls.Add(item3);
+                    List<long> ids = rejectedItemImpMests.Select(o => o.ID).ToList();
+                    
+                    //SqlBind.AddIn tu chia khoi 1000 (truoc day IN (string.Join) -> ORA-01795 khi > 1000 phieu)
+                    string sqlImpMestMedicine = "DELETE FROM HIS_IMP_MEST_MEDICINE WHERE " + SqlBind.AddIn(sqlParams, "IMP_MEST_ID", ids);
+                    string sqlImpMestMaterial = "DELETE FROM HIS_IMP_MEST_MATERIAL WHERE " + SqlBind.AddIn(sqlParams, "IMP_MEST_ID", ids);
+                    string sqlImpMest = "DELETE FROM HIS_IMP_MEST WHERE " + SqlBind.AddIn(sqlParams, "ID", ids);
+
+                    sqls.Add(sqlImpMestMedicine);
+                    sqls.Add(sqlImpMestMaterial);
+                    sqls.Add(sqlImpMest);
                 }
-                return true;
+                
+                result = true;
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
-                return false;
+                param.HasException = true;
+                result = false;
             }
+            return result;
         }
     }
 }

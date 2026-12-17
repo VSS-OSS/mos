@@ -4,6 +4,7 @@ using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.Config;
 using MOS.MANAGER.HisBed;
+using MOS.MANAGER.HisBedLog.HeldBed;
 using MOS.MANAGER.HisPatientTypeAlter;
 using MOS.MANAGER.HisSereServ;
 using MOS.MANAGER.HisServiceReq.Bed.CreateTempByBedLog;
@@ -12,9 +13,6 @@ using MOS.MANAGER.HisTreatmentBedRoom;
 using MOS.SDO;
 using System;
 using System.Collections.Generic;
-using MOS.LibraryBug;
-using MOS.MANAGER.HisBedLog.HeldBed;
-using MOS.MANAGER.HisSereServ.BedTemp;
 
 namespace MOS.MANAGER.HisBedLog
 {
@@ -22,6 +20,12 @@ namespace MOS.MANAGER.HisBedLog
 	{
 		private List<HIS_BED_LOG> recentHisBedLogs = new List<HIS_BED_LOG>();
 		private HisServiceReqCreateTempByBedLogProcessor hisServiceReqCreateTempByBedLogProcessor;
+
+		/// <summary>
+		/// Viec 63227: bo qua chot chan giu giuong (khoa 01412 = 2). Dung cho nghiep vu noi bo, vd tao ho so moi khi ket thuc
+		/// dieu tri chep giuong cua ho so cu: chan o day se lam hong ca nghiep vu ket thuc dieu tri.
+		/// </summary>
+		internal bool IsSkipHeldBedCheck { get; set; }
 
 		internal HisBedLogCreate()
 			: base()
@@ -37,77 +41,95 @@ namespace MOS.MANAGER.HisBedLog
 
 		internal bool Create(HisBedLogSDO sdo, ref HIS_BED_LOG resultData)
 		{
-		    bool result = false;
-		    try
-		    {
-		        bool flag = true;
-		        HisTreatmentBedRoomCheck hisTreatmentBedRoomCheck = new HisTreatmentBedRoomCheck(base.param);
-		        HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
-		        HIS_TREATMENT_BED_ROOM data = null;
-		        HIS_TREATMENT data2 = null;
-		        if (flag && hisTreatmentBedRoomCheck.VerifyId(sdo.TreatmentBedRoomId, ref data) && hisTreatmentCheck.VerifyId(data.TREATMENT_ID, ref data2))
-		        {
-		            HIS_BED_LOG hIS_BED_LOG = new HIS_BED_LOG();
-		            hIS_BED_LOG.TREATMENT_BED_ROOM_ID = sdo.TreatmentBedRoomId;
-		            hIS_BED_LOG.PATIENT_TYPE_ID = sdo.PatientTypeId;
-		            hIS_BED_LOG.PRIMARY_PATIENT_TYPE_ID = sdo.PrimaryPatientTypeId;
-		            hIS_BED_LOG.SHARE_COUNT = sdo.ShareCount;
-		            hIS_BED_LOG.START_TIME = sdo.StartTime;
-		            hIS_BED_LOG.FINISH_TIME = sdo.FinishTime;
-		            hIS_BED_LOG.BED_SERVICE_TYPE_ID = sdo.BedServiceTypeId;
-		            hIS_BED_LOG.BED_ID = sdo.BedId;
-		            hIS_BED_LOG.SERVICE_CONDITION_ID = sdo.ServiceConditionId;
-		            ConfirmChangeBedLog confirmChangeBedLog = new ConfirmChangeBedLog();
-		            confirmChangeBedLog.Prepare(sdo.IsConfirmedChangeBed, data2.ID, sdo.BedId);
-		            if (Create(hIS_BED_LOG, data2, sdo.WorkingRoomId))
-		            {
-		                resultData = hIS_BED_LOG;
-		                new BedTempRecalcHook(base.param).Run(data2);
-		                confirmChangeBedLog.Run(data2.TREATMENT_CODE);
-		                result = true;
-		            }
-		            return result;
-		        }
-		    }
-		    catch (Exception ex)
-		    {
-		        RollbackData();
-		        LogSystem.Error(ex);
-		        base.param.HasException = true;
-		        result = false;
-		    }
-		    return result;
+			bool result = false;
+			try
+			{
+				bool valid = true;
+				HisTreatmentBedRoomCheck treatmentBedRoomChecker = new HisTreatmentBedRoomCheck(param);
+				HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
+
+				HIS_TREATMENT_BED_ROOM treatmentBedRoom = null;
+				HIS_TREATMENT treatment = null;
+				valid = valid && treatmentBedRoomChecker.VerifyId(sdo.TreatmentBedRoomId, ref treatmentBedRoom);
+				valid = valid && treatmentChecker.VerifyId(treatmentBedRoom.TREATMENT_ID, ref treatment);
+				if (valid)
+				{
+					HIS_BED_LOG data = new HIS_BED_LOG();
+					data.TREATMENT_BED_ROOM_ID = sdo.TreatmentBedRoomId;
+					data.PATIENT_TYPE_ID = sdo.PatientTypeId;
+					data.PRIMARY_PATIENT_TYPE_ID = sdo.PrimaryPatientTypeId;
+					data.SHARE_COUNT = sdo.ShareCount;
+					data.START_TIME = sdo.StartTime;
+					data.FINISH_TIME = sdo.FinishTime;
+					data.BED_SERVICE_TYPE_ID = sdo.BedServiceTypeId;
+					data.BED_ID = sdo.BedId;
+                    data.SERVICE_CONDITION_ID = sdo.ServiceConditionId;
+
+					//Viec 63227: lay giuong gan nhat truoc khi luu de ghi nhat ky xac nhan chuyen giuong
+					ConfirmChangeBedLog confirmChangeBedLog = new ConfirmChangeBedLog();
+					confirmChangeBedLog.Prepare(sdo.IsConfirmedChangeBed, treatment.ID, sdo.BedId);
+
+					if (this.Create(data, treatment, sdo.WorkingRoomId))
+					{
+						resultData = data;
+
+						//Chinh sach BB 2885: tinh lai so luong tam tinh cho toan dot (muc B.3.1.4).
+						//That bai chi sinh canh bao, khong lam hong nghiep vu tao lich su giuong
+						new MOS.MANAGER.HisSereServ.BedTemp.BedTempRecalcHook(param).Run(treatment);
+
+						confirmChangeBedLog.Run(treatment.TREATMENT_CODE);
+						result = true;
+					}
+					//Truoc day luon tra ve true ke ca khi khong tao duoc (vd giuong da du nguoi),
+					//API bao thanh cong nhung khong co du lieu. Tra dung ket qua tao.
+					return result;
+				}
+			}
+			catch (Exception ex)
+			{
+				this.RollbackData();
+				LogSystem.Error(ex);
+				param.HasException = true;
+				result = false;
+			}
+			return result;
 		}
 
 		internal bool Create(HIS_BED_LOG data, HIS_TREATMENT treatment)
 		{
-		    bool result = false;
-		    try
-		    {
-		        bool flag = true;
-		        HisBedLogCheck hisBedLogCheck = new HisBedLogCheck(base.param);
-		        HisTreatmentBedRoomCheck hisTreatmentBedRoomCheck = new HisTreatmentBedRoomCheck(base.param);
-		        HIS_TREATMENT_BED_ROOM data2 = null;
-		        if (flag && hisBedLogCheck.VerifyRequireField(data) && hisTreatmentBedRoomCheck.VerifyId(data.TREATMENT_BED_ROOM_ID, ref data2) && hisBedLogCheck.IsValidTime(data, data2, treatment) && (IsSkipHeldBedCheck || new HisBedCapacityCheck(base.param).IsValidHeldBedCapacity(data, data2.TREATMENT_ID)))
-		        {
-		            if (!DAOWorker.HisBedLogDAO.Create(data))
-		            {
-		                BugUtil.SetBugCode(base.param, Bug.Enum.HisBedLog_ThemMoiThatBai);
-		                throw new Exception("Them moi thong tin HisBedLog that bai." + LogUtil.TraceData("data", data));
-		            }
-		            recentHisBedLogs.Add(data);
-		            ProcessTreatmentBedRoom(data, data2);
-		            result = true;
-		        }
-		    }
-		    catch (Exception ex)
-		    {
-		        RollbackData();
-		        LogSystem.Error(ex);
-		        base.param.HasException = true;
-		        result = false;
-		    }
-		    return result;
+			bool result = false;
+			try
+			{
+				bool valid = true;
+				HisBedLogCheck checker = new HisBedLogCheck(param);
+				HisTreatmentBedRoomCheck treatmentBedRoomChecker = new HisTreatmentBedRoomCheck(param);
+				HIS_TREATMENT_BED_ROOM treatmentBedRoom = null;
+				valid = valid && checker.VerifyRequireField(data);
+				valid = valid && treatmentBedRoomChecker.VerifyId(data.TREATMENT_BED_ROOM_ID, ref treatmentBedRoom);
+				valid = valid && checker.IsValidTime(data, treatmentBedRoom, treatment);
+				//Viec 63227: khoa 01412 = 2 thi chan giuong da du nguoi, tinh ca nguoi dang giu giuong
+				valid = valid && (this.IsSkipHeldBedCheck || new HisBedCapacityCheck(param).IsValidHeldBedCapacity(data, treatmentBedRoom.TREATMENT_ID));
+				if (valid)
+				{
+					if (!DAOWorker.HisBedLogDAO.Create(data))
+					{
+						MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisBedLog_ThemMoiThatBai);
+						throw new Exception("Them moi thong tin HisBedLog that bai." + LogUtil.TraceData("data", data));
+					}
+					this.recentHisBedLogs.Add(data);
+
+					this.ProcessTreatmentBedRoom(data, treatmentBedRoom);
+					result = true;
+				}
+			}
+			catch (Exception ex)
+			{
+				this.RollbackData();
+				LogSystem.Error(ex);
+				param.HasException = true;
+				result = false;
+			}
+			return result;
 		}
 
         internal bool CreateWithoutChecking(List<HIS_BED_LOG> data)
@@ -136,34 +158,41 @@ namespace MOS.MANAGER.HisBedLog
 
 		internal bool Create(HIS_BED_LOG data, HIS_TREATMENT treatment, long workingRoomId)
 		{
-		    bool result = false;
-		    try
-		    {
-		        bool flag = true;
-		        HisBedLogCheck hisBedLogCheck = new HisBedLogCheck(base.param);
-		        HisTreatmentBedRoomCheck hisTreatmentBedRoomCheck = new HisTreatmentBedRoomCheck(base.param);
-		        HIS_TREATMENT_BED_ROOM data2 = null;
-		        if (flag && hisBedLogCheck.VerifyRequireField(data) && hisTreatmentBedRoomCheck.VerifyId(data.TREATMENT_BED_ROOM_ID, ref data2) && hisBedLogCheck.IsValidTime(data, data2, treatment) && (IsSkipHeldBedCheck || new HisBedCapacityCheck(base.param).IsValidHeldBedCapacity(data, data2.TREATMENT_ID)))
-		        {
-		            if (!DAOWorker.HisBedLogDAO.Create(data))
-		            {
-		                BugUtil.SetBugCode(base.param, Bug.Enum.HisBedLog_ThemMoiThatBai);
-		                throw new Exception("Them moi thong tin HisBedLog that bai." + LogUtil.TraceData("data", data));
-		            }
-		            recentHisBedLogs.Add(data);
-		            ProcessTreatmentBedRoom(data, data2);
-		            ProcessServiceReq(data, treatment, workingRoomId);
-		            result = true;
-		        }
-		    }
-		    catch (Exception ex)
-		    {
-		        RollbackData();
-		        LogSystem.Error(ex);
-		        base.param.HasException = true;
-		        result = false;
-		    }
-		    return result;
+			bool result = false;
+			try
+			{
+				bool valid = true;
+				HisBedLogCheck checker = new HisBedLogCheck(param);
+				HisTreatmentBedRoomCheck treatmentBedRoomChecker = new HisTreatmentBedRoomCheck(param);
+				HIS_TREATMENT_BED_ROOM treatmentBedRoom = null;
+				valid = valid && checker.VerifyRequireField(data);
+				valid = valid && treatmentBedRoomChecker.VerifyId(data.TREATMENT_BED_ROOM_ID, ref treatmentBedRoom);
+				valid = valid && checker.IsValidTime(data, treatmentBedRoom, treatment);
+				//Viec 63227: khoa 01412 = 2 thi chan giuong da du nguoi, tinh ca nguoi dang giu giuong
+				valid = valid && (this.IsSkipHeldBedCheck || new HisBedCapacityCheck(param).IsValidHeldBedCapacity(data, treatmentBedRoom.TREATMENT_ID));
+				if (valid)
+				{
+					if (!DAOWorker.HisBedLogDAO.Create(data))
+					{
+						MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisBedLog_ThemMoiThatBai);
+						throw new Exception("Them moi thong tin HisBedLog that bai." + LogUtil.TraceData("data", data));
+					}
+					this.recentHisBedLogs.Add(data);
+
+					this.ProcessTreatmentBedRoom(data, treatmentBedRoom);
+					this.ProcessServiceReq(data, treatment, workingRoomId);
+
+					result = true;
+				}
+			}
+			catch (Exception ex)
+			{
+				this.RollbackData();
+				LogSystem.Error(ex);
+				param.HasException = true;
+				result = false;
+			}
+			return result;
 		}
 
 		private void ProcessTreatmentBedRoom(HIS_BED_LOG data, HIS_TREATMENT_BED_ROOM treatmentBedRoom)
@@ -207,7 +236,5 @@ namespace MOS.MANAGER.HisBedLog
 				LogSystem.Error(ex);
 			}
 		}
-		internal bool IsSkipHeldBedCheck { get; set; }
-
 	}
 }

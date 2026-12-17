@@ -1,6 +1,7 @@
 ﻿using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.LibraryEventLog;
+using MOS.MANAGER.HisMediStock.PastMonthSlip;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.EventLogUtil;
 using System;
@@ -38,6 +39,14 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unimport
 
         internal bool Run(HIS_IMP_MEST data, ref HIS_IMP_MEST resultData)
         {
+            return this.Run(data, null, ref resultData);
+        }
+
+        /// <summary>
+        /// cancelReason: ly do huy, bat buoc khi huy thuc nhap phieu cua thang da qua (60759)
+        /// </summary>
+        internal bool Run(HIS_IMP_MEST data, string cancelReason, ref HIS_IMP_MEST resultData)
+        {
             bool result = false;
             try
             {
@@ -59,16 +68,23 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unimport
                 valid = valid && checker.IsUnLock(childs);
                 valid = valid && checker.VerifyStatusForCancelImport(childs);
                 valid = valid && checker.HasNotMediStockPeriod(childs);
+                //60759: gioi han huy thuc nhap phieu cua thang da qua (dat sau kiem tra nguoi duoc huy thuc nhap hien co)
+                List<PastMonthSlipData> pastSlips = null;
+                string pastReason = null;
+                valid = valid && new HisMediStockPastMonthSlipCheck(param).IsAllowCancel(PastMonthSlipAction.HUY_THUC_NHAP,
+                    new List<PastMonthSlipData>() { HisMediStockPastMonthSlipCheck.ByImportTime(raw) },
+                    cancelReason, ref pastSlips, ref pastReason);
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
 
-                    if (!this.materialProcessor.Run(raw,impMestMaterials,ref sqls))
+                    if (!this.materialProcessor.Run(raw,impMestMaterials,ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Rollback du lieu");
                     }
 
-                    if (!this.medicineProcessor.Run(raw, impMestMedicnes, ref sqls))
+                    if (!this.medicineProcessor.Run(raw, impMestMedicnes, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Rollback du lieu");
                     }
@@ -78,12 +94,13 @@ namespace MOS.MANAGER.HisImpMest.Aggr.Unimport
                         throw new Exception("impMestProcessor. Rollback du lieu");
                     }
 
-                    if (!DAOWorker.SqlDAO.Execute(sqls))
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("sqls. Rollback du lieu");
                     }
 
                     new EventLogGenerator(EventLog.Enum.HisImpMest_HuyThucNhapPhieuNhap).ImpMestCode(raw.IMP_MEST_CODE).Run();
+                    HisMediStockPastMonthSlipCheck.WriteEventLog(PastMonthSlipAction.HUY_THUC_NHAP, pastSlips, pastReason);
 
                     resultData = raw;
                     result = true;

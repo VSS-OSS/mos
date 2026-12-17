@@ -487,6 +487,7 @@ namespace MOS.MANAGER.HisServiceReq.Surg.Process
                         throw new Exception("Rollback du lieu. Ket thuc nghiep vu - thieu Mo ta PTTT");
                     }
                     hisServiceReq.SERVICE_REQ_STT_ID = IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT;
+                    //Gio ket thuc y lenh = gio ket thuc muon nhat trong cac dich vu cua y lenh (endTime), khong lay theo dich vu vua luu
                     hisServiceReq.FINISH_TIME = endTime;
                 }
                 hisServiceReq.EXECUTE_LOGINNAME = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();

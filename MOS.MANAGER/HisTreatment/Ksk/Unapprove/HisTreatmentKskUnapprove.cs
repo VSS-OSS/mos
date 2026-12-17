@@ -47,10 +47,10 @@ namespace MOS.MANAGER.HisTreatment.Ksk.Unapprove
                     string loginname = Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
                     List<string> sqls = new List<string>();
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    //IN-list treatment ID noi bo giu inline qua AddInClause; loginname tu token -> bat buoc bind
-                    string sqlTreat = DAOWorker.SqlDAO.AddInClause(data, "UPDATE HIS_TREATMENT SET MODIFIER = :" + SqlBind.AddP(sqlParams, loginname) + ", IS_KSK_APPROVE = NULL WHERE %IN_CLAUSE%", "ID");
+                    //loginname tu token va IN-list treatment ID deu bind (SqlBind.AddP/AddIn)
+                    string sqlTreat = "UPDATE HIS_TREATMENT SET MODIFIER = :" + SqlBind.AddP(sqlParams, loginname) + ", IS_KSK_APPROVE = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", data);
                     sqls.Add(sqlTreat);
-                    string sqlReq = DAOWorker.SqlDAO.AddInClause(data, "UPDATE HIS_SERVICE_REQ SET TDL_IS_KSK_APPROVE = NULL WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND %IN_CLAUSE%", "TREATMENT_ID");
+                    string sqlReq = "UPDATE HIS_SERVICE_REQ SET TDL_IS_KSK_APPROVE = NULL WHERE (IS_DELETE IS NULL OR IS_DELETE <> 1) AND " + SqlBind.AddIn(sqlParams, "TREATMENT_ID", data);
                     sqls.Add(sqlReq);
 
                     if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))

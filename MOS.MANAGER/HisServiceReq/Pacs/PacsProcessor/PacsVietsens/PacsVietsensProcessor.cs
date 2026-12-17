@@ -56,68 +56,69 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsVietsens
 
         bool IPacsProcessor.SendOrder(PacsOrderData data, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
-                V_HIS_ROOM room = HisRoomCFG.DATA.FirstOrDefault((V_HIS_ROOM o) => o.ID == data.ServiceReq.EXECUTE_ROOM_ID);
-                PacsAddress pacsAddress = PacsCFG.PACS_ADDRESS.FirstOrDefault((PacsAddress o) => o.RoomCode == room.ROOM_CODE && !string.IsNullOrWhiteSpace(o.Address));
-                if (!IsNotNull(pacsAddress))
+
+                V_HIS_ROOM room = HisRoomCFG.DATA.FirstOrDefault(o => o.ID == data.ServiceReq.EXECUTE_ROOM_ID);
+                PacsAddress add = PacsCFG.PACS_ADDRESS.FirstOrDefault(o => o.RoomCode == room.ROOM_CODE && !String.IsNullOrWhiteSpace(o.Address));
+                if (!IsNotNull(add))
                 {
-                    LogSystem.Warn($"Phong xu ly ma {room.ROOM_CODE} khong cua cau hinh dia chi server Pác");
-                    IntegrationErrorUtil.Add(base.param, IntegrationErrorMessage.ConfigError(PARTNER, $"Phòng {room.ROOM_NAME} ({room.ROOM_CODE}) chưa được cấu hình địa chỉ hệ thống PACS (khóa cấu hình MOS.PACS.ADDRESS) nên không gửi được chỉ định {data.ServiceReq.SERVICE_REQ_CODE}"));
+                    LogSystem.Warn(String.Format("Phong xu ly ma {0} khong cua cau hinh dia chi server Pác", room.ROOM_CODE));
+                    //vCong 62522: truoc day khong bao gi cho nguoi dung
+                    IntegrationErrorUtil.Add(param, IntegrationErrorMessage.ConfigError(PARTNER,
+                        String.Format("Phòng {0} ({1}) chưa được cấu hình địa chỉ hệ thống PACS (khóa cấu hình MOS.PACS.ADDRESS) nên không gửi được chỉ định {2}",
+                            room.ROOM_NAME, room.ROOM_CODE, data.ServiceReq.SERVICE_REQ_CODE)));
                     return false;
                 }
-                bool? isSuccess = null;
+
+                bool? valid = null;
                 if (IsNotNullOrEmpty(data.Inserts))
                 {
-                    foreach (HIS_SERE_SERV insert in data.Inserts)
+                    foreach (HIS_SERE_SERV sereServ in data.Inserts)
                     {
-                        if (SendNewOrder(data.Treatment, data.ServiceReq, insert, room, pacsAddress))
+                        if (this.SendNewOrder(data.Treatment, data.ServiceReq, sereServ, room, add))
                         {
-                            if (!isSuccess.HasValue)
-                            {
-                                isSuccess = true;
-                            }
-                            insert.IS_SENT_EXT = 1;
-                            sqls.Add("UPDATE HIS_SERE_SERV SET IS_SENT_EXT = " + (short)1 + " WHERE ID = :" + SqlBind.AddP(sqlParams, insert.ID) + " AND IS_SENT_EXT IS NULL");
+                            if (!valid.HasValue) valid = true;
+                            sereServ.IS_SENT_EXT = Constant.IS_TRUE;
+                            sqls.Add("UPDATE HIS_SERE_SERV SET IS_SENT_EXT = " + Constant.IS_TRUE + " WHERE ID = :" + SqlBind.AddP(sqlParams, sereServ.ID) + " AND IS_SENT_EXT IS NULL");
                         }
                         else
                         {
-                            isSuccess = false;
-                            ReportLastError();
+                            valid = false;
+                            this.ReportLastError();
                         }
                     }
                 }
+
                 if (IsNotNullOrEmpty(data.Deletes))
                 {
-                    foreach (HIS_SERE_SERV delete in data.Deletes)
+                    foreach (HIS_SERE_SERV sereServ in data.Deletes)
                     {
-                        if (SendDeleteOrder(data.Treatment, data.ServiceReq, delete, room, pacsAddress))
+                        if (this.SendDeleteOrder(data.Treatment, data.ServiceReq, sereServ, room, add))
                         {
-                            if (!isSuccess.HasValue)
-                            {
-                                isSuccess = true;
-                            }
-                            delete.IS_SENT_EXT = 1;
-                            sqls.Add("UPDATE HIS_SERE_SERV SET IS_SENT_EXT = " + (short)1 + " WHERE ID = :" + SqlBind.AddP(sqlParams, delete.ID) + " AND IS_SENT_EXT IS NULL");
+                            if (!valid.HasValue) valid = true;
+                            sereServ.IS_SENT_EXT = Constant.IS_TRUE;
+                            sqls.Add("UPDATE HIS_SERE_SERV SET IS_SENT_EXT = " + Constant.IS_TRUE + " WHERE ID = :" + SqlBind.AddP(sqlParams, sereServ.ID) + " AND IS_SENT_EXT IS NULL");
                         }
                         else
                         {
-                            isSuccess = false;
-                            ReportLastError();
+                            valid = false;
+                            this.ReportLastError();
                         }
                     }
                 }
-                data.IsSuccess = isSuccess;
+                data.IsSuccess = valid;
                 return true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                IntegrationErrorUtil.Add(base.param, IntegrationErrorMessage.FromException(ex, PARTNER, null, "Gửi chỉ định " + ((data != null && data.ServiceReq != null) ? (data.ServiceReq.SERVICE_REQ_CODE + " ") : "") + "sang PACS Vietsens thất bại"));
-                flag = false;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                IntegrationErrorUtil.Add(param, IntegrationErrorMessage.FromException(ex, PARTNER, null,
+                    "Gửi chỉ định " + (data != null && data.ServiceReq != null ? data.ServiceReq.SERVICE_REQ_CODE + " " : "") + "sang PACS Vietsens thất bại"));
+                result = false;
             }
-            return flag;
+            return result;
         }
 
         private bool SendNewOrder(HIS_TREATMENT treatment, HIS_SERVICE_REQ serviceReq, HIS_SERE_SERV sereServ, V_HIS_ROOM room, PacsAddress add)
@@ -291,32 +292,40 @@ namespace MOS.MANAGER.HisServiceReq.Pacs.PacsProcessor.PacsVietsens
         {
             try
             {
+                //sqlParams dung chung voi cac cau SendOrder da them vao sqls
                 if (sqlParams == null)
                 {
                     sqlParams = new Dictionary<string, object>();
                 }
-                foreach (PacsOrderData listDatum in listData)
+                foreach (PacsOrderData item in listData)
                 {
-                    if (listDatum.IsSuccess.HasValue && listDatum.IsSuccess.Value)
+                    if (!item.IsSuccess.HasValue) continue;
+                    if (item.IsSuccess.Value)
                     {
-                        if (!listDatum.ServiceReq.IS_SENT_EXT.HasValue)
+                        if (!item.ServiceReq.IS_SENT_EXT.HasValue)
                         {
-                            sqls.Add("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, listDatum.ServiceReq.ID));
+                            sqls.Add("UPDATE HIS_SERVICE_REQ SET IS_SENT_EXT = 1 WHERE ID = :" + SqlBind.AddP(sqlParams, item.ServiceReq.ID));
                         }
-                        else if (listDatum.ServiceReq.IS_SENT_EXT == 1 && listDatum.ServiceReq.IS_UPDATED_EXT == 1)
+                        else if (item.ServiceReq.IS_SENT_EXT == Constant.IS_TRUE
+                            && item.ServiceReq.IS_UPDATED_EXT == Constant.IS_TRUE)
                         {
-                            sqls.Add("UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND ID = :" + SqlBind.AddP(sqlParams, listDatum.ServiceReq.ID));
+                            //Cau goc thieu "AND" truoc "ID =" -> ORA-00933 hong ca lo; da bo sung
+                            sqls.Add("UPDATE HIS_SERVICE_REQ SET IS_UPDATED_EXT = NULL WHERE IS_UPDATED_EXT IS NOT NULL AND ID = :" + SqlBind.AddP(sqlParams, item.ServiceReq.ID));
                         }
                     }
                 }
-                if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+
+                if (IsNotNullOrEmpty(sqls))
                 {
-                    LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
+                    if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
+                    {
+                        LogSystem.Warn("Update Status Pacs that bai sql: " + sqls.ToString());
+                    }
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
 

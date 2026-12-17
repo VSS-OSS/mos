@@ -99,10 +99,13 @@ namespace MOS.MANAGER.HisTreatment.MediRecord
 
             datas.ForEach(o => { o.APPROVAL_STORE_STT_ID = newStt; });
 
-            string sql = DAOWorker.SqlDAO.AddInClause(datas.Select(s => s.ID).ToList(),
-                "UPDATE HIS_TREATMENT SET APPROVAL_STORE_STT_ID = :param1, MODIFIER = :param2, APPROVAL_LOGINNAME = :param3, APPROVAL_USERNAME = :param4, APPROVAL_TIME = :param5, UNAPPROVAL_LOGINNAME = NULL, UNAPPROVAL_USERNAME = NULL, UNAPPROVAL_TIME = NULL  WHERE %IN_CLAUSE%", "ID");
+            //bind ca cau theo Dictionary (thu tu AddP/AddIn = thu tu placeholder)
+            Dictionary<string, object> ps = new Dictionary<string, object>();
+            string sql = "UPDATE HIS_TREATMENT SET APPROVAL_STORE_STT_ID = :" + SqlBind.AddP(ps, newStt) + ", MODIFIER = :" + SqlBind.AddP(ps, loginname)
+                + ", APPROVAL_LOGINNAME = :" + SqlBind.AddP(ps, loginname) + ", APPROVAL_USERNAME = :" + SqlBind.AddP(ps, username) + ", APPROVAL_TIME = :" + SqlBind.AddP(ps, time)
+                + ", UNAPPROVAL_LOGINNAME = NULL, UNAPPROVAL_USERNAME = NULL, UNAPPROVAL_TIME = NULL  WHERE " + SqlBind.AddIn(ps, "ID", datas.Select(s => s.ID).ToList());
 
-            if (!DAOWorker.SqlDAO.Execute(sql, newStt, loginname, loginname, username, time))
+            if (!DAOWorker.SqlDAO.Execute(sql, ps))
             {
                 throw new Exception("Update HisTreatment that bai");
             }

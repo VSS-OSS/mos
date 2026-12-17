@@ -9,6 +9,8 @@ using MOS.MANAGER.Config;
 using MOS.MANAGER.EventLogUtil;
 using MOS.MANAGER.HisAccountBook;
 using MOS.MANAGER.HisDepartmentTran;
+using MOS.MANAGER.HisMaterialType;
+using MOS.MANAGER.HisMedicineType;
 using MOS.MANAGER.HisPatient;
 using MOS.MANAGER.HisPatient.UpdateInfo;
 using MOS.MANAGER.HisPayForm;
@@ -98,6 +100,10 @@ namespace MOS.MANAGER.HisTransaction.Bill.BillTwoBook
                 valid = valid && checker.Run(data, true, ref workPlace, ref recieptAccountBook, ref invoiceAccountBook, ref treatment, ref listSereServs, ref existsSereServBill);
                 valid = valid && checker.IsValidCardTransaction(data);
                 valid = valid && billChecker.IsValidCarerCardBorrow(listSereServs);
+                //TKT-63: man "Thanh toan hai so" khong di qua HisTransactionBillCheck.Run nen
+                //chot chan giu cho o do khong co tac dung tren duong nay. Gan rieng tai day.
+                valid = valid && new HisTransReq.HisTransReqHoldCheck(param).IsNotHolding(
+                    treatment != null ? treatment.ID : (long?)null);
                 valid = valid && this.IsValidTransactionDiscountAmount(data.RecieptTransaction, data.RecieptHisTransactionDiscounts);
                 valid = valid && this.IsValidTransactionDiscountAmount(data.InvoiceTransaction, data.InvoiceHisTransactionDiscounts);
                 valid = valid && this.IsValidPayformDetails(data);
@@ -340,6 +346,38 @@ namespace MOS.MANAGER.HisTransaction.Bill.BillTwoBook
             mustPayAmount = payAmount;
         }
 
+        /// <summary>
+        /// SERVICE_ID cua cac dong thuoc / vat tu KINH DOANH (loai thuoc / vat tu IS_BUSINESS = 1).
+        /// Doc thang DB (khong dung cache) de loai moi khai bao cung nhan ngay.
+        /// Chi can khi bat khoa MEDICINE_MATERIAL_ALWAYS_RECIEPT.
+        /// </summary>
+        private HashSet<long> GetBusinessGoodsServiceIds(List<HIS_SERE_SERV> listSereServs)
+        {
+            HashSet<long> result = new HashSet<long>();
+            if (!HisTransactionCFG.MEDICINE_MATERIAL_ALWAYS_RECIEPT || listSereServs == null) return result;
+
+            List<long> mediServiceIds = listSereServs.Where(o => o.MEDICINE_ID.HasValue).Select(o => o.SERVICE_ID).Distinct().ToList();
+            if (mediServiceIds.Count > 0)
+            {
+                HisMedicineTypeViewFilterQuery filter = new HisMedicineTypeViewFilterQuery();
+                filter.SERVICE_IDs = mediServiceIds;
+                List<V_HIS_MEDICINE_TYPE> types = new HisMedicineTypeGet().GetView(filter);
+                if (types != null)
+                    result.UnionWith(types.Where(o => o.IS_BUSINESS == Constant.IS_TRUE).Select(o => o.SERVICE_ID));
+            }
+
+            List<long> mateServiceIds = listSereServs.Where(o => o.MATERIAL_ID.HasValue).Select(o => o.SERVICE_ID).Distinct().ToList();
+            if (mateServiceIds.Count > 0)
+            {
+                HisMaterialTypeViewFilterQuery filter = new HisMaterialTypeViewFilterQuery();
+                filter.SERVICE_IDs = mateServiceIds;
+                List<V_HIS_MATERIAL_TYPE> types = new HisMaterialTypeGet().GetView(filter);
+                if (types != null)
+                    result.UnionWith(types.Where(o => o.IS_BUSINESS == Constant.IS_TRUE).Select(o => o.SERVICE_ID));
+            }
+            return result;
+        }
+
         private void ProcessCalcPriceByAccountBook(HisTransactionBillTwoBookSDO data, HIS_TREATMENT treatment, List<HIS_SERE_SERV> listSereServs, List<HIS_SERE_SERV_BILL> existsSereServBill, ref Dictionary<long, BillAmountSDO> dicPrice)
         {
             //Chap nhan moi cach tinh da khai bao trong ENUM_BILL_OPTION (them option moi
@@ -368,6 +406,8 @@ namespace MOS.MANAGER.HisTransaction.Bill.BillTwoBook
             bool deferCopay = HisTransactionCFG.COPAY_AFTER_TREATMENT_FINISH
                 && !HisTransactionCFG.IsTreatmentFinished(treatment);
 
+            HashSet<long> businessGoodsServiceIds = this.GetBusinessGoodsServiceIds(listSereServs);
+
             foreach (var item in listSereServs)
             {
                 //So tien DA THU tren tung so (chung tu chua huy). Truoc day chi dung co da thu/chua thu
@@ -383,6 +423,7 @@ namespace MOS.MANAGER.HisTransaction.Bill.BillTwoBook
                     : 0;
 
                 dataInput.SereServ = item;
+                dataInput.IsBusinessGoods = businessGoodsServiceIds.Contains(item.SERVICE_ID);
                 dataInput.RecieptSSBill = null;
                 if (HisTransactionCFG.BILL_TWO_BOOK_OPTION != (int)HisTransactionCFG.ENUM_BILL_OPTION.HCM_115
                     && HisTransactionCFG.BILL_TWO_BOOK_OPTION != (int)HisTransactionCFG.ENUM_BILL_OPTION.QBH_CUBA)
@@ -399,9 +440,14 @@ namespace MOS.MANAGER.HisTransaction.Bill.BillTwoBook
 
                 //Dong thuoc / vat tu da lo thu o so hoa don TRUOC khi bat khoa TK-162: khoan do
                 //nay thuoc so bien lai, phai tru luon vao so bien lai de khong doi thu lan hai.
-                bool goodsToReciept = HisTransactionCFG.MEDICINE_MATERIAL_ALWAYS_RECIEPT
+                //Nguoc lai, thuoc / vat tu kinh doanh nha thuoc luon vao so hoa don (cung dieu kien voi
+                //MedicineMaterialRecieptCalculator): khoan da lo thu o so bien lai cung tru vao so hoa don.
+                bool goods = HisTransactionCFG.MEDICINE_MATERIAL_ALWAYS_RECIEPT
                     && (item.MEDICINE_ID.HasValue || item.MATERIAL_ID.HasValue);
+                bool goodsToInvoice = goods && (dataInput.IsBusinessGoods || item.TDL_BILL_OPTION == 0);
+                bool goodsToReciept = goods && !goodsToInvoice;
                 decimal paidForReciept = goodsToReciept ? paidReceipt + paidInvoice : paidReceipt;
+                decimal paidForInvoice = goodsToInvoice ? paidReceipt + paidInvoice : paidInvoice;
 
                 //Bat cong tac: chi con phai thu phan chenh giua so tien cua so va so tien da thu tren so do.
                 //Tat cong tac: giu hanh vi cu - da co chung tu tren so nao thi bo qua toan bo so tien cua so do.
@@ -411,13 +457,13 @@ namespace MOS.MANAGER.HisTransaction.Bill.BillTwoBook
                 {
                     recieptToCollect = result.RecieptAmount - paidForReciept;
                     if (recieptToCollect < 0) recieptToCollect = 0;
-                    invoiceToCollect = result.InvoiceAmount - paidInvoice;
+                    invoiceToCollect = result.InvoiceAmount - paidForInvoice;
                     if (invoiceToCollect < 0) invoiceToCollect = 0;
                 }
                 else
                 {
                     recieptToCollect = (existReceipt || (goodsToReciept && existInvoice)) ? 0 : result.RecieptAmount;
-                    invoiceToCollect = existInvoice ? 0 : result.InvoiceAmount;
+                    invoiceToCollect = (existInvoice || (goodsToInvoice && existReceipt)) ? 0 : result.InvoiceAmount;
                 }
 
                 //Hoan thu phan dong chi tra: tru khoi so tien can thu, uu tien tru o so bien lai truoc

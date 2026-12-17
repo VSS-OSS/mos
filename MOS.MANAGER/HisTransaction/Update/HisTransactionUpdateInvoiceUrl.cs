@@ -39,9 +39,11 @@ namespace MOS.MANAGER.HisTransaction.Update
                 if (valid)
                 {
                     List<long> transactionIds = transactions.Select(s => s.ID).ToList();
-                    string sql = DAOWorker.SqlDAO.AddInClause(transactionIds, "UPDATE HIS_TRANSACTION SET EINVOICE_URL = :param1, EINVOICE_LOGINNAME = :param2 WHERE %IN_CLAUSE%", "ID");
+                    //bind ca cau theo Dictionary (thu tu AddP/AddIn = thu tu placeholder)
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_TRANSACTION SET EINVOICE_URL = :" + SqlBind.AddP(ps, data.Url) + ", EINVOICE_LOGINNAME = :" + SqlBind.AddP(ps, data.Loginname) + " WHERE " + SqlBind.AddIn(ps, "ID", transactionIds);
 
-                    if (!DAOWorker.SqlDAO.Execute(sql, data.Url, data.Loginname))
+                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         throw new Exception("Cap nhat thong tin hoa don dien tu cho bang HIS_TRANSACTION that bai");
                     }

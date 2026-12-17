@@ -85,6 +85,11 @@ namespace MOS.MANAGER.HisServiceReq.AssignService.TruncateReq
                     MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_CacChiDinhDaDuocXuLy, codes);
                     return false;
                 }
+                //BVNTP: y lenh tui mau da duoc kho mau ngoai xuat thi khong cho xoa (luu lai chi dinh theo phien)
+                if (!new MOS.MANAGER.HisServiceReq.BloodStock.HisServiceReqBloodStockCheck(param).IsAllowDeleteServiceReq(lstReqTruncate))
+                {
+                    return false;
+                }
             }
             catch (Exception ex)
             {
@@ -136,8 +141,9 @@ namespace MOS.MANAGER.HisServiceReq.AssignService.TruncateReq
 
                 if (IsNotNullOrEmpty(needChecks))
                 {
-                    string sql = DAOWorker.SqlDAO.AddInClause(needChecks.Select(s => s.ID).ToList(), "SELECT EXT.TDL_SERVICE_REQ_ID FROM HIS_SERE_SERV_EXT EXT WHERE (EXT.IS_FEE = 1 OR EXT.IS_GATHER_DATA = 1) AND %IN_CLAUSE%", "EXT.TDL_SERVICE_REQ_ID");//
-                    List<long> hasApproves = DAOWorker.SqlDAO.GetSql<long>(sql);
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "SELECT EXT.TDL_SERVICE_REQ_ID FROM HIS_SERE_SERV_EXT EXT WHERE (EXT.IS_FEE = 1 OR EXT.IS_GATHER_DATA = 1) AND " + SqlBind.AddIn(ps, "EXT.TDL_SERVICE_REQ_ID", needChecks.Select(s => s.ID).ToList());
+                    List<long> hasApproves = DAOWorker.SqlDAO.GetSql<long>(sql, ps);
                     if (IsNotNullOrEmpty(hasApproves))
                     {
                         string codes = String.Join(",", needChecks.Where(o => hasApproves.Contains(o.ID)).Select(s => s.SERVICE_REQ_CODE).ToList());

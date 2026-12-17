@@ -65,22 +65,23 @@ namespace MOS.MANAGER.HisPrepare.Update
                 if (valid)
                 {
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     if (!this.prepareProcessor.Run(data, raw))
                     {
                         throw new Exception("prepareProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!this.prepareMatyProcessor.Run(raw, data.MaterialTypes, ref recentPrepareMatys, ref sqls))
+                    if (!this.prepareMatyProcessor.Run(raw, data.MaterialTypes, ref recentPrepareMatys, ref sqls, ref sqlParams))
                     {
                         throw new Exception("prepareMatyProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (!this.prepareMetyProcessor.Run(raw, data.MedicineTypes, ref recentPrepareMetys, ref sqls))
+                    if (!this.prepareMetyProcessor.Run(raw, data.MedicineTypes, ref recentPrepareMetys, ref sqls, ref sqlParams))
                     {
                         throw new Exception("prepareMetyProcessor. Ket thuc nghiep vu");
                     }
 
-                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls))
+                    if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Sql: " + sqls.ToString());
                     }

@@ -3,6 +3,7 @@ using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
 using MOS.MANAGER.CongMuaSam;
+using MOS.MANAGER.HisImpMestMedicine;
 using MOS.SDO;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -11,26 +12,25 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Token.ResourceSystem;
-using MOS.LibraryBug;
-using MOS.MANAGER.HisImpMestMedicine;
 
 namespace MOS.MANAGER.HisMedicine
 {
     class HisMedicineUpdateSdo : BusinessBase
     {
         private HisMedicineUpdate hisMedicineUpdate;
+        private HisImpMestMedicineSyncPrice hisImpMestMedicineSyncPrice;
         internal HisMedicineUpdateSdo()
+            : base()
         {
-            hisMedicineUpdate = new HisMedicineUpdate(base.param);
-            hisImpMestMedicineSyncPrice = new HisImpMestMedicineSyncPrice(base.param);
+            this.hisMedicineUpdate = new HisMedicineUpdate(param);
+            this.hisImpMestMedicineSyncPrice = new HisImpMestMedicineSyncPrice(param);
         }
 
         internal HisMedicineUpdateSdo(CommonParam param)
             : base(param)
         {
-            hisMedicineUpdate = new HisMedicineUpdate(param);
-            hisImpMestMedicineSyncPrice = new HisImpMestMedicineSyncPrice(param);
+            this.hisMedicineUpdate = new HisMedicineUpdate(param);
+            this.hisImpMestMedicineSyncPrice = new HisImpMestMedicineSyncPrice(param);
         }
 
         internal bool Run(HisMedicineSDO data, ref HIS_MEDICINE resultData)
@@ -38,30 +38,40 @@ namespace MOS.MANAGER.HisMedicine
             bool result = false;
             try
             {
-                bool flag = true;
-                HIS_MEDICINE data2 = null;
-                HisMedicineCheck hisMedicineCheck = new HisMedicineCheck(base.param);
-                if (flag && IsNotNull(data) && hisMedicineCheck.VerifyRequireField(data.HisMedicine) && hisMedicineCheck.VerifyId(data.HisMedicine.ID, ref data2) && hisMedicineCheck.IsUnLock(data2) && hisMedicineCheck.CheckChangePrice(data.HisMedicine, data2) && new CongMuaSamCheck(base.param).CheckEditLot(data2))
+                bool valid = true;
+                HIS_MEDICINE raw = null;
+                HisMedicineCheck checker = new HisMedicineCheck(param);
+                valid = valid && IsNotNull(data);
+                valid = valid && checker.VerifyRequireField(data.HisMedicine);
+                valid = valid && checker.VerifyId(data.HisMedicine.ID, ref raw);
+                valid = valid && checker.IsUnLock(raw);
+                valid = valid && checker.CheckChangePrice(data.HisMedicine, raw);
+                valid = valid && new CongMuaSamCheck(param).CheckEditLot(raw);
+                if (valid)
                 {
-                    if (!hisMedicineUpdate.Update(data.HisMedicine, data2))
+                    if (!hisMedicineUpdate.Update(data.HisMedicine, raw))
                     {
-                        BugUtil.SetBugCode(base.param, Bug.Enum.HisMedicine_CapNhatThatBai);
+                        MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisMedicine_CapNhatThatBai);
                         throw new Exception("Cap nhat thong tin HisMedicine that bai." + LogUtil.TraceData("data", data));
                     }
-                    if (!hisImpMestMedicineSyncPrice.Run(data.HisMedicine))
+
+                    //Dong bo don gia dong nhap goc theo gia lo, tranh chi tiet phieu nhap lech voi bao cao
+                    if (!this.hisImpMestMedicineSyncPrice.Run(data.HisMedicine))
                     {
                         throw new Exception("Dong bo gia dong nhap theo gia lo thuoc that bai." + LogUtil.TraceData("data", data));
                     }
-                    ProcessUpdateSereServ(data, data2);
+
+                    this.ProcessUpdateSereServ(data, raw);
+
                     resultData = data.HisMedicine;
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                RollbackData();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                this.RollbackData();
                 result = false;
             }
             return result;
@@ -147,15 +157,13 @@ namespace MOS.MANAGER.HisMedicine
         {
             try
             {
-                hisImpMestMedicineSyncPrice.RollbackData();
-                hisMedicineUpdate.RollbackData();
+                this.hisImpMestMedicineSyncPrice.RollbackData();
+                this.hisMedicineUpdate.RollbackData();
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
-        private HisImpMestMedicineSyncPrice hisImpMestMedicineSyncPrice;
-
     }
 }

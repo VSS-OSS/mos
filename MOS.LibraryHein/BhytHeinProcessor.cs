@@ -511,7 +511,7 @@ namespace MOS.LibraryHein.Bhyt
                     foreach (BhytServiceRequestData item3 in list3)
                     {
                         string heinCardNumber2 = ((item3.PatientTypeData != null) ? item3.PatientTypeData.HEIN_CARD_NUMBER : null);
-                        ProcessHighService(item3, treatmentTypeCode, heinCardNumber2, list, acceptedMediOrgCodes);
+                        ProcessHighService(item3, treatmentTypeCode, heinCardNumber2, list, acceptedMediOrgCodes, notOverLimit);
                     }
                 }
             }
@@ -523,7 +523,7 @@ namespace MOS.LibraryHein.Bhyt
             return result;
         }
 
-        private void ProcessHighService(BhytServiceRequestData parent, string treatmentTypeCode, string heinCardNumber, List<BhytServiceRequestData> heinServiceDatas, List<string> acceptedMediOrgCodes)
+        private void ProcessHighService(BhytServiceRequestData parent, string treatmentTypeCode, string heinCardNumber, List<BhytServiceRequestData> heinServiceDatas, List<string> acceptedMediOrgCodes, bool notOverLimit)
         {
             List<BhytServiceRequestData> list = heinServiceDatas?.Where(delegate(BhytServiceRequestData o)
             {
@@ -586,7 +586,7 @@ namespace MOS.LibraryHein.Bhyt
             BhytPatientTypeData patientTypeData = (from o in list
                 where o.PatientTypeData != null
                 select o.PatientTypeData).LastOrDefault();
-            decimal limitHighServicePrice = GetLimitHighServicePrice(parent, treatmentTypeCode, heinCardNumber, patientTypeData, num2, parent.MaxTotalPackage ?? maxTotalPackage);
+            decimal limitHighServicePrice = GetLimitHighServicePrice(parent, treatmentTypeCode, heinCardNumber, patientTypeData, num2, parent.MaxTotalPackage ?? maxTotalPackage, notOverLimit);
             if (num != limitHighServicePrice && !IsNoLimitHighServicePriceTotal(heinCardNumber))
             {
                 decimal num3 = limitHighServicePrice;
@@ -727,12 +727,12 @@ namespace MOS.LibraryHein.Bhyt
             return false;
         }
 
-        private decimal GetLimitHighServicePrice(BhytServiceRequestData parent, string treatmentTypeCode, string heinCardNumber, BhytPatientTypeData patientTypeData, decimal total, decimal maxTotalPackage)
+        private decimal GetLimitHighServicePrice(BhytServiceRequestData parent, string treatmentTypeCode, string heinCardNumber, BhytPatientTypeData patientTypeData, decimal total, decimal maxTotalPackage, bool notOverLimit)
         {
             decimal result = 0m;
             if (heinCardNumber != null && patientTypeData != null)
             {
-                decimal? heinRatio = GetHeinRatio(treatmentTypeCode, heinCardNumber, HeinRatioTypeCode.NORMAL, patientTypeData, notOverLimit: false, parent);
+                decimal? heinRatio = GetHeinRatio(treatmentTypeCode, heinCardNumber, HeinRatioTypeCode.NORMAL, patientTypeData, notOverLimit, parent);
                 decimal num = ((maxTotalPackage < total) ? maxTotalPackage : total);
                 if (heinRatio.HasValue)
                 {

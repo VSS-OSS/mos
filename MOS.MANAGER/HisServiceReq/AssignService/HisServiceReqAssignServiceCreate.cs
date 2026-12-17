@@ -44,14 +44,7 @@ using System.IO;
 using Inventec.Fss.Client;
 using Inventec.Fss.Utility;
 using MOS.MANAGER.HisServiceReq.Prescription;
-using Inventec.Common.DateTime;
-using MOS.LibraryBug;
-using MOS.LibraryEventLog;
-using MOS.MANAGER.HisTestSampleType;
-using MOS.MANAGER.HisTransReq;
-using MOS.MANAGER.HisTreatment.Csdl4750;
-using MOS.MANAGER.HisTreatment.Hoc3176;
-using MOS.MANAGER.HisTreatment.VlgKdlyt;
+using MOS.MANAGER.HisServiceReq.BloodStock;
 
 
 namespace MOS.MANAGER.HisServiceReq.AssignService
@@ -109,6 +102,9 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
         //Anh xa giua service_req va bed_log tuong ung (danh cho dich vu giuong)
         private Dictionary<HIS_SERVICE_REQ, HIS_BED_LOG> SR_BED_LOG_MAPPING = new Dictionary<HIS_SERVICE_REQ, HIS_BED_LOG>();
 
+        //Cac y lenh tui (chi dinh che pham mau theo tui), theo thu tu tui - de gui kho mau ngoai
+        private List<HIS_SERVICE_REQ> bloodBagServiceReqs = new List<HIS_SERVICE_REQ>();
+
         internal HisServiceReqAssignServiceCreate()
             : base()
         {
@@ -148,67 +144,88 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
             bool result = false;
             try
             {
-                LogTime.Info("HisServiceReqAssignServiceCreate BEGIN");
-                SetServerTime(data);
-                List<HIS_PATIENT_TYPE_ALTER> byTreatmentId = new HisPatientTypeAlterGet().GetByTreatmentId(data.TreatmentId);
-                HisServiceReqCheck hisServiceReqCheck = new HisServiceReqCheck(base.param);
-                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
-                HIS_TREATMENT data2 = null;
+                Inventec.Common.Logging.LogTime.Info("HisServiceReqAssignServiceCreate BEGIN");
+                this.SetServerTime(data);
+                List<HIS_PATIENT_TYPE_ALTER> ptas = new HisPatientTypeAlterGet().GetByTreatmentId(data.TreatmentId);
+                HisServiceReqCheck serviceReqChecker = new HisServiceReqCheck(param);
+                HisTreatmentCheck treatmentChecker = new HisTreatmentCheck(param);
+                HIS_TREATMENT treatment = null;
                 List<V_HIS_SERVICE> services = null;
-                HisServiceReqAssignServiceCreateCheck hisServiceReqAssignServiceCreateCheck = new HisServiceReqAssignServiceCreateCheck(base.param);
+                HisServiceReqAssignServiceCreateCheck assignChecker = new HisServiceReqAssignServiceCreateCheck(param);
+
                 Dictionary<ServiceReqDetailSDO, HIS_TREATMENT_BED_ROOM> treatmentBedRoomDic = null;
+
                 string sessionCode = Guid.NewGuid().ToString();
-                if (hisTreatmentCheck.IsUnLock(data.TreatmentId, ref data2) && hisTreatmentCheck.IsUnTemporaryLock(data2) && hisTreatmentCheck.IsUnpause(data2) && hisTreatmentCheck.IsUnLockHein(data2) && hisServiceReqCheck.IsValidData(data.ServiceReqDetails, data.InstructionTimes, ref services) && hisServiceReqCheck.IsValidBedInfo(data2.ID, data.ServiceReqDetails, data.InstructionTimes, services, ref treatmentBedRoomDic) && hisServiceReqCheck.IsAllowAssignServiceWithOxy(services) && hisServiceReqCheck.IsValidBHYTServices(data.ServiceReqDetails) && hisServiceReqCheck.IsValidDoNotUseBHYT(data.ServiceReqDetails) && hisServiceReqAssignServiceCreateCheck.VerifySurgQuota(data.ServiceReqDetails))
+                bool valid = treatmentChecker.IsUnLock(data.TreatmentId, ref treatment);
+                valid = valid && treatmentChecker.IsUnTemporaryLock(treatment);
+                valid = valid && treatmentChecker.IsUnpause(treatment);
+                valid = valid && treatmentChecker.IsUnLockHein(treatment);
+                valid = valid && serviceReqChecker.IsValidData(data.ServiceReqDetails, data.InstructionTimes, ref services);
+                valid = valid && serviceReqChecker.IsValidBedInfo(treatment.ID, data.ServiceReqDetails, data.InstructionTimes, services, ref treatmentBedRoomDic);
+                valid = valid && serviceReqChecker.IsAllowAssignServiceWithOxy(services);
+                valid = valid && serviceReqChecker.IsValidBHYTServices(data.ServiceReqDetails);
+                valid = valid && serviceReqChecker.IsValidDoNotUseBHYT(data.ServiceReqDetails);
+                valid = valid && assignChecker.VerifySurgQuota(data.ServiceReqDetails);
+                if (valid)
                 {
-                    LogTime.Info("HisServiceReqAssignServiceCreate valid");
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqAssignServiceCreate valid");
                     if (isSetIcdFromTreatment)
                     {
                         if (string.IsNullOrWhiteSpace(data.IcdCode))
                         {
-                            data.IcdCode = data2.ICD_CODE;
-                            data.IcdName = data2.ICD_NAME;
+                            data.IcdCode = treatment.ICD_CODE;
+                            data.IcdName = treatment.ICD_NAME;
                         }
                         if (string.IsNullOrWhiteSpace(data.TraditionalIcdCode))
                         {
-                            data.TraditionalIcdCode = data2.TRADITIONAL_ICD_CODE;
-                            data.TraditionalIcdName = data2.TRADITIONAL_ICD_NAME;
+                            data.TraditionalIcdCode = treatment.TRADITIONAL_ICD_CODE;
+                            data.TraditionalIcdName = treatment.TRADITIONAL_ICD_NAME;
                         }
                     }
-                    hisSereServUpdateHein = new HisSereServUpdateHein(base.param, data2, byTreatmentId, verifyTreatment: false);
-                    List<HIS_SERE_SERV> byTreatmentId2 = new HisSereServGet().GetByTreatmentId(data.TreatmentId);
-                    List<HIS_SERVICE_REQ> reqTruncates = null;
-                    long? upDepartId = null;
-                    if (Create(data, data2, services, treatmentBedRoomDic, byTreatmentId, byTreatmentId2, sessionCode, setWorkPlaceInfo, ref upDepartId, ref resultData, ref reqTruncates))
+
+                    this.hisSereServUpdateHein = new HisSereServUpdateHein(param, treatment, ptas, false);
+
+                    List<HIS_SERE_SERV> existsSereServs = new HisSereServGet().GetByTreatmentId(data.TreatmentId);
+                    List<HIS_SERVICE_REQ> listReqTruncate = null;
+                    long? updateDepartmentId = null;
+
+                    if (this.Create(data, treatment, services, treatmentBedRoomDic, ptas, existsSereServs, sessionCode, setWorkPlaceInfo, ref updateDepartmentId, ref resultData, ref listReqTruncate))
                     {
-                        if (IsNotNullOrEmpty(reqTruncates))
+                        if (IsNotNullOrEmpty(listReqTruncate))
                         {
-                            HisServiceReqLog.RunUpdate(data2.TREATMENT_CODE, reqTruncates, resultData.ServiceReqs, byTreatmentId2, resultData.SereServs, EventLog.Enum.HisServiceReq_SuaChiDinhDichVu);
+                            HisServiceReqLog.RunUpdate(treatment.TREATMENT_CODE, listReqTruncate, resultData.ServiceReqs, existsSereServs, resultData.SereServs, LibraryEventLog.EventLog.Enum.HisServiceReq_SuaChiDinhDichVu);
                         }
                         else
                         {
-                            HisServiceReqLog.Run(resultData.ServiceReqs, resultData.SereServs, EventLog.Enum.HisServiceReq_ChiDinhDichVu);
+                            HisServiceReqLog.Run(resultData.ServiceReqs, resultData.SereServs, LibraryEventLog.EventLog.Enum.HisServiceReq_ChiDinhDichVu);
                         }
-                        UpdateTreatmentThreadInit(data2, data, upDepartId);
-                        if (IsNotNullOrEmpty(hisServiceReqCheck.ConfirmedChangeBeds))
+
+                        //tao tien trinh moi de update thong tin treatment
+                        this.UpdateTreatmentThreadInit(treatment, data, updateDepartmentId);
+
+                        //Viec 63227: ghi nhat ky nguoi dung da xac nhan chuyen sang giuong khac giuong duoc chi dinh gan nhat
+                        if (IsNotNullOrEmpty(serviceReqChecker.ConfirmedChangeBeds))
                         {
-                            foreach (string[] confirmedChangeBed in hisServiceReqCheck.ConfirmedChangeBeds)
+                            foreach (string[] change in serviceReqChecker.ConfirmedChangeBeds)
                             {
-                                new EventLogGenerator(EventLog.Enum.HisBedLog_XacNhanChuyenGiuong, confirmedChangeBed[0], confirmedChangeBed[1]).TreatmentCode(data2.TREATMENT_CODE).Run();
+                                new EventLogGenerator(LibraryEventLog.EventLog.Enum.HisBedLog_XacNhanChuyenGiuong, change[0], change[1]).TreatmentCode(treatment.TREATMENT_CODE).Run();
                             }
                         }
+
                         result = true;
                     }
                 }
             }
             catch (Exception ex)
             {
-                RollbackData();
+                this.RollbackData();
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 resultData = null;
                 result = false;
             }
-            LogTime.Info("HisServiceReqAssignServiceCreate END");
+
+            Inventec.Common.Logging.LogTime.Info("HisServiceReqAssignServiceCreate END");
             return result;
         }
 
@@ -449,6 +466,11 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
                     Inventec.Common.Logging.LogTime.Info("HisServiceReqAssignServiceCreate.CreateDeltail ProcessDepartmentTran");
                     this.ProcessBedLog(treatmentBedRoomDic, newSereServs, data.ServiceReqDetails);
                     Inventec.Common.Logging.LogTime.Info("HisServiceReqAssignServiceCreate.CreateDeltail ProcessBedLog");
+
+                    //BVNTP: gui moi y lenh tui mau 1 phieu sang kho mau ngoai (Minh Tam). Loi => throw, rollback ca lan chi dinh.
+                    //Dat truoc tam thu (DepositProcessor) vi giao dich tam thu khong nam trong RollbackData
+                    new HisServiceReqBloodStockSend(param).Run(treatment, this.bloodBagServiceReqs);
+                    Inventec.Common.Logging.LogTime.Info("HisServiceReqAssignServiceCreate.CreateDeltail HisServiceReqBloodStockSend");
 
                     List<long> serviceReqIds = serviceReqs != null ? serviceReqs.Select(o => o.ID).ToList() : null;
                     List<long> sereServIds = newSereServs != null ? newSereServs.Select(o => o.ID).ToList() : null;
@@ -1050,6 +1072,10 @@ namespace MOS.MANAGER.HisServiceReq.AssignService
                         }
                         SR_SS_MAPPING.Add(serviceReq, ss);
                         result.Add(serviceReq);
+                        if (roomAssignData.BloodBagCode != null)
+                        {
+                            this.bloodBagServiceReqs.Add(serviceReq);
+                        }
                     }
                 }
             }

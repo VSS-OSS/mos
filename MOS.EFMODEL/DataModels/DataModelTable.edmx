@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
   <!-- EF Runtime content -->
   <edmx:Runtime>
@@ -6621,6 +6621,13 @@
           <Property Name="FROM_TIME" Type="number" Precision="14" />
           <Property Name="TO_TIME" Type="number" Precision="14" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="varchar2" MaxLength="20" />
+          <Property Name="BID_DECISION_DATE" Type="number" Precision="14" />
+          <Property Name="WINNING_COMMERCIAL_NAME" Type="varchar2" MaxLength="1000" />
+          <Property Name="WINNING_PRODUCT_CODE" Type="varchar2" MaxLength="500" />
+          <Property Name="CONTRACT_NUMBER" Type="varchar2" MaxLength="500" />
+          <Property Name="CONTRACT_DATE" Type="number" Precision="14" />
+          <Property Name="TECHNICAL_SERVICE_CODE" Type="varchar2" MaxLength="4000" />
+          <Property Name="TECHNICAL_FEATURE" Type="varchar2" MaxLength="4000" />
         </EntityType>
                         <EntityType Name="HIS_BID_MATY_ADJUST">
           <Key>
@@ -18589,6 +18596,8 @@
           <Property Name="IS_BLOCK_HOSPITALIZE" Type="number" Precision="2" />
           <Property Name="BED_PTTT_GROUP_ID" Type="number" Precision="19" />
           <Property Name="IS_REQUIRE_MEDI_MATE" Type="number" Precision="2" />
+            <Property Name="IS_REQUIRE_MACHINE" Type="number" Precision="2" />
+          <Property Name="BED_AMOUNT_GROUP" Type="number" Precision="19" />
         </EntityType>
                         <EntityType Name="HIS_SERVICE_CHANGE_REQ">
           <Key>
@@ -19349,6 +19358,8 @@
           <Property Name="EMR_TOOLKIT_DESC" Type="varchar2" MaxLength="1000" />
           <Property Name="EMR_TOOLKIT_TIME" Type="number" Precision="14" />
           <Property Name="PRES_APPOINTMENT_TIME" Type="number" Precision="14" />
+          <Property Name="BLOOD_STOCK_STT" Type="number" Precision="2" />
+          <Property Name="BLOOD_STOCK_TIME" Type="number" Precision="14" />
         </EntityType>
         
 
@@ -19853,9 +19864,9 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="number" Precision="19" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="number" Precision="2" />
           <Property Name="CONTENT" Type="clob" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="varchar2" MaxLength="4000" />
           <Property Name="IS_OPERATED" Type="number" Precision="1" />
           <Property Name="URGENCY_LEVEL" Type="number" Precision="2" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="clob" />
         </EntityType>
                         <EntityType Name="HIS_SPECIALITY">
           <Key>
@@ -21475,6 +21486,13 @@
           <Property Name="XML_48H_TIME" Type="number" Precision="14" />
           <Property Name="XML_48H_FILE_PATH" Type="varchar2" MaxLength="1000" />
           <Property Name="XML_48H_DESC" Type="varchar2" MaxLength="4000" />
+          <Property Name="KBTT_RESULT" Type="number" Precision="2" />
+          <Property Name="KBTT_TIME" Type="number" Precision="14" />
+          <Property Name="KBTT_LOGINNAME" Type="varchar2" MaxLength="50" />
+          <Property Name="KBTT_USERNAME" Type="varchar2" MaxLength="100" />
+          <Property Name="KBTT_DESC" Type="varchar2" MaxLength="4000" />
+            <Property Name="SOPHIEUMAU38" Type="number" Precision="19" />
+            <Property Name="SOPHIEUMAU38_LOAI" Type="number" Precision="19" />
         </EntityType>
         
 
@@ -42744,6 +42762,13 @@
           <Property Name="FROM_TIME" Type="Int64" />
           <Property Name="TO_TIME" Type="Int64" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
+          <Property Name="BID_DECISION_DATE" Type="Int64" />
+          <Property Name="WINNING_COMMERCIAL_NAME" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
+          <Property Name="WINNING_PRODUCT_CODE" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
+          <Property Name="CONTRACT_NUMBER" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
+          <Property Name="CONTRACT_DATE" Type="Int64" />
+          <Property Name="TECHNICAL_SERVICE_CODE" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="TECHNICAL_FEATURE" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
           <NavigationProperty Name="HIS_BID" Relationship="DataModels.HIS_BID_MATERIAL_TYPE_FK1" FromRole="HIS_BID_MATERIAL_TYPE" ToRole="HIS_BID" />
           <NavigationProperty Name="HIS_MATERIAL_TYPE" Relationship="DataModels.HIS_BID_MATERIAL_TYPE_FK2" FromRole="HIS_BID_MATERIAL_TYPE" ToRole="HIS_MATERIAL_TYPE" />
           <NavigationProperty Name="HIS_SUPPLIER" Relationship="DataModels.HIS_BID_MATERIAL_TYPE_FK3" FromRole="HIS_BID_MATERIAL_TYPE" ToRole="HIS_SUPPLIER" />
@@ -56215,6 +56240,7 @@
           <Property Name="IS_BLOCK_HOSPITALIZE" Type="Int16" />
           <Property Name="BED_PTTT_GROUP_ID" Type="Int64" />
           <Property Name="IS_REQUIRE_MEDI_MATE" Type="Int16" />
+          <Property Name="BED_AMOUNT_GROUP" Type="Int64" />
           <NavigationProperty Name="HIS_ANCILLARY_SERV_PATY" Relationship="DataModels.HIS_ANCILLARY_SERV_PATY_FK1" FromRole="HIS_SERVICE" ToRole="HIS_ANCILLARY_SERV_PATY" />
           <NavigationProperty Name="HIS_ANCILLARY_SERV_PATY1" Relationship="DataModels.HIS_ANCILLARY_SERV_PATY_FK2" FromRole="HIS_SERVICE" ToRole="HIS_ANCILLARY_SERV_PATY" />
           <NavigationProperty Name="HIS_APPOINTMENT_SERV" Relationship="DataModels.HIS_APPOINTMENT_SERV_FK1" FromRole="HIS_SERVICE" ToRole="HIS_APPOINTMENT_SERV" />
@@ -56291,6 +56317,7 @@
           <NavigationProperty Name="HIS_SUIM_SETY_SUIN" Relationship="DataModels.HIS_SUIM_SETY_SUIN_FK1" FromRole="HIS_SERVICE" ToRole="HIS_SUIM_SETY_SUIN" />
           <NavigationProperty Name="HIS_TEST_INDEX" Relationship="DataModels.HIS_TEST_INDEX_FK2" FromRole="HIS_SERVICE" ToRole="HIS_TEST_INDEX" />
           <NavigationProperty Name="HIS_TREATMENT_TYPE" Relationship="DataModels.HIS_TREATMENT_TYPE_FK1" FromRole="HIS_SERVICE" ToRole="HIS_TREATMENT_TYPE" />
+            <Property Name="IS_REQUIRE_MACHINE" Type="Int16" />
         </EntityType>
                         <EntityType Name="HIS_SERVICE_CHANGE_REQ">
           <Key>
@@ -57098,6 +57125,8 @@
           <Property Name="EMR_TOOLKIT_DESC" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
           <Property Name="EMR_TOOLKIT_TIME" Type="Int64" />
           <Property Name="PRES_APPOINTMENT_TIME" Type="Int64" />
+          <Property Name="BLOOD_STOCK_STT" Type="Int16" />
+          <Property Name="BLOOD_STOCK_TIME" Type="Int64" />
           <NavigationProperty Name="HIS_ASSIGN_REASON" Relationship="DataModels.HIS_SERVICE_REQ_FK12" FromRole="HIS_SERVICE_REQ" ToRole="HIS_ASSIGN_REASON" />
           <NavigationProperty Name="HIS_BED_LOG" Relationship="DataModels.HIS_BED_LOG_FK5" FromRole="HIS_SERVICE_REQ" ToRole="HIS_BED_LOG" />
           <NavigationProperty Name="HIS_BED_LOG1" Relationship="DataModels.HIS_SERVICE_REQ_FK39" FromRole="HIS_SERVICE_REQ" ToRole="HIS_BED_LOG" />
@@ -57717,7 +57746,7 @@
           <Property Name="EXAM_EXECUTE_TRACKING_ID" Type="Int64" />
           <Property Name="IS_EXAM_ANESTHESIA" Type="Int16" />
           <Property Name="CONTENT" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
-          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="MEDICAL_INSTRUCTION" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
           <Property Name="IS_OPERATED" Type="Int16" />
           <Property Name="URGENCY_LEVEL" Type="Int16" />
           <NavigationProperty Name="HIS_DEPARTMENT" Relationship="DataModels.HIS_SPECIALIST_EXAM_FK1" FromRole="HIS_SPECIALIST_EXAM" ToRole="HIS_DEPARTMENT" />
@@ -59494,6 +59523,11 @@
           <Property Name="XML_48H_TIME" Type="Int64" />
           <Property Name="XML_48H_FILE_PATH" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
           <Property Name="XML_48H_DESC" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
+          <Property Name="KBTT_RESULT" Type="Int16" />
+          <Property Name="KBTT_TIME" Type="Int64" />
+          <Property Name="KBTT_LOGINNAME" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="KBTT_USERNAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
+          <Property Name="KBTT_DESC" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
           <NavigationProperty Name="HIS_ACCIDENT_HURT" Relationship="DataModels.HIS_ACCIDENT_HURT_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_ACCIDENT_HURT" />
           <NavigationProperty Name="HIS_ADR" Relationship="DataModels.HIS_ADR_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_ADR" />
           <NavigationProperty Name="HIS_ALLERGY_CARD" Relationship="DataModels.HIS_ALLERGY_CARD_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_ALLERGY_CARD" />
@@ -59575,6 +59609,8 @@
           <NavigationProperty Name="HIS_TREATMENT_LOGGING" Relationship="DataModels.HIS_TREATMENT_LOGGING_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_TREATMENT_LOGGING" />
           <NavigationProperty Name="HIS_TREATMENT_UNLIMIT" Relationship="DataModels.HIS_TREATMENT_UNLIMIT_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_TREATMENT_UNLIMIT" />
           <NavigationProperty Name="HIS_TUBERCULOSIS_TREAT" Relationship="DataModels.HIS_TUBERCULOSIS_TREAT_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_TUBERCULOSIS_TREAT" />
+            <Property Name="SOPHIEUMAU38" Type="Int64" />
+            <Property Name="SOPHIEUMAU38_LOAI" Type="Int64" />
         </EntityType>
         
 
@@ -75725,6 +75761,13 @@
                 <ScalarProperty Name="FROM_TIME" ColumnName="FROM_TIME" />
                 <ScalarProperty Name="TO_TIME" ColumnName="TO_TIME" />
                 <ScalarProperty Name="TRANSFER_MEDI_ORG_CODE" ColumnName="TRANSFER_MEDI_ORG_CODE" />
+                <ScalarProperty Name="BID_DECISION_DATE" ColumnName="BID_DECISION_DATE" />
+                <ScalarProperty Name="WINNING_COMMERCIAL_NAME" ColumnName="WINNING_COMMERCIAL_NAME" />
+                <ScalarProperty Name="WINNING_PRODUCT_CODE" ColumnName="WINNING_PRODUCT_CODE" />
+                <ScalarProperty Name="CONTRACT_NUMBER" ColumnName="CONTRACT_NUMBER" />
+                <ScalarProperty Name="CONTRACT_DATE" ColumnName="CONTRACT_DATE" />
+                <ScalarProperty Name="TECHNICAL_SERVICE_CODE" ColumnName="TECHNICAL_SERVICE_CODE" />
+                <ScalarProperty Name="TECHNICAL_FEATURE" ColumnName="TECHNICAL_FEATURE" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -88060,6 +88103,8 @@
                 <ScalarProperty Name="IS_BLOCK_HOSPITALIZE" ColumnName="IS_BLOCK_HOSPITALIZE" />
                 <ScalarProperty Name="BED_PTTT_GROUP_ID" ColumnName="BED_PTTT_GROUP_ID" />
                 <ScalarProperty Name="IS_REQUIRE_MEDI_MATE" ColumnName="IS_REQUIRE_MEDI_MATE" />
+                <ScalarProperty Name="IS_REQUIRE_MACHINE" ColumnName="IS_REQUIRE_MACHINE" />
+                <ScalarProperty Name="BED_AMOUNT_GROUP" ColumnName="BED_AMOUNT_GROUP" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -88836,6 +88881,8 @@
                 <ScalarProperty Name="EMR_TOOLKIT_DESC" ColumnName="EMR_TOOLKIT_DESC" />
                 <ScalarProperty Name="EMR_TOOLKIT_TIME" ColumnName="EMR_TOOLKIT_TIME" />
                 <ScalarProperty Name="PRES_APPOINTMENT_TIME" ColumnName="PRES_APPOINTMENT_TIME" />
+                <ScalarProperty Name="BLOOD_STOCK_STT" ColumnName="BLOOD_STOCK_STT" />
+                <ScalarProperty Name="BLOOD_STOCK_TIME" ColumnName="BLOOD_STOCK_TIME" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -91015,6 +91062,13 @@
                 <ScalarProperty Name="XML_48H_TIME" ColumnName="XML_48H_TIME" />
                 <ScalarProperty Name="XML_48H_FILE_PATH" ColumnName="XML_48H_FILE_PATH" />
                 <ScalarProperty Name="XML_48H_DESC" ColumnName="XML_48H_DESC" />
+                <ScalarProperty Name="KBTT_RESULT" ColumnName="KBTT_RESULT" />
+                <ScalarProperty Name="KBTT_TIME" ColumnName="KBTT_TIME" />
+                <ScalarProperty Name="KBTT_LOGINNAME" ColumnName="KBTT_LOGINNAME" />
+                <ScalarProperty Name="KBTT_USERNAME" ColumnName="KBTT_USERNAME" />
+                <ScalarProperty Name="KBTT_DESC" ColumnName="KBTT_DESC" />
+                <ScalarProperty Name="SOPHIEUMAU38" ColumnName="SOPHIEUMAU38" />
+                <ScalarProperty Name="SOPHIEUMAU38_LOAI" ColumnName="SOPHIEUMAU38_LOAI" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

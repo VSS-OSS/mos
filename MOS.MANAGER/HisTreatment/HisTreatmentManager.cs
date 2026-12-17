@@ -2282,6 +2282,32 @@ namespace MOS.MANAGER.HisTreatment
             return result;
         }
 
+        /// <summary>
+        /// Ghi ket qua khai bao luu tru len he thong Bo Cong an (man Tiep nhan vao buong, man Danh sach khai bao luu tru)
+        /// </summary>
+        [Logger]
+        public ApiResultObject<bool> UpdateKbttResult(List<HisTreatmentKbttResultSDO> data)
+        {
+            ApiResultObject<bool> result = new ApiResultObject<bool>(false);
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                bool resultData = false;
+                if (valid)
+                {
+                    resultData = new Kbtt.HisTreatmentUpdateKbttResult(param).Run(data);
+                }
+                result = this.PackSingleResult(resultData);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
         [Logger]
         public ApiResultObject<HIS_TREATMENT> UpdateDoctorInfo(UpdateDoctorInfoSDO data)
         {

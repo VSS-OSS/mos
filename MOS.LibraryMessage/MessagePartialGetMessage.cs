@@ -1350,6 +1350,7 @@
                     case Enum.HisTransReq_GiaoDichKhongHopLe: message = MessageViResource.HisTransReq_GiaoDichKhongHopLe; break;
                     case Enum.HisTransReq_GiaoDichDaDuocThanhToanTruocDo: message = MessageViResource.HisTransReq_GiaoDichDaDuocThanhToanTruocDo; break;
                     case Enum.HisTransReq_GiaoDichKhongTimThay: message = MessageViResource.HisTransReq_GiaoDichKhongTimThay; break;
+                    case Enum.HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat: message = MessageViResource.HisTransReq_HoSoDangChoThanhToanQrKhongDuocThuTienMat; break;
                     case Enum.HisTransReq_GiaoDichDaHetHanThanhToan: message = MessageViResource.HisTransReq_GiaoDichDaHetHanThanhToan; break;
                     case Enum.HisTransReq_TimeoutChuaXacDinhDuoc: message = MessageViResource.HisTransReq_TimeoutChuaXacDinhDuoc; break;
                     case Enum.HisTransReq_BaoTri: message = MessageViResource.HisTransReq_BaoTri; break;
@@ -1562,6 +1563,7 @@
                     case Enum.HisSereServ_ChuaNhapThoiGianThucHienYLenh: message = MessageViResource.HisSereServ_ChuaNhapThoiGianThucHienYLenh; break;
                     case Enum.HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh: message = MessageViResource.HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh; break;
                     case Enum.HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai: message = MessageViResource.HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai; break;
+                    case Enum.HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri: message = MessageViResource.HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri; break;
                     case Enum.HisServiceReq_YLenhDaKySoKhongChoPhepXoa: message = MessageViResource.HisServiceReq_YLenhDaKySoKhongChoPhepXoa; break;
                     case Enum.HisServiceReq_KhongKiemTraDuocVanBanKySo: message = MessageViResource.HisServiceReq_KhongKiemTraDuocVanBanKySo; break;
                     case Enum.HisSupportRequest_ChucNangChuaDuocBat: message = MessageViResource.HisSupportRequest_ChucNangChuaDuocBat; break;
@@ -1715,7 +1717,23 @@
                     case Enum.HisTreatment_KetThucChuyenVienBatBuocNhap: message = MessageViResource.HisTreatment_KetThucChuyenVienBatBuocNhap; break;
                     case Enum.HisPatient_HoTenCoKyTuLaHoacSaiBangMa: message = MessageViResource.HisPatient_HoTenCoKyTuLaHoacSaiBangMa; break;
                     case Enum.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc: message = MessageViResource.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc; break;
+                    case Enum.HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat: message = MessageViResource.HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyThucXuat; break;
+                    case Enum.HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet: message = MessageViResource.HisExpMest_PhieuThangDaQua_KhongCoQuyenHuyDuyet; break;
+                    case Enum.HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap: message = MessageViResource.HisImpMest_PhieuThangDaQua_KhongCoQuyenHuyThucNhap; break;
+                    case Enum.HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy: message = MessageViResource.HisExpMest_PhieuThangDaQua_CanNhapLyDoHuy; break;
+                    case Enum.HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy: message = MessageViResource.HisImpMest_PhieuThangDaQua_CanNhapLyDoHuy; break;
                     case Enum.HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe: message = MessageViResource.HisExpMest_CoSoTuTrucNhoHonSoLuongThayThe; break;
+                    case Enum.HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa: message = MessageViResource.HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa; break;
+                    case Enum.HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho: message = MessageViResource.HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho; break;
+                    case Enum.HisServiceReq_YLenhKhongConDongMauKhongTheXuat: message = MessageViResource.HisServiceReq_YLenhKhongConDongMauKhongTheXuat; break;
+                    case Enum.HisServiceReq_TuiMauDaXuatKhongTheBoDongMau: message = MessageViResource.HisServiceReq_TuiMauDaXuatKhongTheBoDongMau; break;
+                    case Enum.HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh: message = MessageViResource.HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh; break;
+                    case Enum.HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien: message = MessageViResource.HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien; break;
+                    case Enum.HisServiceReq_KhongPhaiYLenhTuiMauGuiKho: message = MessageViResource.HisServiceReq_KhongPhaiYLenhTuiMauGuiKho; break;
+                    case Enum.HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau: message = MessageViResource.HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau; break;
+                    case Enum.HisServiceReq_YLenhKhongConDongMau: message = MessageViResource.HisServiceReq_YLenhKhongConDongMau; break;
+                    case Enum.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh: message = MessageViResource.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh; break;
+                    case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageViResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
                     default: message = defaultViMessage; break;
                 }
             }
@@ -1752,6 +1770,7 @@
                     case Enum.HisSereServ_ChuaNhapThoiGianThucHienYLenh: message = MessageEnResource.HisSereServ_ChuaNhapThoiGianThucHienYLenh; break;
                     case Enum.HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh: message = MessageEnResource.HisSereServ_ThoiGianThucHienYLenhNhoHonThoiGianYLenh; break;
                     case Enum.HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai: message = MessageEnResource.HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai; break;
+                    case Enum.HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri: message = MessageEnResource.HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri; break;
                     case Enum.CongMuaSam_KhongChoPhepThucHien: message = MessageEnResource.CongMuaSam_KhongChoPhepThucHien; break;
                     case Enum.CongMuaSam_KhongKetNoiDuoc: message = MessageEnResource.CongMuaSam_KhongKetNoiDuoc; break;
                     case Enum.CongMuaSam_HuyChungTuThatBai: message = MessageEnResource.CongMuaSam_HuyChungTuThatBai; break;
@@ -1760,6 +1779,17 @@
                     case Enum.HisServiceReq_KhongKiemTraDuocVanBanKySo: message = MessageEnResource.HisServiceReq_KhongKiemTraDuocVanBanKySo; break;
                     case Enum.HisPatient_HoTenCoKyTuLaHoacSaiBangMa: message = MessageEnResource.HisPatient_HoTenCoKyTuLaHoacSaiBangMa; break;
                     case Enum.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc: message = MessageEnResource.HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc; break;
+                    case Enum.HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa: message = MessageEnResource.HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa; break;
+                    case Enum.HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho: message = MessageEnResource.HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho; break;
+                    case Enum.HisServiceReq_YLenhKhongConDongMauKhongTheXuat: message = MessageEnResource.HisServiceReq_YLenhKhongConDongMauKhongTheXuat; break;
+                    case Enum.HisServiceReq_TuiMauDaXuatKhongTheBoDongMau: message = MessageEnResource.HisServiceReq_TuiMauDaXuatKhongTheBoDongMau; break;
+                    case Enum.HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh: message = MessageEnResource.HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh; break;
+                    case Enum.HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien: message = MessageEnResource.HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien; break;
+                    case Enum.HisServiceReq_KhongPhaiYLenhTuiMauGuiKho: message = MessageEnResource.HisServiceReq_KhongPhaiYLenhTuiMauGuiKho; break;
+                    case Enum.HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau: message = MessageEnResource.HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau; break;
+                    case Enum.HisServiceReq_YLenhKhongConDongMau: message = MessageEnResource.HisServiceReq_YLenhKhongConDongMau; break;
+                    case Enum.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh: message = MessageEnResource.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh; break;
+                    case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageEnResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
                     default: message = defaultEnMessage; break;
                 }
             }

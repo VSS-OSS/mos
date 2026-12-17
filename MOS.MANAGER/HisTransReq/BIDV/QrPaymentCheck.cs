@@ -191,9 +191,10 @@ namespace MOS.MANAGER.HisTransReq.BIDV
                     sb.Append(" AND NOT EXISTS (SELECT 1 FROM HIS_SESE_DEPO_REPAY D WHERE D.SERE_SERV_DEPOSIT_ID = C.ID AND NVL(D.IS_CANCEL,0) = 0))) ");
                     sb.Append(" AND %IN_CLAUSE% ");
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(sereServId, sb.ToString(), "SESE.ID");
+                    Dictionary<string, object> ps = new Dictionary<string, object>(); //bind IN-list qua SqlBind.AddIn (thay AddInClause)
+                    string sql = sb.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "SESE.ID", sereServId));
 
-                    List<HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql);
+                    List<HIS_SERE_SERV> ss = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql, ps);
                     if (IsNotNullOrEmpty(ss))
                     {
                         List<long> ssId = ss.Select(s => s.ID).ToList();
@@ -237,9 +238,11 @@ namespace MOS.MANAGER.HisTransReq.BIDV
                     sb.Append(" AND NVL(SESE.IS_DELETE,0) = 0 ");
                     sb.Append(" AND %IN_CLAUSE% ");
 
-                    string sql = DAOWorker.SqlDAO.AddInClause(sereServId, sb.ToString(), "SESE.ID");
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    SqlBind.AddP(ps, treatmentFee.ID); //:param1 dung truoc %IN_CLAUSE%, DAO bind theo vi tri => AddP truoc roi moi AddIn
+                    string sql = sb.ToString().Replace("%IN_CLAUSE%", SqlBind.AddIn(ps, "SESE.ID", sereServId));
 
-                    sereServ = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql, treatmentFee.ID);
+                    sereServ = DAOWorker.SqlDAO.GetSql<HIS_SERE_SERV>(sql, ps);
 
                     if (!IsNotNullOrEmpty(sereServ) || sereServ.Count != hisSeseTransReq.Count)
                     {

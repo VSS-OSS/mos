@@ -62,6 +62,14 @@ namespace MOS.MANAGER.HisTransaction.Bill
                 decimal? availableAmount = null;
 
                 valid = valid && this.IsValidData(data, ref hisTreatment);
+
+                //TKT-63: ho so dang giu cho tien cho mot ma QR thi khong duoc thu tien mat
+                //cho phan do. Ham Run nay duoc goi ca tu HisTransactionBillCreate (duong thu
+                //mot so) lan tu API kiem-truoc, nen chot chan co tac dung that o day. Cac duong
+                //thu khac (hai so, tam ung) KHONG di qua day: moi duong phai tu gan chot rieng.
+                //Vien chua bat cau hinh thi ham tra true ngay, khong them truy van nao.
+                valid = valid && (!hasTransaction
+                    || new HisTransReq.HisTransReqHoldCheck(param).IsNotHolding(hisTreatment != null ? hisTreatment.ID : (long?)null));
                 valid = valid && this.HasWorkPlaceInfo(data.RequestRoomId, ref workPlace);
                 if (!cashierRoomId.HasValue)
                 {

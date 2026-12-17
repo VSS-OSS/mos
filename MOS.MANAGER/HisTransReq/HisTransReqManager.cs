@@ -18,6 +18,7 @@ using MOS.MANAGER.HisTransReq.QrPayment.VPBank;
 using MOS.MANAGER.HisTransReq.CreateRepay;
 using MOS.MANAGER.HisTransReq.CheckRepay;
 using MOS.MANAGER.HisTransReq.DLTW;
+using MOS.MANAGER.HisTransReq.ResolveUnsettled;
 
 namespace MOS.MANAGER.HisTransReq
 {
@@ -364,6 +365,35 @@ namespace MOS.MANAGER.HisTransReq
             return result;
         }
 
+        /// <summary>
+        /// TKT-63. Luong moi cua BIDV: ngan hang bao DA ghi co. Tach rieng khoi QrPaymentBIDV
+        /// de khong lam thay doi hanh vi cua cac vien dang chay luong cu.
+        /// </summary>
+        [Logger]
+        public ApiResultObject<PaymentBidvResultTDO> QrPaymentCreditedBIDV(PaymentCreditedBidvTDO data)
+        {
+            ApiResultObject<PaymentBidvResultTDO> result = new ApiResultObject<PaymentBidvResultTDO>(null);
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                PaymentBidvResultTDO resultData = null;
+                bool isSuccess = false;
+                if (valid)
+                {
+                    isSuccess = new BIDV.QrPaymentCredited(param).Run(data, ref resultData);
+                }
+                result = this.PackResult(resultData, isSuccess);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
         [Logger]
         public ApiResultObject<PaymentBidvResultTDO> QrPaymentBIDV(PaymentBidvTDO data)
         {
@@ -380,6 +410,51 @@ namespace MOS.MANAGER.HisTransReq
                     isSuccess = new BIDV.QrPayment(param).Run(data, ref resultData);
                     if (!isSuccess) Inventec.Common.Logging.LogSystem.Error("Xác nhận thanh toán BIDV thất bại"+Inventec.Common.Logging.LogUtil.TraceData("ResultData", resultData));
                 }
+                result = this.PackResult(resultData, isSuccess);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// BIDV Thu ho qua tai khoan dinh danh - API van tin (bidv/dpp/get-payment).
+        /// Luon tra ve resultData (ke ca khi loi) de controller tra dung dinh dang BIDV.
+        /// </summary>
+        [Logger]
+        public ApiResultObject<BidvDppResultTDO> BidvDppGetPayment(BidvDppGetPaymentTDO data)
+        {
+            ApiResultObject<BidvDppResultTDO> result = new ApiResultObject<BidvDppResultTDO>(null);
+            try
+            {
+                BidvDppResultTDO resultData = null;
+                bool isSuccess = new BIDV.Dpp.BidvDppGetPayment(param).Run(data, ref resultData);
+                result = this.PackResult(resultData, isSuccess);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// BIDV Thu ho qua tai khoan dinh danh - API bao co (bidv/dpp/notify-payment).
+        /// requestTime: header x-dpp-request-time, luu lam thoi gian giao dich ngan hang.
+        /// </summary>
+        [Logger]
+        public ApiResultObject<BidvDppResultTDO> BidvDppNotifyPayment(BidvDppNotifyPaymentTDO data, string requestTime)
+        {
+            ApiResultObject<BidvDppResultTDO> result = new ApiResultObject<BidvDppResultTDO>(null);
+            try
+            {
+                BidvDppResultTDO resultData = null;
+                bool isSuccess = new BIDV.Dpp.BidvDppNotifyPayment(param).Run(data, requestTime, ref resultData);
+                if (!isSuccess) Inventec.Common.Logging.LogSystem.Error("Bao co BIDV thu ho dinh danh that bai" + Inventec.Common.Logging.LogUtil.TraceData("ResultData", resultData));
                 result = this.PackResult(resultData, isSuccess);
             }
             catch (Exception ex)
@@ -842,6 +917,36 @@ namespace MOS.MANAGER.HisTransReq
                     isSuccess = new HisTransReqCheckRepay(param).CheckStatus(data);
                 }
                 result = this.PackSingleResult(isSuccess);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// TKT-63. Ke toan dong mot giao dich "Tien da ve chua gach no":
+        /// RESOLVE_TYPE = 2 (da gach no tay) hoac 3 (da hoan tien nguoi benh).
+        /// Chi chay khi khoa MOS.HIS_TRANSACTION.QR_PAYMENT.AUTO_CREDIT_MODE = 1.
+        /// </summary>
+        [Logger]
+        public ApiResultObject<HIS_TRANS_REQ> ResolveCreditedUnsettled(HisTransReqResolveUnsettledSDO data)
+        {
+            ApiResultObject<HIS_TRANS_REQ> result = new ApiResultObject<HIS_TRANS_REQ>(null);
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                HIS_TRANS_REQ resultData = null;
+                bool isSuccess = false;
+                if (valid)
+                {
+                    isSuccess = new HisTransReqResolveUnsettled(param).Run(data, ref resultData);
+                }
+                result = this.PackResult(resultData, isSuccess);
             }
             catch (Exception ex)
             {

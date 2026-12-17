@@ -77,9 +77,11 @@ namespace MOS.MANAGER.HisExpMest.Common.Unexport
             if (IsNotNullOrEmpty(sereServs))
             {
                 List<long> sereServIds = sereServs.Select(o => o.ID).ToList();
-                string query = DAOWorker.SqlDAO.AddInClause(sereServIds, "UPDATE HIS_SERE_SERV SET IS_DELETE = 1, MEDICINE_ID = NULL, MATERIAL_ID = NULL, BLOOD_ID = NULL WHERE %IN_CLAUSE% ", "ID");
-                
-                if (!DAOWorker.SqlDAO.Execute(query))
+                //bind IN-list, chay overload Dictionary
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string query = "UPDATE HIS_SERE_SERV SET IS_DELETE = 1, MEDICINE_ID = NULL, MATERIAL_ID = NULL, BLOOD_ID = NULL WHERE " + SqlBind.AddIn(ps, "ID", sereServIds);
+
+                if (!DAOWorker.SqlDAO.Execute(query, ps))
                 {
                     throw new Exception("Xoa sere_serv that bai. Rollback du lieu. Ket thuc nghiep vu");
                 }
@@ -137,8 +139,9 @@ namespace MOS.MANAGER.HisExpMest.Common.Unexport
             {
                 if (IsNotNullOrEmpty(this.recentDeletedSereServIds))
                 {
-                    string query = DAOWorker.SqlDAO.AddInClause(this.recentDeletedSereServIds, "UPDATE HIS_SERE_SERV SET IS_DELETE = 0 WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(query))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string query = "UPDATE HIS_SERE_SERV SET IS_DELETE = 0 WHERE " + SqlBind.AddIn(ps, "ID", this.recentDeletedSereServIds);
+                    if (!DAOWorker.SqlDAO.Execute(query, ps))
                     {
                         LogSystem.Error("Rollback xoa sere_serv that bai");
                     }

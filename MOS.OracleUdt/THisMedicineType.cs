@@ -229,7 +229,6 @@ namespace MOS.OracleUDT
         public string NO_EXP_MEST_TYPE_IDS { get; set; }
         [OracleObjectMappingAttribute("IS_NUTRITION_FOOD")]
         public Nullable<short> IS_NUTRITION_FOOD { get; set; }
-
         [OracleObjectMappingAttribute("VEN_CODE")]
         public string VEN_CODE { get; set; }
 

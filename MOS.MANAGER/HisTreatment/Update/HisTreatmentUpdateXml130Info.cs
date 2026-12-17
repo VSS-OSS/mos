@@ -9,9 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.DateTime;
-using MOS.LibraryBug;
-using MOS.MANAGER.HisTreatmentXmlLog;
 
 namespace MOS.MANAGER.HisTreatment.Update
 {
@@ -29,6 +26,8 @@ namespace MOS.MANAGER.HisTreatment.Update
         private const short SEND_RESULT_FAIL = 0;
         //Do dai cot SEND_DESC cua HIS_TREATMENT_XML_LOG
         private const int SEND_DESC_MAX_LENGTH = 2000;
+        //Do dai cot XML130_DESC cua HIS_TREATMENT: VARCHAR2(2000) - tinh theo BYTE
+        private const int XML130_DESC_MAX_LENGTH = 2000;
         private const int MACHINE_NAME_MAX_LENGTH = 100;
         private const int SEND_ROUND_CODE_MAX_LENGTH = 50;
 
@@ -42,39 +41,54 @@ namespace MOS.MANAGER.HisTreatment.Update
             bool result = false;
             try
             {
-                bool flag = true;
-                HIS_TREATMENT data2 = null;
-                HisTreatmentCheck hisTreatmentCheck = new HisTreatmentCheck(base.param);
-                if (flag && VerifyRequireField(data) && hisTreatmentCheck.VerifyId(data.TreatmentId, ref data2))
+                bool valid = true;
+                HIS_TREATMENT treatment = null;
+                HisTreatmentCheck checker = new HisTreatmentCheck(param);
+                valid = valid && this.VerifyRequireField(data);
+                valid = valid && checker.VerifyId(data.TreatmentId, ref treatment);
+                if (valid)
                 {
-                    bool flag2 = !data.IsSent.HasValue || data.IsSent.Value;
-                    string text = Truncate(data.Description, 2000);
-                    if (flag2)
+                    //vCong60263: chi xuat file XML ra thu muc thi KHONG tinh la da gui len cong
+                    //-> khong ghi thoi diem gui, khong ghi nhat ky. Ban cu khong truyen co nay (rong)
+                    //van duoc hieu la co gui, nen hanh vi cua cac vien dang chay khong doi.
+                    bool isSent = !data.IsSent.HasValue || data.IsSent.Value;
+
+                    //Cong tiep nhan co the tra ve thong diep rat dai. XML130_DESC chi chua 2000 BYTE,
+                    //tieng Viet 2-3 byte/ky tu nen khong cat la cau UPDATE nem ORA-12899:
+                    //ho so da len Cong nhung HIS coi nhu chua gui -> luot sau gui trung.
+                    string description = Truncate(data.Description, XML130_DESC_MAX_LENGTH);
+
+                    if (isSent)
                     {
+                        //thoi diem gui - lay theo may tram neu co truyen len, nguoc lai lay gio may chu
                         long sendTime = GetSendTime(data);
-                        if (!DAOWorker.SqlDAO.Execute("UPDATE HIS_TREATMENT SET XML130_RESULT = :param1, XML130_DESC = :param2, XML130_CHECK_CODE = :param3, XML130_SEND_TIME = :param4 WHERE ID = :param5", data.XmlResult, text, data.CheckCode, sendTime, data2.ID))
+
+                        if (!DAOWorker.SqlDAO.Execute("UPDATE HIS_TREATMENT SET XML130_RESULT = :param1, XML130_DESC = :param2, XML130_CHECK_CODE = :param3, XML130_SEND_TIME = :param4 WHERE ID = :param5", data.XmlResult, description, data.CheckCode, sendTime, treatment.ID))
                         {
                             throw new Exception("Update XML130_RESULT,XML130_DESC,XML130_CHECK_CODE,XML130_SEND_TIME cho HIS_TREATMENT that bai");
                         }
                         result = true;
-                        WriteSendLog(data, data2, sendTime);
+
+                        //ghi mot dong nhat ky. Ghi nhat ky that bai KHONG lam hong viec ghi nhan ket qua gui o tren.
+                        this.WriteSendLog(data, treatment, sendTime);
                     }
                     else
                     {
-                        if (!DAOWorker.SqlDAO.Execute("UPDATE HIS_TREATMENT SET XML130_RESULT = :param1, XML130_DESC = :param2, XML130_CHECK_CODE = :param3 WHERE ID = :param4", data.XmlResult, text, data.CheckCode, data2.ID))
+                        //Giu nguyen XML130_SEND_TIME dang co: lan truoc gui that thi thoi diem do van dung.
+                        if (!DAOWorker.SqlDAO.Execute("UPDATE HIS_TREATMENT SET XML130_RESULT = :param1, XML130_DESC = :param2, XML130_CHECK_CODE = :param3 WHERE ID = :param4", data.XmlResult, description, data.CheckCode, treatment.ID))
                         {
                             throw new Exception("Update XML130_RESULT,XML130_DESC,XML130_CHECK_CODE cho HIS_TREATMENT that bai");
                         }
                         result = true;
-                        LogSystem.Info("XML130: chi xuat file XML, khong gui len cong -> khong ghi thoi diem gui va nhat ky. TreatmentId: " + data2.ID);
+                        LogSystem.Info("XML130: chi xuat file XML, khong gui len cong -> khong ghi thoi diem gui va nhat ky. TreatmentId: " + treatment.ID);
                     }
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
+                Inventec.Common.Logging.LogSystem.Error(ex);
                 result = false;
-                base.param.HasException = true;
+                param.HasException = true;
             }
             return result;
         }
@@ -152,20 +166,29 @@ namespace MOS.MANAGER.HisTreatment.Update
             return SEND_MODE_MANUAL;
         }
 
+        /// <summary>
+        /// Cat chuoi cho vua cot VARCHAR2(n BYTE) cua Oracle - dem theo SO BYTE, khong phai so ky tu.
+        /// Tieng Viet co dau chiem 2-3 byte moi ky tu, cat theo so ky tu van co the vuot cot -> ORA-12899
+        /// -> cau INSERT nhat ky hong (loi bi nuot, mat dong nhat ky ma khong ai biet).
+        /// Cat theo ranh gioi ky tu, khong cat giua mot ky tu nhieu byte.
+        /// </summary>
         private static string Truncate(string value, int maxByteLength)
         {
             if (string.IsNullOrEmpty(value) || maxByteLength <= 0)
             {
                 return value;
             }
-            Encoding uTF = Encoding.UTF8;
-            if (uTF.GetByteCount(value) <= maxByteLength)
+            System.Text.Encoding encoding = System.Text.Encoding.UTF8;
+            if (encoding.GetByteCount(value) <= maxByteLength)
             {
                 return value;
             }
-            char[] array = value.ToCharArray();
-            byte[] bytes = new byte[maxByteLength];
-            uTF.GetEncoder().Convert(array, 0, array.Length, bytes, 0, maxByteLength, flush: false, out var charsUsed, out var _, out var _);
+            char[] chars = value.ToCharArray();
+            byte[] buffer = new byte[maxByteLength];
+            int charsUsed, bytesUsed;
+            bool completed;
+            encoding.GetEncoder().Convert(chars, 0, chars.Length, buffer, 0, maxByteLength,
+                false, out charsUsed, out bytesUsed, out completed);
             return value.Substring(0, charsUsed);
         }
 
@@ -191,7 +214,5 @@ namespace MOS.MANAGER.HisTreatment.Update
             }
             return valid;
         }
-        private const int XML130_DESC_MAX_LENGTH = 2000;
-
     }
 }

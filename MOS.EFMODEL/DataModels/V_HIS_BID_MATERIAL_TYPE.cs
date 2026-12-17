@@ -86,5 +86,13 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<decimal> IN_AMOUNT { get; set; }
         public string HEIN_SERVICE_BHYT_CODE { get; set; }
         public Nullable<decimal> HEIN_LIMIT_RATIO { get; set; }
+        //Viec TN-256: 7 truong moi cua HIS_BID_MATERIAL_TYPE, view lay BIMT.* nen mang sang
+        public Nullable<long> BID_DECISION_DATE { get; set; }
+        public string WINNING_COMMERCIAL_NAME { get; set; }
+        public string WINNING_PRODUCT_CODE { get; set; }
+        public string CONTRACT_NUMBER { get; set; }
+        public Nullable<long> CONTRACT_DATE { get; set; }
+        public string TECHNICAL_SERVICE_CODE { get; set; }
+        public string TECHNICAL_FEATURE { get; set; }
     }
 }

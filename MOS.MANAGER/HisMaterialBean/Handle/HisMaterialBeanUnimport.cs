@@ -34,8 +34,9 @@ namespace MOS.MANAGER.HisMaterialBean.Handle
                 {
                     if (mediStockId <= 0)
                         throw new Exception("mediStockId invalid: " + mediStockId);
-                    string sql = DAOWorker.SqlDAO.AddInClause(beanIds, "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1, MEDI_STOCK_ID = NULL WHERE %IN_CLAUSE% ", "ID");
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1, MEDI_STOCK_ID = NULL WHERE " + SqlBind.AddIn(ps, "ID", beanIds);
+                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.HisMaterialBean_CapNhatThatBai);
                         throw new Exception("Update MaterialBean that bai sql: " + sql);
@@ -60,8 +61,9 @@ namespace MOS.MANAGER.HisMaterialBean.Handle
             {
                 if (IsNotNullOrEmpty(this.materialBeanIds) && this.hisMediStockId > 0)
                 {
-                    string sql = DAOWorker.SqlDAO.AddInClause(this.materialBeanIds, new StringBuilder().Append("UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 0, MEDI_STOCK_ID = ").Append(this.hisMediStockId).Append(" WHERE %IN_CLAUSE% ").ToString(), "ID");
-                    if (!DAOWorker.SqlDAO.Execute(sql))
+                    Dictionary<string, object> ps = new Dictionary<string, object>();
+                    string sql = "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 0, MEDI_STOCK_ID = :" + SqlBind.AddP(ps, this.hisMediStockId) + " WHERE " + SqlBind.AddIn(ps, "ID", this.materialBeanIds);
+                    if (!DAOWorker.SqlDAO.Execute(sql, ps))
                     {
                         LogSystem.Warn("Rollback MaterialBean that bai sql: " + sql);
                     }

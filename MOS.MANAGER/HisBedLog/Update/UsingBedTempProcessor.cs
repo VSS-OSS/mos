@@ -13,7 +13,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.DateTime;
 
 namespace MOS.MANAGER.HisBedLog.Update
 {
@@ -62,16 +61,26 @@ namespace MOS.MANAGER.HisBedLog.Update
                 {
                     List<HIS_PATIENT_TYPE_ALTER> ptas = null;
                     List<string> sqls = new List<string>();
+                    Dictionary<string, object> sqlParams = new Dictionary<string, object>();
                     Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicCreateSRSS = new Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV>();
                     Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicUpdateSRSS = new Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV>();
 
                     sereServs = new HisSereServGet().GetByServiceReqIds(serviceReqs.Select(o => o.ID).ToList());
+
+                    //TK-609: bed services having bed amount group are not split by day and keep their amount
+                    List<long> groupReqIds = IsNotNullOrEmpty(sereServs) ? sereServs.Where(o => o.SERVICE_REQ_ID.HasValue && HisBedLogUtil.IsBedAmountGroupService(o.SERVICE_ID)).Select(o => o.SERVICE_REQ_ID.Value).Distinct().ToList() : null;
+                    if (IsNotNullOrEmpty(groupReqIds))
+                    {
+                        sereServs = sereServs.Where(o => !o.SERVICE_REQ_ID.HasValue || !groupReqIds.Contains(o.SERVICE_REQ_ID.Value)).ToList();
+                        serviceReqs = serviceReqs.Where(o => !groupReqIds.Contains(o.ID)).ToList();
+                    }
+
                     // Khi lich su giuong thay doi thoi gian bat dau
                     if (newBedLog.START_TIME != oldBedLog.START_TIME)
                     {
                         // Lay ra dich vu dau tien (dich vu co thoi gian y lenh nho nhat)
                         HIS_SERE_SERV sereServ = IsNotNullOrEmpty(sereServs) ? sereServs.OrderBy(o => o.TDL_INTRUCTION_TIME).ThenBy(o => o.ID).FirstOrDefault() : null;
-                        this.ProcessChangeStartTime(sereServ, newBedLog, treatment, serviceReqs, sereServs, ref sqls, ref dicCreateSRSS, ref dicUpdateSRSS);
+                        this.ProcessChangeStartTime(sereServ, newBedLog, treatment, serviceReqs, sereServs, ref sqls, ref sqlParams, ref dicCreateSRSS, ref dicUpdateSRSS);
                     }
 
                     // Khi lich su giuong thay doi thoi gian ket thuc
@@ -79,7 +88,7 @@ namespace MOS.MANAGER.HisBedLog.Update
                     {
                         // Lay ra ban ghi dich vu cuoi cung (dich vu co thoi gian y lenh lon nhat)
                         HIS_SERE_SERV sereServ = IsNotNullOrEmpty(sereServs) ? sereServs.OrderByDescending(o => o.TDL_INTRUCTION_TIME).ThenByDescending(o => o.ID).FirstOrDefault() : null;
-                        this.ProcessChangeFinishTime(sereServ, newBedLog, treatment, serviceReqs, sereServs, ref sqls, ref dicCreateSRSS, ref dicUpdateSRSS);
+                        this.ProcessChangeFinishTime(sereServ, newBedLog, treatment, serviceReqs, sereServs, ref sqls, ref sqlParams, ref dicCreateSRSS, ref dicUpdateSRSS);
                     }
 
                     // Cap nhat khi thay doi thong tin doi tuong thanh toan, doi tuong phu thu, nam ghep
@@ -91,7 +100,7 @@ namespace MOS.MANAGER.HisBedLog.Update
                         }
                     }
 
-                    this.ExecuteCreateOrUpdateData(dicCreateSRSS, dicUpdateSRSS, sqls, treatment, ptas);
+                    this.ExecuteCreateOrUpdateData(dicCreateSRSS, dicUpdateSRSS, sqls, sqlParams, treatment, ptas);
                 }
                 result = true;
             }
@@ -106,7 +115,7 @@ namespace MOS.MANAGER.HisBedLog.Update
             return result;
         }
 
-        private void ExecuteCreateOrUpdateData(Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicCreateSRSS, Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicUpdateSRSS, List<string> sqls, HIS_TREATMENT treatment, List<HIS_PATIENT_TYPE_ALTER> ptas)
+        private void ExecuteCreateOrUpdateData(Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicCreateSRSS, Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicUpdateSRSS, List<string> sqls, Dictionary<string, object> sqlParams, HIS_TREATMENT treatment, List<HIS_PATIENT_TYPE_ALTER> ptas) //them sqlParams: bind IN-list
         {
             // Cap nhat
             if (dicUpdateSRSS != null && dicUpdateSRSS.Count > 0)
@@ -151,7 +160,7 @@ namespace MOS.MANAGER.HisBedLog.Update
             // Xoa bo
             if (IsNotNullOrEmpty(sqls))
             {
-                if (!DAOWorker.SqlDAO.Execute(sqls))
+                if (!DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                 {
                     LogSystem.Warn("Xoa HIS_SERE_SERV_EXT, HIS_SERE_SERV, HIS_SERVICE_REQ that bai");
                 }
@@ -171,7 +180,7 @@ namespace MOS.MANAGER.HisBedLog.Update
             }
         }
 
-        private void ProcessChangeFinishTime(HIS_SERE_SERV sereServ, HIS_BED_LOG newBedLog, HIS_TREATMENT treatment, List<HIS_SERVICE_REQ> serviceReqs, List<HIS_SERE_SERV> sereServs, ref List<string> sqls, ref Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicCreateSRSS, ref Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicUpdateSRSS)
+        private void ProcessChangeFinishTime(HIS_SERE_SERV sereServ, HIS_BED_LOG newBedLog, HIS_TREATMENT treatment, List<HIS_SERVICE_REQ> serviceReqs, List<HIS_SERE_SERV> sereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams, ref Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicCreateSRSS, ref Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicUpdateSRSS) //them sqlParams: bind IN-list
         {
             if (sereServ != null)
             {
@@ -196,7 +205,7 @@ namespace MOS.MANAGER.HisBedLog.Update
                     HIS_SERVICE_REQ updateReq = serviceReqs.FirstOrDefault(o => Inventec.Common.DateTime.Get.StartDay(o.INTRUCTION_TIME) == Inventec.Common.DateTime.Get.StartDay(newBedLog.FINISH_TIME.Value));
                     if (IsNotNullOrEmpty(deleteReqs))
                     {
-                        this.DeleteData(treatment.ID, deleteReqs, sereServs, ref sqls);
+                        this.DeleteData(treatment.ID, deleteReqs, sereServs, ref sqls, ref sqlParams);
                         isDeleted = true;
                     }
                     if (IsNotNull(updateReq))
@@ -319,7 +328,7 @@ namespace MOS.MANAGER.HisBedLog.Update
             dicUpdateSRSS[serviceReq] = sereServ;
         }
 
-        private void ProcessChangeStartTime(HIS_SERE_SERV sereServ, HIS_BED_LOG newBedLog, HIS_TREATMENT treatment, List<HIS_SERVICE_REQ> serviceReqs, List<HIS_SERE_SERV> sereServs, ref List<string> sqls, ref Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicCreateSRSS, ref Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicUpdateSRSS)
+        private void ProcessChangeStartTime(HIS_SERE_SERV sereServ, HIS_BED_LOG newBedLog, HIS_TREATMENT treatment, List<HIS_SERVICE_REQ> serviceReqs, List<HIS_SERE_SERV> sereServs, ref List<string> sqls, ref Dictionary<string, object> sqlParams, ref Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicCreateSRSS, ref Dictionary<HIS_SERVICE_REQ, HIS_SERE_SERV> dicUpdateSRSS) //them sqlParams: bind IN-list
         {
             if (sereServ != null)
             {
@@ -342,7 +351,7 @@ namespace MOS.MANAGER.HisBedLog.Update
                     HIS_SERVICE_REQ updateReq = serviceReqs.FirstOrDefault(o => Inventec.Common.DateTime.Get.StartDay(o.INTRUCTION_TIME) == Inventec.Common.DateTime.Get.StartDay(newBedLog.START_TIME));
                     if (IsNotNullOrEmpty(deleteReqs))
                     {
-                        this.DeleteData(treatment.ID, deleteReqs, sereServs, ref sqls);
+                        this.DeleteData(treatment.ID, deleteReqs, sereServs, ref sqls, ref sqlParams);
                     }
                     if (IsNotNull(updateReq))
                     {
@@ -443,20 +452,21 @@ namespace MOS.MANAGER.HisBedLog.Update
             }
         }
 
-        private void DeleteData(long treatmentId, List<HIS_SERVICE_REQ> deleteReqs, List<HIS_SERE_SERV> allSS, ref List<string> sqls)
+        private void DeleteData(long treatmentId, List<HIS_SERVICE_REQ> deleteReqs, List<HIS_SERE_SERV> allSS, ref List<string> sqls, ref Dictionary<string, object> sqlParams) //them sqlParams: bind IN-list
         {
-            if (!IsNotNullOrEmpty(deleteReqs))
+            if (IsNotNullOrEmpty(deleteReqs))
             {
-                return;
-            }
-            List<long> delReqIds = deleteReqs.Select((HIS_SERVICE_REQ o) => o.ID).ToList();
-            List<HIS_SERE_SERV> list = allSS.Where((HIS_SERE_SERV o) => o.SERVICE_REQ_ID.HasValue && delReqIds.Contains(o.SERVICE_REQ_ID.Value)).ToList();
-            if (IsNotNullOrEmpty(list))
-            {
-                List<long> elements = list.Select((HIS_SERE_SERV o) => o.ID).ToList();
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(elements, "UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE %IN_CLAUSE% ", "SERE_SERV_ID"));
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(elements, "UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE %IN_CLAUSE% ", "ID"));
-                sqls.Add(DAOWorker.SqlDAO.AddInClause(delReqIds, "UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE %IN_CLAUSE% ", "ID"));
+                List<long> delReqIds = deleteReqs.Select(o => o.ID).ToList();
+                List<HIS_SERE_SERV> delSS = allSS.Where(o => o.SERVICE_REQ_ID.HasValue && delReqIds.Contains(o.SERVICE_REQ_ID.Value)).ToList();
+
+                if (IsNotNullOrEmpty(delSS))
+                {
+                    List<long> delSSIds = delSS.Select(o => o.ID).ToList();
+                    //AddInClause tu chia khoi 1000 (truoc day IN (string.Join) -> ORA-01795 khi danh sach lon)
+                    sqls.Add("UPDATE HIS_SERE_SERV_EXT EXT SET EXT.IS_DELETE = 1, EXT.TDL_SERVICE_REQ_ID = NULL, EXT.TDL_TREATMENT_ID = NULL, BED_LOG_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "SERE_SERV_ID", delSSIds));
+                    sqls.Add("UPDATE HIS_SERE_SERV SS SET SS.IS_DELETE = 1, SS.SERVICE_REQ_ID = NULL, SS.TDL_TREATMENT_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", delSSIds));
+                    sqls.Add("UPDATE HIS_SERVICE_REQ SR SET SR.IS_DELETE = 1 WHERE " + SqlBind.AddIn(sqlParams, "ID", delReqIds));
+                }
             }
         }
 

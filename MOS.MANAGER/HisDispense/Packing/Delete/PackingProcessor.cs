@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisDispense.Packing.Delete
 {
@@ -26,21 +25,19 @@ namespace MOS.MANAGER.HisDispense.Packing.Delete
 
         internal bool Run(HIS_DISPENSE dispense, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
-                if (sqlParams == null)
-                {
-                    sqlParams = new Dictionary<string, object>();
-                }
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
                 sqls.Add("DELETE HIS_DISPENSE WHERE ID = :" + SqlBind.AddP(sqlParams, dispense.ID));
-                return true;
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                return false;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = false;
             }
+            return result;
         }
     }
 }

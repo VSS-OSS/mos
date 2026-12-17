@@ -69,9 +69,22 @@ namespace MOS.MANAGER.HisEmployee
         {
             try
             {
-                return HisEmployeeCFG.DATA != null
-                    && !string.IsNullOrWhiteSpace(loginname)
-                    && HisEmployeeCFG.DATA.Exists(o => o.LOGINNAME == loginname && o.ALLOW_UNFINISH_UNSTART_SEREREQ == Constant.IS_TRUE);
+                if (string.IsNullOrWhiteSpace(loginname))
+                {
+                    return false;
+                }
+                if (HisEmployeeCFG.DATA != null
+                    && HisEmployeeCFG.DATA.Exists(o => o.LOGINNAME == loginname && o.ALLOW_UNFINISH_UNSTART_SEREREQ == Constant.IS_TRUE))
+                {
+                    return true;
+                }
+
+                //52744: bo dem HisEmployeeCFG chi nap luc khoi dong/Tai lai cau hinh (va moi MOS slave giu ban rieng),
+                //nen tai khoan vua duoc tich quyen van bi chan. Bo dem bao chua co quyen thi doc lai DB theo loginname.
+                HisEmployeeFilterQuery filter = new HisEmployeeFilterQuery();
+                filter.LOGINNAME__EXACT = loginname;
+                List<HIS_EMPLOYEE> employees = new HisEmployeeGet().Get(filter);
+                return employees != null && employees.Exists(o => o.ALLOW_UNFINISH_UNSTART_SEREREQ == Constant.IS_TRUE);
             }
             catch (Exception ex)
             {

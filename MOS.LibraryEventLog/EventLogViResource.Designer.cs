@@ -7121,10 +7121,22 @@ namespace MOS.LibraryEventLog {
                 return ResourceManager.GetString("HisTreatment_BoDuyetDuDieuKienRaVien", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Xác nhận chuyển giường. %TREATMENT_CODE%. Giường: {0} ==> {1}.
+        /// </summary>
         internal static string HisBedLog_XacNhanChuyenGiuong {
             get {
                 return ResourceManager.GetString("HisBedLog_XacNhanChuyenGiuong", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Điều chỉnh phiếu của tháng đã qua. Thao tác: {0}. Phiếu: {1} ({2}). Kho: {3}. {4}: {5}. Lý do: {6}. %EXP_MEST_CODE%%IMP_MEST_CODE%.
+        /// </summary>
+        internal static string HisMediStock_DieuChinhPhieuThangDaQua {
+            get {
+                return ResourceManager.GetString("HisMediStock_DieuChinhPhieuThangDaQua", resourceCulture);
             }
         }
 
@@ -7162,6 +7174,24 @@ namespace MOS.LibraryEventLog {
         internal static string HisExpMest_TraCoSoTuTrucDoHuyDuyetThayThe {
             get {
                 return ResourceManager.GetString("HisExpMest_TraCoSoTuTrucDoHuyDuyetThayThe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cập nhật trạng thái túi máu ở kho máu: {0} ==&gt; {1}. %TREATMENT_CODE%. %SERVICE_REQ_CODE%.
+        /// </summary>
+        internal static string HisServiceReq_CapNhatTrangThaiTuiMauKhoMau {
+            get {
+                return ResourceManager.GetString("HisServiceReq_CapNhatTrangThaiTuiMauKhoMau", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Xóa dòng máu {0} khỏi y lệnh sau khi kho máu {1}. %TREATMENT_CODE%. %SERVICE_REQ_CODE%.
+        /// </summary>
+        internal static string HisServiceReq_XoaDongMauSauKhiKhoMauHoanTraHuy {
+            get {
+                return ResourceManager.GetString("HisServiceReq_XoaDongMauSauKhiKhoMauHoanTraHuy", resourceCulture);
             }
         }
     }

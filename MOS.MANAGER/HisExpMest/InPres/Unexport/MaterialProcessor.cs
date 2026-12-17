@@ -71,9 +71,11 @@ namespace MOS.MANAGER.HisExpMest.InPres.Unexport
             {
                 List<long> expMestMaterialIds = expMestMaterials.Select(o => o.ID).ToList();
 
-                string sql = DAOWorker.SqlDAO.AddInClause(expMestMaterialIds, "UPDATE HIS_EXP_MEST_MATERIAL SET IS_EXPORT = NULL, EXP_LOGINNAME = NULL, EXP_USERNAME = NULL, EXP_TIME = NULL WHERE %IN_CLAUSE%", "ID");
+                //bind IN-list, chay overload Dictionary
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string sql = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_EXPORT = NULL, EXP_LOGINNAME = NULL, EXP_USERNAME = NULL, EXP_TIME = NULL WHERE " + SqlBind.AddIn(ps, "ID", expMestMaterialIds);
 
-                if (!DAOWorker.SqlDAO.Execute(sql))
+                if (!DAOWorker.SqlDAO.Execute(sql, ps))
                 {
                     throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                 }

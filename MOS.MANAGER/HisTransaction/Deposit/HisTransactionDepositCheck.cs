@@ -64,6 +64,11 @@ namespace MOS.MANAGER.HisTransaction.Deposit
                         result = result && treatmentChecker.VerifyId(data.Transaction.TREATMENT_ID.Value, ref hisTreatment);
                     }
                     data.Transaction.TRANSACTION_TYPE_ID = IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TU;
+
+                    //TKT-63: tam ung tien mat cung phai chan khi ho so dang giu cho cho mot
+                    //ma QR. Ham Run nay CHI duoc goi tu API kiem-truoc (HisTransactionManagerCheck),
+                    //nen day chi la canh bao som; chot chan that nam trong HisTransactionDepositCreate.
+                    result = result && new HisTransReq.HisTransReqHoldCheck(param).IsNotHolding(data.Transaction.TREATMENT_ID);
                     result = result && checker.IsUnlockAccountBook(data.Transaction.ACCOUNT_BOOK_ID, ref hisAccountBook);
                     result = result && checker.IsValidNumOrder(data.Transaction, hisAccountBook);
 
@@ -108,6 +113,8 @@ namespace MOS.MANAGER.HisTransaction.Deposit
                             return false;
                         }
 
+                        //Dong bo voi CreateDeposit: dich vu da co hoa don thanh toan thi khong cho tam ung.
+                        //Man tam ung bang the goi CheckDeposit truoc khi tru tien the, nen phai chan tu day.
                         if (!new HisSereServCheck(param).HasNoBill(sereServs))
                         {
                             return false;

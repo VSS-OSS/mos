@@ -217,213 +217,257 @@ namespace MOS.MANAGER.HisMedicine
         {
             try
             {
-                List<HisMedicineInStockSDO> list = new List<HisMedicineInStockSDO>();
-                HisMedicineBeanViewFilterQuery hisMedicineBeanViewFilterQuery = new HisMedicineBeanViewFilterQuery();
-                hisMedicineBeanViewFilterQuery.MEDI_STOCK_ID = filter.MEDI_STOCK_ID;
-                hisMedicineBeanViewFilterQuery.MEDI_STOCK_IDs = filter.MEDI_STOCK_IDs;
-                hisMedicineBeanViewFilterQuery.MEDICINE_ID = filter.ID;
-                hisMedicineBeanViewFilterQuery.MEDICINE_IDs = filter.IDs;
-                hisMedicineBeanViewFilterQuery.KEY_WORD = filter.KEY_WORD;
-                hisMedicineBeanViewFilterQuery.MEDICINE_TYPE_IS_ACTIVE = filter.MEDICINE_TYPE_IS_ACTIVE;
-                hisMedicineBeanViewFilterQuery.MEDICINE_TYPE_ID = filter.MEDICINE_TYPE_ID;
-                hisMedicineBeanViewFilterQuery.IN_STOCK = HisMedicineBeanViewFilter.InStockEnum.YES;
-                hisMedicineBeanViewFilterQuery.MEDICINE_IS_ACTIVE = filter.MEDICINE_IS_ACTIVE;
-                List<V_HIS_MEDICINE_BEAN> view = new HisMedicineBeanGet().GetView(hisMedicineBeanViewFilterQuery);
-                List<HIS_MEDI_STOCK_METY> list2 = null;
-                bool flag = filter.INCLUDE_EXP_PRICE && filter.EXP_PATIENT_TYPE_ID.HasValue;
-                List<HIS_MEDICINE_PATY> medicinePaty = GetMedicinePaty(view, filter);
-                bool flag2 = filter.MEDI_STOCK_ID.HasValue || (filter.MEDI_STOCK_IDs != null && filter.MEDI_STOCK_IDs.Count == 1);
-                if (flag2)
+                List<HisMedicineInStockSDO> result = new List<HisMedicineInStockSDO>();
+
+                //Lay ra danh sach toan bo medicine_bean
+                HisMedicineBeanViewFilterQuery medicineBeanFilter = new HisMedicineBeanViewFilterQuery();
+                medicineBeanFilter.MEDI_STOCK_ID = filter.MEDI_STOCK_ID;
+                medicineBeanFilter.MEDI_STOCK_IDs = filter.MEDI_STOCK_IDs;
+                medicineBeanFilter.MEDICINE_ID = filter.ID;
+                medicineBeanFilter.MEDICINE_IDs = filter.IDs;
+                medicineBeanFilter.KEY_WORD = filter.KEY_WORD;
+                //medicineBeanFilter.MEDICINE_IS_ACTIVE = filter.IS_ACTIVE;
+                medicineBeanFilter.MEDICINE_TYPE_IS_ACTIVE = filter.MEDICINE_TYPE_IS_ACTIVE;
+                medicineBeanFilter.MEDICINE_TYPE_ID = filter.MEDICINE_TYPE_ID;
+                medicineBeanFilter.IN_STOCK = MOS.Filter.HisMedicineBeanViewFilter.InStockEnum.YES;
+                medicineBeanFilter.MEDICINE_IS_ACTIVE = filter.MEDICINE_IS_ACTIVE;
+
+                //Dung "new HisMedicineBeanGet()" thay vi dung "this" de ko truyen param vao (vi anh huong den start, limit, count trong param)
+                List<V_HIS_MEDICINE_BEAN> vMedicineBeans = new HisMedicineBeanGet().GetView(medicineBeanFilter);
+
+                //List<V_HIS_MEDICINE_BEAN> t = IsNotNullOrEmpty(vMedicineBeans) ? vMedicineBeans.Where(o => o.MEDICINE_TYPE_CODE == "TH4509").ToList() : null;
+                List<HIS_MEDI_STOCK_METY> mediStockMetys = null;
+
+                //co lay thong tin gia ban khong
+                bool includeExpPrice = (filter.INCLUDE_EXP_PRICE && filter.EXP_PATIENT_TYPE_ID.HasValue);
+                List<HIS_MEDICINE_PATY> medicinePatys = this.GetMedicinePaty(vMedicineBeans, filter);
+
+                //Chi lay cac thong tin cau hinh "thuoc-kho" trong truong hop xem theo tung kho
+                bool showByOneMedistock = filter.MEDI_STOCK_ID.HasValue || (filter.MEDI_STOCK_IDs != null && filter.MEDI_STOCK_IDs.Count == 1);
+                if (showByOneMedistock)
                 {
-                    HisMediStockMetyFilterQuery hisMediStockMetyFilterQuery = new HisMediStockMetyFilterQuery();
-                    hisMediStockMetyFilterQuery.MEDI_STOCK_ID = filter.MEDI_STOCK_ID;
-                    hisMediStockMetyFilterQuery.MEDI_STOCK_IDs = filter.MEDI_STOCK_IDs;
-                    hisMediStockMetyFilterQuery.MEDICINE_TYPE_ID = filter.MEDICINE_TYPE_ID;
-                    list2 = new HisMediStockMetyGet().Get(hisMediStockMetyFilterQuery);
+                    HisMediStockMetyFilterQuery stockMetyFilter = new HisMediStockMetyFilterQuery();
+                    stockMetyFilter.MEDI_STOCK_ID = filter.MEDI_STOCK_ID;
+                    stockMetyFilter.MEDI_STOCK_IDs = filter.MEDI_STOCK_IDs;
+                    stockMetyFilter.MEDICINE_TYPE_ID = filter.MEDICINE_TYPE_ID;
+                    mediStockMetys = new HisMediStockMetyGet().Get(stockMetyFilter);
                 }
+
+                //Neu co' yeu cau lay danh sach bao gom ca cac medicine_type ko co thuoc trong kho
                 if (filter.INCLUDE_EMPTY)
                 {
-                    List<long> list3 = new List<long> { filter.MEDI_STOCK_ID.GetValueOrDefault() };
+                    List<long> mediStockIds = new List<long>() { filter.MEDI_STOCK_ID ?? 0 };
                     if (filter.GROUP_BY_MEDI_STOCK || (filter.MEDI_STOCK_IDs != null && filter.MEDI_STOCK_IDs.Count == 1))
                     {
-                        list3 = filter.MEDI_STOCK_IDs;
+                        mediStockIds = filter.MEDI_STOCK_IDs;
                     }
-                    Dictionary<string, object> dictionary = new Dictionary<string, object>();
-                    string sql = "SELECT * FROM V_HIS_MEDICINE_TYPE METY WHERE EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MEDICINE IMME WHERE IMME.MEDICINE_TYPE_ID = METY.ID AND " + SqlBind.AddIn(dictionary, "IMME.MEDI_STOCK_ID", list3) + ")";
-                    List<V_HIS_MEDICINE_TYPE> sql2 = DAOWorker.SqlDAO.GetSql<V_HIS_MEDICINE_TYPE>(sql, dictionary);
+                    
+                    //Luu y (loi cu, chua sua): GROUP_BY_MEDI_STOCK ma MEDI_STOCK_IDs null -> mediStockIds null (truoc day string.Join nem loi, nay AddIn tra "1 = 0") va dong filter.MEDI_STOCK_IDs.Count ben duoi van NRE
+                    Dictionary<string, object> sqlParamsMety = new Dictionary<string, object>();
+                    string sqlMety = "SELECT * FROM V_HIS_MEDICINE_TYPE METY WHERE EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MEDICINE IMME WHERE IMME.MEDICINE_TYPE_ID = METY.ID AND " + SqlBind.AddIn(sqlParamsMety, "IMME.MEDI_STOCK_ID", mediStockIds) + ")";
+                    List<V_HIS_MEDICINE_TYPE> medicineTypes = DAOWorker.SqlDAO.GetSql<V_HIS_MEDICINE_TYPE>(sqlMety, sqlParamsMety);
+
                     if (filter.MEDI_STOCK_IDs.Count > 1)
                     {
                         filter.INCLUDE_EMPTY_MEDICINE = null;
                     }
-                    List<V_HIS_MEDICINE> list4 = null;
-                    if (filter.INCLUDE_EMPTY_MEDICINE == true && IsNotNullOrEmpty(list3) && list3.Count == 1)
+                    List<V_HIS_MEDICINE> medicines = null;
+                    if (filter.INCLUDE_EMPTY_MEDICINE == true && IsNotNullOrEmpty(mediStockIds) && mediStockIds.Count == 1)
                     {
-                        Dictionary<string, object> dictionary2 = new Dictionary<string, object>();
-                        string sql3 = "SELECT * FROM V_HIS_MEDICINE MEDI WHERE (EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MEDICINE IMME WHERE IMME.MEDICINE_ID = MEDI.ID AND IMME.MEDI_STOCK_ID IN (:" + SqlBind.AddP(dictionary2, list3[0]) + ") AND IMME.IMP_MEST_STT_ID = " + 5L + ") AND (NOT EXISTS (SELECT 1 FROM HIS_MEDICINE_BEAN BEA WHERE BEA.MEDICINE_ID = MEDI.ID AND BEA.MEDI_STOCK_ID IN (:" + SqlBind.AddP(dictionary2, list3[0]) + "))))";
-                        list4 = DAOWorker.SqlDAO.GetSql<V_HIS_MEDICINE>(sql3, dictionary2);
+                        //mediStockIds chi co 1 phan tu (dieu kien if) -> bind; can AddP 2 lan vi 2 placeholder
+                        Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+                        string sqlEmpty = "SELECT * FROM V_HIS_MEDICINE MEDI WHERE (EXISTS (SELECT 1 FROM V_HIS_IMP_MEST_MEDICINE IMME WHERE IMME.MEDICINE_ID = MEDI.ID AND IMME.MEDI_STOCK_ID IN (:" + SqlBind.AddP(sqlParams, mediStockIds[0]) + ") AND IMME.IMP_MEST_STT_ID = " + IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_STT.ID__IMPORT + ") AND (NOT EXISTS (SELECT 1 FROM HIS_MEDICINE_BEAN BEA WHERE BEA.MEDICINE_ID = MEDI.ID AND BEA.MEDI_STOCK_ID IN (:" + SqlBind.AddP(sqlParams, mediStockIds[0]) + "))))";
+                        medicines = DAOWorker.SqlDAO.GetSql<V_HIS_MEDICINE>(sqlEmpty, sqlParams);
                     }
-                    foreach (long mediStockId in list3)
+
+                    foreach (long mediStockId in mediStockIds)
                     {
-                        if (IsNotNullOrEmpty(list4))
+                        if (IsNotNullOrEmpty(medicines))
                         {
-                            foreach (V_HIS_MEDICINE medi in list4)
+                            foreach (var medi in medicines)
                             {
-                                V_HIS_MEDICINE_TYPE mediType = HisMedicineTypeCFG.DATAVIEW.FirstOrDefault((V_HIS_MEDICINE_TYPE o) => o.ID == medi.MEDICINE_TYPE_ID);
-                                HisMedicineInStockSDO hisMedicineInStockSDO = new HisMedicineInStockSDO();
+                                V_HIS_MEDICINE_TYPE mediType = HisMedicineTypeCFG.DATAVIEW.FirstOrDefault(o => o.ID == medi.MEDICINE_TYPE_ID);
+
+                                HisMedicineInStockSDO sdo = new HisMedicineInStockSDO();
                                 Mapper.CreateMap<V_HIS_MEDICINE, HisMedicineInStockSDO>();
-                                hisMedicineInStockSDO = Mapper.Map<HisMedicineInStockSDO>(medi);
-                                hisMedicineInStockSDO.IS_LEAF = 1;
-                                hisMedicineInStockSDO.MEDI_STOCK_ID = mediStockId;
-                                hisMedicineInStockSDO.AvailableAmount = 0m;
-                                hisMedicineInStockSDO.TotalAmount = 0m;
-                                hisMedicineInStockSDO.MEDICINE_TYPE_IS_ACTIVE = mediType.IS_ACTIVE;
-                                hisMedicineInStockSDO.PARENT_ID = mediType.PARENT_ID;
-                                hisMedicineInStockSDO.ALERT_EXPIRED_DATE = mediType.ALERT_EXPIRED_DATE;
-                                hisMedicineInStockSDO.NUM_ORDER = mediType.NUM_ORDER;
-                                hisMedicineInStockSDO.MANUFACTURER_NAME = mediType.MANUFACTURER_NAME;
-                                hisMedicineInStockSDO.IS_PRIORITY = medi.IS_PRIORITY;
-                                if (flag2)
+                                sdo = Mapper.Map<HisMedicineInStockSDO>(medi);
+
+                                sdo.IS_LEAF = Constant.IS_TRUE;
+                                sdo.MEDI_STOCK_ID = mediStockId;
+                                sdo.AvailableAmount = 0;
+                                sdo.TotalAmount = 0;
+                                sdo.MEDICINE_TYPE_IS_ACTIVE = mediType.IS_ACTIVE;
+                                sdo.PARENT_ID = mediType.PARENT_ID;
+                                sdo.ALERT_EXPIRED_DATE = mediType.ALERT_EXPIRED_DATE;
+                                sdo.NUM_ORDER = mediType.NUM_ORDER;
+                                sdo.MANUFACTURER_NAME = mediType.MANUFACTURER_NAME;
+                                sdo.IS_PRIORITY = medi.IS_PRIORITY;
+                                if (showByOneMedistock)
                                 {
-                                    HIS_MEDI_STOCK_METY hIS_MEDI_STOCK_METY = list2?.FirstOrDefault((HIS_MEDI_STOCK_METY o) => o.MEDI_STOCK_ID == mediStockId && o.MEDICINE_TYPE_ID == mediType.ID);
-                                    hisMedicineInStockSDO.BaseAmount = hIS_MEDI_STOCK_METY?.ALERT_MAX_IN_STOCK;
-                                    hisMedicineInStockSDO.ALERT_MIN_IN_STOCK = ((hIS_MEDI_STOCK_METY != null && hIS_MEDI_STOCK_METY.ALERT_MIN_IN_STOCK.HasValue) ? hIS_MEDI_STOCK_METY.ALERT_MIN_IN_STOCK : mediType.ALERT_MIN_IN_STOCK);
+                                    HIS_MEDI_STOCK_METY stockMety = mediStockMetys != null ? mediStockMetys
+                                        .FirstOrDefault(o => o.MEDI_STOCK_ID == mediStockId && o.MEDICINE_TYPE_ID == mediType.ID) : null;
+
+                                    sdo.BaseAmount = stockMety != null ? stockMety.ALERT_MAX_IN_STOCK : null;
+                                    //neu co cau hinh theo kho thi lay theo kho, ko thi lay theo loai thuoc
+                                    sdo.ALERT_MIN_IN_STOCK = stockMety != null && stockMety.ALERT_MIN_IN_STOCK.HasValue ? stockMety.ALERT_MIN_IN_STOCK : mediType.ALERT_MIN_IN_STOCK;
                                 }
-                                list.Add(hisMedicineInStockSDO);
+                                result.Add(sdo);
                             }
                         }
-                        foreach (V_HIS_MEDICINE_TYPE medicineType in sql2)
+
+                        foreach (V_HIS_MEDICINE_TYPE medicineType in medicineTypes)
                         {
-                            if (medicineType.IS_LEAF != 1 || (view != null && view.Where((V_HIS_MEDICINE_BEAN o) => o.MEDICINE_TYPE_ID == medicineType.ID).Any()))
+                            //Neu medicine_type co is_leaf = 1 va ko co trong danh sach bean thi tuc la khong co thuoc trong kho
+                            if (medicineType.IS_LEAF == MOS.UTILITY.Constant.IS_TRUE &&
+                                (vMedicineBeans == null || !vMedicineBeans.Where(o => o.MEDICINE_TYPE_ID == medicineType.ID).Any()))
                             {
-                                continue;
+                                HisMedicineInStockSDO sdo = new HisMedicineInStockSDO();
+                                sdo.ID = -1 * medicineType.ID; //lay id cua loai thuoc va nhan -1
+                                sdo.IS_LEAF = medicineType.IS_LEAF;
+                                sdo.MEDICINE_TYPE_IS_ACTIVE = medicineType.IS_ACTIVE;
+                                sdo.MEDICINE_TYPE_ID = medicineType.ID;
+                                sdo.MEDICINE_TYPE_CODE = medicineType.MEDICINE_TYPE_CODE;
+                                sdo.MEDICINE_TYPE_NAME = medicineType.MEDICINE_TYPE_NAME;
+                                sdo.MEDI_STOCK_ID = mediStockId;
+                                sdo.PARENT_ID = medicineType.PARENT_ID;
+                                sdo.SERVICE_ID = medicineType.SERVICE_ID;
+                                sdo.SERVICE_UNIT_CODE = medicineType.SERVICE_UNIT_CODE;
+                                sdo.SERVICE_UNIT_NAME = medicineType.SERVICE_UNIT_NAME;
+                                sdo.ALERT_EXPIRED_DATE = medicineType.ALERT_EXPIRED_DATE;
+                                sdo.NATIONAL_NAME = medicineType.NATIONAL_NAME;
+                                sdo.ACTIVE_INGR_BHYT_CODE = medicineType.ACTIVE_INGR_BHYT_CODE;
+                                sdo.ACTIVE_INGR_BHYT_NAME = medicineType.ACTIVE_INGR_BHYT_NAME;
+                                sdo.CONCENTRA = medicineType.CONCENTRA;
+                                sdo.MANUFACTURER_NAME = medicineType.MANUFACTURER_NAME;
+                                sdo.LOCKING_REASON = medicineType.LOCKING_REASON;
+                                sdo.REGISTER_NUMBER = medicineType.REGISTER_NUMBER;
+                                sdo.TotalAmount = 0;
+                                sdo.AvailableAmount = 0;
+
+                                if (showByOneMedistock)
+                                {
+                                    HIS_MEDI_STOCK_METY stockMety = mediStockMetys != null ? mediStockMetys
+                                        .FirstOrDefault(o => o.MEDI_STOCK_ID == mediStockId && o.MEDICINE_TYPE_ID == medicineType.ID) : null;
+
+                                    sdo.BaseAmount = stockMety != null ? stockMety.ALERT_MAX_IN_STOCK : null;
+                                    //neu co cau hinh theo kho thi lay theo kho, ko thi lay theo loai thuoc
+                                    sdo.ALERT_MIN_IN_STOCK = stockMety != null && stockMety.ALERT_MIN_IN_STOCK.HasValue ? stockMety.ALERT_MIN_IN_STOCK : medicineType.ALERT_MIN_IN_STOCK;
+                                }
+
+                                result.Add(sdo);
                             }
-                            HisMedicineInStockSDO hisMedicineInStockSDO2 = new HisMedicineInStockSDO();
-                            hisMedicineInStockSDO2.ID = -1 * medicineType.ID;
-                            hisMedicineInStockSDO2.IS_LEAF = medicineType.IS_LEAF;
-                            hisMedicineInStockSDO2.MEDICINE_TYPE_IS_ACTIVE = medicineType.IS_ACTIVE;
-                            hisMedicineInStockSDO2.MEDICINE_TYPE_ID = medicineType.ID;
-                            hisMedicineInStockSDO2.MEDICINE_TYPE_CODE = medicineType.MEDICINE_TYPE_CODE;
-                            hisMedicineInStockSDO2.MEDICINE_TYPE_NAME = medicineType.MEDICINE_TYPE_NAME;
-                            hisMedicineInStockSDO2.MEDI_STOCK_ID = mediStockId;
-                            hisMedicineInStockSDO2.PARENT_ID = medicineType.PARENT_ID;
-                            hisMedicineInStockSDO2.SERVICE_ID = medicineType.SERVICE_ID;
-                            hisMedicineInStockSDO2.SERVICE_UNIT_CODE = medicineType.SERVICE_UNIT_CODE;
-                            hisMedicineInStockSDO2.SERVICE_UNIT_NAME = medicineType.SERVICE_UNIT_NAME;
-                            hisMedicineInStockSDO2.ALERT_EXPIRED_DATE = medicineType.ALERT_EXPIRED_DATE;
-                            hisMedicineInStockSDO2.NATIONAL_NAME = medicineType.NATIONAL_NAME;
-                            hisMedicineInStockSDO2.ACTIVE_INGR_BHYT_CODE = medicineType.ACTIVE_INGR_BHYT_CODE;
-                            hisMedicineInStockSDO2.ACTIVE_INGR_BHYT_NAME = medicineType.ACTIVE_INGR_BHYT_NAME;
-                            hisMedicineInStockSDO2.CONCENTRA = medicineType.CONCENTRA;
-                            hisMedicineInStockSDO2.MANUFACTURER_NAME = medicineType.MANUFACTURER_NAME;
-                            hisMedicineInStockSDO2.LOCKING_REASON = medicineType.LOCKING_REASON;
-                            hisMedicineInStockSDO2.REGISTER_NUMBER = medicineType.REGISTER_NUMBER;
-                            hisMedicineInStockSDO2.TotalAmount = 0m;
-                            hisMedicineInStockSDO2.AvailableAmount = 0m;
-                            if (flag2)
-                            {
-                                HIS_MEDI_STOCK_METY hIS_MEDI_STOCK_METY2 = list2?.FirstOrDefault((HIS_MEDI_STOCK_METY o) => o.MEDI_STOCK_ID == mediStockId && o.MEDICINE_TYPE_ID == medicineType.ID);
-                                hisMedicineInStockSDO2.BaseAmount = hIS_MEDI_STOCK_METY2?.ALERT_MAX_IN_STOCK;
-                                hisMedicineInStockSDO2.ALERT_MIN_IN_STOCK = ((hIS_MEDI_STOCK_METY2 != null && hIS_MEDI_STOCK_METY2.ALERT_MIN_IN_STOCK.HasValue) ? hIS_MEDI_STOCK_METY2.ALERT_MIN_IN_STOCK : medicineType.ALERT_MIN_IN_STOCK);
-                            }
-                            list.Add(hisMedicineInStockSDO2);
                         }
                     }
                 }
-                if (IsNotNullOrEmpty(view))
+
+                if (IsNotNullOrEmpty(vMedicineBeans))
                 {
-                    Dictionary<string, HisMedicineInStockSDO> dictionary3 = new Dictionary<string, HisMedicineInStockSDO>();
-                    foreach (V_HIS_MEDICINE_BEAN bean in view)
+                    Dictionary<string, HisMedicineInStockSDO> dic = new Dictionary<string, HisMedicineInStockSDO>();
+                    foreach (V_HIS_MEDICINE_BEAN bean in vMedicineBeans)
                     {
-                        string key = (filter.GROUP_BY_MEDI_STOCK ? $"{bean.MEDICINE_ID}-{bean.MEDI_STOCK_ID}" : bean.MEDICINE_ID.ToString());
-                        if (dictionary3.ContainsKey(key))
+                        string key = filter.GROUP_BY_MEDI_STOCK ? string.Format("{0}-{1}", bean.MEDICINE_ID, bean.MEDI_STOCK_ID) : bean.MEDICINE_ID.ToString();
+
+                        if (dic.ContainsKey(key))
                         {
-                            HisMedicineInStockSDO hisMedicineInStockSDO3 = dictionary3[key];
-                            hisMedicineInStockSDO3.TotalAmount += (decimal?)bean.AMOUNT;
-                            hisMedicineInStockSDO3.AvailableAmount += (decimal?)((bean.IS_ACTIVE == 1 && bean.MEDICINE_IS_ACTIVE == 1) ? bean.AMOUNT : 0m);
-                            if (string.IsNullOrWhiteSpace(hisMedicineInStockSDO3.LOCKING_REASON) && !string.IsNullOrWhiteSpace(bean.LOCKING_REASON))
+                            HisMedicineInStockSDO sdo = dic[key];
+                            sdo.TotalAmount += bean.AMOUNT;
+                            sdo.AvailableAmount += bean.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE
+                                && bean.MEDICINE_IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE ? bean.AMOUNT : 0;
+
+                            if (String.IsNullOrWhiteSpace(sdo.LOCKING_REASON) && !String.IsNullOrWhiteSpace(bean.LOCKING_REASON))
                             {
-                                hisMedicineInStockSDO3.LOCKING_REASON = bean.LOCKING_REASON;
+                                sdo.LOCKING_REASON = bean.LOCKING_REASON;
                             }
-                            continue;
                         }
-                        HisMedicineInStockSDO hisMedicineInStockSDO4 = new HisMedicineInStockSDO();
-                        hisMedicineInStockSDO4.ID = bean.MEDICINE_ID;
-                        hisMedicineInStockSDO4.IS_LEAF = 1;
-                        hisMedicineInStockSDO4.MEDICINE_TYPE_IS_ACTIVE = bean.MEDICINE_TYPE_IS_ACTIVE;
-                        hisMedicineInStockSDO4.IS_ACTIVE = bean.MEDICINE_IS_ACTIVE;
-                        hisMedicineInStockSDO4.MEDICINE_TYPE_ID = bean.MEDICINE_TYPE_ID;
-                        hisMedicineInStockSDO4.MEDICINE_TYPE_CODE = bean.MEDICINE_TYPE_CODE;
-                        hisMedicineInStockSDO4.MEDICINE_TYPE_NAME = bean.MEDICINE_TYPE_NAME;
-                        hisMedicineInStockSDO4.MEDI_STOCK_ID = (filter.GROUP_BY_MEDI_STOCK ? bean.MEDI_STOCK_ID : filter.MEDI_STOCK_ID);
-                        if (filter.GROUP_BY_MEDI_STOCK)
+                        else
                         {
-                            hisMedicineInStockSDO4.MEDI_STOCK_CODE = bean.MEDI_STOCK_CODE;
-                            hisMedicineInStockSDO4.MEDI_STOCK_NAME = bean.MEDI_STOCK_NAME;
-                        }
-                        hisMedicineInStockSDO4.PARENT_ID = bean.PARENT_ID;
-                        hisMedicineInStockSDO4.SERVICE_ID = bean.SERVICE_ID;
-                        hisMedicineInStockSDO4.SUPPLIER_ID = bean.SUPPLIER_ID;
-                        hisMedicineInStockSDO4.PACKAGE_NUMBER = bean.PACKAGE_NUMBER;
-                        hisMedicineInStockSDO4.IMP_TIME = bean.IMP_TIME;
-                        hisMedicineInStockSDO4.IMP_PRICE = bean.IMP_PRICE;
-                        hisMedicineInStockSDO4.IMP_VAT_RATIO = bean.IMP_VAT_RATIO;
-                        hisMedicineInStockSDO4.BID_NUMBER = bean.TDL_BID_NUMBER;
-                        hisMedicineInStockSDO4.EXPIRED_DATE = bean.EXPIRED_DATE;
-                        hisMedicineInStockSDO4.SERVICE_UNIT_CODE = bean.SERVICE_UNIT_CODE;
-                        hisMedicineInStockSDO4.SERVICE_UNIT_NAME = bean.SERVICE_UNIT_NAME;
-                        hisMedicineInStockSDO4.SUPPLIER_CODE = bean.SUPPLIER_CODE;
-                        hisMedicineInStockSDO4.SUPPLIER_NAME = bean.SUPPLIER_NAME;
-                        hisMedicineInStockSDO4.ALERT_EXPIRED_DATE = bean.ALERT_EXPIRED_DATE;
-                        hisMedicineInStockSDO4.NATIONAL_NAME = bean.NATIONAL_NAME;
-                        hisMedicineInStockSDO4.NUM_ORDER = bean.NUM_ORDER;
-                        hisMedicineInStockSDO4.TotalAmount = bean.AMOUNT;
-                        hisMedicineInStockSDO4.ACTIVE_INGR_BHYT_CODE = bean.ACTIVE_INGR_BHYT_CODE;
-                        hisMedicineInStockSDO4.ACTIVE_INGR_BHYT_NAME = bean.ACTIVE_INGR_BHYT_NAME;
-                        hisMedicineInStockSDO4.MANUFACTURER_NAME = bean.MANUFACTURER_NAME;
-                        hisMedicineInStockSDO4.CONCENTRA = bean.CONCENTRA;
-                        hisMedicineInStockSDO4.LOCKING_REASON = bean.LOCKING_REASON;
-                        hisMedicineInStockSDO4.AvailableAmount = ((bean.IS_ACTIVE == 1) ? bean.AMOUNT : 0m);
-                        hisMedicineInStockSDO4.REGISTER_NUMBER = bean.REGISTER_NUMBER;
-                        hisMedicineInStockSDO4.IS_PRIORITY = bean.IS_PRIORITY;
-                        hisMedicineInStockSDO4.DocumentNumber = bean.TDL_DOCUMENT_NUMBER;
-                        if (flag2)
-                        {
-                            HIS_MEDI_STOCK_METY hIS_MEDI_STOCK_METY3 = list2?.FirstOrDefault((HIS_MEDI_STOCK_METY o) => o.MEDI_STOCK_ID == bean.MEDI_STOCK_ID && o.MEDICINE_TYPE_ID == bean.MEDICINE_TYPE_ID);
-                            hisMedicineInStockSDO4.BaseAmount = hIS_MEDI_STOCK_METY3?.ALERT_MAX_IN_STOCK;
-                            hisMedicineInStockSDO4.ALERT_MIN_IN_STOCK = ((hIS_MEDI_STOCK_METY3 != null && hIS_MEDI_STOCK_METY3.ALERT_MIN_IN_STOCK.HasValue) ? hIS_MEDI_STOCK_METY3.ALERT_MIN_IN_STOCK : bean.ALERT_MIN_IN_STOCK);
-                        }
-                        if (flag)
-                        {
-                            if (bean.TDL_IS_SALE_EQUAL_IMP_PRICE.HasValue && bean.TDL_IS_SALE_EQUAL_IMP_PRICE.Value == 1)
+                            HisMedicineInStockSDO sdo = new HisMedicineInStockSDO();
+                            sdo.ID = bean.MEDICINE_ID;
+                            //medicine_bean thi is_leaf luon la true
+                            sdo.IS_LEAF = MOS.UTILITY.Constant.IS_TRUE;
+                            sdo.MEDICINE_TYPE_IS_ACTIVE = bean.MEDICINE_TYPE_IS_ACTIVE;
+                            sdo.IS_ACTIVE = bean.MEDICINE_IS_ACTIVE;
+                            sdo.MEDICINE_TYPE_ID = bean.MEDICINE_TYPE_ID;
+                            sdo.MEDICINE_TYPE_CODE = bean.MEDICINE_TYPE_CODE;
+                            sdo.MEDICINE_TYPE_NAME = bean.MEDICINE_TYPE_NAME;
+                            sdo.MEDI_STOCK_ID = filter.GROUP_BY_MEDI_STOCK ? bean.MEDI_STOCK_ID : filter.MEDI_STOCK_ID;
+                            //vCong 49141-GD2: chi khi xem theo tung kho moi mang theo ma/ten kho (tranh anh huong caller khac)
+                            if (filter.GROUP_BY_MEDI_STOCK)
                             {
-                                hisMedicineInStockSDO4.ExpPrice = bean.TDL_MEDICINE_IMP_PRICE;
-                                hisMedicineInStockSDO4.ExpVatRatio = bean.TDL_MEDICINE_IMP_VAT_RATIO;
+                                sdo.MEDI_STOCK_CODE = bean.MEDI_STOCK_CODE;
+                                sdo.MEDI_STOCK_NAME = bean.MEDI_STOCK_NAME;
                             }
-                            else
+                            sdo.PARENT_ID = bean.PARENT_ID;
+                            sdo.SERVICE_ID = bean.SERVICE_ID;
+                            sdo.SUPPLIER_ID = bean.SUPPLIER_ID;
+                            sdo.PACKAGE_NUMBER = bean.PACKAGE_NUMBER;
+                            sdo.IMP_TIME = bean.IMP_TIME;
+                            sdo.IMP_PRICE = bean.IMP_PRICE;
+                            sdo.IMP_VAT_RATIO = bean.IMP_VAT_RATIO;
+                            sdo.BID_NUMBER = bean.TDL_BID_NUMBER;
+                            sdo.EXPIRED_DATE = bean.EXPIRED_DATE;
+                            sdo.SERVICE_UNIT_CODE = bean.SERVICE_UNIT_CODE;
+                            sdo.SERVICE_UNIT_NAME = bean.SERVICE_UNIT_NAME;
+                            sdo.SUPPLIER_CODE = bean.SUPPLIER_CODE;
+                            sdo.SUPPLIER_NAME = bean.SUPPLIER_NAME;
+                            sdo.ALERT_EXPIRED_DATE = bean.ALERT_EXPIRED_DATE;
+                            sdo.NATIONAL_NAME = bean.NATIONAL_NAME;
+                            sdo.NUM_ORDER = bean.NUM_ORDER;
+                            sdo.TotalAmount = bean.AMOUNT;
+                            sdo.ACTIVE_INGR_BHYT_CODE = bean.ACTIVE_INGR_BHYT_CODE;
+                            sdo.ACTIVE_INGR_BHYT_NAME = bean.ACTIVE_INGR_BHYT_NAME;
+                            sdo.MANUFACTURER_NAME = bean.MANUFACTURER_NAME;
+                            sdo.CONCENTRA = bean.CONCENTRA;
+                            sdo.LOCKING_REASON = bean.LOCKING_REASON;
+                            sdo.AvailableAmount = bean.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE ? bean.AMOUNT : 0;
+                            sdo.REGISTER_NUMBER = bean.REGISTER_NUMBER;
+                            sdo.IS_PRIORITY = bean.IS_PRIORITY;
+                            sdo.DocumentNumber = bean.TDL_DOCUMENT_NUMBER;
+                            if (showByOneMedistock)
                             {
-                                HIS_MEDICINE_PATY hIS_MEDICINE_PATY = medicinePaty?.FirstOrDefault((HIS_MEDICINE_PATY o) => o.MEDICINE_ID == bean.MEDICINE_ID);
-                                if (hIS_MEDICINE_PATY != null)
+                                HIS_MEDI_STOCK_METY stockMety = mediStockMetys != null ? mediStockMetys
+                                    .FirstOrDefault(o => o.MEDI_STOCK_ID == bean.MEDI_STOCK_ID && o.MEDICINE_TYPE_ID == bean.MEDICINE_TYPE_ID) : null;
+
+                                sdo.BaseAmount = stockMety != null ? stockMety.ALERT_MAX_IN_STOCK : null;
+                                //neu co cau hinh theo kho thi lay theo kho, ko thi lay theo loai thuoc
+                                sdo.ALERT_MIN_IN_STOCK = stockMety != null && stockMety.ALERT_MIN_IN_STOCK.HasValue ? stockMety.ALERT_MIN_IN_STOCK : bean.ALERT_MIN_IN_STOCK;
+                            }
+
+                            if (includeExpPrice)
+                            {
+                                if (bean.TDL_IS_SALE_EQUAL_IMP_PRICE.HasValue && bean.TDL_IS_SALE_EQUAL_IMP_PRICE.Value == Constant.IS_TRUE)
                                 {
-                                    hisMedicineInStockSDO4.ExpPrice = hIS_MEDICINE_PATY.EXP_PRICE;
-                                    hisMedicineInStockSDO4.ExpVatRatio = hIS_MEDICINE_PATY.EXP_VAT_RATIO;
+                                    sdo.ExpPrice = bean.TDL_MEDICINE_IMP_PRICE;
+                                    sdo.ExpVatRatio = bean.TDL_MEDICINE_IMP_VAT_RATIO;
+                                }
+                                else
+                                {
+                                    HIS_MEDICINE_PATY paty = medicinePatys != null ? medicinePatys.FirstOrDefault(o => o.MEDICINE_ID == bean.MEDICINE_ID) : null;
+                                    if (paty != null)
+                                    {
+                                        sdo.ExpPrice = paty.EXP_PRICE;
+                                        sdo.ExpVatRatio = paty.EXP_VAT_RATIO;
+                                    }
                                 }
                             }
+
+                            dic.Add(key, sdo);
                         }
-                        dictionary3.Add(key, hisMedicineInStockSDO4);
                     }
-                    list.AddRange(dictionary3.Values.ToList());
+
+                    result.AddRange(dic.Values.ToList());
                 }
-                int count = (base.param.Start.HasValue ? base.param.Start.Value : 0);
-                int count2 = (base.param.Limit.HasValue ? base.param.Limit.Value : int.MaxValue);
-                base.param.Count = list.Count;
-                return list.AsQueryable().OrderByProperty(filter.ORDER_FIELD, filter.ORDER_DIRECTION).Skip(count)
-                    .Take(count2)
-                    .ToList();
+                //sort va paging lai du lieu
+                int start = param.Start.HasValue ? param.Start.Value : 0;
+                int limit = param.Limit.HasValue ? param.Limit.Value : Int32.MaxValue;
+                param.Count = result.Count;
+                result = result.AsQueryable().OrderByProperty(filter.ORDER_FIELD, filter.ORDER_DIRECTION).Skip(start).Take(limit).ToList();
+                return result;
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
-                base.param.HasException = true;
+                param.HasException = true;
                 return null;
             }
         }

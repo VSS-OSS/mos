@@ -24,5 +24,12 @@ namespace MOS.LibraryBillTwoBook.Calculator
         /// Mau (BLOOD_ID) va cac dich vu khac giu nguyen cach chia cua option dang dung.
         /// </summary>
         public bool IsMedicineMaterialAlwaysReciept { get; set; }
+
+        /// <summary>
+        /// Dong dang tinh la thuoc / vat tu KINH DOANH nha thuoc (loai thuoc / vat tu IS_BUSINESS = 1).
+        /// Ben goi gan theo tung dong. Khi bat IsMedicineMaterialAlwaysReciept, hang kinh doanh
+        /// luon vao so hoa don dich vu (moi doi tuong), khong keo sang so bien lai.
+        /// </summary>
+        public bool IsBusinessGoods { get; set; }
     }
 }

@@ -11,8 +11,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 {
@@ -32,43 +30,47 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 
         internal bool Run(HIS_EXP_MEST aggExpMest, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
-                List<HIS_EXP_MEST> oddByAggrExpMestId = new HisExpMestGet().GetOddByAggrExpMestId(aggExpMest.ID);
-                if (IsNotNullOrEmpty(oddByAggrExpMestId))
+                List<HIS_EXP_MEST> oddExpMests = new HisExpMestGet().GetOddByAggrExpMestId(aggExpMest.ID);
+                if (IsNotNullOrEmpty(oddExpMests))
                 {
-                    bool flag2 = true;
-                    HisExpMestCheck hisExpMestCheck = new HisExpMestCheck(base.param);
-                    foreach (HIS_EXP_MEST item in oddByAggrExpMestId)
+                    bool valid = true;
+                    HisExpMestCheck checker = new HisExpMestCheck(param);
+                    foreach (HIS_EXP_MEST expMest in oddExpMests)
                     {
-                        flag2 = flag2 && hisExpMestCheck.IsUnlock(item);
-                        flag2 = flag2 && hisExpMestCheck.VerifyStatusForDelete(item);
+                        valid = valid && checker.IsUnlock(expMest);
+                        valid = valid && checker.VerifyStatusForDelete(expMest);
                     }
-                    if (!flag2)
+                    if (valid)
+                    {
+                        foreach (HIS_EXP_MEST expMest in oddExpMests)
+                        {
+                            //truyen sqlParams xuong de bind IN-list (thay AddInClause)
+                            this.ProcessMedicine(expMest, ref sqls, sqlParams);
+                            this.ProcessMaterial(expMest, ref sqls, sqlParams);
+                            sqls.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, expMest.ID));
+                        }
+                    }
+                    else
                     {
                         return false;
                     }
-                    foreach (HIS_EXP_MEST item2 in oddByAggrExpMestId)
-                    {
-                        ProcessMedicine(item2, ref sqls);
-                        ProcessMaterial(item2, ref sqls);
-                        sqls.Add("DELETE HIS_EXP_MEST WHERE ID = :" + SqlBind.AddP(sqlParams, item2.ID));
-                    }
                 }
-                flag = true;
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                flag = false;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                result = false;
             }
-            return flag;
+            return result;
         }
 
 
-        private void ProcessMaterial(HIS_EXP_MEST expMest, ref List<string> listSql)
+        private void ProcessMaterial(HIS_EXP_MEST expMest, ref List<string> listSql, Dictionary<string, object> sqlParams)
         {
             if (expMest != null)
             {
@@ -91,15 +93,15 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 
                     List<long> expMestMaterialIds = hisExpMestMaterials.Select(o => o.ID).ToList();
 
-                    string updateBean = DAOWorker.SqlDAO.AddInClause(expMestMaterialIds, "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1, EXP_MEST_MATERIAL_ID = NULL WHERE %IN_CLAUSE% ", "EXP_MEST_MATERIAL_ID");
-                    string deleteMaterial = DAOWorker.SqlDAO.AddInClause(expMestMaterialIds, "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                    string updateBean = "UPDATE HIS_MATERIAL_BEAN SET IS_ACTIVE = 1, EXP_MEST_MATERIAL_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "EXP_MEST_MATERIAL_ID", expMestMaterialIds);
+                    string deleteMaterial = "UPDATE HIS_EXP_MEST_MATERIAL SET IS_DELETE = 1, EXP_MEST_ID = NULL, MATERIAL_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MATERIAL_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMestMaterialIds);
                     listSql.Add(updateBean);
                     listSql.Add(deleteMaterial);//Luu y: can update bean truoc khi xoa material de tranh loi FK
                 }
             }
         }
 
-        private void ProcessMedicine(HIS_EXP_MEST expMest, ref List<string> listSql)
+        private void ProcessMedicine(HIS_EXP_MEST expMest, ref List<string> listSql, Dictionary<string, object> sqlParams)
         {
             if (expMest != null)
             {
@@ -122,8 +124,8 @@ namespace MOS.MANAGER.HisExpMest.Aggr.Delete
 
                     List<long> expMestMedicineIds = hisExpMestMedicines.Select(o => o.ID).ToList();
 
-                    string updateBean = DAOWorker.SqlDAO.AddInClause(expMestMedicineIds, "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE %IN_CLAUSE% ", "EXP_MEST_MEDICINE_ID");
-                    string deleteMedicine = DAOWorker.SqlDAO.AddInClause(expMestMedicineIds, "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE %IN_CLAUSE% ", "ID");
+                    string updateBean = "UPDATE HIS_MEDICINE_BEAN SET IS_ACTIVE = 1, EXP_MEST_MEDICINE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "EXP_MEST_MEDICINE_ID", expMestMedicineIds);
+                    string deleteMedicine = "UPDATE HIS_EXP_MEST_MEDICINE SET IS_DELETE = 1, EXP_MEST_ID = NULL, MEDICINE_ID = NULL, TDL_MEDI_STOCK_ID = NULL, TDL_MEDICINE_TYPE_ID = NULL WHERE " + SqlBind.AddIn(sqlParams, "ID", expMestMedicineIds);
                     listSql.Add(updateBean);
                     listSql.Add(deleteMedicine);//Luu y: can update bean truoc khi xoa medicine de tranh loi FK
                 }

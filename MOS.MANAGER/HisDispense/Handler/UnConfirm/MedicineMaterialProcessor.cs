@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Inventec.Common.Logging;
 
 namespace MOS.MANAGER.HisDispense.Handler.UnConfirm
 {
@@ -26,22 +25,20 @@ namespace MOS.MANAGER.HisDispense.Handler.UnConfirm
 
         internal bool Run(HIS_IMP_MEST_MEDICINE impMestMedicine, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
-            bool flag = false;
+            bool result = false;
             try
             {
-                if (sqlParams == null)
-                {
-                    sqlParams = new Dictionary<string, object>();
-                }
-                string item = "DELETE HIS_MEDICINE_MATERIAL WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, impMestMedicine.MEDICINE_ID);
-                sqls.Add(item);
-                return true;
+                if (sqlParams == null) sqlParams = new Dictionary<string, object>();
+                string sqlDelete = "DELETE HIS_MEDICINE_MATERIAL WHERE MEDICINE_ID = :" + SqlBind.AddP(sqlParams, impMestMedicine.MEDICINE_ID);
+                sqls.Add(sqlDelete);
+                result = true;
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                return false;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = false;
             }
+            return result;
         }
     }
 }

@@ -198,6 +198,9 @@
   <data name="HisSereServ_ThoiGianThucHienYLenhLonHonThoiGianHienTai" xml:space="preserve">
     <value>Execution time of service {0} must not be later than the current time</value>
   </data>
+  <data name="HisTracking_TaiKhoanKhongPhaiBacSiKhongDuocTaoToDieuTri" xml:space="preserve">
+    <value>Your account is not a doctor and is not allowed to create treatment sheets. Please contact the attending doctor.</value>
+  </data>
   <data name="CongMuaSam_KhongChoPhepThucHien" xml:space="preserve">
     <value>The procurement portal does not allow this action on receipt {0}: {1}</value>
   </data>
@@ -221,5 +224,38 @@
   </data>
   <data name="HisServiceReqTest_MaMayKhongTonTaiTrongDanhMuc" xml:space="preserve">
     <value>Machine code [{0}] does not exist in the HISPRO machine list</value>
+  </data>
+  <data name="HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa" xml:space="preserve">
+    <value>Blood product {0} - {1} has no blood type with the same code (element, volume) to send to the Minh Tam blood bank</value>
+  </data>
+  <data name="HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho" xml:space="preserve">
+    <value>The blood bag of service request {0} is in blood bank status {1}, cannot {2}</value>
+  </data>
+  <data name="HisServiceReq_YLenhKhongConDongMauKhongTheXuat" xml:space="preserve">
+    <value>Service request {0} has no blood line left, cannot export</value>
+  </data>
+  <data name="HisServiceReq_TuiMauDaXuatKhongTheBoDongMau" xml:space="preserve">
+    <value>Blood bag {0} of service request {1} has been exported by the blood bank. The blood line can only be removed after the blood bank returns or cancels it</value>
+  </data>
+  <data name="HisServiceReq_TuiMauDaXuatKhongTheXoaYLenh" xml:space="preserve">
+    <value>The blood bag of service request {0} has been exported by the blood bank, the service request cannot be deleted until the blood bank returns or cancels it</value>
+  </data>
+  <data name="HisServiceReq_TuiMauDaXuatKhongTheDanhDauKhongThucHien" xml:space="preserve">
+    <value>Blood bag {0} of service request {1} has been exported by the blood bank, it cannot be marked as not executed</value>
+  </data>
+  <data name="HisServiceReq_KhongPhaiYLenhTuiMauGuiKho" xml:space="preserve">
+    <value>Service request {0} is not a blood bag request sent to the blood bank</value>
+  </data>
+  <data name="HisServiceReq_TuiMauChuaHoanTraHoacHuyKhongTheXoaDongMau" xml:space="preserve">
+    <value>The blood bag of service request {0} is in blood bank status {1}. The blood line can only be removed after the blood bank returns or cancels it</value>
+  </data>
+  <data name="HisServiceReq_YLenhKhongConDongMau" xml:space="preserve">
+    <value>Service request {0} has no blood line left</value>
+  </data>
+  <data name="HisServiceReq_YLenhChiCoDongMauDungXoaYLenh" xml:space="preserve">
+    <value>Service request {0} only has the blood line. Use the Delete service request function</value>
+  </data>
+  <data name="HisServiceReq_ChuaCauHinhTaiKhoanKhoMau" xml:space="preserve">
+    <value>The blood bank account ({0}) is not configured, the Remove blood line function is unavailable</value>
   </data>
 </root>

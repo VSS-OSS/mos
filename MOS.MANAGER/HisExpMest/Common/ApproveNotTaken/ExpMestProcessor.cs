@@ -11,8 +11,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MOS.LibraryBug;
-using MOS.LibraryMessage;
 
 namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
 {
@@ -50,57 +48,64 @@ namespace MOS.MANAGER.HisExpMest.Common.ApproveNotTaken
                 if (expMest != null)
                 {
                     List<string> sqls = new List<string>();
+                    //Dictionary dung chung cho ca list sqls (DAO bind theo vi tri: thu tu cau = thu tu khoa)
                     Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-                    if (expMest.IS_NOT_TAKEN.HasValue && expMest.IS_NOT_TAKEN.Value == 1)
+                    if (expMest.IS_NOT_TAKEN.HasValue && expMest.IS_NOT_TAKEN.Value == Constant.IS_TRUE)
                     {
                         return true;
                     }
-                    if (expMest.EXP_MEST_STT_ID == 5)
-                    {
+                    if (expMest.EXP_MEST_STT_ID == IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_STT.ID__DONE)
                         return true;
-                    }
-                    List<HIS_EXP_MEST_MEDICINE> byExpMestId = new HisExpMestMedicineGet().GetByExpMestId(expMest.ID);
-                    List<HIS_EXP_MEST_MATERIAL> byExpMestId2 = new HisExpMestMaterialGet().GetByExpMestId(expMest.ID);
-                    if (!IsNotNullOrEmpty(byExpMestId) && !IsNotNullOrEmpty(byExpMestId2))
+                    List<HIS_EXP_MEST_MEDICINE> medicines = new HisExpMestMedicineGet().GetByExpMestId(expMest.ID);
+                    List<HIS_EXP_MEST_MATERIAL> materials = new HisExpMestMaterialGet().GetByExpMestId(expMest.ID);
+                    if ((!IsNotNullOrEmpty(medicines)) && (!IsNotNullOrEmpty(materials)))
                     {
                         LogSystem.Info("ExpMestCode: " + expMest.EXP_MEST_CODE + ". Khong co chi tiet");
                         return true;
                     }
-                    if (IsNotNullOrEmpty(byExpMestId) && byExpMestId.Exists((HIS_EXP_MEST_MEDICINE e) => e.IS_EXPORT.HasValue || (e.TH_AMOUNT.HasValue && e.TH_AMOUNT.Value > 0m)))
+
+                    if (IsNotNullOrEmpty(medicines) && medicines.Exists(e => e.IS_EXPORT.HasValue || (e.TH_AMOUNT.HasValue && e.TH_AMOUNT.Value > 0)))
                     {
-                        MessageUtil.SetMessage(base.param, Message.Enum.HisExpMest_DaCoDuLieuThucXuat);
+                        MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisExpMest_DaCoDuLieuThucXuat);
                         return false;
                     }
-                    if (IsNotNullOrEmpty(byExpMestId2) && byExpMestId2.Exists((HIS_EXP_MEST_MATERIAL e) => e.IS_EXPORT.HasValue || (e.TH_AMOUNT.HasValue && e.TH_AMOUNT.Value > 0m)))
+
+                    if (IsNotNullOrEmpty(materials) && materials.Exists(e => e.IS_EXPORT.HasValue || (e.TH_AMOUNT.HasValue && e.TH_AMOUNT.Value > 0)))
                     {
-                        MessageUtil.SetMessage(base.param, Message.Enum.HisExpMest_DaCoDuLieuThucXuat);
+                        MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisExpMest_DaCoDuLieuThucXuat);
                         return false;
                     }
-                    ProcessExpMest(expMest);
-                    if (!materialProcessor.Run(expMest, byExpMestId2, ref sqls, ref sqlParams))
+
+                    this.ProcessExpMest(expMest);
+
+                    if (!this.materialProcessor.Run(expMest, materials, ref sqls, ref sqlParams))
                     {
                         throw new Exception("materialProcessor. Ket thuc nghiep vu");
                     }
-                    if (!medicineProcessor.Run(expMest, byExpMestId, ref sqls, ref sqlParams))
+
+                    if (!this.medicineProcessor.Run(expMest, medicines, ref sqls, ref sqlParams))
                     {
                         throw new Exception("medicineProcessor. Ket thuc nghiep vu");
                     }
-                    if (!sereServProcessor.Run(expMest))
+
+                    if (!this.sereServProcessor.Run(expMest))
                     {
                         throw new Exception("sereServProcessor. Ket thuc nghiep vu");
                     }
+                    //Xu ly sql de duoi cung de tranh rollback du lieu
                     if (IsNotNullOrEmpty(sqls) && !DAOWorker.SqlDAO.Execute(sqls, sqlParams))
                     {
                         throw new Exception("Rollback du lieu");
                     }
+
                     result = true;
                 }
             }
             catch (Exception ex)
             {
-                LogSystem.Error(ex);
-                base.param.HasException = true;
-                Rollback();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+                this.Rollback();
                 result = false;
                 expMest.IS_NOT_TAKEN = null;
             }
