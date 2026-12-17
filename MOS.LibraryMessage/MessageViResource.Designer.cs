@@ -8784,6 +8784,17 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Dịch vụ không được có đồng thời giá trần và tỉ lệ trần BHYT.
+        /// </summary>
+        internal static string HisService_KhongDuocCoDongThoiGiaTranVaTiLeTran
+        {
+            get
+            {
+                return ResourceManager.GetString("HisService_KhongDuocCoDongThoiGiaTranVaTiLeTran", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Đã tồn tại dữ liệu dịch vụ.
         /// </summary>
         internal static string HisService_TonTaiDuLieu

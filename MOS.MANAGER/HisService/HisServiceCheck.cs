@@ -253,7 +253,7 @@ namespace MOS.MANAGER.HisService
 
                 if ((data.HEIN_LIMIT_PRICE.HasValue || data.HEIN_LIMIT_PRICE_OLD.HasValue) && (data.HEIN_LIMIT_RATIO.HasValue || data.HEIN_LIMIT_RATIO_OLD.HasValue))
                 {
-                    BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisService_KhongDuocCoDongThoiGiaTranVaTiLeTran);
                     return false;
                 }
                 if ((data.HEIN_LIMIT_PRICE_OLD.HasValue || data.HEIN_LIMIT_RATIO_OLD.HasValue) && !data.HEIN_LIMIT_PRICE_IN_TIME.HasValue && !data.HEIN_LIMIT_PRICE_INTR_TIME.HasValue)
