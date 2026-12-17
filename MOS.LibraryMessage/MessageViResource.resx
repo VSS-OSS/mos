@@ -963,6 +963,9 @@
   <data name="HisService_ThieuThongTinThoiGianApDung" xml:space="preserve">
     <value>Thiếu thông tin thời gian áp dụng</value>
   </data>
+  <data name="HisService_KhongDuocCoDongThoiGiaTranVaTiLeTran" xml:space="preserve">
+    <value>Dịch vụ không được có đồng thời giá trần và tỉ lệ trần BHYT</value>
+  </data>
   <data name="HisService_TonTaiDuLieu" xml:space="preserve">
     <value>Đã tồn tại dữ liệu dịch vụ</value>
   </data>

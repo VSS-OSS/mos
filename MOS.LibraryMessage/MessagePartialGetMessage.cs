@@ -399,6 +399,7 @@
                     case Enum.HisTransaction_ThoiGianHuyGiaoDichNhoHonThoiGianGiaoDich: message = MessageViResource.HisTransaction_ThoiGianHuyGiaoDichNhoHonThoiGianGiaoDich; break;
                     case Enum.BanKhongLamViecTaiPhongThuNgan: message = MessageViResource.BanKhongLamViecTaiPhongThuNgan; break;
                     case Enum.HisService_ThieuThongTinThoiGianApDung: message = MessageViResource.HisService_ThieuThongTinThoiGianApDung; break;
+                    case Enum.HisService_KhongDuocCoDongThoiGiaTranVaTiLeTran: message = MessageViResource.HisService_KhongDuocCoDongThoiGiaTranVaTiLeTran; break;
                     case Enum.HisExpMest_ThuocVatTuKhongChoPhepXuatLe: message = MessageViResource.HisExpMest_ThuocVatTuKhongChoPhepXuatLe; break;
                     case Enum.HisMaterialBean_StentKhongChoPhepYeuCauSoLuongLonHon1: message = MessageViResource.HisMaterialBean_StentKhongChoPhepYeuCauSoLuongLonHon1; break;
                     case Enum.HisServiceReq_CacKhoSauKhongChoPhepXuatDenPhongDangLamViec: message = MessageViResource.HisServiceReq_CacKhoSauKhongChoPhepXuatDenPhongDangLamViec; break;
