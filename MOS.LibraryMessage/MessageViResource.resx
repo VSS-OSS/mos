@@ -2358,6 +2358,12 @@
   <data name="HisSereServ_ThuocThieuThongTinBhyt" xml:space="preserve">
     <value>Thuốc {0} - {1} thiếu thông tin BHYT (chưa có thông tin mã hoạt chất BHYT hoặc nhóm BHYT không nằm trong các loại: "Thuốc trong danh mục", "Thuốc thanh toán theo tỷ lệ" hoặc "Thuốc ung thư, chống thải ghép")</value>
   </data>
+  <data name="HisExpMest_DongChuaXuatNhungCoThongTinThucXuat" xml:space="preserve">
+    <value>Dữ liệu sai lệch, không duyệt được. Các dòng sau chưa thực xuất nhưng vẫn còn thông tin thực xuất cũ (tên - số lô): {0}</value>
+  </data>
+  <data name="HisExpMest_DongChuaXuatKhongConGiuTon" xml:space="preserve">
+    <value>Không duyệt được. Các dòng sau không còn giữ đủ tồn kho (tên - số lô - số lượng đang giữ/số lượng của dòng): {0}</value>
+  </data>
   <data name="HisExpMest_ThuocDaDuocBuCoSoOCacPhieuXuatSau" xml:space="preserve">
     <value>Thuốc đã được bù cơ số ở các phiếu xuất sau: {0}</value>
   </data>

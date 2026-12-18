@@ -1745,6 +1745,8 @@
             HisServiceReq_YLenhChiCoDongMauDungXoaYLenh,
             HisServiceReq_ChuaCauHinhTaiKhoanKhoMau,
             HisService_KhongDuocCoDongThoiGiaTranVaTiLeTran,
+            HisExpMest_DongChuaXuatNhungCoThongTinThucXuat,
+            HisExpMest_DongChuaXuatKhongConGiuTon,
 
         }
     }
