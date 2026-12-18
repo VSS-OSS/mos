@@ -17,6 +17,23 @@ namespace MOS.MANAGER.Config
         /// Department_code cua cac khoa dieu tri
         /// </summary>
         private const string TREATMENT_DEPARTMENT_CODES = "MOS.HIS_DEPARTMENT.TREATMENT_DEPARTMENT_CODES";
+        /// <summary>
+        /// TN-377: 1 = on register, check the treatment type against ALLOW_TREATMENT_TYPE_IDS of the receiving department
+        /// </summary>
+        private const string CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER_CFG = "MOS.HIS_DEPARTMENT.CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER";
+
+        private static bool? isCheckAllowTreatmentTypeOnRegister;
+        public static bool IS_CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER
+        {
+            get
+            {
+                if (!isCheckAllowTreatmentTypeOnRegister.HasValue)
+                {
+                    isCheckAllowTreatmentTypeOnRegister = ConfigUtil.GetIntConfig(CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER_CFG) == 1;
+                }
+                return isCheckAllowTreatmentTypeOnRegister.Value;
+            }
+        }
 
         private static List<long> treatmentDepartmentIds;
         public static List<long> TREATMENT_DEPARTMENT_IDS
@@ -90,6 +107,7 @@ namespace MOS.MANAGER.Config
             var resusDepartmentIds = GetIds(RESUSCITATION_DEPARTMENT_CODES);
             treatmentDepartmentIds = treatDepartmentIds;
             resuscitationDepartmentIds = resusDepartmentIds;
+            isCheckAllowTreatmentTypeOnRegister = ConfigUtil.GetIntConfig(CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER_CFG) == 1;
         }
     }
 }

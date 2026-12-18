@@ -415,6 +415,79 @@ namespace MOS.MANAGER.HisPatientTypeAlter
             return valid;
         }
 
+        /// <summary>
+        /// TN-377: when MOS.HIS_DEPARTMENT.CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER = 1, the treatment type must be
+        /// in ALLOW_TREATMENT_TYPE_IDS of the department. A department with an empty list is not checked.
+        /// </summary>
+        internal bool IsAllowTreatmentTypeOfDepartment(long departmentId, long treatmentTypeId)
+        {
+            bool valid = true;
+            try
+            {
+                if (!HisDepartmentCFG.IS_CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER)
+                {
+                    return true;
+                }
+
+                HIS_DEPARTMENT department = HisDepartmentCFG.DATA.Where(o => o.ID == departmentId).FirstOrDefault();
+                if (department == null || String.IsNullOrWhiteSpace(department.ALLOW_TREATMENT_TYPE_IDS))
+                {
+                    return true;
+                }
+
+                if (!("," + department.ALLOW_TREATMENT_TYPE_IDS + ",").Contains("," + treatmentTypeId + ","))
+                {
+                    HIS_TREATMENT_TYPE treatmentType = HisTreatmentTypeCFG.DATA.Where(o => o.ID == treatmentTypeId).FirstOrDefault();
+                    string treatmentTypeName = treatmentType != null ? treatmentType.TREATMENT_TYPE_NAME : treatmentTypeId.ToString();
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisDepartmentTran_KhoaKhongChoPhepDienDieuTri, department.DEPARTMENT_NAME, treatmentTypeName);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
+        /// <summary>
+        /// TN-377: check the treatment type of a patient_type_alter against the department of its department_tran.
+        /// Only checked when the treatment type changes, so other information of an old record can still be edited.
+        /// </summary>
+        internal bool IsAllowTreatmentTypeOfDepartment(long treatmentTypeId, long? oldTreatmentTypeId, long departmentTranId)
+        {
+            bool valid = true;
+            try
+            {
+                if (!HisDepartmentCFG.IS_CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER)
+                {
+                    return true;
+                }
+
+                if (oldTreatmentTypeId.HasValue && oldTreatmentTypeId.Value == treatmentTypeId)
+                {
+                    return true;
+                }
+
+                HIS_DEPARTMENT_TRAN departmentTran = new HisDepartmentTranGet().GetById(departmentTranId);
+                if (departmentTran == null)
+                {
+                    return true;
+                }
+
+                valid = this.IsAllowTreatmentTypeOfDepartment(departmentTran.DEPARTMENT_ID, treatmentTypeId);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
         internal bool HasNoOutPrescription(HIS_PATIENT_TYPE_ALTER newData, HIS_PATIENT_TYPE_ALTER oldData)
         {
             bool valid = true;
