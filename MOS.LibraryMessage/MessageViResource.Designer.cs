@@ -8795,6 +8795,28 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Dữ liệu sai lệch, không duyệt được. Các dòng sau chưa thực xuất nhưng vẫn còn thông tin thực xuất cũ (tên - số lô): {0}.
+        /// </summary>
+        internal static string HisExpMest_DongChuaXuatNhungCoThongTinThucXuat
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_DongChuaXuatNhungCoThongTinThucXuat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Không duyệt được. Các dòng sau không còn giữ đủ tồn kho (tên - số lô - số lượng đang giữ/số lượng của dòng): {0}.
+        /// </summary>
+        internal static string HisExpMest_DongChuaXuatKhongConGiuTon
+        {
+            get
+            {
+                return ResourceManager.GetString("HisExpMest_DongChuaXuatKhongConGiuTon", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Đã tồn tại dữ liệu dịch vụ.
         /// </summary>
         internal static string HisService_TonTaiDuLieu
