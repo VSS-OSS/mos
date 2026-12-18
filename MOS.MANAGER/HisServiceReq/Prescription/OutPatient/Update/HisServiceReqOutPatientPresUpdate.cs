@@ -146,8 +146,6 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.OutPatient.Update
                 valid = valid && treatmentChecker.IsUnTemporaryLock(this.treatment);
                 valid = valid && treatmentChecker.IsUnpause(this.treatment);
                 valid = valid && treatmentChecker.IsUnLockHein(this.treatment);
-                //58903: don kho ngoai tru da chuyen xuong kho thi can Duoc xac nhan moi duoc sua
-                valid = valid && treatmentChecker.IsNotLockedByAggrExam(this.treatment, this.recentServiceReq, this.recentExpMest);
                 valid = valid && outPatientPresChecker.IsValidGroup(data, this.recentServiceReq);
                 valid = valid && presChecker.IsValidExpMestReason(data.Medicines, data.Materials, true);
                 valid = valid && presChecker.IsValidIcdPatientTypeOtherPaySource(data.IcdCode, data.IcdSubCode, data.Medicines, data.Materials);
