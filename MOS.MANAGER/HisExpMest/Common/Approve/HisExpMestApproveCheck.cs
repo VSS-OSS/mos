@@ -19,6 +19,10 @@ using MOS.MANAGER.HisExpMestMatyReq;
 using MOS.MANAGER.HisExpMestBltyReq;
 using MOS.MANAGER.HisTreatment;
 using MOS.UTILITY;
+using MOS.MANAGER.HisMedicine;
+using MOS.MANAGER.HisMaterial;
+using MOS.MANAGER.HisMedicineBean;
+using MOS.MANAGER.HisMaterialBean;
 
 namespace MOS.MANAGER.HisExpMest.Common.Approve
 {
@@ -376,6 +380,82 @@ namespace MOS.MANAGER.HisExpMest.Common.Approve
                 {
                     string nameStr = string.Join(",", notAllowOdds);
                     MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisExpMest_ThuocVatTuKhongChoPhepXuatLe, nameStr);
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return false;
+            }
+        }
+
+        //HTBC-287: don tu truc chi cap nhat thong tin duyet len cac dong co san.
+        //Dong chua xuat nhung con EXP_TIME cu se vi pham HIS_EXP_MEST_MEDICINE_CHK10 (EXP_TIME >= APPROVAL_TIME) => bao ro dong.
+        //Dong chua xuat khong con giu du bean thi thuc xuat se loi => bao ro dong.
+        internal bool IsValidCabinetLines(HIS_EXP_MEST expMest, List<HIS_EXP_MEST_MEDICINE> medicines, List<HIS_EXP_MEST_MATERIAL> materials)
+        {
+            try
+            {
+                if (expMest == null || expMest.EXP_MEST_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DTT)
+                {
+                    return true;
+                }
+
+                List<string> hasExpInfo = new List<string>();
+                List<string> lackBean = new List<string>();
+
+                List<HIS_EXP_MEST_MEDICINE> mediLines = medicines != null ? medicines.Where(o => o.IS_EXPORT != Constant.IS_TRUE).ToList() : null;
+                if (IsNotNullOrEmpty(mediLines))
+                {
+                    List<V_HIS_MEDICINE> mediInfos = new HisMedicineGet().GetViewByIds(mediLines.Where(o => o.MEDICINE_ID.HasValue).Select(o => o.MEDICINE_ID.Value).Distinct().ToList());
+                    List<HIS_MEDICINE_BEAN> beans = new HisMedicineBeanGet().GetByExpMestMedicineIds(mediLines.Select(o => o.ID).ToList());
+                    foreach (HIS_EXP_MEST_MEDICINE line in mediLines)
+                    {
+                        V_HIS_MEDICINE info = mediInfos != null ? mediInfos.FirstOrDefault(o => o.ID == line.MEDICINE_ID) : null;
+                        string name = info != null ? string.Format("{0} - {1}", info.MEDICINE_TYPE_NAME, info.PACKAGE_NUMBER) : line.ID.ToString();
+                        decimal beanAmount = beans != null ? beans.Where(o => o.EXP_MEST_MEDICINE_ID == line.ID).Sum(o => o.AMOUNT) : 0;
+                        if (line.EXP_TIME.HasValue)
+                        {
+                            hasExpInfo.Add(name);
+                        }
+                        else if (beanAmount != line.AMOUNT)
+                        {
+                            lackBean.Add(string.Format("{0} - {1}/{2}", name, beanAmount, line.AMOUNT));
+                        }
+                    }
+                }
+
+                List<HIS_EXP_MEST_MATERIAL> mateLines = materials != null ? materials.Where(o => o.IS_EXPORT != Constant.IS_TRUE).ToList() : null;
+                if (IsNotNullOrEmpty(mateLines))
+                {
+                    List<V_HIS_MATERIAL> mateInfos = new HisMaterialGet().GetViewByIds(mateLines.Where(o => o.MATERIAL_ID.HasValue).Select(o => o.MATERIAL_ID.Value).Distinct().ToList());
+                    List<HIS_MATERIAL_BEAN> beans = new HisMaterialBeanGet().GetByExpMestMaterialIds(mateLines.Select(o => o.ID).ToList());
+                    foreach (HIS_EXP_MEST_MATERIAL line in mateLines)
+                    {
+                        V_HIS_MATERIAL info = mateInfos != null ? mateInfos.FirstOrDefault(o => o.ID == line.MATERIAL_ID) : null;
+                        string name = info != null ? string.Format("{0} - {1}", info.MATERIAL_TYPE_NAME, info.PACKAGE_NUMBER) : line.ID.ToString();
+                        decimal beanAmount = beans != null ? beans.Where(o => o.EXP_MEST_MATERIAL_ID == line.ID).Sum(o => o.AMOUNT) : 0;
+                        if (line.EXP_TIME.HasValue)
+                        {
+                            hasExpInfo.Add(name);
+                        }
+                        else if (beanAmount != line.AMOUNT)
+                        {
+                            lackBean.Add(string.Format("{0} - {1}/{2}", name, beanAmount, line.AMOUNT));
+                        }
+                    }
+                }
+
+                if (hasExpInfo.Count > 0)
+                {
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisExpMest_DongChuaXuatNhungCoThongTinThucXuat, string.Join("; ", hasExpInfo));
+                    return false;
+                }
+                if (lackBean.Count > 0)
+                {
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisExpMest_DongChuaXuatKhongConGiuTon, string.Join("; ", lackBean));
                     return false;
                 }
                 return true;

@@ -103,6 +103,7 @@ namespace MOS.MANAGER.HisExpMest.Common.Approve
                 valid = valid && checker.ValidateData(data, expMest, ref metyReqs, ref matyReqs, ref bltyReqs);
                 valid = valid && checker.IsNotApprovalAmountExceed(data, metyReqs, matyReqs, bltyReqs);
                 valid = valid && this.CheckUnpaidOutPres(expMest, ref materials, ref medicines);
+                valid = valid && checker.IsValidCabinetLines(expMest, medicines, materials);
                 valid = valid && commonChecker.IsValidApproveAntibioticUse(new List<HIS_EXP_MEST>() { expMest });
 
                 if (valid)
