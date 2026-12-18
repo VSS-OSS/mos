@@ -14401,17 +14401,6 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Đơn {0} đã chuyển xuống {1}, cần bộ phận Dược xác nhận mới được sửa, xóa. Vui lòng kết thúc điều trị rồi tạo yêu cầu mở hồ sơ..
-        /// </summary>
-        internal static string HisServiceReq_DonDaChuyenKhoCanDuocXacNhan
-        {
-            get
-            {
-                return ResourceManager.GetString("HisServiceReq_DonDaChuyenKhoCanDuocXacNhan", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Hồ sơ {0} chưa bị từ chối duyệt giám định.
         /// </summary>
         internal static string HisTreatment_HoSoChuaBiTuChoiDuyetGiamDinh

@@ -137,62 +137,6 @@ namespace MOS.MANAGER.HisTreatment
         }
 
         /// <summary>
-        /// Viec 58903: chan sua, xoa don kho ngoai tru da chuyen xuong kho khi ho so duoc mo lai
-        /// ma chua co Duoc xac nhan (IS_CONFIRM_UNFINISH = 0).
-        /// Don nha thuoc, don mua ngoai va don kho ngoai tru ke moi (chua vao phieu tong hop) khong bi chan.
-        /// </summary>
-        /// <param name="treatment">Ho so dieu tri cua don</param>
-        /// <param name="serviceReq">Y lenh don can sua, xoa</param>
-        /// <param name="expMest">Phieu xuat cua don. Null hoac khong phai loai DPK thi khong chan</param>
-        internal bool IsNotLockedByAggrExam(HIS_TREATMENT treatment, HIS_SERVICE_REQ serviceReq, HIS_EXP_MEST expMest)
-        {
-            bool valid = true;
-            try
-            {
-                if (!HisTreatmentCFG.MUST_CONFIRM_WHEN_UNFINISH)
-                {
-                    return true;
-                }
-                if (treatment == null || treatment.TDL_TREATMENT_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM)
-                {
-                    return true;
-                }
-                if (treatment.IS_CONFIRM_UNFINISH != MOS.UTILITY.Constant.IS_FALSE)
-                {
-                    return true;
-                }
-                if (expMest == null || expMest.EXP_MEST_TYPE_ID != IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__DPK)
-                {
-                    return true;
-                }
-                if (!expMest.AGGR_EXP_MEST_ID.HasValue)
-                {
-                    //don ke moi sau khi mo lai ho so, chua vao phieu tong hop
-                    return true;
-                }
-
-                V_HIS_MEDI_STOCK mediStock = HisMediStockCFG.DATA != null ? HisMediStockCFG.DATA.FirstOrDefault(o => o.ID == expMest.MEDI_STOCK_ID) : null;
-                if (mediStock != null && mediStock.IS_BUSINESS == MOS.UTILITY.Constant.IS_TRUE)
-                {
-                    //kho nha thuoc, khong thuoc dien Duoc kiem soat
-                    return true;
-                }
-
-                string serviceReqCode = serviceReq != null ? serviceReq.SERVICE_REQ_CODE : "";
-                string mediStockName = mediStock != null ? mediStock.MEDI_STOCK_NAME : "";
-                MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisServiceReq_DonDaChuyenKhoCanDuocXacNhan, serviceReqCode, mediStockName);
-                valid = false;
-            }
-            catch (Exception ex)
-            {
-                LogSystem.Error(ex);
-                valid = false;
-                param.HasException = true;
-            }
-            return valid;
-        }
-
-        /// <summary>
         /// Kiem tra du lieu co o trang thai khoa BHYT chua (su dung doi tuong)
         /// </summary>
         /// <param name="id"></param>

@@ -1411,7 +1411,6 @@
                     case Enum.HisServiceTest_MaPhuongPhapKhongHopLe: message = MessageViResource.HisServiceTest_MaPhuongPhapKhongHopLe; break;
                     case Enum.HisSevereIllnessInfo_DangNhapThatBai: message = MessageViResource.HisSevereIllnessInfo_DangNhapThatBai; break;
                     case Enum.HisTreatment_HoSoCanBoPhanDuocXacNhanMoKhoa: message = MessageViResource.HisTreatment_HoSoCanBoPhanDuocXacNhanMoKhoa; break;
-                    case Enum.HisServiceReq_DonDaChuyenKhoCanDuocXacNhan: message = MessageViResource.HisServiceReq_DonDaChuyenKhoCanDuocXacNhan; break;
                     case Enum.HisExpMestAggr_KetThucDieuTriThatBaiDoKhongCapDuocSTTLayThuoc: message = MessageViResource.HisExpMestAggr_KetThucDieuTriThatBaiDoKhongCapDuocSTTLayThuoc; break;
                     case Enum.HisTracking_KhongChoPhepSuaThongTinSoPhieu: message = MessageViResource.HisTracking_KhongChoPhepSuaThongTinSoPhieu; break;
                     case Enum.HisTreatment_HoSoCoCCCDCMNDHCHayChua: message = MessageViResource.HisTreatment_HoSoCoCCCDCMNDHCHayChua; break;
