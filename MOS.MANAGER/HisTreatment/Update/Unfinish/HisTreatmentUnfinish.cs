@@ -54,9 +54,7 @@ namespace MOS.MANAGER.HisTreatment.Update.Unfinish
                 valid = valid && unfinishChecker.IsNotStored(hisTreatment);
                 valid = valid && unfinishChecker.HasNoTreatmentDebt(data.treatmentId);
                 valid = valid && unfinishChecker.IsAllow(hisTreatment.TDL_TREATMENT_TYPE_ID);
-                //58903: ho so chua co Duoc xac nhan nhung van mo lai duoc nho co don nha thuoc, don mua ngoai
-                bool isOpenedWithoutConfirm = false;
-                valid = valid && unfinishChecker.IsMustConfirmWhenUnlock(hisTreatment, ref isOpenedWithoutConfirm);
+                valid = valid && unfinishChecker.IsMustConfirmWhenUnlock(hisTreatment);
 
                 if (valid)
                 {
@@ -88,16 +86,7 @@ namespace MOS.MANAGER.HisTreatment.Update.Unfinish
                         hisTreatment.MEDI_RECORD_ID = null;
                     }
                     //Sau khi mo hsdt thi xu ly cap nhat lai IS_CONFIRM_UNFINISH = null voi IS_CONFIRM_UNFINISH = 1. Muc dich la neu sau khi ket thuc dieu tri, phong kham lai muon mo khoa tiep thi van phai bao lai Duoc
-                    if (HisTreatmentCFG.MUST_CONFIRM_WHEN_UNFINISH && hisTreatment.TDL_TREATMENT_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM)
-                    {
-                        //58903: mo lai khi chua co Duoc xac nhan thi danh dau 0 de khoa don kho ngoai tru da chuyen kho.
-                        //Cac truong hop con lai (Duoc da xac nhan, khong con phieu tong hop o kho ngoai tru) tra ve null
-                        hisTreatment.IS_CONFIRM_UNFINISH = isOpenedWithoutConfirm ? (short?)Constant.IS_FALSE : null;
-                    }
-                    else
-                    {
-                        hisTreatment.IS_CONFIRM_UNFINISH = hisTreatment.IS_CONFIRM_UNFINISH == Constant.IS_TRUE ? null : hisTreatment.IS_CONFIRM_UNFINISH;
-                    }
+                    hisTreatment.IS_CONFIRM_UNFINISH = hisTreatment.IS_CONFIRM_UNFINISH == Constant.IS_TRUE ? null : hisTreatment.IS_CONFIRM_UNFINISH;
 
                     if (this.hisTreatmentUpdate.Update(hisTreatment, beforeUpdate))
                     {

@@ -119,7 +119,6 @@ namespace MOS.MANAGER.HisServiceReq.Common.Truncate
                 valid = valid && treatmentChecker.IsUnpause(hisTreatment);
                 valid = valid && treatmentChecker.IsUnLockHein(hisTreatment);
                 valid = valid && truncateChecker.IsValidPrescription(raw, ref expMest);
-                valid = valid && treatmentChecker.IsNotLockedByAggrExam(hisTreatment, raw, expMest);
                 valid = valid && truncateChecker.IsValidSereServ(raw, ref allSereServsOfTreatment, ref sereServsToDelete);
                 valid = valid && truncateChecker.IsValidServiceFollow(raw, allSereServsOfTreatment, ref serviceReqFollows, ref sereServsToDelete, ref expMestFollows);
                 valid = valid && truncateChecker.IsValidSereNmse(raw, ref sereNmsesToDelete);
