@@ -4326,9 +4326,6 @@ Mã điều trị: {1}</value>
   <data name="HisTreatment_HoSoCanBoPhanDuocXacNhanMoKhoa" xml:space="preserve">
     <value>Hồ sơ cần bộ phận Dược xác nhận mở khóa. Vui lòng tạo yêu cầu mở hồ sơ.</value>
   </data>
-  <data name="HisServiceReq_DonDaChuyenKhoCanDuocXacNhan" xml:space="preserve">
-    <value>Đơn {0} đã chuyển xuống {1}, cần bộ phận Dược xác nhận mới được sửa, xóa. Vui lòng kết thúc điều trị rồi tạo yêu cầu mở hồ sơ.</value>
-  </data>
   <data name="HisExpMestAggr_KetThucDieuTriThatBaiDoKhongCapDuocSTTLayThuoc" xml:space="preserve">
     <value>Kết thúc điều trị thất bại do không cấp được số thứ tự lấy thuốc</value>
   </data>
