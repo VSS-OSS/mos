@@ -112,6 +112,7 @@ namespace MOS.MANAGER.HisPatient.Register
                 //Neu dang ky kham, thi viec check nay da check o ham xu ly kham
                 valid = valid && (hasExam || registerChecker.IsValidCardInfo(data, ref hisCard));
                 valid = valid && (hasExam || registerChecker.IsValidInCode(data));
+                valid = valid && registerChecker.IsAllowTreatmentTypeOfDepartment(data);
                 
                 if (valid)
                 {

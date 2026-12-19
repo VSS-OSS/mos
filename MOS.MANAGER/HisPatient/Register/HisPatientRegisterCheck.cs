@@ -98,6 +98,28 @@ namespace MOS.MANAGER.HisPatient.Register
             return true;
         }
 
+        /// <summary>
+        /// TN-377: the treatment type of the new profile must be allowed by the receiving department (DepartmentId)
+        /// </summary>
+        internal bool IsAllowTreatmentTypeOfDepartment(HisPatientProfileSDO data)
+        {
+            bool valid = true;
+            try
+            {
+                if (HisDepartmentCFG.IS_CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER && data.HisPatientTypeAlter != null)
+                {
+                    valid = new HisPatientTypeAlterCheck(param).IsAllowTreatmentTypeOfDepartment(data.DepartmentId, data.HisPatientTypeAlter.TREATMENT_TYPE_ID);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
         internal bool CheckWorkPlaceInfo(bool setWorkPlaceInfo, long RequestRoomId, ref WorkPlaceSDO workPlace)
         {
             try
