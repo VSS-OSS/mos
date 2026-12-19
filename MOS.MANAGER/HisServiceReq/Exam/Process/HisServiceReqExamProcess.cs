@@ -26,6 +26,7 @@ using MOS.MANAGER.HisSevereIllnessInfo;
 using MOS.MANAGER.HisTransaction;
 using MOS.MANAGER.HisTransReq.CreateByService;
 using MOS.MANAGER.HisTreatment;
+using MOS.MANAGER.HisTreatment.AppointmentPaper;
 using MOS.MANAGER.HisTreatment.Update.Finish;
 using MOS.MANAGER.HisTreatmentExt;
 using MOS.SDO;
@@ -129,6 +130,8 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Process
                 valid = valid && checker.CheckServicesNotComplete(data, this.recentServiceReq, this.recentTreatment);
                 //Kiem tra dich vu duoc danh dau "Chan nhap vien" truoc khi ghi nhan xu tri nhap vien
                 valid = valid && examChecker.IsFinishedServiceForHospitalize(data, this.recentServiceReq, this.recentTreatment);
+                //TN-439: moi ho so chi mot phong kham duoc hen
+                valid = valid && new HisTreatmentAppointmentPaper(param).IsValidExamAppointment(this.recentTreatment, this.recentServiceReq, this.IsSaveAppointment(data));
 
                 if (valid && data.TreatmentFinishSDO != null)
                 {
@@ -204,6 +207,17 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Process
                 result = false;
             }
             return result;
+        }
+
+        /// <summary>
+        /// Lan luu xu ly kham nay co ghi ngay hen len y lenh kham (Kham them, Nhap vien, Ket thuc kham).
+        /// Ket thuc dieu tri gui hen trong TreatmentFinishSDO, xu ly rieng o HisTreatmentFinish.
+        /// </summary>
+        private bool IsSaveAppointment(HisServiceReqExamUpdateSDO data)
+        {
+            return data.AppointmentTime.HasValue
+                && data.TreatmentFinishSDO == null
+                && (data.ExamAdditionSDO != null || data.HospitalizeSDO != null || data.IsFinish);
         }
 
         private void ProcessSereServ(HIS_TREATMENT treatment, bool hasChangedMainExam)
@@ -372,12 +386,24 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Process
             this.recentTreatment.TDL_PATIENT_PASSPORT_NUMBER = data.PassportNumber ?? this.recentTreatment.TDL_PATIENT_PASSPORT_NUMBER;
             this.recentTreatment.TDL_PATIENT_PASSPORT_DATE = data.PassportDate ?? this.recentTreatment.TDL_PATIENT_PASSPORT_DATE;
 
+            //TN-439: luu xu ly kham co ngay hen thi cap so giay hen neu ho so chua co
+            bool isIssuedAppointmentPaper = false;
+            if (data.TreatmentFinishSDO == null && this.IsSaveAppointment(data))
+            {
+                isIssuedAppointmentPaper = new HisTreatmentAppointmentPaper(param).IssueIfNeeded(this.recentTreatment);
+            }
+
             //Neu khong co thong tin ket thuc dieu tri thi chi thuc hien cap nhat treatment neu co su thay doi thong tin (vd: icd, huong dieu tri, ...)
             if (data.TreatmentFinishSDO == null
                 && (Inventec.Common.ObjectChecker.ValueChecker.IsPrimitiveDiff<HIS_TREATMENT>(oldTreatment, this.recentTreatment)))
             {
                 if (!this.hisTreatmentUpdate.Update(this.recentTreatment, oldTreatment))
                 {
+                    //TN-439: vua cap so giay hen thi phai rollback, khong de mat so da cap
+                    if (isIssuedAppointmentPaper)
+                    {
+                        throw new Exception("Cap nhat so giay hen vao ho so that bai. Rollback du lieu");
+                    }
                     //neu that bai van cho phep tiep tuc nghiep vu, ko can rollback
                     LogSystem.Warn("Tu dong cap nhat thong tin ICD cho treatment that bai");
                 }

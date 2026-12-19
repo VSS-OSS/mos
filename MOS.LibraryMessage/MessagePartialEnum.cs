@@ -1746,6 +1746,8 @@
             HisService_KhongDuocCoDongThoiGiaTranVaTiLeTran,
             HisExpMest_DongChuaXuatNhungCoThongTinThucXuat,
             HisExpMest_DongChuaXuatKhongConGiuTon,
+            HisTreatment_HoSoDaHenKhamOPhongKhac,
+            HisTreatment_CapSoGiayHenThatBai,
 
         }
     }

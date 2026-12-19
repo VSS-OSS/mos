@@ -520,6 +520,7 @@ namespace MOS.EFMODEL.DataModels
         public string KBTT_DESC { get; set; }
         public Nullable<long> SOPHIEUMAU38 { get; set; }
         public Nullable<long> SOPHIEUMAU38_LOAI { get; set; }
+        public string APPOINTMENT_PAPER_CODE { get; set; }
     
         public virtual ICollection<HIS_ACCIDENT_HURT> HIS_ACCIDENT_HURT { get; set; }
         public virtual ICollection<HIS_ADR> HIS_ADR { get; set; }

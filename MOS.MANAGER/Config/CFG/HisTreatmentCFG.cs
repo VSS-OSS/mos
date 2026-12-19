@@ -770,6 +770,7 @@ namespace MOS.MANAGER.Config
         /// (1 = cap, khac 1 = khong cap)
         /// </summary>
         private const string IS_ISSUE_EXAM_ORDER_CFG = "MOS.HIS_TREATMENT.IS_ISSUE_EXAM_ORDER";
+        private const string APPOINTMENT_ONLY_ONE_PER_TREATMENT_CFG = "MOS.HIS_TREATMENT.APPOINTMENT.ONLY_ONE_PER_TREATMENT";
 
         /// <summary>
         /// Khong cho phep tao, sua, xoa to dieu tri neu ho so dieu tri da ket thuc
@@ -979,6 +980,24 @@ namespace MOS.MANAGER.Config
                     isIssueExamOrder = ConfigUtil.GetIntConfig(IS_ISSUE_EXAM_ORDER_CFG) == 1;
                 }
                 return isIssueExamOrder.Value;
+            }
+        }
+
+        private static bool? isAppointmentOnlyOnePerTreatment;
+        /// <summary>
+        /// Rang buoc chi 1 giay hen trong 1 dot kham: moi ho so chi mot phong kham duoc hen,
+        /// phong hen dau tien duoc cap ngay so giay hen (HIS_TREATMENT.APPOINTMENT_PAPER_CODE).
+        /// Mac dinh TAT.
+        /// </summary>
+        public static bool IS_APPOINTMENT_ONLY_ONE_PER_TREATMENT
+        {
+            get
+            {
+                if (!isAppointmentOnlyOnePerTreatment.HasValue)
+                {
+                    isAppointmentOnlyOnePerTreatment = ConfigUtil.GetIntConfig(APPOINTMENT_ONLY_ONE_PER_TREATMENT_CFG) == 1;
+                }
+                return isAppointmentOnlyOnePerTreatment.Value;
             }
         }
 
@@ -2482,6 +2501,7 @@ namespace MOS.MANAGER.Config
             mustFinishServiceForHospitalize = ConfigUtil.GetIntConfig(MUST_FINISH_SERVICE_FOR_HOSPITALIZE_CFG) == 1;
             isIssueReceptionNumOrder = ConfigUtil.GetIntConfig(IS_ISSUE_RECEPTION_NUM_ORDER_CFG) == 1;
             isIssueExamOrder = ConfigUtil.GetIntConfig(IS_ISSUE_EXAM_ORDER_CFG) == 1;
+            isAppointmentOnlyOnePerTreatment = ConfigUtil.GetIntConfig(APPOINTMENT_ONLY_ONE_PER_TREATMENT_CFG) == 1;
             doNotAllowCreateOrEditTracking = ConfigUtil.GetIntConfig(CONFIG_KEY__DOT_NOT_ALLOW_CREATE_OR_EDIT_TRACKING) == 1;
             notifyApproveMediRecordWhenTreatmentFinish = ConfigUtil.GetIntConfig(CONFIG_KEY__NOTIFY_APPROVE_MEDI_REOCORD_WHEN_FINISH_TREATMENT) == 1;
             autoStoreMediRecordByProgram = ConfigUtil.GetIntConfig(AUTO_STORE_MEDI_RECORD_BY_PROGRAM_CFG) == 1;
