@@ -3205,6 +3205,7 @@
     <Compile Include="HisServiceReq\Prescription\Subclinical\CreateByConfig\HisExpMestProcessor.cs" />
     <Compile Include="HisServiceReq\Prescription\Subclinical\CreateByConfig\HisSereServExtProcessor.cs" />
     <Compile Include="HisServiceReq\Prescription\Subclinical\CreateByConfig\HisServiceReqProcessor.cs" />
+    <Compile Include="HisServiceReq\Prescription\Subclinical\CreateByConfig\ExpendPatientTypeUtil.cs" />
     <Compile Include="HisServiceReq\Prescription\Subclinical\CreateByConfig\MaterialProcessor.cs" />
     <Compile Include="HisServiceReq\Prescription\Subclinical\CreateByConfig\MedicineProcessor.cs" />
     <Compile Include="HisServiceReq\Prescription\Subclinical\CreateByConfig\SereServProcessor.cs" />
