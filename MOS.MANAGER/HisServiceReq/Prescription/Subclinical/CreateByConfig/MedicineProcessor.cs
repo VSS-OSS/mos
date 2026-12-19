@@ -54,7 +54,7 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.Subclinical.CreateByConfig
                             sdo.MedicineTypeId = m.MEDICINE_TYPE_ID;
                             sdo.MedicineUseFormId = mt.MEDICINE_USE_FORM_ID;
                             sdo.MediStockId = expMest.MEDI_STOCK_ID;
-                            sdo.PatientTypeId = sereServ.PATIENT_TYPE_ID;
+                            sdo.PatientTypeId = ExpendPatientTypeUtil.Choose(sereServ, mt != null ? (long?)mt.SERVICE_ID : null);
                             sdo.SereServParentId = sereServ.ID;
                             sdo.Amount = m.EXPEND_AMOUNT * sereServ.AMOUNT; //lay so luong dinh muc nhan voi so luong dich vu
                             medicines.Add(sdo);
