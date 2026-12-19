@@ -8817,6 +8817,28 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Hồ sơ đã được hẹn khám ở phòng {0}, ngày hẹn {1}. Mỗi đợt khám chỉ được cấp một giấy hẹn, phòng khác không được hẹn khám..
+        /// </summary>
+        internal static string HisTreatment_HoSoDaHenKhamOPhongKhac
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_HoSoDaHenKhamOPhongKhac", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cấp số giấy hẹn khám thất bại.
+        /// </summary>
+        internal static string HisTreatment_CapSoGiayHenThatBai
+        {
+            get
+            {
+                return ResourceManager.GetString("HisTreatment_CapSoGiayHenThatBai", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Đã tồn tại dữ liệu dịch vụ.
         /// </summary>
         internal static string HisService_TonTaiDuLieu

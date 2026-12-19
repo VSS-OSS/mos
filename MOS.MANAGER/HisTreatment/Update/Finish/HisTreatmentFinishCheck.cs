@@ -82,6 +82,11 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                 valid = valid && (data.IsTemporary || this.IsFinishMandatoryService(treatment, existsSereServs));
                 valid = valid && checker.VerifyTreatmentFinishCheckTracking(data);
                 valid = valid && (!data.IsExpXml4210Collinear || this.HasXml4210CollinearFolderPath());
+                //TN-439: phong ket thuc khac phong da hen thi ho so giu lan hen cua phong da hen (truoc khi kiem thong tin hen)
+                if (valid && workPlace != null)
+                {
+                    new MOS.MANAGER.HisTreatment.AppointmentPaper.HisTreatmentAppointmentPaper(param).KeepAppointedInfoForFinish(data, treatment, workPlace.RoomId);
+                }
                 valid = valid && this.VerifyBlockAppointment(data, lastPta);
                 valid = valid && this.IsValidDeathCertBook(data, workPlace, ref deathCertBook);
                 valid = valid && this.ValidAppointment(data, existsSereServs);
