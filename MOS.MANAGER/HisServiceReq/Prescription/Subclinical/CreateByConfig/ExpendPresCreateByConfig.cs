@@ -7,6 +7,7 @@ using MOS.MANAGER.Base;
 using MOS.MANAGER.Config;
 using MOS.MANAGER.EventLogUtil;
 using MOS.MANAGER.HisExecuteRoom;
+using MOS.MANAGER.HisPatientTypeAlter;
 using MOS.MANAGER.HisSereServ;
 using MOS.MANAGER.HisSereServ.Update.Package;
 using MOS.MANAGER.HisServiceReq.Common;
@@ -104,6 +105,14 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.Subclinical.CreateByConfig
 
                 if (valid)
                 {
+                    //Patient type alter of the patient at the instruction time: the lines are decided from it when the key
+                    //MOS.HIS_SERE_SERV.AUTO_EXPEND_PRES_PATIENT_TYPE_OPTION is 1 or 2 (ExpendPatientTypeUtil)
+                    HIS_PATIENT_TYPE_ALTER patientTypeAlter = null;
+                    if (ExpendPatientTypeUtil.IsByPatient)
+                    {
+                        patientTypeAlter = new HisPatientTypeAlterGet().GetApplied(treatment.ID, instructionTime);
+                    }
+
                     List<HIS_EXP_MEST> listExpMest = new List<HIS_EXP_MEST>();
                     foreach (HIS_SERE_SERV sereServ in sereServs)
                     {
@@ -134,12 +143,12 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.Subclinical.CreateByConfig
                         HisSereServPackageBirth processPackageBirth = new HisSereServPackageBirth(param, workPlace.DepartmentId, existSereServs);
                         HisSereServPackagePttm processPackagePttm = new HisSereServPackagePttm(param, workPlace.DepartmentId, existSereServs);
 
-                        if (!this.medicineProcessor.Run(expMest, processPackage37, processPackageBirth, processPackagePttm, sereServ, serviceMeties, ref expMestMedicines, ref choosenMedicines, ref sqls, ref sqlParams))
+                        if (!this.medicineProcessor.Run(expMest, processPackage37, processPackageBirth, processPackagePttm, sereServ, patientTypeAlter, serviceMeties, ref expMestMedicines, ref choosenMedicines, ref sqls, ref sqlParams))
                         {
                             throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                         }
 
-                        if (!this.materialProcessor.Run(expMest, processPackage37, processPackageBirth, processPackagePttm, sereServ, serviceMaties, ref expMestMaterials, ref sqls, ref sqlParams))
+                        if (!this.materialProcessor.Run(expMest, processPackage37, processPackageBirth, processPackagePttm, sereServ, patientTypeAlter, serviceMaties, ref expMestMaterials, ref sqls, ref sqlParams))
                         {
                             throw new Exception("Rollback du lieu. Ket thuc nghiep vu");
                         }

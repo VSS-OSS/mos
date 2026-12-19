@@ -32,7 +32,7 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.Subclinical.CreateByConfig
             this.beanSpliters = new List<HisMaterialBeanSplit>();
         }
 
-        internal bool Run(HIS_EXP_MEST expMest, HisSereServPackage37 processPackage37, HisSereServPackageBirth processPackageBirth, HisSereServPackagePttm processPackagePttm, HIS_SERE_SERV sereServ, List<HIS_SERVICE_MATY> serviceMaties, ref List<HIS_EXP_MEST_MATERIAL> resultData, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
+        internal bool Run(HIS_EXP_MEST expMest, HisSereServPackage37 processPackage37, HisSereServPackageBirth processPackageBirth, HisSereServPackagePttm processPackagePttm, HIS_SERE_SERV sereServ, HIS_PATIENT_TYPE_ALTER patientTypeAlter, List<HIS_SERVICE_MATY> serviceMaties, ref List<HIS_EXP_MEST_MATERIAL> resultData, ref List<string> sqls, ref Dictionary<string, object> sqlParams)
         {
             try
             {
@@ -53,7 +53,7 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.Subclinical.CreateByConfig
                             sdo.IsExpend = isExpend;
                             sdo.MaterialTypeId = m.MATERIAL_TYPE_ID;
                             sdo.MediStockId = expMest.MEDI_STOCK_ID;
-                            sdo.PatientTypeId = ExpendPatientTypeUtil.Choose(sereServ, mt != null ? (long?)mt.SERVICE_ID : null);
+                            sdo.PatientTypeId = ExpendPatientTypeUtil.Choose(sereServ, mt != null ? (long?)mt.SERVICE_ID : null, patientTypeAlter, expMest.TDL_INTRUCTION_TIME.Value);
                             sdo.SereServParentId = sereServ.ID;
                             sdo.Amount = m.EXPEND_AMOUNT * sereServ.AMOUNT; //lay so luong dinh muc nhan voi so luong dich vu
                             materials.Add(sdo);
