@@ -156,8 +156,8 @@ namespace MOS.MANAGER.Config
 
         //Tuy chon tu dong set "hao phi" trong truong hop tu dong ke don thuoc/vat tu tieu hao khi xu ly dich vu
         private const string AUTO_SET_EXPEND_FOR_AUTO_EXPEND_PRES_OPTION_CFG = "MOS.HIS_SERE_SERV.AUTO_SET_EXPEND_FOR_AUTO_EXPEND_PRES_OPTION";
-        //Patient type of the medicines/materials of the automatic expend prescription of a BHYT service that lack the BHYT information:
-        //0 (default): the patient type of the service (the prescription is refused); 1: hospital fee; 2: service
+        //Patient type of the medicines/materials of the automatic expend prescription, 1 or 2: by the patient (BHYT patient:
+        //BHYT when the medicine/material has the BHYT information, else 1: hospital fee, 2: service); 0 (default): by the service
         private const string AUTO_EXPEND_PRES_PATIENT_TYPE_OPTION_CFG = "MOS.HIS_SERE_SERV.AUTO_EXPEND_PRES_PATIENT_TYPE_OPTION";
         private const string IS_NOT_ALLOW_TO_UPDATE_WHEN_TREATMENT_IS_FINISHED_CFG = "MOS.HIS_SERE_SERV.DO_NOT_ALLOW_TO_UPDATE_WHEN_TREATMENT_IS_FINISHED";
         private const string IS_VACCINE_EXP_PRICE_OPTION_CFG = "MOS.HIS_SERE_SERV.VACCINE_EXP_PRICE_OPTION";
@@ -177,7 +177,8 @@ namespace MOS.MANAGER.Config
         private static int? autoExpendPresPatientTypeOption;
         /// <summary>
         /// 0: every line of the automatic expend prescription takes the patient type of the service (old behaviour);
-        /// 1: a line of a BHYT service that lacks the BHYT information takes the hospital fee patient type; 2: the service patient type
+        /// 1, 2: for a BHYT patient, a line with the BHYT information is BHYT, a line that lacks it takes the hospital fee (1)
+        /// or the service (2) patient type (ExpendPatientTypeUtil)
         /// </summary>
         public static int AUTO_EXPEND_PRES_PATIENT_TYPE_OPTION
         {
