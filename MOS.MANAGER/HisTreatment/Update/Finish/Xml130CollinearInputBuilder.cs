@@ -64,9 +64,15 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                     return null;
                 }
 
-                //Dong dich vu: khong loc theo doi tuong thanh toan (nhu man Xuat XML 130 khi de trong o Doi tuong thanh toan)
+                //Dong dich vu: mac dinh khong loc theo doi tuong thanh toan (nhu man Xuat XML 130 khi de trong o Doi tuong thanh toan).
+                //MOS.HIS_TREATMENT.XML_COLLINEAR.ONLY_BHYT_PATIENT_TYPE = 1: chi lay dich vu doi tuong thanh toan BHYT,
+                //khop XML gui cong khi man Xuat XML 130 chon Doi tuong TT = BHYT (TKT-949).
                 HisSereServView2FilterQuery ssFilter = new HisSereServView2FilterQuery();
                 ssFilter.TREATMENT_ID = treatmentId;
+                if (HisTreatmentCFG.IS_XML_COLLINEAR_ONLY_BHYT_PATIENT_TYPE)
+                {
+                    ssFilter.PATIENT_TYPE_ID = HisPatientTypeCFG.PATIENT_TYPE_ID__BHYT;
+                }
                 List<V_HIS_SERE_SERV_2> sereServs = new HisSereServGet().GetView2(ssFilter) ?? new List<V_HIS_SERE_SERV_2>();
 
                 //Cung bo loc dong dich vu voi man Xuat XML 130 (UCExportXml - lop loc 1)
@@ -80,7 +86,7 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                             || o.IS_NO_EXECUTE == Constant.IS_TRUE))
                     .ToList();
 
-                LogSystem.Info("Xml130Collinear - Ho so " + treatmentId + ": " + sereServs.Count + " dong dich vu, du dieu kien xuat: " + usable.Count);
+                LogSystem.Info("Xml130Collinear - Ho so " + treatmentId + ": " + sereServs.Count + " dong dich vu" + (HisTreatmentCFG.IS_XML_COLLINEAR_ONLY_BHYT_PATIENT_TYPE ? " (chi doi tuong thanh toan BHYT)" : "") + ", du dieu kien xuat: " + usable.Count);
                 if (usable.Count == 0)
                 {
                     messageError = MSG_KHONG_CO_DICH_VU;
