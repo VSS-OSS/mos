@@ -833,6 +833,8 @@
                     case Enum.HisExpMest_ThuocDaDuocBuCoSoOCacPhieuXuatSau: message = MessageViResource.HisExpMest_ThuocDaDuocBuCoSoOCacPhieuXuatSau; break;
                     case Enum.HisExpMest_DongChuaXuatNhungCoThongTinThucXuat: message = MessageViResource.HisExpMest_DongChuaXuatNhungCoThongTinThucXuat; break;
                     case Enum.HisExpMest_DongChuaXuatKhongConGiuTon: message = MessageViResource.HisExpMest_DongChuaXuatKhongConGiuTon; break;
+                    case Enum.HisTreatment_HoSoDaHenKhamOPhongKhac: message = MessageViResource.HisTreatment_HoSoDaHenKhamOPhongKhac; break;
+                    case Enum.HisTreatment_CapSoGiayHenThatBai: message = MessageViResource.HisTreatment_CapSoGiayHenThatBai; break;
                     case Enum.HisExpMest_VatTuDaDuocBuCoSoOCacPhieuXuatSau: message = MessageViResource.HisExpMest_VatTuDaDuocBuCoSoOCacPhieuXuatSau; break;
                     case Enum.HisPatient_KhongCauHinhDongBoMpi: message = MessageViResource.HisPatient_KhongCauHinhDongBoMpi; break;
                     case Enum.HisPatient_KhongCauHinhDiaChiMpi: message = MessageViResource.HisPatient_KhongCauHinhDiaChiMpi; break;

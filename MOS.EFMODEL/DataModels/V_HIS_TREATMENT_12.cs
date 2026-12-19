@@ -81,6 +81,7 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<long> APPOINTMENT_TIME { get; set; }
         public string APPOINTMENT_DESC { get; set; }
         public string APPOINTMENT_CODE { get; set; }
+        public string APPOINTMENT_PAPER_CODE { get; set; }
         public Nullable<long> OUT_DATE { get; set; }
         public string OUT_CODE { get; set; }
         public Nullable<short> IS_OUT_CODE_REQUEST { get; set; }

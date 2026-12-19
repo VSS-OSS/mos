@@ -189,6 +189,7 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                     filter.TREATMENT_ID = data.TreatmentId;
                     serviceReqs = new HisServiceReqGet().Get(filter);
                 }
+
                 bool checkMinProcessTime = false;
                 List<V_HIS_SERVICE> listServices = null;
                 HisTreatmentFinishCheck checker = new HisTreatmentFinishCheck(param);
@@ -1614,6 +1615,8 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                 //cap nhat thong tin vao treatment
                 hisTreatment.APPOINTMENT_TIME = data.AppointmentTime;
                 hisTreatment.APPOINTMENT_PERIOD_ID = data.AppointmentPeriodId;
+                //TN-439: co luu ngay hen ma ho so chua co so giay hen thi cap so
+                new MOS.MANAGER.HisTreatment.AppointmentPaper.HisTreatmentAppointmentPaper(param).IssueIfNeeded(hisTreatment);
                 long appointmentExamRoomId = 0;
 
                 //Lay thong tin chi dinh dich vu hen kham

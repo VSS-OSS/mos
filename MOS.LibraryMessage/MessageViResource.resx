@@ -2364,6 +2364,12 @@
   <data name="HisExpMest_DongChuaXuatKhongConGiuTon" xml:space="preserve">
     <value>Không duyệt được. Các dòng sau không còn giữ đủ tồn kho (tên - số lô - số lượng đang giữ/số lượng của dòng): {0}</value>
   </data>
+  <data name="HisTreatment_HoSoDaHenKhamOPhongKhac" xml:space="preserve">
+    <value>Hồ sơ đã được hẹn khám ở phòng {0}, ngày hẹn {1}. Mỗi đợt khám chỉ được cấp một giấy hẹn, phòng khác không được hẹn khám.</value>
+  </data>
+  <data name="HisTreatment_CapSoGiayHenThatBai" xml:space="preserve">
+    <value>Cấp số giấy hẹn khám thất bại</value>
+  </data>
   <data name="HisExpMest_ThuocDaDuocBuCoSoOCacPhieuXuatSau" xml:space="preserve">
     <value>Thuốc đã được bù cơ số ở các phiếu xuất sau: {0}</value>
   </data>

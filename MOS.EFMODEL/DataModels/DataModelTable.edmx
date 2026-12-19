@@ -21493,6 +21493,7 @@
           <Property Name="KBTT_DESC" Type="varchar2" MaxLength="4000" />
             <Property Name="SOPHIEUMAU38" Type="number" Precision="19" />
             <Property Name="SOPHIEUMAU38_LOAI" Type="number" Precision="19" />
+            <Property Name="APPOINTMENT_PAPER_CODE" Type="varchar2" MaxLength="20" />
         </EntityType>
         
 
@@ -59611,6 +59612,7 @@
           <NavigationProperty Name="HIS_TUBERCULOSIS_TREAT" Relationship="DataModels.HIS_TUBERCULOSIS_TREAT_FK1" FromRole="HIS_TREATMENT" ToRole="HIS_TUBERCULOSIS_TREAT" />
             <Property Name="SOPHIEUMAU38" Type="Int64" />
             <Property Name="SOPHIEUMAU38_LOAI" Type="Int64" />
+            <Property Name="APPOINTMENT_PAPER_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
         </EntityType>
         
 
@@ -91069,6 +91071,7 @@
                 <ScalarProperty Name="KBTT_DESC" ColumnName="KBTT_DESC" />
                 <ScalarProperty Name="SOPHIEUMAU38" ColumnName="SOPHIEUMAU38" />
                 <ScalarProperty Name="SOPHIEUMAU38_LOAI" ColumnName="SOPHIEUMAU38_LOAI" />
+                <ScalarProperty Name="APPOINTMENT_PAPER_CODE" ColumnName="APPOINTMENT_PAPER_CODE" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

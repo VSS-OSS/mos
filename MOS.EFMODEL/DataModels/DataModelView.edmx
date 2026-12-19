@@ -31899,6 +31899,7 @@
           <Property Name="APPOINTMENT_TIME" Type="number" Precision="14" />
           <Property Name="APPOINTMENT_DESC" Type="varchar2" MaxLength="500" />
           <Property Name="APPOINTMENT_CODE" Type="varchar2" MaxLength="12" />
+          <Property Name="APPOINTMENT_PAPER_CODE" Type="varchar2" MaxLength="20" />
           <Property Name="OUT_DATE" Type="number" Precision="14" />
           <Property Name="OUT_CODE" Type="varchar2" MaxLength="9" />
           <Property Name="IS_OUT_CODE_REQUEST" Type="number" Precision="2" />
@@ -66190,6 +66191,7 @@
           <Property Name="APPOINTMENT_TIME" Type="Int64" />
           <Property Name="APPOINTMENT_DESC" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
           <Property Name="APPOINTMENT_CODE" Type="String" MaxLength="12" Unicode="false" FixedLength="false" />
+          <Property Name="APPOINTMENT_PAPER_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
           <Property Name="OUT_DATE" Type="Int64" />
           <Property Name="OUT_CODE" Type="String" MaxLength="9" Unicode="false" FixedLength="false" />
           <Property Name="IS_OUT_CODE_REQUEST" Type="Int16" />
@@ -100040,6 +100042,7 @@
                 <ScalarProperty Name="APPOINTMENT_TIME" ColumnName="APPOINTMENT_TIME" />
                 <ScalarProperty Name="APPOINTMENT_DESC" ColumnName="APPOINTMENT_DESC" />
                 <ScalarProperty Name="APPOINTMENT_CODE" ColumnName="APPOINTMENT_CODE" />
+                <ScalarProperty Name="APPOINTMENT_PAPER_CODE" ColumnName="APPOINTMENT_PAPER_CODE" />
                 <ScalarProperty Name="OUT_DATE" ColumnName="OUT_DATE" />
                 <ScalarProperty Name="OUT_CODE" ColumnName="OUT_CODE" />
                 <ScalarProperty Name="IS_OUT_CODE_REQUEST" ColumnName="IS_OUT_CODE_REQUEST" />

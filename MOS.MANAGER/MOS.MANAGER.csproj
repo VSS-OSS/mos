@@ -8192,6 +8192,7 @@
     <Compile Include="HisTreatment\Get\HisTreatmentGetIntegrate.cs" />
     <Compile Include="HisTreatment\HisTreatmentManagerIntegerate.cs" />
     <Compile Include="HisTreatment\Create\HisTreatmentCreate.cs" />
+    <Compile Include="HisTreatment\AppointmentPaper\HisTreatmentAppointmentPaper.cs" />
     <Compile Include="HisTreatment\ExamOrder\HisTreatmentExamOrderIssue.cs" />
     <Compile Include="HisTreatment\ReceptionNumOrder\HisTreatmentReceptionNumOrderIssue.cs" />
     <Compile Include="HisTreatment\Get\HisTreatmentFeeView1FilterQuery.cs" />
