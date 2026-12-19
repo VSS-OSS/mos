@@ -804,6 +804,11 @@ namespace MOS.MANAGER.Config
         private const string XML4210_COLLINEAR_FOLDER_PATH_CFG = "MOS.HIS_TREATMENT.XML4210_COLLINEAR_FOLDER_PATH";
 
         /// <summary>
+        /// XML thong tuyen xuat luc ket thuc dieu tri: 1 = chi lay dich vu doi tuong thanh toan BHYT; khac 1 = moi dich vu (TKT-949)
+        /// </summary>
+        private const string XML_COLLINEAR_ONLY_BHYT_PATIENT_TYPE_CFG = "MOS.HIS_TREATMENT.XML_COLLINEAR.ONLY_BHYT_PATIENT_TYPE";
+
+        /// <summary>
         /// Cau hinh chan ket thuc dieu tri loai hen kham voi benh nhan bhyt trai tuyen hoac tg hen kham > tg han den cua the BHYT
         /// </summary>
         private const string CONFIG_KEY__FINISH__BLOCK_APPOINTMENT = "MOS.HIS_TREATMENT.FINISH.BLOCK_APPOINTMENT";
@@ -1319,6 +1324,19 @@ namespace MOS.MANAGER.Config
                     xml4210CollinearFolderPath = ConfigUtil.GetStrConfig(XML4210_COLLINEAR_FOLDER_PATH_CFG);
                 }
                 return xml4210CollinearFolderPath;
+            }
+        }
+
+        private static bool? isXmlCollinearOnlyBhytPatientType;
+        public static bool IS_XML_COLLINEAR_ONLY_BHYT_PATIENT_TYPE
+        {
+            get
+            {
+                if (!isXmlCollinearOnlyBhytPatientType.HasValue)
+                {
+                    isXmlCollinearOnlyBhytPatientType = ConfigUtil.GetIntConfig(XML_COLLINEAR_ONLY_BHYT_PATIENT_TYPE_CFG) == 1;
+                }
+                return isXmlCollinearOnlyBhytPatientType.Value;
             }
         }
 
@@ -2518,6 +2536,7 @@ namespace MOS.MANAGER.Config
 
             verifyInvoiceInfoMaterialBeforeLockFee = ConfigUtil.GetIntConfig(VERIFY_INVOICE_INFO_MATERIAL_BEFORE_LOCK_FEE_CFG) == 1;
             xml4210CollinearFolderPath = ConfigUtil.GetStrConfig(XML4210_COLLINEAR_FOLDER_PATH_CFG);
+            isXmlCollinearOnlyBhytPatientType = ConfigUtil.GetIntConfig(XML_COLLINEAR_ONLY_BHYT_PATIENT_TYPE_CFG) == 1;
             blockAppointmentOption = ConfigUtil.GetIntConfig(CONFIG_KEY__FINISH__BLOCK_APPOINTMENT);
             isManualInCode = ConfigUtil.GetIntConfig(IS_MANUAL_IN_CODE_CFG) == 1;
             isAutoInCodeMustReceive = ConfigUtil.GetIntConfig(IS_MANUAL_IN_CODE_CFG) == 2;
