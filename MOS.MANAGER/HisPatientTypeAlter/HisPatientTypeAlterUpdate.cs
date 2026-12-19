@@ -64,6 +64,7 @@ namespace MOS.MANAGER.HisPatientTypeAlter
                 valid = valid && checker.CheckDepartmentInTime(data.PatientTypeAlter);
                 valid = valid && checker.IsValidOpenNotBhytTreatmentPolicy(treatment.PATIENT_ID, treatment.ID, data.PatientTypeAlter);
                 valid = valid && checker.IsValidSetUpTreatmentSubjects(data.PatientTypeAlter);
+                valid = valid && this.IsAllowTreatmentTypeOfDepartment(data.PatientTypeAlter, checker);
                 if (valid)
                 {
                     HIS_PATIENT patient = new HisPatientGet().GetById(treatment.PATIENT_ID);
@@ -144,6 +145,32 @@ namespace MOS.MANAGER.HisPatientTypeAlter
                 MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisPatient_LuuAnhThatBai);
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
+        }
+
+        /// <summary>
+        /// TN-377: a changed treatment type must be allowed by the department of the record's department_tran
+        /// </summary>
+        private bool IsAllowTreatmentTypeOfDepartment(HIS_PATIENT_TYPE_ALTER data, HisPatientTypeAlterCheck checker)
+        {
+            bool valid = true;
+            try
+            {
+                if (HisDepartmentCFG.IS_CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER)
+                {
+                    HIS_PATIENT_TYPE_ALTER raw = new HisPatientTypeAlterGet().GetById(data.ID);
+                    if (raw != null)
+                    {
+                        valid = checker.IsAllowTreatmentTypeOfDepartment(data.TREATMENT_TYPE_ID, raw.TREATMENT_TYPE_ID, raw.DEPARTMENT_TRAN_ID);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
         }
 
         private void Update(HIS_PATIENT_TYPE_ALTER data, HIS_TREATMENT treatment, HIS_PATIENT patient, ref HIS_PATIENT_TYPE_ALTER resultData)

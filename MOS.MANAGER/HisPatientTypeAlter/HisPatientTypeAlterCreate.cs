@@ -110,6 +110,17 @@ namespace MOS.MANAGER.HisPatientTypeAlter
                 }
                 data.PatientTypeAlter.DEPARTMENT_TRAN_ID = departmentTran.ID;
 
+                //TN-377: the new treatment type must be allowed by the department of the department_tran
+                if (HisDepartmentCFG.IS_CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER)
+                {
+                    HIS_PATIENT_TYPE_ALTER previousPta = new HisPatientTypeAlterGet().GetLastByTreatmentId(treatment.ID, data.PatientTypeAlter.LOG_TIME);
+                    long? previousTreatmentTypeId = previousPta != null ? (long?)previousPta.TREATMENT_TYPE_ID : null;
+                    if (!new HisPatientTypeAlterCheck(param).IsAllowTreatmentTypeOfDepartment(data.PatientTypeAlter.TREATMENT_TYPE_ID, previousTreatmentTypeId, departmentTran.ID))
+                    {
+                        return false;
+                    }
+                }
+
                 if (this.Create(data, treatment, patient, ref tmp, false, true))
                 {
                     resultData = new HisPatientTypeAlterAndTranPatiSDO();
