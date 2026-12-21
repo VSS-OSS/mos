@@ -169,7 +169,19 @@ namespace MOS.MANAGER.HisAntibioticRequest
             {
                 newData.DHST_ID = oldData.DHST_ID;
                 newData.REQUEST_DEPARTMENT_ID = oldData.REQUEST_DEPARTMENT_ID;
-                newData.REQUEST_TIME = oldData.REQUEST_TIME;
+                //TKT-1233: phieu binh thuong giu nguyen REQUEST_TIME nhu cu.
+                //Phieu da luu REQUEST_TIME = 0 (khong hien o man Duoc duyet) thi nhan gia tri moi may tram gui.
+                if (oldData.REQUEST_TIME > 0)
+                {
+                    newData.REQUEST_TIME = oldData.REQUEST_TIME;
+                }
+                else if (newData.REQUEST_TIME <= 0)
+                {
+                    //May tram van gui 0 (ban cu): lay thoi gian tao phieu, neu khong co thi lay gio may chu
+                    newData.REQUEST_TIME = (oldData.CREATE_TIME.HasValue && oldData.CREATE_TIME.Value > 0)
+                        ? oldData.CREATE_TIME.Value
+                        : Inventec.Common.DateTime.Get.Now().Value;
+                }
                 newData.REQUEST_LOGINNAME = oldData.REQUEST_LOGINNAME;
                 newData.REQUEST_USERNAME = oldData.REQUEST_USERNAME;
                 newData.ANTIBIOTIC_REQUEST_STT = Constant.IS_TRUE;
@@ -294,7 +306,12 @@ namespace MOS.MANAGER.HisAntibioticRequest
             antibioticRequest = Mapper.Map<HIS_ANTIBIOTIC_REQUEST>(data.AntibioticRequest);
             antibioticRequest.DHST_ID = dhstId;
             antibioticRequest.REQUEST_DEPARTMENT_ID = workPlace.DepartmentId;
-            //antibioticRequest.REQUEST_TIME = Inventec.Common.DateTime.Get.Now().Value;
+            //TKT-1233: may tram gui REQUEST_TIME trong (0) thi gan gio may chu,
+            //tranh phieu luu REQUEST_TIME = 0 khong hien o man Duoc duyet (loc theo REQUEST_TIME)
+            if (antibioticRequest.REQUEST_TIME <= 0)
+            {
+                antibioticRequest.REQUEST_TIME = Inventec.Common.DateTime.Get.Now().Value;
+            }
             antibioticRequest.REQUEST_LOGINNAME = loginname;
             antibioticRequest.REQUEST_USERNAME = username;
             antibioticRequest.ANTIBIOTIC_REQUEST_STT = Constant.IS_TRUE;
