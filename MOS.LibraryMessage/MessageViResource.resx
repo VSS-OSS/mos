@@ -5301,4 +5301,7 @@ Mã điều trị: {1}</value>
   <data name="HisServiceReq_ChuaCauHinhTaiKhoanKhoMau" xml:space="preserve">
     <value>Chưa cấu hình tài khoản kho máu ({0}), không dùng được chức năng Xóa dòng máu</value>
   </data>
+  <data name="HisEmployee_TaiKhoanChuaKhaiBaoKhoa" xml:space="preserve">
+    <value>Tài khoản chưa được khai báo khoa trong danh mục Tài khoản nhân viên.</value>
+  </data>
 </root>

@@ -10208,6 +10208,8 @@
           <Property Name="IS_KIDNEY" Type="number" Precision="2" />
           <Property Name="PRESCRIPTION_TYPE_ID" Type="number" Precision="2" />
           <Property Name="REMEDY_COUNT" Type="number" Precision="19" />
+          <Property Name="DEPARTMENT_ID" Type="number" Precision="19" />
+          <Property Name="IS_PUBLIC_IN_DEPARTMENT" Type="number" Precision="2" />
         </EntityType>
                         <EntityType Name="HIS_EXP_MEST_TYPE">
           <Key>
@@ -18759,6 +18761,8 @@
           <Property Name="NUM_ORDER" Type="number" Precision="2" />
           <Property Name="PARENT_SERVICE_ID" Type="number" Precision="19" />
           <Property Name="DESCRIPTION" Type="varchar2" MaxLength="1000" />
+          <Property Name="DEPARTMENT_ID" Type="number" Precision="19" />
+          <Property Name="IS_PUBLIC_IN_DEPARTMENT" Type="number" Precision="2" />
         </EntityType>
                         <EntityType Name="HIS_SERVICE_HEIN">
           <Key>
@@ -46859,6 +46863,8 @@
           <Property Name="IS_KIDNEY" Type="Int16" />
           <Property Name="PRESCRIPTION_TYPE_ID" Type="Int16" />
           <Property Name="REMEDY_COUNT" Type="Int64" />
+          <Property Name="DEPARTMENT_ID" Type="Int64" />
+          <Property Name="IS_PUBLIC_IN_DEPARTMENT" Type="Int16" />
           <NavigationProperty Name="HIS_EMTE_MATERIAL_TYPE" Relationship="DataModels.HIS_EMTE_MATERIAL_TYPE_FK1" FromRole="HIS_EXP_MEST_TEMPLATE" ToRole="HIS_EMTE_MATERIAL_TYPE" />
           <NavigationProperty Name="HIS_EMTE_MEDICINE_TYPE" Relationship="DataModels.HIS_EMTE_MEDICINE_TYPE_FK1" FromRole="HIS_EXP_MEST_TEMPLATE" ToRole="HIS_EMTE_MEDICINE_TYPE" />
           <NavigationProperty Name="HIS_SERVICE_REQ" Relationship="DataModels.HIS_SERVICE_REQ_FK30" FromRole="HIS_EXP_MEST_TEMPLATE" ToRole="HIS_SERVICE_REQ" />
@@ -56502,6 +56508,8 @@
           <Property Name="NUM_ORDER" Type="Int16" />
           <Property Name="PARENT_SERVICE_ID" Type="Int64" />
           <Property Name="DESCRIPTION" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
+          <Property Name="DEPARTMENT_ID" Type="Int64" />
+          <Property Name="IS_PUBLIC_IN_DEPARTMENT" Type="Int16" />
           <NavigationProperty Name="HIS_SERV_SEGR" Relationship="DataModels.HIS_SERV_SEGR_FK1" FromRole="HIS_SERVICE_GROUP" ToRole="HIS_SERV_SEGR" />
           <NavigationProperty Name="HIS_SERVICE" Relationship="DataModels.HIS_SERVICE_GROUP_FK1" FromRole="HIS_SERVICE_GROUP" ToRole="HIS_SERVICE" />
         </EntityType>
@@ -79469,6 +79477,8 @@
                 <ScalarProperty Name="IS_KIDNEY" ColumnName="IS_KIDNEY" />
                 <ScalarProperty Name="PRESCRIPTION_TYPE_ID" ColumnName="PRESCRIPTION_TYPE_ID" />
                 <ScalarProperty Name="REMEDY_COUNT" ColumnName="REMEDY_COUNT" />
+                <ScalarProperty Name="DEPARTMENT_ID" ColumnName="DEPARTMENT_ID" />
+                <ScalarProperty Name="IS_PUBLIC_IN_DEPARTMENT" ColumnName="IS_PUBLIC_IN_DEPARTMENT" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -88275,6 +88285,8 @@
                 <ScalarProperty Name="NUM_ORDER" ColumnName="NUM_ORDER" />
                 <ScalarProperty Name="PARENT_SERVICE_ID" ColumnName="PARENT_SERVICE_ID" />
                 <ScalarProperty Name="DESCRIPTION" ColumnName="DESCRIPTION" />
+                <ScalarProperty Name="DEPARTMENT_ID" ColumnName="DEPARTMENT_ID" />
+                <ScalarProperty Name="IS_PUBLIC_IN_DEPARTMENT" ColumnName="IS_PUBLIC_IN_DEPARTMENT" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

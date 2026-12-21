@@ -19032,6 +19032,17 @@ namespace MOS.LibraryMessage
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Tài khoản chưa được khai báo khoa trong danh mục Tài khoản nhân viên..
+        /// </summary>
+        internal static string HisEmployee_TaiKhoanChuaKhaiBaoKhoa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisEmployee_TaiKhoanChuaKhaiBaoKhoa", resourceCulture);
+            }
+        }
+
     }
 }
 

@@ -1748,6 +1748,7 @@
             HisExpMest_DongChuaXuatKhongConGiuTon,
             HisTreatment_HoSoDaHenKhamOPhongKhac,
             HisTreatment_CapSoGiayHenThatBai,
+            HisEmployee_TaiKhoanChuaKhaiBaoKhoa,
 
         }
     }
