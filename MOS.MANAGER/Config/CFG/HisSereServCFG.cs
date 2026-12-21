@@ -94,6 +94,11 @@ namespace MOS.MANAGER.Config
             /// Luon set hao phi voi moi doi tuong thanh toan cua dich vu
             /// </summary>
             ALL = 2,
+
+            /// <summary>
+            /// Set hao phi theo thiet lap "Tu dong hao phi" (IS_AUTO_EXPEND) cua loai thuoc/vat tu
+            /// </summary>
+            BY_TYPE = 3,
         }
 
         public enum SetExpendForAutoSetNoExecuteForRepayOption
