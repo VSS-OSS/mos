@@ -50,7 +50,7 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.Subclinical.CreateByConfig
                             HIS_MATERIAL_TYPE mt = HisMaterialTypeCFG.DATA.Where(o => o.ID == m.MATERIAL_TYPE_ID).FirstOrDefault();
                             PresMaterialSDO sdo = new PresMaterialSDO();
                             sdo.InstructionTimes = new List<long>() { expMest.TDL_INTRUCTION_TIME.Value };
-                            sdo.IsExpend = isExpend;
+                            sdo.IsExpend = isExpend || (HisSereServCFG.AUTO_SET_EXPEND_FOR_AUTO_EXPEND_PRES_OPTION == HisSereServCFG.SetExpendForAutoExpendPresOption.BY_TYPE && mt != null && mt.IS_AUTO_EXPEND == Constant.IS_TRUE);
                             sdo.MaterialTypeId = m.MATERIAL_TYPE_ID;
                             sdo.MediStockId = expMest.MEDI_STOCK_ID;
                             sdo.PatientTypeId = ExpendPatientTypeUtil.Choose(sereServ, mt != null ? (long?)mt.SERVICE_ID : null, patientTypeAlter, expMest.TDL_INTRUCTION_TIME.Value);
