@@ -50,7 +50,7 @@ namespace MOS.MANAGER.HisServiceReq.Prescription.Subclinical.CreateByConfig
                             HIS_MEDICINE_TYPE mt = HisMedicineTypeCFG.DATA.Where(o => o.ID == m.MEDICINE_TYPE_ID).FirstOrDefault();
                             PresMedicineSDO sdo = new PresMedicineSDO();
                             sdo.InstructionTimes = new List<long>() { expMest.TDL_INTRUCTION_TIME.Value };
-                            sdo.IsExpend = isExpend;
+                            sdo.IsExpend = isExpend || (HisSereServCFG.AUTO_SET_EXPEND_FOR_AUTO_EXPEND_PRES_OPTION == HisSereServCFG.SetExpendForAutoExpendPresOption.BY_TYPE && mt != null && mt.IS_AUTO_EXPEND == Constant.IS_TRUE);
                             sdo.MedicineTypeId = m.MEDICINE_TYPE_ID;
                             sdo.MedicineUseFormId = mt.MEDICINE_USE_FORM_ID;
                             sdo.MediStockId = expMest.MEDI_STOCK_ID;
