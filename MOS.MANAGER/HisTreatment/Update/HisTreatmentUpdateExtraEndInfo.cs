@@ -214,6 +214,9 @@ namespace MOS.MANAGER.HisTreatment
                     ETHNIC_NAME = o.EthnicName
                 }).ToList();
 
+                //TK-751: keep the link to the baby's own treatment
+                MOS.MANAGER.HisBaby.CreateTreatment.HisBabyTreatmentLinkUtil.CarryOver(exists, toInserts);
+
                 if (IsNotNullOrEmpty(toInserts) && !this.hisBabyCreate.CreateList(toInserts))
                 {
                     throw new Exception("Insert du lieu so sinh (his_baby) that bai");

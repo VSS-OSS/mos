@@ -16,6 +16,16 @@ namespace MOS.Filter
         public long? BORN_RESULT_ID { get; set; }
         public long? DEPARTMENT_ID { get; set; }
 
+        /// <summary>
+        /// TK-751: treatment created for the baby (HIS_BABY.BABY_TREATMENT_ID)
+        /// </summary>
+        public long? BABY_TREATMENT_ID { get; set; }
+        public List<long> BABY_TREATMENT_IDs { get; set; }
+        /// <summary>
+        /// TK-751: true = the baby already has a treatment, false = not yet
+        /// </summary>
+        public bool? HAS_BABY_TREATMENT { get; set; }
+
         public HisBabyFilter()
             : base()
         {

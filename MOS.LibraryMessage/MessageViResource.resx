@@ -5301,4 +5301,34 @@ Mã điều trị: {1}</value>
   <data name="HisServiceReq_ChuaCauHinhTaiKhoanKhoMau" xml:space="preserve">
     <value>Chưa cấu hình tài khoản kho máu ({0}), không dùng được chức năng Xóa dòng máu</value>
   </data>
+  <data name="HisBaby_ChuaBatCauHinhTaoHoSoTreSoSinh" xml:space="preserve">
+    <value>Chưa bật cấu hình tạo hồ sơ điều trị cho trẻ sơ sinh (HIS.Desktop.Plugins.InfantInformation.IsAutoCreateTreatment)</value>
+  </data>
+  <data name="HisBaby_TreDaCoHoSoDieuTri" xml:space="preserve">
+    <value>Trẻ đã có hồ sơ điều trị {0}</value>
+  </data>
+  <data name="HisBaby_TreTuVongKhongTaoHoSo" xml:space="preserve">
+    <value>Trẻ có kết quả sinh "{0}", không tạo hồ sơ điều trị</value>
+  </data>
+  <data name="HisBaby_TreChuaCoNgayGioSinhHoacGioiTinh" xml:space="preserve">
+    <value>Trẻ chưa có ngày giờ sinh hoặc giới tính, không tạo được hồ sơ điều trị</value>
+  </data>
+  <data name="HisBaby_ChuaCauHinhDoiTuongHoSoTre" xml:space="preserve">
+    <value>Chưa cấu hình đối tượng thanh toán cho hồ sơ trẻ sơ sinh hoặc mã đối tượng không đúng (HIS.Desktop.Plugins.InfantInformation.AutoCreateTreatment.PatientTypeCode = {0})</value>
+  </data>
+  <data name="HisBaby_BuongCuaMeDangKhoaHoacTamDung" xml:space="preserve">
+    <value>Buồng {0} mẹ đang nằm đang bị khóa hoặc tạm dừng, không đưa trẻ vào buồng được</value>
+  </data>
+  <data name="HisBaby_KhongCoQuyenTaoHoSoTreSoSinh" xml:space="preserve">
+    <value>Tài khoản không có quyền "Tạo hồ sơ trẻ sơ sinh"</value>
+  </data>
+  <data name="HisBaby_MeKhongNamBuongTreChuaVaoBuong" xml:space="preserve">
+    <value>Đã tạo hồ sơ điều trị {0} cho trẻ. Mẹ không nằm buồng nào nên trẻ chưa được đưa vào buồng</value>
+  </data>
+  <data name="HisBaby_TreDaCoHoSoKhongChoXoa" xml:space="preserve">
+    <value>Trẻ đã có hồ sơ điều trị {0}. Cần xóa hồ sơ của trẻ trước khi xóa thông tin trẻ</value>
+  </data>
+  <data name="HisBaby_DiaChiMeChuaCoTinhKhongLapDuocThe" xml:space="preserve">
+    <value>Trẻ có số thẻ BHYT tạm {0} nhưng địa chỉ của mẹ chưa có tỉnh/thành phố, không lập được thông tin thẻ BHYT cho trẻ. Cần bổ sung địa chỉ của mẹ</value>
+  </data>
 </root>

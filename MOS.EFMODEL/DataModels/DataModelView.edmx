@@ -7746,6 +7746,7 @@
           <Property Name="FATHER_PASSPORT_PLACE" Type="varchar2" MaxLength="500" />
           <Property Name="FATHER_ETHNIC_CODE" Type="varchar2" MaxLength="2" />
           <Property Name="FATHER_ETHNIC_NAME" Type="varchar2" MaxLength="100" />
+          <Property Name="BABY_TREATMENT_ID" Type="number" Precision="19" />
           <Property Name="GENDER_CODE" Type="varchar2" MaxLength="2" />
           <Property Name="GENDER_NAME" Type="varchar2" MaxLength="100" />
           <Property Name="BORN_TYPE_CODE" Type="varchar2" MaxLength="2" />
@@ -7785,6 +7786,7 @@
           <Property Name="TDL_PATIENT_ETHNIC_CODE" Type="varchar2" MaxLength="2" />
           <Property Name="DEPARTMENT_CODE" Type="varchar2" MaxLength="20" />
           <Property Name="DEPARTMENT_NAME" Type="varchar2" MaxLength="100" />
+          <Property Name="BABY_TREATMENT_CODE" Type="varchar2" MaxLength="12" />
         </EntityType>
                         <EntityType Name="V_HIS_BED">
           <Key>
@@ -42117,6 +42119,7 @@
           <Property Name="FATHER_PASSPORT_PLACE" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
           <Property Name="FATHER_ETHNIC_CODE" Type="String" MaxLength="2" Unicode="false" FixedLength="false" />
           <Property Name="FATHER_ETHNIC_NAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
+          <Property Name="BABY_TREATMENT_ID" Type="Int64" />
           <Property Name="GENDER_CODE" Type="String" MaxLength="2" Unicode="false" FixedLength="false" />
           <Property Name="GENDER_NAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="BORN_TYPE_CODE" Type="String" MaxLength="2" Unicode="false" FixedLength="false" />
@@ -42156,6 +42159,7 @@
           <Property Name="TDL_PATIENT_ETHNIC_CODE" Type="String" MaxLength="2" Unicode="false" FixedLength="false" />
           <Property Name="DEPARTMENT_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
           <Property Name="DEPARTMENT_NAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
+          <Property Name="BABY_TREATMENT_CODE" Type="String" MaxLength="12" Unicode="false" FixedLength="false" />
         </EntityType>
                         <EntityType Name="V_HIS_BED">
           <Key>
@@ -75852,6 +75856,7 @@
                 <ScalarProperty Name="FATHER_PASSPORT_PLACE" ColumnName="FATHER_PASSPORT_PLACE" />
                 <ScalarProperty Name="FATHER_ETHNIC_CODE" ColumnName="FATHER_ETHNIC_CODE" />
                 <ScalarProperty Name="FATHER_ETHNIC_NAME" ColumnName="FATHER_ETHNIC_NAME" />
+                <ScalarProperty Name="BABY_TREATMENT_ID" ColumnName="BABY_TREATMENT_ID" />
                 <ScalarProperty Name="GENDER_CODE" ColumnName="GENDER_CODE" />
                 <ScalarProperty Name="GENDER_NAME" ColumnName="GENDER_NAME" />
                 <ScalarProperty Name="BORN_TYPE_CODE" ColumnName="BORN_TYPE_CODE" />
@@ -75891,6 +75896,7 @@
                 <ScalarProperty Name="TDL_PATIENT_ETHNIC_CODE" ColumnName="TDL_PATIENT_ETHNIC_CODE" />
                 <ScalarProperty Name="DEPARTMENT_CODE" ColumnName="DEPARTMENT_CODE" />
                 <ScalarProperty Name="DEPARTMENT_NAME" ColumnName="DEPARTMENT_NAME" />
+                <ScalarProperty Name="BABY_TREATMENT_CODE" ColumnName="BABY_TREATMENT_CODE" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

@@ -33,6 +33,8 @@ namespace MOS.MANAGER.HisBaby
                 HIS_BABY raw = null;
                 valid = valid && checker.VerifyId(id, ref raw);
                 valid = valid && checker.IsUnLock(raw);
+                valid = valid && checker.HasNoBabyTreatment(raw);
+                valid = valid && checker.IsUnLockMotherTreatment(raw);
                 valid = valid && checker.CheckConstraint(id);
                 if (valid)
                 {

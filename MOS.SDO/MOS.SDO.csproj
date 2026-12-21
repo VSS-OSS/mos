@@ -428,6 +428,7 @@
     <Compile Include="HisCaroAcboCopyByAccountBookSDO.cs" />
     <Compile Include="HisCaroAcboCopyByCashierRoomSDO.cs" />
     <Compile Include="HisBabySDO.cs" />
+    <Compile Include="HisBabyCreateTreatmentSDO.cs" />
     <Compile Include="HisImpMestReuseSDO.cs" />
     <Compile Include="HisSereServNoExecuteSDO.cs" />
     <Compile Include="HisTransactionBillTwoBookSDO.cs" />
