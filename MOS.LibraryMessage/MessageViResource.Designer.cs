@@ -19042,6 +19042,116 @@ namespace MOS.LibraryMessage
                 return ResourceManager.GetString("HisEmployee_TaiKhoanChuaKhaiBaoKhoa", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chưa bật cấu hình tạo hồ sơ điều trị cho trẻ sơ sinh (HIS.Desktop.Plugins.InfantInformation.IsAutoCreateTreatment).
+        /// </summary>
+        internal static string HisBaby_ChuaBatCauHinhTaoHoSoTreSoSinh
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_ChuaBatCauHinhTaoHoSoTreSoSinh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Trẻ đã có hồ sơ điều trị {0}.
+        /// </summary>
+        internal static string HisBaby_TreDaCoHoSoDieuTri
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_TreDaCoHoSoDieuTri", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Trẻ có kết quả sinh "{0}", không tạo hồ sơ điều trị.
+        /// </summary>
+        internal static string HisBaby_TreTuVongKhongTaoHoSo
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_TreTuVongKhongTaoHoSo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Trẻ chưa có ngày giờ sinh hoặc giới tính, không tạo được hồ sơ điều trị.
+        /// </summary>
+        internal static string HisBaby_TreChuaCoNgayGioSinhHoacGioiTinh
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_TreChuaCoNgayGioSinhHoacGioiTinh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Chưa cấu hình đối tượng thanh toán cho hồ sơ trẻ sơ sinh hoặc mã đối tượng không đúng (HIS.Desktop.Plugins.InfantInformation.AutoCreateTreatment.PatientTypeCode = {0}).
+        /// </summary>
+        internal static string HisBaby_ChuaCauHinhDoiTuongHoSoTre
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_ChuaCauHinhDoiTuongHoSoTre", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Buồng {0} mẹ đang nằm đang bị khóa hoặc tạm dừng, không đưa trẻ vào buồng được.
+        /// </summary>
+        internal static string HisBaby_BuongCuaMeDangKhoaHoacTamDung
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_BuongCuaMeDangKhoaHoacTamDung", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Tài khoản không có quyền "Tạo hồ sơ trẻ sơ sinh".
+        /// </summary>
+        internal static string HisBaby_KhongCoQuyenTaoHoSoTreSoSinh
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_KhongCoQuyenTaoHoSoTreSoSinh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Đã tạo hồ sơ điều trị {0} cho trẻ. Mẹ không nằm buồng nào nên trẻ chưa được đưa vào buồng.
+        /// </summary>
+        internal static string HisBaby_MeKhongNamBuongTreChuaVaoBuong
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_MeKhongNamBuongTreChuaVaoBuong", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Trẻ đã có hồ sơ điều trị {0}. Cần xóa hồ sơ của trẻ trước khi xóa thông tin trẻ.
+        /// </summary>
+        internal static string HisBaby_TreDaCoHoSoKhongChoXoa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_TreDaCoHoSoKhongChoXoa", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Trẻ có số thẻ BHYT tạm {0} nhưng địa chỉ của mẹ chưa có tỉnh/thành phố, không lập được thông tin thẻ BHYT cho trẻ. Cần bổ sung địa chỉ của mẹ.
+        /// </summary>
+        internal static string HisBaby_DiaChiMeChuaCoTinhKhongLapDuocThe
+        {
+            get
+            {
+                return ResourceManager.GetString("HisBaby_DiaChiMeChuaCoTinhKhongLapDuocThe", resourceCulture);
+            }
+        }
 
     }
 }

@@ -1749,6 +1749,16 @@
             HisTreatment_HoSoDaHenKhamOPhongKhac,
             HisTreatment_CapSoGiayHenThatBai,
             HisEmployee_TaiKhoanChuaKhaiBaoKhoa,
+            HisBaby_ChuaBatCauHinhTaoHoSoTreSoSinh,
+            HisBaby_TreDaCoHoSoDieuTri,
+            HisBaby_TreTuVongKhongTaoHoSo,
+            HisBaby_TreChuaCoNgayGioSinhHoacGioiTinh,
+            HisBaby_ChuaCauHinhDoiTuongHoSoTre,
+            HisBaby_BuongCuaMeDangKhoaHoacTamDung,
+            HisBaby_KhongCoQuyenTaoHoSoTreSoSinh,
+            HisBaby_MeKhongNamBuongTreChuaVaoBuong,
+            HisBaby_TreDaCoHoSoKhongChoXoa,
+            HisBaby_DiaChiMeChuaCoTinhKhongLapDuocThe,
 
         }
     }

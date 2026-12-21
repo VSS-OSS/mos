@@ -97,7 +97,31 @@ namespace MOS.API.Controllers
                 return null;
             }
         }
-        
+
+        /// <summary>
+        /// TK-751: create the patient and inpatient treatment of a newborn (HIS_BABY), put it into the mother's bed room
+        /// </summary>
+        [HttpPost]
+        [ActionName("CreateTreatment")]
+        public ApiResult CreateTreatment(ApiParam<HisBabyCreateTreatmentSDO> param)
+        {
+            try
+            {
+                ApiResultObject<HisBabyCreateTreatmentResultSDO> result = new ApiResultObject<HisBabyCreateTreatmentResultSDO>(null);
+                if (param != null)
+                {
+                    HisBabyManager mng = new HisBabyManager(param.CommonParam);
+                    result = mng.CreateTreatment(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
         [HttpPost]
         [ActionName("ChangeLock")]
         public ApiResult ChangeLock(ApiParam<long> param)

@@ -37,6 +37,9 @@ namespace MOS.MANAGER.HisBaby
                 valid = valid && checker.IsUnLock(raw);
                 if (valid)
                 {
+                    //TK-751: the link to the baby's own treatment is only set by api/HisBaby/CreateTreatment.
+                    //Keep it, the client may send the whole HIS_BABY without this column (older EFMODEL)
+                    data.BABY_TREATMENT_ID = raw.BABY_TREATMENT_ID;
                     this.beforeUpdateHisBabys.Add(raw);
 					if (!DAOWorker.HisBabyDAO.Update(data))
                     {
@@ -74,6 +77,15 @@ namespace MOS.MANAGER.HisBaby
                 }
                 if (valid)
                 {
+                    //TK-751: keep the link to the baby's own treatment (only set by api/HisBaby/CreateTreatment)
+                    foreach (var data in listData)
+                    {
+                        HIS_BABY raw = listRaw.FirstOrDefault(o => o.ID == data.ID);
+                        if (raw != null)
+                        {
+                            data.BABY_TREATMENT_ID = raw.BABY_TREATMENT_ID;
+                        }
+                    }
 					this.beforeUpdateHisBabys.AddRange(listRaw);
 					if (!DAOWorker.HisBabyDAO.UpdateList(listData))
                     {

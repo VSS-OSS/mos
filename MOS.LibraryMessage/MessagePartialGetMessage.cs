@@ -835,6 +835,16 @@
                     case Enum.HisExpMest_DongChuaXuatKhongConGiuTon: message = MessageViResource.HisExpMest_DongChuaXuatKhongConGiuTon; break;
                     case Enum.HisTreatment_HoSoDaHenKhamOPhongKhac: message = MessageViResource.HisTreatment_HoSoDaHenKhamOPhongKhac; break;
                     case Enum.HisTreatment_CapSoGiayHenThatBai: message = MessageViResource.HisTreatment_CapSoGiayHenThatBai; break;
+                    case Enum.HisBaby_ChuaBatCauHinhTaoHoSoTreSoSinh: message = MessageViResource.HisBaby_ChuaBatCauHinhTaoHoSoTreSoSinh; break;
+                    case Enum.HisBaby_TreDaCoHoSoDieuTri: message = MessageViResource.HisBaby_TreDaCoHoSoDieuTri; break;
+                    case Enum.HisBaby_TreTuVongKhongTaoHoSo: message = MessageViResource.HisBaby_TreTuVongKhongTaoHoSo; break;
+                    case Enum.HisBaby_TreChuaCoNgayGioSinhHoacGioiTinh: message = MessageViResource.HisBaby_TreChuaCoNgayGioSinhHoacGioiTinh; break;
+                    case Enum.HisBaby_ChuaCauHinhDoiTuongHoSoTre: message = MessageViResource.HisBaby_ChuaCauHinhDoiTuongHoSoTre; break;
+                    case Enum.HisBaby_BuongCuaMeDangKhoaHoacTamDung: message = MessageViResource.HisBaby_BuongCuaMeDangKhoaHoacTamDung; break;
+                    case Enum.HisBaby_KhongCoQuyenTaoHoSoTreSoSinh: message = MessageViResource.HisBaby_KhongCoQuyenTaoHoSoTreSoSinh; break;
+                    case Enum.HisBaby_MeKhongNamBuongTreChuaVaoBuong: message = MessageViResource.HisBaby_MeKhongNamBuongTreChuaVaoBuong; break;
+                    case Enum.HisBaby_TreDaCoHoSoKhongChoXoa: message = MessageViResource.HisBaby_TreDaCoHoSoKhongChoXoa; break;
+                    case Enum.HisBaby_DiaChiMeChuaCoTinhKhongLapDuocThe: message = MessageViResource.HisBaby_DiaChiMeChuaCoTinhKhongLapDuocThe; break;
                     case Enum.HisExpMest_VatTuDaDuocBuCoSoOCacPhieuXuatSau: message = MessageViResource.HisExpMest_VatTuDaDuocBuCoSoOCacPhieuXuatSau; break;
                     case Enum.HisPatient_KhongCauHinhDongBoMpi: message = MessageViResource.HisPatient_KhongCauHinhDongBoMpi; break;
                     case Enum.HisPatient_KhongCauHinhDiaChiMpi: message = MessageViResource.HisPatient_KhongCauHinhDiaChiMpi; break;
