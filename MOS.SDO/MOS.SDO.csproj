@@ -39,9 +39,6 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\RELEASE\MOS\MOS.EFMODEL.dll</HintPath>
     </Reference>
-    <Reference Include="MOS.TDO">
-      <HintPath>..\..\..\RELEASE\MOS\MOS.TDO.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -709,6 +706,12 @@
     <Compile Include="HisUserInvoiceBookSDO.cs" />
     <Compile Include="UserSchedulerJobResultSDO.cs" />
     <Compile Include="WorkPlaceSDO.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MOS.TDO\MOS.TDO.csproj">
+      <Project>{a956bfcb-3da8-4b16-9764-e73009598e11}</Project>
+      <Name>MOS.TDO</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
