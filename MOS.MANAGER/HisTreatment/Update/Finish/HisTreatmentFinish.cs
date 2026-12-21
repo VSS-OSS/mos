@@ -1551,9 +1551,10 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
             //Chi lay cac dong co nhap thong tin
             babies = IsNotNullOrEmpty(babies) ? babies.Where(o => !string.IsNullOrWhiteSpace(o.BabyName)).ToList() : null;
 
+            List<HIS_BABY> exists = null;
             if (IsNotNullOrEmpty(babies))
             {
-                List<HIS_BABY> exists = new HisBabyGet().GetByTreatmentId(treatmentId);
+                exists = new HisBabyGet().GetByTreatmentId(treatmentId);
                 if (IsNotNullOrEmpty(exists) && !this.hisBabyTruncate.TruncateList(exists))
                 {
                     throw new Exception("Xoa du lieu so sinh (his_baby) cu that bai");
@@ -1584,6 +1585,9 @@ namespace MOS.MANAGER.HisTreatment.Update.Finish
                     ISSUER_LOGINNAME = (String.IsNullOrWhiteSpace(o.IssuerLoginname) ? Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName() : o.IssuerLoginname),
                     ISSUER_USERNAME = (String.IsNullOrWhiteSpace(o.IssuerLoginname) ? Inventec.Token.ResourceSystem.ResourceTokenManager.GetUserName() : o.IssuerUsername),
                 }).ToList();
+
+                //TK-751: keep the link to the baby's own treatment
+                MOS.MANAGER.HisBaby.CreateTreatment.HisBabyTreatmentLinkUtil.CarryOver(exists, toInserts);
 
                 if (IsNotNullOrEmpty(toInserts) && !this.hisBabyCreate.CreateList(toInserts))
                 {

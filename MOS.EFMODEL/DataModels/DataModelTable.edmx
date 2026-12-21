@@ -6216,6 +6216,7 @@
           <Property Name="FATHER_PASSPORT_PLACE" Type="varchar2" MaxLength="500" />
           <Property Name="FATHER_ETHNIC_CODE" Type="varchar2" MaxLength="2" />
           <Property Name="FATHER_ETHNIC_NAME" Type="varchar2" MaxLength="100" />
+          <Property Name="BABY_TREATMENT_ID" Type="number" Precision="19" />
         </EntityType>
         
                 <EntityType Name="HIS_BANK">
@@ -42302,6 +42303,7 @@
           <Property Name="FATHER_PASSPORT_PLACE" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
           <Property Name="FATHER_ETHNIC_CODE" Type="String" MaxLength="2" Unicode="false" FixedLength="false" />
           <Property Name="FATHER_ETHNIC_NAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
+          <Property Name="BABY_TREATMENT_ID" Type="Int64" />
           <NavigationProperty Name="HIS_TREATMENT" Relationship="DataModels.HIS_BABY_FK1" FromRole="HIS_BABY" ToRole="HIS_TREATMENT" />
           <NavigationProperty Name="HIS_GENDER" Relationship="DataModels.HIS_BABY_FK2" FromRole="HIS_BABY" ToRole="HIS_GENDER" />
           <NavigationProperty Name="HIS_BORN_TYPE" Relationship="DataModels.HIS_BABY_FK3" FromRole="HIS_BABY" ToRole="HIS_BORN_TYPE" />
@@ -75341,6 +75343,7 @@
                 <ScalarProperty Name="FATHER_PASSPORT_PLACE" ColumnName="FATHER_PASSPORT_PLACE" />
                 <ScalarProperty Name="FATHER_ETHNIC_CODE" ColumnName="FATHER_ETHNIC_CODE" />
                 <ScalarProperty Name="FATHER_ETHNIC_NAME" ColumnName="FATHER_ETHNIC_NAME" />
+                <ScalarProperty Name="BABY_TREATMENT_ID" ColumnName="BABY_TREATMENT_ID" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

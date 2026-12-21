@@ -3783,6 +3783,10 @@
     <Compile Include="HisBaby\HisBabyTruncate.cs" />
     <Compile Include="HisBaby\HisBabyUpdate.cs" />
     <Compile Include="HisBaby\HisBabyViewFilterQuery.cs" />
+    <Compile Include="HisBaby\CreateTreatment\HisBabyCreateTreatment.cs" />
+    <Compile Include="HisBaby\CreateTreatment\HisBabyCreateTreatmentCheck.cs" />
+    <Compile Include="HisBaby\CreateTreatment\HisBabyProfileBuilder.cs" />
+    <Compile Include="HisBaby\CreateTreatment\HisBabyTreatmentLinkUtil.cs" />
     <Compile Include="HisBank\HisBankCheck.cs" />
     <Compile Include="HisBank\HisBankCheckCode.cs" />
     <Compile Include="HisBank\HisBankCreateExistCode.cs" />

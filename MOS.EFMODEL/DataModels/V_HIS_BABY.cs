@@ -94,6 +94,7 @@ namespace MOS.EFMODEL.DataModels
         public string FATHER_PASSPORT_PLACE { get; set; }
         public string FATHER_ETHNIC_CODE { get; set; }
         public string FATHER_ETHNIC_NAME { get; set; }
+        public Nullable<long> BABY_TREATMENT_ID { get; set; }
         public string GENDER_CODE { get; set; }
         public string GENDER_NAME { get; set; }
         public string BORN_TYPE_CODE { get; set; }
@@ -133,5 +134,6 @@ namespace MOS.EFMODEL.DataModels
         public string TDL_PATIENT_ETHNIC_CODE { get; set; }
         public string DEPARTMENT_CODE { get; set; }
         public string DEPARTMENT_NAME { get; set; }
+        public string BABY_TREATMENT_CODE { get; set; }
     }
 }

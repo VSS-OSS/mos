@@ -246,6 +246,34 @@ namespace MOS.MANAGER.HisBaby
             return result;
         }
 
+        /// <summary>
+        /// TK-751: create the patient and inpatient treatment of a newborn, put it into the mother's bed room, link HIS_BABY.BABY_TREATMENT_ID
+        /// </summary>
+        [Logger]
+        public ApiResultObject<HisBabyCreateTreatmentResultSDO> CreateTreatment(HisBabyCreateTreatmentSDO data)
+        {
+            ApiResultObject<HisBabyCreateTreatmentResultSDO> result = new ApiResultObject<HisBabyCreateTreatmentResultSDO>(null);
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(data);
+                HisBabyCreateTreatmentResultSDO resultData = null;
+                bool isSuccess = false;
+                if (valid)
+                {
+                    isSuccess = new HisBaby.CreateTreatment.HisBabyCreateTreatment(param).Run(data, ref resultData);
+                }
+                result = this.PackResult(resultData, isSuccess);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                param.HasException = true;
+            }
+            return result;
+        }
+
         [Logger]
         public ApiResultObject<bool> Sync(List<BabySyncSDO> data)
         {

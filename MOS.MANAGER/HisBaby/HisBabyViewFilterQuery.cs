@@ -175,6 +175,24 @@ namespace MOS.MANAGER.HisBaby
 						o.TREATMENT_CODE.ToLower().Contains(this.KEY_WORD));
 				}
 
+				//TK-751: baby treatment link
+				if (this.BABY_TREATMENT_ID.HasValue)
+				{
+					listVHisBabyExpression.Add(o => o.BABY_TREATMENT_ID.HasValue && o.BABY_TREATMENT_ID.Value == this.BABY_TREATMENT_ID.Value);
+				}
+				if (this.BABY_TREATMENT_IDs != null)
+				{
+					listVHisBabyExpression.Add(o => o.BABY_TREATMENT_ID.HasValue && this.BABY_TREATMENT_IDs.Contains(o.BABY_TREATMENT_ID.Value));
+				}
+				if (this.HAS_BABY_TREATMENT.HasValue && this.HAS_BABY_TREATMENT.Value)
+				{
+					listVHisBabyExpression.Add(o => o.BABY_TREATMENT_ID.HasValue);
+				}
+				if (this.HAS_BABY_TREATMENT.HasValue && !this.HAS_BABY_TREATMENT.Value)
+				{
+					listVHisBabyExpression.Add(o => !o.BABY_TREATMENT_ID.HasValue);
+				}
+
 				search.listVHisBabyExpression.AddRange(listVHisBabyExpression);
 				search.OrderField = ORDER_FIELD;
 				search.OrderDirection = ORDER_DIRECTION;
