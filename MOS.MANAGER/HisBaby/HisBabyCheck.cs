@@ -298,6 +298,54 @@ namespace MOS.MANAGER.HisBaby
             return valid;
         }
         
+        /// <summary>
+        /// TK-751: a baby that has its own treatment cannot be deleted. The FK BABY_TREATMENT_ID is ON DELETE SET NULL,
+        /// so once the baby treatment is deleted the link is empty and the baby can be deleted.
+        /// </summary>
+        internal bool HasNoBabyTreatment(HIS_BABY data)
+        {
+            bool valid = true;
+            try
+            {
+                if (data != null && data.BABY_TREATMENT_ID.HasValue)
+                {
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisBaby_TreDaCoHoSoKhongChoXoa,
+                        CreateTreatment.HisBabyCreateTreatmentCheck.GetTreatmentCode(data.BABY_TREATMENT_ID.Value));
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
+        /// <summary>
+        /// TK-751: same as HisBaby/Update, no change once the mother's treatment has been fee-locked
+        /// </summary>
+        internal bool IsUnLockMotherTreatment(HIS_BABY data)
+        {
+            bool valid = true;
+            try
+            {
+                HIS_TREATMENT motherTreatment = data != null ? new MOS.MANAGER.HisTreatment.HisTreatmentGet().GetById(data.TREATMENT_ID) : null;
+                if (motherTreatment != null)
+                {
+                    valid = new MOS.MANAGER.HisTreatment.HisTreatmentCheck(param).IsUnLock(motherTreatment);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
         internal bool CheckConstraint(long id)
         {
             bool valid = true;

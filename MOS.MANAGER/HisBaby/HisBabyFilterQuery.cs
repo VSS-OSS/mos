@@ -117,6 +117,24 @@ namespace MOS.MANAGER.HisBaby
                     listHisBabyExpression.Add(o => o.DEPARTMENT_ID.HasValue && this.DEPARTMENT_IDs.Contains(o.DEPARTMENT_ID.Value));
                 }
 
+                //TK-751: baby treatment link
+                if (this.BABY_TREATMENT_ID.HasValue)
+                {
+                    listHisBabyExpression.Add(o => o.BABY_TREATMENT_ID.HasValue && o.BABY_TREATMENT_ID.Value == this.BABY_TREATMENT_ID.Value);
+                }
+                if (this.BABY_TREATMENT_IDs != null)
+                {
+                    listHisBabyExpression.Add(o => o.BABY_TREATMENT_ID.HasValue && this.BABY_TREATMENT_IDs.Contains(o.BABY_TREATMENT_ID.Value));
+                }
+                if (this.HAS_BABY_TREATMENT.HasValue && this.HAS_BABY_TREATMENT.Value)
+                {
+                    listHisBabyExpression.Add(o => o.BABY_TREATMENT_ID.HasValue);
+                }
+                if (this.HAS_BABY_TREATMENT.HasValue && !this.HAS_BABY_TREATMENT.Value)
+                {
+                    listHisBabyExpression.Add(o => !o.BABY_TREATMENT_ID.HasValue);
+                }
+
                 search.listHisBabyExpression.AddRange(listHisBabyExpression);
                 search.OrderField = ORDER_FIELD;
                 search.OrderDirection = ORDER_DIRECTION;

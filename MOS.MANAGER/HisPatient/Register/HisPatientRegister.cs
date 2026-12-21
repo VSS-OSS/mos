@@ -56,6 +56,14 @@ namespace MOS.MANAGER.HisPatient.Register
         private HisMediRecordTdlCodeUpdater tdlCodeUpdater;
 
         private bool isNewPatient;
+        private long recentWorkPlaceRoomId;
+
+        /// <summary>
+        /// TK-751: true = RegisterProfile does not run the side effects that cannot be rolled back
+        /// (BHYT card holding, EMR upload, event log, register code, CSDL 4750 check-in).
+        /// The caller must call RunAfterRegister() once all of its own later steps have succeeded.
+        /// </summary>
+        internal bool IsDeferAfterRegister { get; set; }
 
         internal HisPatientRegister()
             : base()
@@ -127,28 +135,11 @@ namespace MOS.MANAGER.HisPatient.Register
                     this.ProcessHisDepartmentTran(data, setWorkPlaceInfo);
                     this.ProcessHisPatientTypeAlter(data, setWorkPlaceInfo);
                     this.PassResult(data);
+                    this.recentWorkPlaceRoomId = workPlace.RoomId;
 
-                    this.ProccessBHYTHolded(data.HisTreatment.IS_BHYT_HOLDED, data.HisTreatment.ID, data.HisTreatment.PATIENT_ID, data.HisTreatment.TDL_HEIN_CARD_NUMBER, workPlace.RoomId);
-
-
-                    if (data != null && data.HisTreatment != null)
+                    if (!this.IsDeferAfterRegister)
                     {
-                        new HisTreatment.Util.HisTreatmentUploadEmr().Run(data.HisTreatment.ID);
-                    }
-
-                    //Khong co thong tin kham thi ghi nhat ky tac dong                    
-                    if (!hasExam)
-                    {
-                        HisTreatmentLog.Run(data.HisPatient, data.HisTreatment, data.HisPatientTypeAlter, EventLog.Enum.HisTreatment_DangKyTiepDonKhongKham);
-                    }
-
-                    this.InitThreadSCreateMS(data.HisPatient);
-
-                    //Tiep don chi tao ho so (khong chon dich vu kham): dong bo check-in len CSDL 4750
-                    //Truong hop co kham da duoc dong bo trong luong tao y lenh kham
-                    if (!hasExam && data.HisTreatment != null)
-                    {
-                        this.InitThreadSyncCsdl4750CheckIn(data.HisTreatment);
+                        this.RunAfterRegister(data, hasExam);
                     }
                 }
                 else
@@ -166,6 +157,36 @@ namespace MOS.MANAGER.HisPatient.Register
                 result = false;
             }
             return result;
+        }
+
+        /// <summary>
+        /// Side effects after the profile has been registered (cannot be rolled back).
+        /// Called inside RegisterProfile, or by the caller when IsDeferAfterRegister = true.
+        /// </summary>
+        internal void RunAfterRegister(HisPatientProfileSDO data, bool hasExam)
+        {
+            this.ProccessBHYTHolded(data.HisTreatment.IS_BHYT_HOLDED, data.HisTreatment.ID, data.HisTreatment.PATIENT_ID, data.HisTreatment.TDL_HEIN_CARD_NUMBER, this.recentWorkPlaceRoomId);
+
+
+            if (data != null && data.HisTreatment != null)
+            {
+                new HisTreatment.Util.HisTreatmentUploadEmr().Run(data.HisTreatment.ID);
+            }
+
+            //Khong co thong tin kham thi ghi nhat ky tac dong
+            if (!hasExam)
+            {
+                HisTreatmentLog.Run(data.HisPatient, data.HisTreatment, data.HisPatientTypeAlter, EventLog.Enum.HisTreatment_DangKyTiepDonKhongKham);
+            }
+
+            this.InitThreadSCreateMS(data.HisPatient);
+
+            //Tiep don chi tao ho so (khong chon dich vu kham): dong bo check-in len CSDL 4750
+            //Truong hop co kham da duoc dong bo trong luong tao y lenh kham
+            if (!hasExam && data.HisTreatment != null)
+            {
+                this.InitThreadSyncCsdl4750CheckIn(data.HisTreatment);
+            }
         }
 
         private void ProccessBHYTHolded(short? isBHYTHolded, long treatmentId, long patientId, string heinCardNumber, long roomId)
