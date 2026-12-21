@@ -33,6 +33,7 @@ namespace MOS.MANAGER.HisEmrCoverType
                 valid = valid && checker.VerifyRequireField(data);
                 if (valid)
                 {
+                    this.SetIdByTag(data, null);
 					if (!DAOWorker.HisEmrCoverTypeDAO.Create(data))
                     {
                         MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisEmrCoverType_ThemMoiThatBai);
@@ -50,7 +51,30 @@ namespace MOS.MANAGER.HisEmrCoverType
             }
             return result;
         }
-		
+
+        /// <summary>
+        /// May tram va phan mem EMR gui so dinh danh (EMR_COVER_TYPE_TAG) vao EMR_COVER_TYPE_ID cua ho so, cot co khoa ngoai toi ID
+        /// cua loai vo => loai vo moi lay ID bang so dinh danh. So dinh danh da la ID cua dong khac (vo dung chung phieu, vd 79 -> 16)
+        /// hoac khong co so dinh danh thi de trigger cap ID nhu cu.
+        /// </summary>
+        private void SetIdByTag(HIS_EMR_COVER_TYPE data, HashSet<long> usedIds)
+        {
+            if (data == null || !data.EMR_COVER_TYPE_TAG.HasValue || data.EMR_COVER_TYPE_TAG.Value <= 0)
+            {
+                return;
+            }
+            long id = data.EMR_COVER_TYPE_TAG.Value;
+            if ((usedIds != null && usedIds.Contains(id)) || new HisEmrCoverTypeGet(param).GetById(id) != null)
+            {
+                return;
+            }
+            data.ID = id;
+            if (usedIds != null)
+            {
+                usedIds.Add(id);
+            }
+        }
+
 		internal bool CreateList(List<HIS_EMR_COVER_TYPE> listData)
         {
             bool result = false;
@@ -65,6 +89,11 @@ namespace MOS.MANAGER.HisEmrCoverType
                 }
                 if (valid)
                 {
+                    HashSet<long> usedIds = new HashSet<long>();
+                    foreach (var data in listData)
+                    {
+                        this.SetIdByTag(data, usedIds);
+                    }
                     if (!DAOWorker.HisEmrCoverTypeDAO.CreateList(listData))
                     {
                         MOS.MANAGER.Base.BugUtil.SetBugCode(param, MOS.LibraryBug.Bug.Enum.HisEmrCoverType_ThemMoiThatBai);
