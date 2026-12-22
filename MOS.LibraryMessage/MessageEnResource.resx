@@ -258,4 +258,7 @@
   <data name="HisServiceReq_ChuaCauHinhTaiKhoanKhoMau" xml:space="preserve">
     <value>The blood bank account ({0}) is not configured, the Remove blood line function is unavailable</value>
   </data>
+  <data name="HisEmployee_TaiKhoanChuaKhaiBaoKhoa" xml:space="preserve">
+    <value>The account has no department declared in the Employee account catalogue.</value>
+  </data>
 </root>

@@ -1747,6 +1747,7 @@
                     case Enum.HisServiceReq_YLenhKhongConDongMau: message = MessageViResource.HisServiceReq_YLenhKhongConDongMau; break;
                     case Enum.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh: message = MessageViResource.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh; break;
                     case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageViResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
+                    case Enum.HisEmployee_TaiKhoanChuaKhaiBaoKhoa: message = MessageViResource.HisEmployee_TaiKhoanChuaKhaiBaoKhoa; break;
                     default: message = defaultViMessage; break;
                 }
             }
@@ -1803,6 +1804,7 @@
                     case Enum.HisServiceReq_YLenhKhongConDongMau: message = MessageEnResource.HisServiceReq_YLenhKhongConDongMau; break;
                     case Enum.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh: message = MessageEnResource.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh; break;
                     case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageEnResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
+                    case Enum.HisEmployee_TaiKhoanChuaKhaiBaoKhoa: message = MessageEnResource.HisEmployee_TaiKhoanChuaKhaiBaoKhoa; break;
                     default: message = defaultEnMessage; break;
                 }
             }
