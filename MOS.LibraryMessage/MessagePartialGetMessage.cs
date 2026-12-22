@@ -1747,6 +1747,8 @@
                     case Enum.HisServiceReq_YLenhKhongConDongMau: message = MessageViResource.HisServiceReq_YLenhKhongConDongMau; break;
                     case Enum.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh: message = MessageViResource.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh; break;
                     case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageViResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
+                    case Enum.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet: message = MessageViResource.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet; break;
+                    case Enum.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet: message = MessageViResource.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet; break;
                     default: message = defaultViMessage; break;
                 }
             }
@@ -1803,6 +1805,8 @@
                     case Enum.HisServiceReq_YLenhKhongConDongMau: message = MessageEnResource.HisServiceReq_YLenhKhongConDongMau; break;
                     case Enum.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh: message = MessageEnResource.HisServiceReq_YLenhChiCoDongMauDungXoaYLenh; break;
                     case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageEnResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
+                    case Enum.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet: message = MessageEnResource.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet; break;
+                    case Enum.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet: message = MessageEnResource.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet; break;
                     default: message = defaultEnMessage; break;
                 }
             }

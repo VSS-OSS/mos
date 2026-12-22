@@ -9289,7 +9289,7 @@
           <Property Name="DIAGNOSTIC" Type="varchar2" MaxLength="2000" />
           <Property Name="CARE_METHOD" Type="varchar2" MaxLength="2000" />
           <Property Name="CONCLUSION" Type="varchar2" MaxLength="2000" />
-          <Property Name="DISCUSSION" Type="varchar2" MaxLength="2000" />
+          <Property Name="DISCUSSION" Type="clob" />
           <Property Name="MEDICINE_TUTORIAL" Type="varchar2" MaxLength="2000" />
           <Property Name="MEDICINE_USE_FORM_NAME" Type="varchar2" MaxLength="100" />
           <Property Name="MEDICINE_TYPE_NAME" Type="varchar2" MaxLength="3000" />
@@ -43655,7 +43655,7 @@
           <Property Name="DIAGNOSTIC" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
           <Property Name="CARE_METHOD" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
           <Property Name="CONCLUSION" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
-          <Property Name="DISCUSSION" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
+          <Property Name="DISCUSSION" Type="String" MaxLength="Max" Unicode="false" FixedLength="false" />
           <Property Name="MEDICINE_TUTORIAL" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
           <Property Name="MEDICINE_USE_FORM_NAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="MEDICINE_TYPE_NAME" Type="String" MaxLength="3000" Unicode="false" FixedLength="false" />

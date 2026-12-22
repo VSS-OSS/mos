@@ -1758,6 +1758,8 @@
             HisBaby_MeKhongNamBuongTreChuaVaoBuong,
             HisBaby_TreDaCoHoSoKhongChoXoa,
             HisBaby_DiaChiMeChuaCoTinhKhongLapDuocThe,
+            HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet,
+            HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet,
 
         }
     }

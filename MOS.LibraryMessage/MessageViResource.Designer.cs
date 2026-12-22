@@ -19142,6 +19142,28 @@ namespace MOS.LibraryMessage
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Lời mời đã quá {0} giờ kể từ thời gian mời ({1}), không được duyệt. Đề nghị khoa mời tạo lời mời mới..
+        /// </summary>
+        internal static string HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Khoa mời đã lập biên bản hội chẩn lúc {0}, không được sửa hoặc hủy duyệt phiếu mời này..
+        /// </summary>
+        internal static string HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet", resourceCulture);
+            }
+        }
+
     }
 }
 

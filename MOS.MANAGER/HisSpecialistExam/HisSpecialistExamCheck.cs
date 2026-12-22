@@ -10,6 +10,8 @@ namespace MOS.MANAGER.HisSpecialistExam
 {
     partial class HisSpecialistExamCheck : BusinessBase
     {
+        private const short INVITE_TYPE__HOI_CHAN = 2;
+
         internal HisSpecialistExamCheck()
             : base()
         {
@@ -425,6 +427,95 @@ namespace MOS.MANAGER.HisSpecialistExam
                 {
                     valid = false;
                     MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.Common_BanKhongCoQuyenThucHienChucNangNay);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
+        /// <summary>
+        /// TK-248: Chan duyet loi moi da qua so gio hieu luc (MOS.HIS_SPECIALIST_EXAM.INVITE_VALID_HOURS) tinh tu thoi gian moi.
+        /// Chi ap dung khi chuyen sang trang thai "Duyet" (IS_APPROVAL = 1) tu trang thai chua duyet/tu choi.
+        /// Khong ap dung cho kham tien me. Tu choi (IS_APPROVAL = 2) van duoc phep.
+        /// </summary>
+        internal bool IsNotExpiredForApproval(HIS_SPECIALIST_EXAM raw, HIS_SPECIALIST_EXAM data)
+        {
+            bool valid = true;
+            try
+            {
+                long hours = MOS.MANAGER.Config.HisSpecialistExamCFG.INVITE_VALID_HOURS;
+                if (hours <= 0
+                    || raw == null || data == null
+                    || data.IS_APPROVAL != MOS.UTILITY.Constant.IS_TRUE
+                    || raw.IS_APPROVAL == MOS.UTILITY.Constant.IS_TRUE
+                    || raw.IS_EXAM_ANESTHESIA == MOS.UTILITY.Constant.IS_TRUE
+                    || !raw.INVITE_TIME.HasValue || raw.INVITE_TIME.Value <= 0)
+                {
+                    return true;
+                }
+
+                System.DateTime? inviteTime = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(raw.INVITE_TIME.Value);
+                long? now = Inventec.Common.DateTime.Get.Now();
+                if (!inviteTime.HasValue || !now.HasValue)
+                {
+                    return true;
+                }
+
+                long? deadline = Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(inviteTime.Value.AddHours(hours));
+                if (deadline.HasValue && now.Value > deadline.Value)
+                {
+                    valid = false;
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet,
+                        hours.ToString(), Inventec.Common.DateTime.Convert.TimeNumberToTimeStringWithoutSecond(raw.INVITE_TIME.Value));
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                valid = false;
+                param.HasException = true;
+            }
+            return valid;
+        }
+
+        /// <summary>
+        /// TK-248: Khi bat MOS.HIS_SPECIALIST_EXAM.IS_LOCK_APPROVAL_AFTER_DEBATE = 1, loi moi hoi chan (INVITE_TYPE = 2) da duyet
+        /// ma ho so da co bien ban hoi chan (chua xoa) lap tu thoi gian moi tro ve sau thi khong duoc sua noi dung duyet / huy duyet.
+        /// </summary>
+        internal bool IsNotLockedByDebate(HIS_SPECIALIST_EXAM raw)
+        {
+            bool valid = true;
+            try
+            {
+                if (!MOS.MANAGER.Config.HisSpecialistExamCFG.IS_LOCK_APPROVAL_AFTER_DEBATE
+                    || raw == null
+                    || raw.INVITE_TYPE != INVITE_TYPE__HOI_CHAN
+                    || raw.IS_APPROVAL != MOS.UTILITY.Constant.IS_TRUE
+                    || !raw.TREATMENT_ID.HasValue)
+                {
+                    return true;
+                }
+
+                long? fromTime = raw.INVITE_TIME ?? raw.CREATE_TIME;
+                MOS.MANAGER.HisDebate.HisDebateFilterQuery filter = new MOS.MANAGER.HisDebate.HisDebateFilterQuery();
+                filter.TREATMENT_ID = raw.TREATMENT_ID.Value;
+                filter.CREATE_TIME_FROM = fromTime;
+                List<HIS_DEBATE> debates = new MOS.MANAGER.HisDebate.HisDebateGet().Get(filter);
+                HIS_DEBATE first = debates != null
+                    ? System.Linq.Enumerable.FirstOrDefault(System.Linq.Enumerable.OrderBy(
+                        System.Linq.Enumerable.Where(debates, o => o.IS_DELETE != MOS.UTILITY.Constant.IS_TRUE),
+                        o => o.CREATE_TIME ?? 0))
+                    : null;
+                if (first != null)
+                {
+                    valid = false;
+                    MOS.MANAGER.Base.MessageUtil.SetMessage(param, MOS.LibraryMessage.Message.Enum.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet,
+                        Inventec.Common.DateTime.Convert.TimeNumberToTimeStringWithoutSecond(first.CREATE_TIME ?? 0));
                 }
             }
             catch (Exception ex)

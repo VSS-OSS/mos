@@ -258,4 +258,10 @@
   <data name="HisServiceReq_ChuaCauHinhTaiKhoanKhoMau" xml:space="preserve">
     <value>The blood bank account ({0}) is not configured, the Remove blood line function is unavailable</value>
   </data>
+  <data name="HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet" xml:space="preserve">
+    <value>The invitation expired {0} hours after the invitation time ({1}) and can no longer be approved. Please create a new invitation.</value>
+  </data>
+  <data name="HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet" xml:space="preserve">
+    <value>The inviting department created the consultation record at {0}; this approval can no longer be edited or cancelled.</value>
+  </data>
 </root>

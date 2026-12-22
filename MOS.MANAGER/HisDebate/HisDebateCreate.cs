@@ -79,7 +79,7 @@ namespace MOS.MANAGER.HisDebate
                 {
                     if (data.IsAutoCreateTracking.HasValue && data.IsAutoCreateTracking == MOS.UTILITY.Constant.IS_TRUE )
                     {
-                        if (!this.ProcessTracking(data.HisDebate, data.MedicalInstruction, ref tracking))
+                        if (!this.ProcessTracking(data.HisDebate, data.MedicalInstruction, data.TrackingContent, ref tracking))
                         {
                             throw new Exception("Them moi thong tin HisTracking that bai." + LogUtil.TraceData("data", data));
                         }
@@ -104,7 +104,7 @@ namespace MOS.MANAGER.HisDebate
             return result;
         }
 
-        private bool ProcessTracking(HIS_DEBATE data, string medicalInstruction, ref HIS_TRACKING tracking)
+        private bool ProcessTracking(HIS_DEBATE data, string medicalInstruction, string trackingContent, ref HIS_TRACKING tracking)
         {
             bool result = false;
             try
@@ -112,7 +112,10 @@ namespace MOS.MANAGER.HisDebate
                 tracking = new HIS_TRACKING();
                 tracking.TREATMENT_ID = data.TREATMENT_ID;
                 tracking.TRACKING_TIME = data.DEBATE_TIME ?? data.DEBATE_TIME.Value;
-                tracking.CONTENT = string.Format("{0}, {1}, {2}", data.TREATMENT_METHOD, data.CONCLUSION, data.TREATMENT_TRACKING);
+                //TK-248: client gui san noi dung to dieu tri thi dung noi dung do, khong thi giu cach ghep cu
+                tracking.CONTENT = !string.IsNullOrWhiteSpace(trackingContent)
+                    ? trackingContent
+                    : string.Format("{0}, {1}, {2}", data.TREATMENT_METHOD, data.CONCLUSION, data.TREATMENT_TRACKING);
                 tracking.MEDICAL_INSTRUCTION = medicalInstruction;
 
                 if (!DAOWorker.HisTrackingDAO.Create(tracking))
