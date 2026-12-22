@@ -264,4 +264,7 @@
   <data name="HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet" xml:space="preserve">
     <value>The inviting department created the consultation record at {0}; this approval can no longer be edited or cancelled.</value>
   </data>
+  <data name="HisEmployee_TaiKhoanChuaKhaiBaoKhoa" xml:space="preserve">
+    <value>The account has no department declared in the Employee account catalogue.</value>
+  </data>
 </root>

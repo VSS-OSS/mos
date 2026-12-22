@@ -35,7 +35,9 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<short> NUM_ORDER { get; set; }
         public Nullable<long> PARENT_SERVICE_ID { get; set; }
         public string DESCRIPTION { get; set; }
-    
+        public Nullable<long> DEPARTMENT_ID { get; set; }
+        public Nullable<short> IS_PUBLIC_IN_DEPARTMENT { get; set; }
+
         public virtual ICollection<HIS_SERV_SEGR> HIS_SERV_SEGR { get; set; }
         public virtual HIS_SERVICE HIS_SERVICE { get; set; }
     }

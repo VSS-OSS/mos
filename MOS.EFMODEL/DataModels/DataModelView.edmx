@@ -2743,7 +2743,8 @@
       "V_HIS_SERE_SERV_2"."HEIN_PAY_SOURCE_TYPE_ID" AS "HEIN_PAY_SOURCE_TYPE_ID", 
       "V_HIS_SERE_SERV_2"."MODEL_CODE" AS "MODEL_CODE", 
       "V_HIS_SERE_SERV_2"."USED_TIME" AS "USED_TIME", 
-      "V_HIS_SERE_SERV_2"."TRANSFER_MEDI_ORG_CODE" AS "TRANSFER_MEDI_ORG_CODE"
+      "V_HIS_SERE_SERV_2"."TRANSFER_MEDI_ORG_CODE" AS "TRANSFER_MEDI_ORG_CODE", 
+      "V_HIS_SERE_SERV_2"."PROVISIONAL_DIAGNOSIS" AS "PROVISIONAL_DIAGNOSIS"
       FROM "HIS_RS"."V_HIS_SERE_SERV_2" "V_HIS_SERE_SERV_2"</DefiningQuery>
           </EntitySet>
           <EntitySet Name="V_HIS_SERE_SERV_3" EntityType="DataModels.Store.V_HIS_SERE_SERV_3" store:Type="Views" Schema="HIS_RS" />
@@ -21764,6 +21765,7 @@
           <Property Name="MODEL_CODE" Type="varchar2" MaxLength="250" />
           <Property Name="USED_TIME" Type="number" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="varchar2" MaxLength="20" />
+          <Property Name="PROVISIONAL_DIAGNOSIS" Type="varchar2" MaxLength="1000" />
         </EntityType>
                         <EntityType Name="V_HIS_SERE_SERV_3">
           <Key>
@@ -56085,6 +56087,7 @@
           <Property Name="MODEL_CODE" Type="String" MaxLength="250" Unicode="false" FixedLength="false" />
           <Property Name="USED_TIME" Type="Decimal" Precision="38" Scale="0" />
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="String" MaxLength="20" Unicode="false" FixedLength="false" />
+          <Property Name="PROVISIONAL_DIAGNOSIS" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
         </EntityType>
                         <EntityType Name="V_HIS_SERE_SERV_3">
           <Key>
@@ -89933,6 +89936,7 @@
                 <ScalarProperty Name="MODEL_CODE" ColumnName="MODEL_CODE" />
                 <ScalarProperty Name="USED_TIME" ColumnName="USED_TIME" />
                 <ScalarProperty Name="TRANSFER_MEDI_ORG_CODE" ColumnName="TRANSFER_MEDI_ORG_CODE" />
+                <ScalarProperty Name="PROVISIONAL_DIAGNOSIS" ColumnName="PROVISIONAL_DIAGNOSIS" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

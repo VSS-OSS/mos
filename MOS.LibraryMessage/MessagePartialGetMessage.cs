@@ -1749,6 +1749,7 @@
                     case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageViResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
                     case Enum.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet: message = MessageViResource.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet; break;
                     case Enum.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet: message = MessageViResource.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet; break;
+                    case Enum.HisEmployee_TaiKhoanChuaKhaiBaoKhoa: message = MessageViResource.HisEmployee_TaiKhoanChuaKhaiBaoKhoa; break;
                     default: message = defaultViMessage; break;
                 }
             }
@@ -1807,6 +1808,7 @@
                     case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageEnResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
                     case Enum.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet: message = MessageEnResource.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet; break;
                     case Enum.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet: message = MessageEnResource.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet; break;
+                    case Enum.HisEmployee_TaiKhoanChuaKhaiBaoKhoa: message = MessageEnResource.HisEmployee_TaiKhoanChuaKhaiBaoKhoa; break;
                     default: message = defaultEnMessage; break;
                 }
             }
