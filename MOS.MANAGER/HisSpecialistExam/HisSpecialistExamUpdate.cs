@@ -50,6 +50,8 @@ namespace MOS.MANAGER.HisSpecialistExam
                 HIS_SPECIALIST_EXAM raw = null;
                 valid = valid && checker.VerifyId(data.ID, ref raw);
                 valid = valid && checker.IsUnLock(raw);
+                valid = valid && checker.IsNotExpiredForApproval(raw, data);
+                valid = valid && (!this.IsApprovalContentChanged(raw, data) || checker.IsNotLockedByDebate(raw));
                 if (data.TRACKING_ID.HasValue)
                 {
                     valid = valid && trackingChecker.VerifyId(data.TRACKING_ID.Value, ref trackingRaw);
@@ -84,6 +86,33 @@ namespace MOS.MANAGER.HisSpecialistExam
                 result = false;
             }
             return result;
+        }
+
+        /// <summary>
+        /// TK-248: Co thay doi trang thai duyet hoac noi dung duyet (y kien, dien bien, PP xu ly, y lenh, nguoi duyet, chan doan) hay khong
+        /// </summary>
+        private bool IsApprovalContentChanged(HIS_SPECIALIST_EXAM raw, HIS_SPECIALIST_EXAM data)
+        {
+            if (raw == null || data == null)
+            {
+                return false;
+            }
+            return raw.IS_APPROVAL != data.IS_APPROVAL
+                || !IsSameText(raw.EXAM_EXECUTE_CONTENT, data.EXAM_EXECUTE_CONTENT)
+                || !IsSameText(raw.CONTENT, data.CONTENT)
+                || !IsSameText(raw.MEDICAL_INSTRUCTION, data.MEDICAL_INSTRUCTION)
+                || !IsSameText(raw.EXAM_EXCUTE, data.EXAM_EXCUTE)
+                || !IsSameText(raw.EXAM_EXECUTE_LOGINNAME, data.EXAM_EXECUTE_LOGINNAME)
+                || !IsSameText(raw.EXAM_EXECUTE_USERNAME, data.EXAM_EXECUTE_USERNAME)
+                || !IsSameText(raw.ICD_CODE, data.ICD_CODE)
+                || !IsSameText(raw.ICD_NAME, data.ICD_NAME)
+                || !IsSameText(raw.ICD_SUB_CODE, data.ICD_SUB_CODE)
+                || !IsSameText(raw.ICD_TEXT, data.ICD_TEXT);
+        }
+
+        private static bool IsSameText(string a, string b)
+        {
+            return string.Equals((a ?? "").Trim(), (b ?? "").Trim());
         }
 
         private bool ProcessTracking(HIS_SPECIALIST_EXAM raw, HIS_SPECIALIST_EXAM data, HIS_TRACKING trackingBeforeUpdate, ref HIS_TRACKING tracking)
@@ -330,6 +359,7 @@ namespace MOS.MANAGER.HisSpecialistExam
                 HIS_SPECIALIST_EXAM raw = null;
                 valid = valid && checker.VerifyId(data.ID, ref raw);
                 valid = valid && checker.IsUnLock(raw);
+                valid = valid && checker.IsNotLockedByDebate(raw);
                 if (data.EXAM_EXECUTE_TRACKING_ID.HasValue)
                 {
                     valid = valid && trackingChecker.VerifyId(data.EXAM_EXECUTE_TRACKING_ID.Value, ref trackingRaw);

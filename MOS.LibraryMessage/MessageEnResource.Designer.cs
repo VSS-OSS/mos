@@ -537,6 +537,28 @@ namespace MOS.LibraryMessage {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The invitation expired {0} hours after the invitation time ({1}) and can no longer be approved. Please create a new invitation..
+        /// </summary>
+        internal static string HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The inviting department created the consultation record at {0}; this approval can no longer be edited or cancelled..
+        /// </summary>
+        internal static string HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The account has no department declared in the Employee account catalogue..
         /// </summary>
         internal static string HisEmployee_TaiKhoanChuaKhaiBaoKhoa
