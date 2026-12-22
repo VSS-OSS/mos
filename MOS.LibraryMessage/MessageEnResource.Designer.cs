@@ -536,5 +536,16 @@ namespace MOS.LibraryMessage {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to The account has no department declared in the Employee account catalogue..
+        /// </summary>
+        internal static string HisEmployee_TaiKhoanChuaKhaiBaoKhoa
+        {
+            get
+            {
+                return ResourceManager.GetString("HisEmployee_TaiKhoanChuaKhaiBaoKhoa", resourceCulture);
+            }
+        }
+
     }
 }

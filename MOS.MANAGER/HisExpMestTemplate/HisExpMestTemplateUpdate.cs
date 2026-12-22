@@ -63,12 +63,42 @@ namespace MOS.MANAGER.HisExpMestTemplate
             valid = valid && IsGreaterThanZero(data.ExpMestTemplate.ID);
             valid = valid && checker.IsUnLock(data.ExpMestTemplate.ID);
             valid = valid && checker.ExistsCode(data.ExpMestTemplate.EXP_MEST_TEMPLATE_CODE, data.ExpMestTemplate.ID);
+            valid = valid && this.ApplySharingMode(data.ExpMestTemplate);
 
             if (!valid || !DAOWorker.HisExpMestTemplateDAO.Update(data.ExpMestTemplate))
             {
                 throw new Exception("Update du lieu ExpMestTemplate that bai");
             }
             this.recentHisExpMestTemplate = data.ExpMestTemplate;
+        }
+
+        /// <summary>
+        /// MOS owns DEPARTMENT_ID: the client only sends the IS_PUBLIC_IN_DEPARTMENT flag.
+        /// The department is the current one of the record creator, read from the stored row so a
+        /// client cannot share a sample into a department by sending another CREATOR.
+        /// </summary>
+        private bool ApplySharingMode(HIS_EXP_MEST_TEMPLATE data)
+        {
+            HIS_EXP_MEST_TEMPLATE stored = new HisExpMestTemplateGet(param).GetById(data.ID);
+            string owner = stored != null ? stored.CREATOR : null;
+
+            Nullable<short> isPublic = data.IS_PUBLIC;
+            Nullable<short> isPublicInDepartment = data.IS_PUBLIC_IN_DEPARTMENT;
+            Nullable<long> departmentId = data.DEPARTMENT_ID;
+
+            bool valid = MOS.MANAGER.HisEmployee.HisEmployeeUtil.ApplyPublicInDepartment(
+                ref isPublic, ref isPublicInDepartment, ref departmentId, owner);
+
+            if (!valid)
+            {
+                MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisEmployee_TaiKhoanChuaKhaiBaoKhoa);
+                return false;
+            }
+
+            data.IS_PUBLIC = isPublic;
+            data.IS_PUBLIC_IN_DEPARTMENT = isPublicInDepartment;
+            data.DEPARTMENT_ID = departmentId;
+            return true;
         }
 
         /// <summary>

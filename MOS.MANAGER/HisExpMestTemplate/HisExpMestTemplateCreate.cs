@@ -61,11 +61,37 @@ namespace MOS.MANAGER.HisExpMestTemplate
             HisExpMestTemplateCheck checker = new HisExpMestTemplateCheck(param);
             valid = valid && checker.VerifyRequireField(data.ExpMestTemplate);
             valid = valid && checker.ExistsCode(data.ExpMestTemplate.EXP_MEST_TEMPLATE_CODE, null);
+            valid = valid && this.ApplySharingMode(data.ExpMestTemplate);
             if (!valid || !DAOWorker.HisExpMestTemplateDAO.Create(data.ExpMestTemplate))
             {
                 throw new Exception("Tao du lieu ExpMestTemplate that bai");
             }
             this.recentHisExpMestTemplate = data.ExpMestTemplate;
+        }
+
+        /// <summary>
+        /// MOS owns DEPARTMENT_ID: the client only sends the IS_PUBLIC_IN_DEPARTMENT flag.
+        /// On create the department is the one of the account doing the create.
+        /// </summary>
+        private bool ApplySharingMode(HIS_EXP_MEST_TEMPLATE data)
+        {
+            Nullable<short> isPublic = data.IS_PUBLIC;
+            Nullable<short> isPublicInDepartment = data.IS_PUBLIC_IN_DEPARTMENT;
+            Nullable<long> departmentId = data.DEPARTMENT_ID;
+
+            bool valid = MOS.MANAGER.HisEmployee.HisEmployeeUtil.ApplyPublicInDepartment(
+                ref isPublic, ref isPublicInDepartment, ref departmentId, null);
+
+            if (!valid)
+            {
+                MANAGER.Base.MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisEmployee_TaiKhoanChuaKhaiBaoKhoa);
+                return false;
+            }
+
+            data.IS_PUBLIC = isPublic;
+            data.IS_PUBLIC_IN_DEPARTMENT = isPublicInDepartment;
+            data.DEPARTMENT_ID = departmentId;
+            return true;
         }
 
         /// <summary>

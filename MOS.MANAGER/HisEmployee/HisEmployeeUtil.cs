@@ -216,5 +216,65 @@ namespace MOS.MANAGER.HisEmployee
                 return false;
             }
         }
+
+        /// <summary>
+        /// Normalizes the sharing mode of a sample record (service group, prescription template...).
+        /// The client only sends the IS_PUBLIC / IS_PUBLIC_IN_DEPARTMENT flags; MOS owns DEPARTMENT_ID
+        /// so a client can never share a sample into a department its account does not belong to.
+        /// Rules:
+        ///  - IS_PUBLIC = 1 wins: IS_PUBLIC_IN_DEPARTMENT and DEPARTMENT_ID are cleared.
+        ///  - IS_PUBLIC_IN_DEPARTMENT = 1: DEPARTMENT_ID is taken from HIS_EMPLOYEE.DEPARTMENT_ID of the
+        ///    record owner (creator when known, otherwise the logged in account). No department -> invalid.
+        ///  - Neither flag: both IS_PUBLIC_IN_DEPARTMENT and DEPARTMENT_ID are cleared.
+        /// </summary>
+        /// <param name="isPublic">IS_PUBLIC of the record, adjusted in place.</param>
+        /// <param name="isPublicInDepartment">IS_PUBLIC_IN_DEPARTMENT of the record, adjusted in place.</param>
+        /// <param name="departmentId">DEPARTMENT_ID of the record, always assigned by this method.</param>
+        /// <param name="owner">Login name of the record owner. Null or empty -> the logged in account.</param>
+        /// <returns>False when the owner has no department but department sharing was asked for.</returns>
+        public static bool ApplyPublicInDepartment(ref Nullable<short> isPublic, ref Nullable<short> isPublicInDepartment, ref Nullable<long> departmentId, string owner)
+        {
+            try
+            {
+                if (isPublic.HasValue && isPublic.Value == Constant.IS_TRUE)
+                {
+                    isPublicInDepartment = null;
+                    departmentId = null;
+                    return true;
+                }
+
+                if (!isPublicInDepartment.HasValue || isPublicInDepartment.Value != Constant.IS_TRUE)
+                {
+                    isPublicInDepartment = null;
+                    departmentId = null;
+                    return true;
+                }
+
+                string loginName = !string.IsNullOrWhiteSpace(owner)
+                    ? owner
+                    : Inventec.Token.ResourceSystem.ResourceTokenManager.GetLoginName();
+                HIS_EMPLOYEE employee = GetEmployee(loginName);
+                if (employee == null || !employee.DEPARTMENT_ID.HasValue)
+                {
+                    // Fall back to the logged in account when the creator is gone or has no department:
+                    // on update the creator is the only account allowed to change the sharing mode anyway.
+                    employee = GetEmployee();
+                }
+
+                if (employee == null || !employee.DEPARTMENT_ID.HasValue)
+                {
+                    LogSystem.Warn("Tai khoan chua khai bao khoa nen khong chia se theo khoa duoc. loginName=" + loginName);
+                    return false;
+                }
+
+                departmentId = employee.DEPARTMENT_ID;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return false;
+            }
+        }
     }
 }

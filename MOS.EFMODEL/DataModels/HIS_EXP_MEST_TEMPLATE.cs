@@ -38,7 +38,9 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<short> IS_KIDNEY { get; set; }
         public Nullable<short> PRESCRIPTION_TYPE_ID { get; set; }
         public Nullable<long> REMEDY_COUNT { get; set; }
-    
+        public Nullable<long> DEPARTMENT_ID { get; set; }
+        public Nullable<short> IS_PUBLIC_IN_DEPARTMENT { get; set; }
+
         public virtual ICollection<HIS_EMTE_MATERIAL_TYPE> HIS_EMTE_MATERIAL_TYPE { get; set; }
         public virtual ICollection<HIS_EMTE_MEDICINE_TYPE> HIS_EMTE_MEDICINE_TYPE { get; set; }
         public virtual ICollection<HIS_SERVICE_REQ> HIS_SERVICE_REQ { get; set; }
