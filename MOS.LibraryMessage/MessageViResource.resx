@@ -5334,4 +5334,10 @@ Mã điều trị: {1}</value>
   <data name="HisBaby_DiaChiMeChuaCoTinhKhongLapDuocThe" xml:space="preserve">
     <value>Trẻ có số thẻ BHYT tạm {0} nhưng địa chỉ của mẹ chưa có tỉnh/thành phố, không lập được thông tin thẻ BHYT cho trẻ. Cần bổ sung địa chỉ của mẹ</value>
   </data>
+  <data name="HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet" xml:space="preserve">
+    <value>Lời mời đã quá {0} giờ kể từ thời gian mời ({1}), không được duyệt. Đề nghị khoa mời tạo lời mời mới.</value>
+  </data>
+  <data name="HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet" xml:space="preserve">
+    <value>Khoa mời đã lập biên bản hội chẩn lúc {0}, không được sửa hoặc hủy duyệt phiếu mời này.</value>
+  </data>
 </root>

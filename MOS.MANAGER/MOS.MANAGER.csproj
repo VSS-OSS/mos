@@ -885,6 +885,7 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Config\CFG\HisTestSampleTypeCFG.cs" />
+    <Compile Include="Config\CFG\HisSpecialistExamCFG.cs" />
     <Compile Include="Config\CFG\HisTrackingCFG.cs">
       <SubType>Code</SubType>
     </Compile>
