@@ -241,5 +241,6 @@ namespace MOS.EFMODEL.DataModels
         public string MODEL_CODE { get; set; }
         public Nullable<decimal> USED_TIME { get; set; }
         public string TRANSFER_MEDI_ORG_CODE { get; set; }
+        public string PROVISIONAL_DIAGNOSIS { get; set; }
     }
 }
