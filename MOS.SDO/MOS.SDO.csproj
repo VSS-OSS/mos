@@ -130,6 +130,7 @@
     <Compile Include="HisSereServCheckExecuteTimesSDO.cs" />
     <Compile Include="HisSereServConfirmNoExcuteSDO.cs" />
     <Compile Include="HisSereServDeleteConfirmNoExcuteSDO.cs" />
+    <Compile Include="HisSereServExecuteCountSDO.cs" />
     <Compile Include="HisSereServExtConflictResultSDO.cs" />
     <Compile Include="HisSereServUpdateAmountSDO.cs" />
     <Compile Include="HisSereServUpdateMachineSDO.cs" />

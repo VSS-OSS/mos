@@ -32,6 +32,26 @@ namespace MOS.DAO.HisTreatment
                         }
                         
                         
+                        //TK-651: chi lay ho so da hoan thanh 100% dich vu ky thuat.
+                        //Dat truoc Count() de tong so dong va so trang deu dung.
+                        if (search.IS_EXECUTE_SERVICE_DONE.HasValue && search.IS_EXECUTE_SERVICE_DONE.Value
+                            && search.EXECUTE_SERVICE_TYPE_IDs != null && search.EXECUTE_SERVICE_TYPE_IDs.Count > 0)
+                        {
+                            const long SERVICE_REQ_STT_ID__DA_HOAN_THANH = 3;
+                            List<long> executeServiceTypeIds = search.EXECUTE_SERVICE_TYPE_IDs;
+                            query = query.Where(o => ctx.V_HIS_SERE_SERV_5.Any(s => s.TDL_TREATMENT_ID == o.ID
+                                    && executeServiceTypeIds.Contains(s.TDL_SERVICE_TYPE_ID)
+                                    && (s.IS_EXPEND == null || s.IS_EXPEND != 1)
+                                    && (s.IS_NO_EXECUTE == null || s.IS_NO_EXECUTE != 1)
+                                    && s.AMOUNT > 0)
+                                && !ctx.V_HIS_SERE_SERV_5.Any(s => s.TDL_TREATMENT_ID == o.ID
+                                    && executeServiceTypeIds.Contains(s.TDL_SERVICE_TYPE_ID)
+                                    && (s.IS_EXPEND == null || s.IS_EXPEND != 1)
+                                    && (s.IS_NO_EXECUTE == null || s.IS_NO_EXECUTE != 1)
+                                    && s.AMOUNT > 0
+                                    && s.SERVICE_REQ_STT_ID != SERVICE_REQ_STT_ID__DA_HOAN_THANH));
+                        }
+
                         if (!string.IsNullOrWhiteSpace(search.OrderField) && !string.IsNullOrWhiteSpace(search.OrderDirection)) { if (!param.Start.HasValue || !param.Limit.HasValue) { list = query.OrderByProperty(search.OrderField, search.OrderDirection).ToList(); } else { param.Count = (from r in query select r).Count(); query = query.OrderByProperty(search.OrderField, search.OrderDirection); if (param.Count <= param.Limit.Value && param.Start.Value == 0) { list = query.ToList(); } else { list = query.Skip(param.Start.Value).Take(param.Limit.Value).ToList(); } } } else { list = query.ToList(); }
                         
                     }

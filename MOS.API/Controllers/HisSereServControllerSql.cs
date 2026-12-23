@@ -108,5 +108,30 @@ namespace MOS.API.Controllers
             }
         }
 
+        /// <summary>
+        /// TK-651: dem dich vu ky thuat cua cac ho so trong 1 trang. Dung POST vi 1 trang
+        /// co the toi 2000 ho so, dua ca danh sach vao URL cua GET thi qua dai.
+        /// </summary>
+        [HttpPost]
+        [ActionName("GetExecuteCount")]
+        public ApiResult GetExecuteCount(ApiParam<HisSereServExecuteCountFilter> param)
+        {
+            try
+            {
+                ApiResultObject<List<HisSereServExecuteCountSDO>> result = null;
+                if (param != null)
+                {
+                    HisSereServManager mng = new HisSereServManager(param.CommonParam);
+                    result = mng.GetExecuteCount(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
     }
 }

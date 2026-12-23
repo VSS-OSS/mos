@@ -53,6 +53,12 @@ namespace MOS.Filter
 		public long? LAST_DEPOSIT_TIME_TO { get; set; }
         public bool IS_APPROVE_STORE { get; set; }
 
+        /// <summary>TK-651: true thi chi lay ho so da hoan thanh 100% dich vu ky thuat (co dong duoc dem va khong con dong nao chua hoan thanh).</summary>
+        public bool? IS_EXECUTE_SERVICE_DONE { get; set; }
+
+        /// <summary>TK-651: ID cac loai dich vu duoc dem, di kem IS_EXECUTE_SERVICE_DONE.</summary>
+        public List<long> EXECUTE_SERVICE_TYPE_IDs { get; set; }
+
         public HisTreatmentFeeViewFilter()
             : base()
         {

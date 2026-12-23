@@ -18,6 +18,12 @@ namespace MOS.DAO.StagingObject
         }
 
         public List<System.Linq.Expressions.Expression<Func<HIS_TREATMENT, bool>>> listHisTreatmentExpression = new List<System.Linq.Expressions.Expression<Func<HIS_TREATMENT, bool>>>();
+        /// <summary>TK-651: chi lay ho so da hoan thanh 100% dich vu ky thuat. Dieu kien dat o tang DAO vi phai doi chieu sang khung nhin dich vu.</summary>
+        public bool? IS_EXECUTE_SERVICE_DONE { get; set; }
+
+        /// <summary>TK-651: ID cac loai dich vu duoc dem.</summary>
+        public List<long> EXECUTE_SERVICE_TYPE_IDs { get; set; }
+
         public List<System.Linq.Expressions.Expression<Func<V_HIS_TREATMENT, bool>>> listVHisTreatmentExpression = new List<System.Linq.Expressions.Expression<Func<V_HIS_TREATMENT, bool>>>();
         public List<System.Linq.Expressions.Expression<Func<V_HIS_TREATMENT_FEE, bool>>> listVHisTreatmentFeeExpression = new List<System.Linq.Expressions.Expression<Func<V_HIS_TREATMENT_FEE, bool>>>();
         public List<System.Linq.Expressions.Expression<Func<V_HIS_TREATMENT_1, bool>>> listVHisTreatment1Expression = new List<System.Linq.Expressions.Expression<Func<V_HIS_TREATMENT_1, bool>>>();
