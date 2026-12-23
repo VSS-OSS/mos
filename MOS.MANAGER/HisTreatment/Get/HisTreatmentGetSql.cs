@@ -1055,13 +1055,12 @@ namespace MOS.MANAGER.HisTreatment
                     {
                         List<V_HIS_MATERIAL_TYPE> lstMaterialTypes = new List<V_HIS_MATERIAL_TYPE>();
 
-                        HisMaterialTypeViewFilterQuery typeFilter = new HisMaterialTypeViewFilterQuery();
-                        typeFilter.IS_ACTIVE = Constant.IS_TRUE;
-                        List<V_HIS_MATERIAL_TYPE> materialTypes = new HisMaterialTypeGet().GetView(typeFilter);
+                        //Dung cache danh muc loai vat tu, tranh truy van lai toan bo danh muc trong vong lap
+                        List<V_HIS_MATERIAL_TYPE> materialTypes = HisMaterialTypeCFG.DATAVIEW ?? new List<V_HIS_MATERIAL_TYPE>();
 
                         foreach (var item in lstMaterial)
                         {
-                            var lstConsumable = materialTypes.FirstOrDefault(o => o.IS_CONSUMABLE == 1 && o.SERVICE_ID == item.SERVICE_ID);
+                            var lstConsumable = materialTypes.FirstOrDefault(o => o.IS_CONSUMABLE == 1 && o.IS_ACTIVE == Constant.IS_TRUE && o.SERVICE_ID == item.SERVICE_ID);
                             if (IsNotNull(lstConsumable))
                             {
                                 lstMaterialTypes.Add(lstConsumable);
@@ -1154,13 +1153,12 @@ namespace MOS.MANAGER.HisTreatment
                     {
                         List<V_HIS_MATERIAL_TYPE> lstMaterialTypes = new List<V_HIS_MATERIAL_TYPE>();
 
-                        HisMaterialTypeViewFilterQuery typeFilter = new HisMaterialTypeViewFilterQuery();
-                        typeFilter.IS_ACTIVE = Constant.IS_TRUE;
-                        List<V_HIS_MATERIAL_TYPE> materialTypes = new HisMaterialTypeGet().GetView(typeFilter);
+                        //Dung cache danh muc loai vat tu, tranh truy van lai toan bo danh muc trong vong lap
+                        List<V_HIS_MATERIAL_TYPE> materialTypes = HisMaterialTypeCFG.DATAVIEW ?? new List<V_HIS_MATERIAL_TYPE>();
 
                         foreach (var item in lstMaterial)
                         {
-                            var lstConsumable = materialTypes.FirstOrDefault(o => o.IS_CONSUMABLE == 1 && o.SERVICE_ID == item.SERVICE_ID);
+                            var lstConsumable = materialTypes.FirstOrDefault(o => o.IS_CONSUMABLE == 1 && o.IS_ACTIVE == Constant.IS_TRUE && o.SERVICE_ID == item.SERVICE_ID);
                             if (IsNotNull(lstConsumable))
                             {
                                 lstMaterialTypes.Add(lstConsumable);
@@ -1367,13 +1365,12 @@ namespace MOS.MANAGER.HisTreatment
                         {
                             List<V_HIS_MATERIAL_TYPE> lstMaterialTypes = new List<V_HIS_MATERIAL_TYPE>();
 
-                            HisMaterialTypeViewFilterQuery typeFilter = new HisMaterialTypeViewFilterQuery();
-                            typeFilter.IS_ACTIVE = Constant.IS_TRUE;
-                            List<V_HIS_MATERIAL_TYPE> materialTypes = new HisMaterialTypeGet().GetView(typeFilter);
+                            //Dung cache danh muc loai vat tu, tranh truy van lai toan bo danh muc trong vong lap
+                            List<V_HIS_MATERIAL_TYPE> materialTypes = HisMaterialTypeCFG.DATAVIEW ?? new List<V_HIS_MATERIAL_TYPE>();
 
                             foreach (var item in lstMaterial)
                             {
-                                var lstConsumable = materialTypes.FirstOrDefault(o => o.IS_CONSUMABLE == 1 && o.SERVICE_ID == item.SERVICE_ID);
+                                var lstConsumable = materialTypes.FirstOrDefault(o => o.IS_CONSUMABLE == 1 && o.IS_ACTIVE == Constant.IS_TRUE && o.SERVICE_ID == item.SERVICE_ID);
                                 if (IsNotNull(lstConsumable))
                                 {
                                     lstMaterialTypes.Add(lstConsumable);
@@ -1547,13 +1544,12 @@ namespace MOS.MANAGER.HisTreatment
                         {
                             List<V_HIS_MATERIAL_TYPE> lstMaterialTypes = new List<V_HIS_MATERIAL_TYPE>();
 
-                            HisMaterialTypeViewFilterQuery typeFilter = new HisMaterialTypeViewFilterQuery();
-                            typeFilter.IS_ACTIVE = Constant.IS_TRUE;
-                            List<V_HIS_MATERIAL_TYPE> materialTypes = new HisMaterialTypeGet().GetView(typeFilter);
+                            //Dung cache danh muc loai vat tu, tranh truy van lai toan bo danh muc trong vong lap
+                            List<V_HIS_MATERIAL_TYPE> materialTypes = HisMaterialTypeCFG.DATAVIEW ?? new List<V_HIS_MATERIAL_TYPE>();
 
                             foreach (var item in lstMaterial)
                             {
-                                var lstConsumable = materialTypes.FirstOrDefault(o => o.IS_CONSUMABLE == 1 && o.SERVICE_ID == item.SERVICE_ID);
+                                var lstConsumable = materialTypes.FirstOrDefault(o => o.IS_CONSUMABLE == 1 && o.IS_ACTIVE == Constant.IS_TRUE && o.SERVICE_ID == item.SERVICE_ID);
                                 if (IsNotNull(lstConsumable))
                                 {
                                     lstMaterialTypes.Add(lstConsumable);
