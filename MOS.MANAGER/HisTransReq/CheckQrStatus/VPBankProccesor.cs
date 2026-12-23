@@ -134,7 +134,7 @@ namespace MOS.MANAGER.HisTransReq.CheckQrStatus
             QrPaymentVPBankCheckTransactionTDO tdo = new QrPaymentVPBankCheckTransactionTDO();
             //Uu tien TID da dung khi sinh QR
             tdo.terminalId = !string.IsNullOrWhiteSpace(hisTransReq.TERMINAL_ID) ? hisTransReq.TERMINAL_ID : vpBankConfigInfo.terminalId;
-            tdo.billNumber = !string.IsNullOrWhiteSpace(hisTransReq.ORDER_CODE) ? hisTransReq.ORDER_CODE : BankUtil.Base62Encode(hisTransReq.TRANS_REQ_CODE);
+            tdo.billNumber = !string.IsNullOrWhiteSpace(hisTransReq.ORDER_CODE) ? hisTransReq.ORDER_CODE : BankUtil.Base36Encode(hisTransReq.TRANS_REQ_CODE);
             return tdo;
         }
 

@@ -85,7 +85,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.VPBank
                 string transReqCode = null;
                 try
                 {
-                    transReqCode = BankUtil.Base62Decode(tdo.billNumber.Trim());
+                    transReqCode = BankUtil.VPBankBillNumberDecode(tdo.billNumber.Trim());
                 }
                 catch (ArgumentException ex)
                 {

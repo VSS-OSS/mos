@@ -109,12 +109,12 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                     }
                     if (tdo.Bank == BankUtil.BANK_VCB_STR && MOS.MANAGER.HisTransReq.VCB.VCBUtil.IsAcqHub(vcbBankConfig))
                     {
-                        if (!this.vcbAcqHubProccesor.Run(tdo, transReq, vcbBankConfig, ref updateTransReq))
+                        if (!this.vcbAcqHubProccesor.Run(tdo, transReq, vcbBankConfig, branch, ref updateTransReq))
                         {
                             throw new Exception("Gọi ngân hàng Vietcombank (ACQHUB) sinh mã qr thất bại.");
                         }
                     }
-                    else if (!this.vCBankProccesor.Run(tdo, transReq, vcbBankConfig, ref updateTransReq))
+                    else if (!this.vCBankProccesor.Run(tdo, transReq, vcbBankConfig, branch, ref updateTransReq))
                     {
                         throw new Exception("Gọi ngân hàng sinh mã qr thất bại.");
                     }

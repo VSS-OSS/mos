@@ -30,7 +30,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         {
         }
 
-        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, HisTransReqCFG.VCBConfigInfo vcbBankConfig, ref HIS_TRANS_REQ updateTransReq)
+        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, HisTransReqCFG.VCBConfigInfo vcbBankConfig, HIS_BRANCH branch, ref HIS_TRANS_REQ updateTransReq)
         {
             bool result = false;
             try
@@ -51,7 +51,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                     return false;
                 }
 
-                VCBAcqInitializeTDO request = this.MakeData(hisTransReq, vcbBankConfig);
+                VCBAcqInitializeTDO request = this.MakeData(hisTransReq, vcbBankConfig, branch);
                 VCBAcqInitializeResultTDO response = null;
                 VCBApiClient client = new VCBApiClient(param);
                 if (!client.Initialize(request, ref response) || !IsNotNull(response))
@@ -127,7 +127,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             }
         }
 
-        private VCBAcqInitializeTDO MakeData(HIS_TRANS_REQ hisTransReq, HisTransReqCFG.VCBConfigInfo cfg)
+        private VCBAcqInitializeTDO MakeData(HIS_TRANS_REQ hisTransReq, HisTransReqCFG.VCBConfigInfo cfg, HIS_BRANCH branch)
         {
             VCBAcqInitializeTDO request = new VCBAcqInitializeTDO();
             request.mid = cfg.MID;
@@ -135,7 +135,11 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             request.partnerCode = cfg.PartnerCode;
             request.billNumber = hisTransReq.TRANS_REQ_CODE;
             request.amount = VCBUtil.RoundAmount(hisTransReq.AMOUNT);
-            request.billInfo = VCBUtil.NormalizeBillInfo(!string.IsNullOrWhiteSpace(cfg.BillInfo) ? cfg.BillInfo : BankUtil.VCB_BILL_INFO);
+            //Co mau TransContent thi dung mau, khong co hoac ket qua rong thi giu nhu cu (BillInfo / "TT Benh vien")
+            string billInfo = null;
+            if (!string.IsNullOrWhiteSpace(cfg.TransContent))
+                billInfo = TransContentUtil.Build(cfg.TransContent, hisTransReq, branch, BankUtil.VCB_ACQ_BILL_INFO_MAX_LENGTH);
+            request.billInfo = !string.IsNullOrWhiteSpace(billInfo) ? VCBUtil.NormalizeBillInfo(billInfo) : VCBUtil.NormalizeBillInfo(!string.IsNullOrWhiteSpace(cfg.BillInfo) ? cfg.BillInfo : BankUtil.VCB_BILL_INFO);
             request.payType = BankUtil.VCB_ACQ_PAY_TYPE_QR;
             request.expDate = this.GetExpDate(cfg);
             request.requestId = Guid.NewGuid().ToString("N");

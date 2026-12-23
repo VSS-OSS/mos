@@ -51,6 +51,8 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
         public const string MBB_ORDER_INFO = "TT Benh vien";
         //order_info dung tu mau TransContent: tam gioi han 25 ky tu (chuan VietQR tag 62.08), cho MB xac nhan
         internal const int MBB_ORDER_INFO_MAX_LENGTH = 25;
+        //purpose (luong VCB cu) dung tu mau TransContent: tam gioi han 25 ky tu, cho VCB xac nhan
+        internal const int VCB_PURPOSE_MAX_LENGTH = 25;
         public const string NAPAS_ORDER_INFO = "TT Benh vien";
 
         public const string CTG_ORDER_INFO = "TT Benh vien";
@@ -452,6 +454,63 @@ namespace MOS.MANAGER.HisTransReq.QrPayment
 
             // PadLeft để trả về đúng định dạng 12 chữ số
             return result.ToString().PadLeft(12, '0');
+        }
+
+        // Bộ ký tự Base36: chỉ gồm số và chữ HOA (billNumber VPBank)
+        private const string Base36Alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        /// <summary>
+        /// Độ dài mã Base36. 36^8 > 999.999.999.999 nên 8 ký tự đủ cho mã 12 số.
+        /// Khác độ dài mã Base62 cũ (9 ký tự) để khi nhận callback phân biệt được QR sinh trước/sau khi đổi.
+        /// </summary>
+        public const int BASE36_CODE_LENGTH = 8;
+
+        /// <summary>
+        /// Chuyển đổi chuỗi tối đa 12 số thành mã 8 ký tự chỉ gồm số và chữ HOA
+        /// </summary>
+        public static string Base36Encode(string numberStr)
+        {
+            if (string.IsNullOrEmpty(numberStr) || numberStr.Length > 12)
+                throw new ArgumentException("Đầu vào phải là chuỗi số có tối đa 12 ký tự.");
+
+            long number = long.Parse(numberStr);
+            int b = Base36Alphabet.Length;
+
+            StringBuilder sb = new StringBuilder();
+            while (number > 0)
+            {
+                sb.Insert(0, Base36Alphabet[(int)(number % b)]);
+                number /= b;
+            }
+            return sb.ToString().PadLeft(BASE36_CODE_LENGTH, Base36Alphabet[0]);
+        }
+
+        /// <summary>
+        /// Giải mã từ 8 ký tự Base36 về chuỗi 12 số (không phân biệt hoa thường)
+        /// </summary>
+        public static string Base36Decode(string code)
+        {
+            if (string.IsNullOrEmpty(code) || code.Length != BASE36_CODE_LENGTH)
+                throw new ArgumentException("Mã giải mã phải có đúng " + BASE36_CODE_LENGTH + " ký tự.");
+
+            int b = Base36Alphabet.Length;
+            long result = 0;
+            foreach (char c in code.ToUpperInvariant())
+            {
+                int index = Base36Alphabet.IndexOf(c);
+                if (index == -1) throw new ArgumentException("Mã chứa ký tự không hợp lệ.");
+                result = result * b + index;
+            }
+            return result.ToString().PadLeft(12, '0');
+        }
+
+        /// <summary>
+        /// Giải mã billNumber VPBank: 8 ký tự = Base36 (mới, chữ HOA), 9 ký tự = Base62 (QR sinh trước khi đổi)
+        /// </summary>
+        public static string VPBankBillNumberDecode(string code)
+        {
+            if (!string.IsNullOrEmpty(code) && code.Length == BASE36_CODE_LENGTH)
+                return Base36Decode(code);
+            return Base62Decode(code);
         }
     }
 

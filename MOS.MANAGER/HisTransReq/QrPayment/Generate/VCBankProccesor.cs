@@ -34,7 +34,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
         {
         }
 
-        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.VCBConfigInfo vcbBankConfig, ref HIS_TRANS_REQ updateTransReq)
+        internal bool Run(QrPaymentGenerateTDO tdo, HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.VCBConfigInfo vcbBankConfig, HIS_BRANCH branch, ref HIS_TRANS_REQ updateTransReq)
         {
             bool result = true;
             VCBCreateOrderTDO createOrderTdo = null;
@@ -43,7 +43,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             {
                 if (tdo.Bank == BankUtil.BANK_VCB_STR)
                 {
-                    createOrderTdo = MakeData(hisTransReq, vcbBankConfig);
+                    createOrderTdo = MakeData(hisTransReq, vcbBankConfig, branch);
                     if (!this.CreateOrder(createOrderTdo, ref orderResult))
                     {
                         throw new Exception("Gọi ngân hàng sinh mã qr thất bại.");
@@ -81,7 +81,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             return req;
         }
 
-        private VCBCreateOrderTDO MakeData(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.VCBConfigInfo vcbBankConfig)
+        private VCBCreateOrderTDO MakeData(HIS_TRANS_REQ hisTransReq, MOS.MANAGER.Config.HisTransReqCFG.VCBConfigInfo vcbBankConfig, HIS_BRANCH branch)
         {
             VCBCreateOrderTDO tdo = new VCBCreateOrderTDO();
             tdo.context = new ContextTDO(vcbBankConfig.AppId, Guid.NewGuid().ToString(), DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"), new RoutingTDO(vcbBankConfig.ServiceCode));
@@ -91,7 +91,11 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             payload.country = vcbBankConfig.Country;
             payload.amount = new AmountTDO(hisTransReq.AMOUNT, vcbBankConfig.Currency);
             payload.masterCode = vcbBankConfig.MasterCode;
-            payload.purpose = hisTransReq.TDL_TREATMENT_CODE;
+            //Co mau TransContent thi dung mau, khong co hoac ket qua rong thi giu nhu cu (ma dieu tri)
+            string purpose = null;
+            if (!string.IsNullOrWhiteSpace(vcbBankConfig.TransContent))
+                purpose = TransContentUtil.Build(vcbBankConfig.TransContent, hisTransReq, branch, BankUtil.VCB_PURPOSE_MAX_LENGTH);
+            payload.purpose = !string.IsNullOrWhiteSpace(purpose) ? purpose : hisTransReq.TDL_TREATMENT_CODE;
             tdo.payload = payload;
             tdo.signature = MakeSign(tdo);
             return tdo;

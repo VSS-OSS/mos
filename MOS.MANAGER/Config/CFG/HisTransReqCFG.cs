@@ -119,6 +119,9 @@ namespace MOS.MANAGER.Config
             public string BillInfo { get; set; }
             //Thoi gian hieu luc ma QR (phut). Bo trong thi VCB mac dinh 30 ngay
             public string ExpMinutes { get; set; }
+            //Mau noi dung giao dich dong. Luong cu -> purpose (toi da 25 ky tu); luong ACQHUB -> billInfo (toi da 19 ky tu).
+            //Rong thi giu nhu cu (purpose = ma dieu tri; billInfo = BillInfo / "TT Benh vien"). Tham so: xem TransContentUtil
+            public string TransContent { get; set; }
         }
 
         public class SHBConfigInfo

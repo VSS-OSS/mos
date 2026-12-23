@@ -298,6 +298,16 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
                         Inventec.Common.Logging.LogSystem.Error("Thiếu thông tin cấu hình tài khoản ngân hàng");
                         return false;
                     }
+
+                    //Chi kiem tra khi co cau hinh TransContent, khong anh huong cau hinh cu
+                    string transContentError = null;
+                    if (vcbBankConfig != null && !TransContentUtil.IsValidTemplate(vcbBankConfig.TransContent, out transContentError))
+                    {
+                        IntegrationErrorUtil.SetConfigError(param, LibraryMessage.Message.Enum.HisTransReq_ThieuThongTinCauHinhTaiKhoanNganHang, GetPartner(data.Bank),
+                            "Cấu hình QR của phòng (QR_CONFIG_JSON): " + transContentError);
+                        Inventec.Common.Logging.LogSystem.Error("Cấu hình VCB TransContent không hợp lệ: " + vcbBankConfig.TransContent);
+                        return false;
+                    }
                 }
                 else if (data.Bank == BankUtil.BANK_NAPAS_STR)
                 {

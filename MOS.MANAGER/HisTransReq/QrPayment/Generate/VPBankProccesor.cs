@@ -53,7 +53,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             QrPaymentVPBankResultDataTDO orderResult = null;
             try
             {
-                string billNumber = BankUtil.Base62Encode(hisTransReq.TRANS_REQ_CODE);
+                string billNumber = BankUtil.Base36Encode(hisTransReq.TRANS_REQ_CODE);
                 createOrderTdo = MakeData(hisTransReq, vpBankConfigInfo, billNumber, branch);
                 if (!this.CreateOrder(createOrderTdo, ref orderResult))
                 {
@@ -116,7 +116,7 @@ namespace MOS.MANAGER.HisTransReq.QrPayment.Generate
             }
 
             //additionalData.referenceLabel (toi da 25 ky tu) = ma yeu cau thanh toan.
-            //billNumber giu nguyen (Base62 cua TRANS_REQ_CODE) vi API bao co/kiem tra trang thai tim YCTT theo billNumber.
+            //billNumber giu nguyen (Base36 chu HOA cua TRANS_REQ_CODE) vi API bao co/kiem tra trang thai tim YCTT theo billNumber.
             string referenceLabel = string.IsNullOrWhiteSpace(hisTransReq.TRANS_REQ_CODE)
                 ? null
                 : LimitLength(hisTransReq.TRANS_REQ_CODE.Trim(), BankUtil.VPBANK_REFERENCE_LABEL_MAX_LENGTH, "referenceLabel", hisTransReq);

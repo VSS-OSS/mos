@@ -144,7 +144,7 @@ namespace MOS.MANAGER.HisTransReq.UpdateCancel
             //Uu tien TID/billNumber da dung khi sinh QR
             tdo.tid = !string.IsNullOrWhiteSpace(hisTransReq.TERMINAL_ID) ? hisTransReq.TERMINAL_ID : vpBankConfigInfo.terminalId;
             tdo.action = BankUtil.VPBankActionInActive;
-            tdo.billNumber = !string.IsNullOrWhiteSpace(hisTransReq.ORDER_CODE) ? hisTransReq.ORDER_CODE : BankUtil.Base62Encode(hisTransReq.TRANS_REQ_CODE);
+            tdo.billNumber = !string.IsNullOrWhiteSpace(hisTransReq.ORDER_CODE) ? hisTransReq.ORDER_CODE : BankUtil.Base36Encode(hisTransReq.TRANS_REQ_CODE);
             return tdo;
         }
 
