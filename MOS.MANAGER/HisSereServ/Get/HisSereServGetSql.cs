@@ -201,5 +201,47 @@ namespace MOS.MANAGER.HisSereServ
             return result;
         }
 
+        /// <summary>
+        /// TK-651: dem dich vu ky thuat cua tung ho so, tach theo trang thai y lenh.
+        /// Dieu kien dem: dung loai dich vu duoc khai, khong phai hao phi, khong tich khong thuc hien,
+        /// so luong lon hon 0. Dong da xoa va dong cua y lenh da xoa thi khung nhin da loai.
+        /// </summary>
+        internal List<HisSereServExecuteCountSDO> GetExecuteCount(HisSereServExecuteCountFilter filter)
+        {
+            List<HisSereServExecuteCountSDO> result = new List<HisSereServExecuteCountSDO>();
+            try
+            {
+                if (filter == null || !IsNotNullOrEmpty(filter.TREATMENT_IDs) || !IsNotNullOrEmpty(filter.SERVICE_TYPE_IDs))
+                {
+                    return result;
+                }
+
+                Dictionary<string, object> ps = new Dictionary<string, object>();
+                string sqlTreatment = SqlBind.AddIn(ps, "SESE.TDL_TREATMENT_ID", filter.TREATMENT_IDs);
+                string sqlServiceType = SqlBind.AddIn(ps, "SESE.TDL_SERVICE_TYPE_ID", filter.SERVICE_TYPE_IDs);
+
+                string sql = new StringBuilder()
+                .Append("SELECT SESE.TDL_TREATMENT_ID AS TreatmentId, SESE.SERVICE_REQ_STT_ID AS ServiceReqSttId, ")
+                .Append("COUNT(*) AS TotalRow, NVL(SUM(SESE.AMOUNT), 0) AS TotalAmount, ")
+                .Append("COUNT(DISTINCT SESE.SERVICE_REQ_ID) AS TotalServiceReq ")
+                .Append("FROM V_HIS_SERE_SERV_5 SESE ")
+                .Append("WHERE ").Append(sqlTreatment)
+                .Append(" AND ").Append(sqlServiceType)
+                .Append(" AND (SESE.IS_EXPEND IS NULL OR SESE.IS_EXPEND <> 1) ")
+                .Append("AND (SESE.IS_NO_EXECUTE IS NULL OR SESE.IS_NO_EXECUTE <> 1) ")
+                .Append("AND SESE.AMOUNT > 0 AND SESE.SERVICE_REQ_STT_ID IS NOT NULL ")
+                .Append("GROUP BY SESE.TDL_TREATMENT_ID, SESE.SERVICE_REQ_STT_ID").ToString();
+
+                result = DAOWorker.SqlDAO.GetSql<HisSereServExecuteCountSDO>(sql, ps);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+                return null;
+            }
+            return result;
+        }
+
     }
 }

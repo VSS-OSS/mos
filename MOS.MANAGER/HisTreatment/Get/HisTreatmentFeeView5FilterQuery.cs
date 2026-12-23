@@ -266,6 +266,13 @@ namespace MOS.MANAGER.HisTreatment
                     listVHisTreatmentFee5Expression.Add(o => o.ID == NEGATIVE_ID);
                 }
                 #endregion
+                //TK-651: dieu kien loc ho so da hoan thanh 100% dich vu ky thuat dat o tang DAO
+                if (this.IS_EXECUTE_SERVICE_DONE.HasValue && this.EXECUTE_SERVICE_TYPE_IDs != null && this.EXECUTE_SERVICE_TYPE_IDs.Count > 0)
+                {
+                    search.IS_EXECUTE_SERVICE_DONE = this.IS_EXECUTE_SERVICE_DONE;
+                    search.EXECUTE_SERVICE_TYPE_IDs = this.EXECUTE_SERVICE_TYPE_IDs;
+                }
+
                 search.listVHisTreatmentFee5Expression.AddRange(listVHisTreatmentFee5Expression);
                 search.OrderField = ORDER_FIELD;
                 search.OrderDirection = ORDER_DIRECTION;

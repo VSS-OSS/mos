@@ -178,6 +178,7 @@
     <Compile Include="HisRejectAlertViewFilter.cs" />
     <Compile Include="HisSereNmseFilter.cs" />
     <Compile Include="HisSereServBillView1Filter.cs" />
+    <Compile Include="HisSereServExecuteCountFilter.cs" />
     <Compile Include="HisSereServDiscountFilter.cs" />
     <Compile Include="HisSereServDiscountViewFilter.cs" />
     <Compile Include="HisSereServTeinView1Filter.cs" />

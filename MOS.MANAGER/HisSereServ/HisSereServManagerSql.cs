@@ -119,5 +119,35 @@ namespace MOS.MANAGER.HisSereServ
             return result;
         }
 
+        /// <summary>
+        /// TK-651: dem dich vu ky thuat cua tung ho so trong trang danh sach ho so.
+        /// </summary>
+        [Logger]
+        public ApiResultObject<List<HisSereServExecuteCountSDO>> GetExecuteCount(HisSereServExecuteCountFilter filter)
+        {
+            ApiResultObject<List<HisSereServExecuteCountSDO>> result = null;
+
+            try
+            {
+                bool valid = true;
+                valid = valid && IsNotNull(param);
+                valid = valid && IsNotNull(filter);
+                List<HisSereServExecuteCountSDO> resultData = null;
+                if (valid)
+                {
+                    resultData = new HisSereServGet(param).GetExecuteCount(filter);
+                }
+                result = this.PackSuccess(resultData);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                param.HasException = true;
+                result = null;
+            }
+
+            return result;
+        }
+
     }
 }
