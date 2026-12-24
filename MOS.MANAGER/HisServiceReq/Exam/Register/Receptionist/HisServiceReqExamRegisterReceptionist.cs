@@ -58,6 +58,9 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Receptionist
                 HisServiceReqExamRegisterReceptionistCheck checker = new HisServiceReqExamRegisterReceptionistCheck(param);
                 valid = valid && checker.IsValidData(data, ref isAuthorizedTransaction, ref cashierRoom);
 
+                //Tu choi nguoi benh duoi nguong tuoi khi quay dat che do chan
+                valid = valid && new ReceptionUnderAgeChecker(param).IsAllowRegister(data.HisPatientProfile, data.ServiceReqDetails);
+
                 //Canh bao khi nguoi benh da co dot tiep don khac trong cung ngay lich
                 valid = valid && new HisServiceReqExamRegisterDuplicateChecker(param).IsAllowRegister(data);
 

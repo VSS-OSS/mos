@@ -9,6 +9,7 @@ using MOS.MANAGER.HisPatient.Register;
 using MOS.MANAGER.HisPatient.UpdateCard;
 using MOS.MANAGER.HisPatient.UpdateInfo;
 using MOS.MANAGER.HisPatient.UpdateClassify;
+using MOS.MANAGER.HisServiceReq.Exam.Register.Receptionist;
 using MOS.MANAGER.HisTreatment.ReceptionNumOrder;
 using MOS.MANAGER.Token;
 using MOS.SDO;
@@ -371,6 +372,7 @@ namespace MOS.MANAGER.HisPatient
                 valid = valid && IsNotNull(data);
                 HisPatientProfileSDO resultData = null;
                 HIS_CARD card = null;
+                valid = valid && new ReceptionUnderAgeChecker(param).IsAllowRegister(data, null);
                 HisPatientRegister hisPatientRegister = new HisPatientRegister(param);
                 if (valid && hisPatientRegister.RegisterProfile(data, card, false, false))
                 {

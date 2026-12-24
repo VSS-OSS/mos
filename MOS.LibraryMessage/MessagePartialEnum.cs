@@ -1761,6 +1761,8 @@
             HisBaby_DiaChiMeChuaCoTinhKhongLapDuocThe,
             HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet,
             HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet,
+            HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk,
+            HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon,
 
         }
     }

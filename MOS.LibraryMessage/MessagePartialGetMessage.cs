@@ -1749,6 +1749,8 @@
                     case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageViResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
                     case Enum.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet: message = MessageViResource.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet; break;
                     case Enum.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet: message = MessageViResource.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet; break;
+                    case Enum.HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk: message = MessageViResource.HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk; break;
+                    case Enum.HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon: message = MessageViResource.HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon; break;
                     case Enum.HisEmployee_TaiKhoanChuaKhaiBaoKhoa: message = MessageViResource.HisEmployee_TaiKhoanChuaKhaiBaoKhoa; break;
                     default: message = defaultViMessage; break;
                 }
@@ -1808,6 +1810,8 @@
                     case Enum.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau: message = MessageEnResource.HisServiceReq_ChuaCauHinhTaiKhoanKhoMau; break;
                     case Enum.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet: message = MessageEnResource.HisSpecialistExam_LoiMoiDaQuaHanKhongDuocDuyet; break;
                     case Enum.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet: message = MessageEnResource.HisSpecialistExam_DaLapBienBanHoiChanKhongDuocSuaHuyDuyet; break;
+                    case Enum.HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk: message = MessageEnResource.HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk; break;
+                    case Enum.HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon: message = MessageEnResource.HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon; break;
                     case Enum.HisEmployee_TaiKhoanChuaKhaiBaoKhoa: message = MessageEnResource.HisEmployee_TaiKhoanChuaKhaiBaoKhoa; break;
                     default: message = defaultEnMessage; break;
                 }

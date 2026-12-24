@@ -53,7 +53,9 @@ namespace MOS.MANAGER.HisServiceReq.Exam.Register.Kiosk
                 HisServiceReqExamRegisterSDO registerSdo = new DataPreparer(param).ToRegisterKioskSdo(tdo);
                 HIS_TREATMENT treatment = null;
                 WorkPlaceSDO workPlace = null;
-                result = this.hisServiceReqExamRegister.Create(registerSdo, false, true, ref resultData, ref treatment, ref workPlace);
+                //Kiem tuoi dat truoc cac kiem tra khac cua ki-ot
+                result = new KioskUnderAgeChecker(param).IsAllowRegister(tdo, registerSdo);
+                result = result && this.hisServiceReqExamRegister.Create(registerSdo, false, true, ref resultData, ref treatment, ref workPlace);
 
                 //Luu chieu cao/can nang vao HIS_DHST neu client gui len
                 //DHST la thong tin phu — neu loi thi chi log warning, khong fail ca luong dang ky
