@@ -226,7 +226,7 @@
     <value>Machine code [{0}] does not exist in the HISPRO machine list</value>
   </data>
   <data name="HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa" xml:space="preserve">
-    <value>Blood product {0} - {1} has no blood type with the same code (element, volume) to send to the Minh Tam blood bank</value>
+    <value>Blood product {0} - {1}: no active blood type with code "{2}" (element, volume) to send to the Minh Tam blood bank. Map it in config MOS.HIS_SERVICE_REQ.BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP as {0}:blood type code</value>
   </data>
   <data name="HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho" xml:space="preserve">
     <value>The blood bag of service request {0} is in blood bank status {1}, cannot {2}</value>

@@ -242,6 +242,9 @@ namespace MOS.MANAGER.Config
         //Ten dang nhap tai khoan kho mau ngoai (Minh Tam) goi HIS, nhieu tai khoan cach nhau dau phay. Trong: tat tinh nang
         //gui tui mau sang kho mau khi chi dinh theo tui + trang thai kho tren y lenh tui + khoa/mo dong mau theo trang thai kho
         internal const string BLOOD_BAG_EXTERNAL_STOCK_LOGINNAME_CFG = "MOS.HIS_SERVICE_REQ.BLOOD_BAG_EXTERNAL_STOCK_LOGINNAME";
+        //Anh xa ma dich vu che pham -> ma loai mau khi gui tui sang kho mau ngoai, dang "MA_DICH_VU:MA_LOAI_MAU", nhieu cap cach nhau
+        //dau ; hoac dau phay. Dich vu khong co trong cau hinh => tim loai mau cung ma dich vu (nhu cu)
+        internal const string BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP_CFG = "MOS.HIS_SERVICE_REQ.BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP";
         private const string NUM_ORDER_ISSUE_OPTION_CFG = "MOS.HIS_SERVICE_REQ.NUM_ORDER_ISSUE_OPTION";
 
         //Tach rieng don ke ngoai kho
@@ -1057,6 +1060,52 @@ namespace MOS.MANAGER.Config
             return codes != null ? codes.Where(o => !String.IsNullOrWhiteSpace(o)).Select(o => o.Trim()).Distinct().ToList() : new List<string>();
         }
 
+        private static Dictionary<string, string> bloodBagExternalStockBloodTypeMap;
+        /// <summary>
+        /// Anh xa ma dich vu che pham -> ma loai mau (khong phan biet hoa thuong). Rong = khong co anh xa
+        /// </summary>
+        public static Dictionary<string, string> BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP
+        {
+            get
+            {
+                if (bloodBagExternalStockBloodTypeMap == null)
+                {
+                    bloodBagExternalStockBloodTypeMap = GetCodeMap(BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP_CFG);
+                }
+                return bloodBagExternalStockBloodTypeMap;
+            }
+        }
+
+        /// <summary>
+        /// Doc cau hinh dang "A:B;C:D" (cac cap cach nhau dau ; dau phay hoac xuong dong).
+        /// Cap sai dinh dang (thieu dau hai cham, thieu ma) bi bo qua; ma ben trai trung nhau thi lay cap dau tien
+        /// </summary>
+        private static Dictionary<string, string> GetCodeMap(string code)
+        {
+            Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            string str = ConfigUtil.GetStrConfig(code);
+            if (String.IsNullOrWhiteSpace(str))
+            {
+                return result;
+            }
+            foreach (string pair in str.Split(new char[] { ';', ',', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                int index = pair.IndexOf(':');
+                if (index <= 0)
+                {
+                    continue;
+                }
+                string left = pair.Substring(0, index).Trim();
+                string right = pair.Substring(index + 1).Trim();
+                if (left.Length == 0 || right.Length == 0 || result.ContainsKey(left))
+                {
+                    continue;
+                }
+                result[left] = right;
+            }
+            return result;
+        }
+
         private static bool? prescriptionSplitOutMediStock;
         public static bool PRESCRIPTION_SPLIT_OUT_MEDISTOCK
         {
@@ -1793,6 +1842,7 @@ namespace MOS.MANAGER.Config
             splitByPatientType = ConfigUtil.GetIntConfig(SPLIT_BY_PATIENT_TYPE_CFG) == 1;
             splitBloodServiceByBag = ConfigUtil.GetIntConfig(SPLIT_BLOOD_SERVICE_BY_BAG_CFG) == 1;
             bloodBagExternalStockLoginnames = GetLoginnames(BLOOD_BAG_EXTERNAL_STOCK_LOGINNAME_CFG);
+            bloodBagExternalStockBloodTypeMap = GetCodeMap(BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP_CFG);
             allowModifyingOfStarted = (AllowModifyingStartedOption)ConfigUtil.GetIntConfig(ALLOW_MODIFYING_OF_STARTED_CFG);
             prescriptionSplitOutMediStock = ConfigUtil.GetIntConfig(PRESCRIPTION_SPLIT_OUT_MEDISTOCK_CFG) == 1;
             checkExamRoomLimit = ConfigUtil.GetIntConfig(CHECK_EXAM_ROOM_LIMIT_CFG) == 1;
