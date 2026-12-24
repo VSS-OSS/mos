@@ -569,5 +569,27 @@ namespace MOS.LibraryMessage {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Patients under {0} cannot register at the kiosk. Please contact the reception desk..
+        /// </summary>
+        internal static string HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The patient is under {0}, the registration cannot be saved..
+        /// </summary>
+        internal static string HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon", resourceCulture);
+            }
+        }
+
     }
 }

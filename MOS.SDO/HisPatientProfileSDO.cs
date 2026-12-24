@@ -9,6 +9,11 @@ namespace MOS.SDO
 {
     public class HisPatientProfileSDO
     {
+        /// <summary>Gui tu man Tiep don 2</summary>
+        public const long RECEPTION_SOURCE__REGISTER_V2 = 1;
+        /// <summary>Gui tu man Tiep don (ban cu)</summary>
+        public const long RECEPTION_SOURCE__REGISTER_V1 = 2;
+
         //Thong tin benh nhan
         public HIS_PATIENT HisPatient { get; set; }
         //Thong tin ho so dieu tri
@@ -32,5 +37,11 @@ namespace MOS.SDO
         public byte[] ImgCmndAfterData { get; set; }
         public byte[] ImgTransferInData { get; set; }
         public bool IsCAPD { get; set; }
+
+        /// <summary>
+        /// Man hinh gui yeu cau tiep don (RECEPTION_SOURCE__...).
+        /// Khong gui (null) = may tram chua ho tro hoac man hinh khac
+        /// </summary>
+        public long? ReceptionSource { get; set; }
     }
 }

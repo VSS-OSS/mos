@@ -267,4 +267,10 @@
   <data name="HisEmployee_TaiKhoanChuaKhaiBaoKhoa" xml:space="preserve">
     <value>The account has no department declared in the Employee account catalogue.</value>
   </data>
+  <data name="HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk" xml:space="preserve">
+    <value>Patients under {0} cannot register at the kiosk. Please contact the reception desk.</value>
+  </data>
+  <data name="HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon" xml:space="preserve">
+    <value>The patient is under {0}, the registration cannot be saved.</value>
+  </data>
 </root>

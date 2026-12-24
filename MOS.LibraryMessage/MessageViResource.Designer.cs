@@ -19175,6 +19175,28 @@ namespace MOS.LibraryMessage
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Người bệnh dưới {0} tuổi không đăng ký khám được ở Ki-ốt. Vui lòng liên hệ quầy tiếp đón..
+        /// </summary>
+        internal static string HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_NguoiBenhDuoiTuoiKhongDangKyQuaKiosk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Người bệnh dưới {0} tuổi, không được lưu hồ sơ đăng ký khám..
+        /// </summary>
+        internal static string HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon
+        {
+            get
+            {
+                return ResourceManager.GetString("HisServiceReq_NguoiBenhDuoiTuoiKhongDuocLuuTiepDon", resourceCulture);
+            }
+        }
+
     }
 }
 

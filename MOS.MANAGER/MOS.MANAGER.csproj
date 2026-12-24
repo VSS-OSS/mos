@@ -898,6 +898,7 @@
     <Compile Include="Config\CFG\HisRegisterReqCFG.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="Config\CFG\UnderAgeWarningCFG.cs" />
     <Compile Include="Config\CFG\HisTreatmentCFG.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -7406,6 +7407,7 @@
     <Compile Include="HisServiceReq\Exam\Register\Receptionist\Billing\BillProcessor.cs" />
     <Compile Include="HisServiceReq\Exam\Register\Receptionist\HisServiceReqExamRegisterReceptionistCheck.cs" />
     <Compile Include="HisServiceReq\Exam\Register\Receptionist\HisServiceReqExamRegisterDuplicateChecker.cs" />
+    <Compile Include="HisServiceReq\Exam\Register\Receptionist\ReceptionUnderAgeChecker.cs" />
     <Compile Include="HisServiceReq\Exam\Register\Receptionist\Billing\TransactionBillCheck.cs" />
     <Compile Include="HisServiceReq\Exam\Register\Receptionist\Billing\TransactionBillCreate.cs" />
     <Compile Include="HisServiceReq\HisServiceReqManagerView10.cs" />
@@ -7815,6 +7817,7 @@
     <Compile Include="HisServiceReq\Exam\Register\HisServiceReqCreateOnRegister.cs" />
     <Compile Include="HisServiceReq\Exam\Register\HisServiceReqExamRegister.cs" />
     <Compile Include="HisServiceReq\Exam\Register\Kiosk\HisServiceReqExamRegisterKiosk.cs" />
+    <Compile Include="HisServiceReq\Exam\Register\Kiosk\KioskUnderAgeChecker.cs" />
     <Compile Include="HisServiceReq\Exam\Process\HisServiceReqExamProcess.cs" />
     <Compile Include="HisServiceReq\HisServiceReqManagerView3.cs" />
     <Compile Include="HisServiceReq\HisServiceReqManagerSql.cs" />
