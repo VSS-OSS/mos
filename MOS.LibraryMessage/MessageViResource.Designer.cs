@@ -18868,7 +18868,7 @@ namespace MOS.LibraryMessage
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Chế phẩm {0} - {1} chưa khai loại máu cùng mã (mã thành phần, thể tích) để gửi kho máu Minh Tâm.
+        ///   Looks up a localized string similar to Chế phẩm {0} - {1}: không tìm thấy loại máu đang hoạt động mã &quot;{2}&quot; (lấy mã thành phần, thể tích) để gửi kho máu Minh Tâm. Khai ánh xạ ở cấu hình MOS.HIS_SERVICE_REQ.BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP, dạng {0}:mã loại máu.
         /// </summary>
         internal static string HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa
         {
