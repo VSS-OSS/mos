@@ -5269,7 +5269,7 @@ Mã điều trị: {1}</value>
     <value>Cơ số tủ trực nhỏ hơn số lượng duyệt thay thế, không chuyển được cơ số sang thuốc/vật tư thay thế: {0}</value>
   </data>
   <data name="HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa" xml:space="preserve">
-    <value>Chế phẩm {0} - {1} chưa khai loại máu cùng mã (mã thành phần, thể tích) để gửi kho máu Minh Tâm</value>
+    <value>Chế phẩm {0} - {1}: không tìm thấy loại máu đang hoạt động mã "{2}" (lấy mã thành phần, thể tích) để gửi kho máu Minh Tâm. Khai ánh xạ ở cấu hình MOS.HIS_SERVICE_REQ.BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP, dạng {0}:mã loại máu</value>
   </data>
   <data name="HisServiceReq_TuiMauKhongTheChuyenTrangThaiKho" xml:space="preserve">
     <value>Túi máu của y lệnh {0} đang ở trạng thái {1}, không thể {2}</value>

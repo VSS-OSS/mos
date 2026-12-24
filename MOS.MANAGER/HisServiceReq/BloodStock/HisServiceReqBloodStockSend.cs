@@ -58,12 +58,17 @@ namespace MOS.MANAGER.HisServiceReq.BloodStock
                     throw new Exception("Khong tim thay y lenh tui hoac dong che pham cua y lenh tui. SERVICE_REQ_ID: " + id);
                 }
 
-                //Loai mau dang hoat dong co ma trung ma dich vu che pham: lay ma thanh phan, the tich (nhu Ke don mau lay tu danh muc Loai mau)
-                HIS_BLOOD_TYPE bloodType = HisBloodTypeCFG.DATA != null ? HisBloodTypeCFG.DATA.FirstOrDefault(o => o.IS_ACTIVE == Constant.IS_TRUE && o.BLOOD_TYPE_CODE == bloodSereServ.TDL_SERVICE_CODE) : null;
+                //Loai mau dang hoat dong de lay ma thanh phan, the tich (nhu Ke don mau lay tu danh muc Loai mau).
+                //Ma loai mau theo cau hinh anh xa ma dich vu -> ma loai mau; dich vu khong co trong cau hinh thi tim loai mau cung ma
+                //(danh muc khong cho tao loai mau trung ma dich vu da co nen thuc te phai khai anh xa)
+                string bloodTypeCode = GetBloodTypeCode(bloodSereServ.TDL_SERVICE_CODE);
+                HIS_BLOOD_TYPE bloodType = HisBloodTypeCFG.DATA != null && !String.IsNullOrWhiteSpace(bloodTypeCode)
+                    ? HisBloodTypeCFG.DATA.FirstOrDefault(o => o.IS_ACTIVE == Constant.IS_TRUE && String.Equals(o.BLOOD_TYPE_CODE, bloodTypeCode, StringComparison.OrdinalIgnoreCase))
+                    : null;
                 if (bloodType == null)
                 {
-                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa, bloodSereServ.TDL_SERVICE_CODE, bloodSereServ.TDL_SERVICE_NAME);
-                    throw new Exception("Che pham chua khai loai mau cung ma. SERVICE_CODE: " + bloodSereServ.TDL_SERVICE_CODE);
+                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisServiceReq_ChePhamMauChuaKhaiLoaiMauCungMa, bloodSereServ.TDL_SERVICE_CODE, bloodSereServ.TDL_SERVICE_NAME, bloodTypeCode);
+                    throw new Exception("Che pham chua co loai mau tuong ung. SERVICE_CODE: " + bloodSereServ.TDL_SERVICE_CODE + ". BLOOD_TYPE_CODE: " + bloodTypeCode);
                 }
 
                 int volume = 0;
@@ -107,6 +112,25 @@ namespace MOS.MANAGER.HisServiceReq.BloodStock
                     .ServiceReqCode(order.ServiceReq.SERVICE_REQ_CODE)
                     .Run();
             }
+        }
+
+        /// <summary>
+        /// Ma loai mau cua dich vu che pham: theo cau hinh MOS.HIS_SERVICE_REQ.BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP,
+        /// dich vu khong co trong cau hinh => chinh ma dich vu
+        /// </summary>
+        internal static string GetBloodTypeCode(string serviceCode)
+        {
+            if (String.IsNullOrWhiteSpace(serviceCode))
+            {
+                return serviceCode;
+            }
+            string bloodTypeCode = null;
+            Dictionary<string, string> map = HisServiceReqCFG.BLOOD_BAG_EXTERNAL_STOCK_BLOOD_TYPE_MAP;
+            if (map != null && map.TryGetValue(serviceCode.Trim(), out bloodTypeCode) && !String.IsNullOrWhiteSpace(bloodTypeCode))
+            {
+                return bloodTypeCode;
+            }
+            return serviceCode;
         }
 
         private class BagOrder
