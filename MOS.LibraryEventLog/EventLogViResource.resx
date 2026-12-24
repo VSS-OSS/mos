@@ -2454,6 +2454,9 @@
   <data name="HisSupplyOrder_GuiThu" xml:space="preserve">
     <value>Gửi email đơn đặt hàng. Số đơn: {0}. Người nhận: {1}. Kết quả: {2}</value>
   </data>
+  <data name="HisSupplyOrder_ThayDoiDon" xml:space="preserve">
+    <value>Thay đổi đơn đặt hàng. Số đơn: {0}. Phiên bản: {1}. Mặt hàng (SL đặt): {2}</value>
+  </data>
   <data name="HisTreatment_DuyetDuDieuKienRaVien" xml:space="preserve">
     <value>Duyệt đủ điều kiện ra viện. %TREATMENT_CODE%.</value>
   </data>

@@ -52,6 +52,9 @@ namespace MOS.MANAGER.HisSupplyOrderDetail
                 s.IMP_PRICE = d.IMP_PRICE;
                 s.IMP_VAT_RATIO = d.IMP_VAT_RATIO;
                 s.REMAIN_AMOUNT_BEFORE = d.REMAIN_AMOUNT_BEFORE;
+                s.IS_URGENT = d.IS_URGENT;
+                s.IS_BID = d.IS_BID;
+                s.NOTE = d.NOTE;
                 s.MODIFY_TIME = d.MODIFY_TIME;
                 s.IS_MATERIAL = d.MATERIAL_TYPE_ID.HasValue;
                 s.TYPE_ID = d.MATERIAL_TYPE_ID ?? d.MEDICINE_TYPE_ID ?? 0;

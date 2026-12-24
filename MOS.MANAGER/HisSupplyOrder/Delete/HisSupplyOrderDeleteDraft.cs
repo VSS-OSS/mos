@@ -2,6 +2,7 @@ using Inventec.Common.Logging;
 using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
+using MOS.MANAGER.Config;
 using MOS.MANAGER.HisAnticipate;
 using MOS.SDO;
 using System;
@@ -40,10 +41,15 @@ namespace MOS.MANAGER.HisSupplyOrder
                     List<string> sqls = new List<string>();
                     sqls.Add("DELETE FROM HIS_SUPPLY_ORDER_DETAIL WHERE SUPPLY_ORDER_ID = :" + SqlBind.AddP(ps, raw.ID)
                         + " AND EXISTS (SELECT 1 FROM HIS_SUPPLY_ORDER WHERE ID = :" + SqlBind.AddP(ps, raw.ID) + " AND SUPPLY_ORDER_STT = " + HisSupplyOrderUtil.STT__NHAP + ")");
-                    sqls.Add("DELETE FROM HIS_SUPPLY_ORDER WHERE ID = :" + SqlBind.AddP(ps, raw.ID)
+                    //Chi can dat dieu kien o cau xoa don: cau nay khong khop thi ca lan Execute bi huy, dong don con nguyen
+                    string deleteSql = "DELETE FROM HIS_SUPPLY_ORDER WHERE ID = :" + SqlBind.AddP(ps, raw.ID)
                         + " AND NVL(MODIFY_TIME, 0) = :" + SqlBind.AddP(ps, raw.MODIFY_TIME ?? 0)
-                        + " AND SUPPLY_ORDER_STT = " + HisSupplyOrderUtil.STT__NHAP);
-                    sqls.Add(HisSupplyOrderUtil.SQL__RAISE_IF_NO_ROW_UPDATED);
+                        + " AND SUPPLY_ORDER_STT = " + HisSupplyOrderUtil.STT__NHAP;
+                    if (HisAnticipateSupplyCFG.IS_NEW_PROCESS)
+                    {
+                        deleteSql += HisSupplyOrderUtil.SqlNotSending(ps);
+                    }
+                    sqls.Add(HisSupplyOrderUtil.WithRaise(deleteSql));
 
                     if (!DAOWorker.SqlDAO.Execute(sqls, ps))
                     {
@@ -79,6 +85,19 @@ namespace MOS.MANAGER.HisSupplyOrder
             {
                 MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_DonDaDuocXuLy, raw.SUPPLY_ORDER_CODE);
                 return false;
+            }
+            if (HisAnticipateSupplyCFG.IS_NEW_PROCESS)
+            {
+                if (!HisSupplyOrderUtil.CheckNotSending(param, raw))
+                {
+                    return false;
+                }
+                //Thu da di ma chua ghi nhan dat: chi duoc Xac nhan dat, khong duoc xoa
+                if ((raw.MAIL_STT ?? 0) == HisSupplyOrderUtil.MAIL_STT__THANH_CONG)
+                {
+                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_DonDaGuiThuChuaGhiNhanDat, raw.SUPPLY_ORDER_CODE);
+                    return false;
+                }
             }
             return true;
         }

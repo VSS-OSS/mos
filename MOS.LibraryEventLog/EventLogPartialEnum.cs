@@ -784,6 +784,7 @@
             HisSupplyOrder_XacNhanDat,
             HisSupplyOrder_HuyDon,
             HisSupplyOrder_GuiThu,
+            HisSupplyOrder_ThayDoiDon,
             HisTreatment_DuyetDuDieuKienRaVien,
             HisTreatment_BoDuyetDuDieuKienRaVien,
             HisBedLog_XacNhanChuyenGiuong,

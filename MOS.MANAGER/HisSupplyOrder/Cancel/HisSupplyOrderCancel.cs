@@ -52,7 +52,7 @@ namespace MOS.MANAGER.HisSupplyOrder
                     Dictionary<string, object> ps = new Dictionary<string, object>();
                     List<string> sqls = new List<string>();
                     //Dieu kien "chua co phieu nhap doi chieu" nam trong cau UPDATE: phieu nhap tao cung luc thi 1 trong 2 that bai
-                    sqls.Add("UPDATE HIS_SUPPLY_ORDER SET SUPPLY_ORDER_STT = " + HisSupplyOrderUtil.STT__DA_HUY
+                    string cancelSql = "UPDATE HIS_SUPPLY_ORDER SET SUPPLY_ORDER_STT = " + HisSupplyOrderUtil.STT__DA_HUY
                         + ", CANCEL_TIME = :" + SqlBind.AddP(ps, now)
                         + ", CANCEL_LOGINNAME = :" + SqlBind.AddP(ps, loginname)
                         + ", CANCEL_USERNAME = :" + SqlBind.AddP(ps, username)
@@ -63,8 +63,12 @@ namespace MOS.MANAGER.HisSupplyOrder
                         + " WHERE ID = :" + SqlBind.AddP(ps, raw.ID)
                         + " AND NVL(MODIFY_TIME, 0) = :" + SqlBind.AddP(ps, raw.MODIFY_TIME ?? 0)
                         + " AND SUPPLY_ORDER_STT = " + HisSupplyOrderUtil.STT__DA_DAT
-                        + " AND NOT EXISTS (SELECT 1 FROM HIS_IMP_MEST IMME WHERE IMME.SUPPLY_ORDER_ID = HIS_SUPPLY_ORDER.ID AND NVL(IMME.IS_DELETE, 0) = 0)");
-                    sqls.Add(HisSupplyOrderUtil.SQL__RAISE_IF_NO_ROW_UPDATED);
+                        + " AND NOT EXISTS (SELECT 1 FROM HIS_IMP_MEST IMME WHERE IMME.SUPPLY_ORDER_ID = HIS_SUPPLY_ORDER.ID AND NVL(IMME.IS_DELETE, 0) = 0)";
+                    if (HisAnticipateSupplyCFG.IS_NEW_PROCESS)
+                    {
+                        cancelSql += HisSupplyOrderUtil.SqlNotSending(ps);
+                    }
+                    sqls.Add(HisSupplyOrderUtil.WithRaise(cancelSql));
 
                     if (!DAOWorker.SqlDAO.Execute(sqls, ps))
                     {
@@ -126,6 +130,10 @@ namespace MOS.MANAGER.HisSupplyOrder
             if ((raw.MODIFY_TIME ?? 0) != data.ModifyTime)
             {
                 MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_DonDaDuocXuLy, raw.SUPPLY_ORDER_CODE);
+                return false;
+            }
+            if (HisAnticipateSupplyCFG.IS_NEW_PROCESS && !HisSupplyOrderUtil.CheckNotSending(param, raw))
+            {
                 return false;
             }
             if (this.HasImpMest(raw.ID))

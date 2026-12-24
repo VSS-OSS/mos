@@ -116,6 +116,7 @@ namespace MOS.EFMODEL.DataModels
         public string NO_EXP_MEST_TYPE_IDS { get; set; }
         public string TECHNICAL_SPEC { get; set; }
         public Nullable<short> IS_REQUIRE_TIME_VALIDATE { get; set; }
+        public Nullable<short> IS_NEW_ITEM { get; set; }
     
         public virtual ICollection<HIS_ANTICIPATE_MATY> HIS_ANTICIPATE_MATY { get; set; }
         public virtual ICollection<HIS_BID_MATERIAL_TYPE> HIS_BID_MATERIAL_TYPE { get; set; }

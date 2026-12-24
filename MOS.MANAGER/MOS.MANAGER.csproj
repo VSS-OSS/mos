@@ -1362,6 +1362,8 @@
     <Compile Include="HisSupplyOrder\Cancel\HisSupplyOrderCancel.cs" />
     <Compile Include="HisSupplyOrder\Delete\HisSupplyOrderDeleteDraft.cs" />
     <Compile Include="HisSupplyOrder\SendMail\HisSupplyOrderSendMail.cs" />
+    <Compile Include="HisSupplyOrder\ItemOfStock\HisSupplyOrderItemOfStock.cs" />
+    <Compile Include="HisSupplyOrder\Change\HisSupplyOrderChange.cs" />
     <Compile Include="HisSupplyOrderDetail\HisSupplyOrderDetailCheck.cs" />
     <Compile Include="HisSupplyOrderDetail\HisSupplyOrderDetailCreate.cs" />
     <Compile Include="HisSupplyOrderDetail\HisSupplyOrderDetailDelete.cs" />

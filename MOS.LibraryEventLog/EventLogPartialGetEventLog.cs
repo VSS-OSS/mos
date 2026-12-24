@@ -790,6 +790,7 @@
                     case Enum.HisSupplyOrder_XacNhanDat: content = EventLogViResource.HisSupplyOrder_XacNhanDat; break;
                     case Enum.HisSupplyOrder_HuyDon: content = EventLogViResource.HisSupplyOrder_HuyDon; break;
                     case Enum.HisSupplyOrder_GuiThu: content = EventLogViResource.HisSupplyOrder_GuiThu; break;
+                    case Enum.HisSupplyOrder_ThayDoiDon: content = EventLogViResource.HisSupplyOrder_ThayDoiDon; break;
 
                     case Enum.HisTreatment_DuyetDuDieuKienRaVien: content = EventLogViResource.HisTreatment_DuyetDuDieuKienRaVien; break;
                     case Enum.HisTreatment_BoDuyetDuDieuKienRaVien: content = EventLogViResource.HisTreatment_BoDuyetDuDieuKienRaVien; break;

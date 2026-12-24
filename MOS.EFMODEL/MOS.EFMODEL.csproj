@@ -1665,6 +1665,9 @@
     <Compile Include="DataModels\HIS_SUPPLY_ORDER_DETAIL.cs">
       <DependentUpon>DataModelTable.tt</DependentUpon>
     </Compile>
+    <Compile Include="DataModels\HIS_SUPPLY_ORDER_MAIL.cs">
+      <DependentUpon>DataModelTable.tt</DependentUpon>
+    </Compile>
     <Compile Include="DataModels\HIS_SUPPORT_REQUEST.cs">
       <DependentUpon>DataModelTable.tt</DependentUpon>
     </Compile>

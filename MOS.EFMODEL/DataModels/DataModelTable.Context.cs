@@ -538,6 +538,7 @@ namespace MOS.EFMODEL.DataModels
         public DbSet<HIS_SUPPLIER> HIS_SUPPLIER { get; set; }
         public DbSet<HIS_SUPPLY_ORDER> HIS_SUPPLY_ORDER { get; set; }
         public DbSet<HIS_SUPPLY_ORDER_DETAIL> HIS_SUPPLY_ORDER_DETAIL { get; set; }
+        public DbSet<HIS_SUPPLY_ORDER_MAIL> HIS_SUPPLY_ORDER_MAIL { get; set; }
         public DbSet<HIS_SUPPORT_REQUEST> HIS_SUPPORT_REQUEST { get; set; }
         public DbSet<HIS_SUPPORT_REQUEST_CMT> HIS_SUPPORT_REQUEST_CMT { get; set; }
         public DbSet<HIS_SUPPORT_REQUEST_FILE> HIS_SUPPORT_REQUEST_FILE { get; set; }

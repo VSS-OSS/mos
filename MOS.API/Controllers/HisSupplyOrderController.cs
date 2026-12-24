@@ -162,5 +162,89 @@ namespace MOS.API.Controllers
                 return null;
             }
         }
+
+        [HttpPost]
+        [ActionName("GetItemOfStock")]
+        public ApiResult GetItemOfStock(ApiParam<HisSupplyOrderItemOfStockFilter> param)
+        {
+            try
+            {
+                ApiResultObject<List<HisSupplyOrderItemOfStockSDO>> result = new ApiResultObject<List<HisSupplyOrderItemOfStockSDO>>(null);
+                if (param != null)
+                {
+                    HisSupplyOrderManager mng = new HisSupplyOrderManager(param.CommonParam);
+                    result = mng.GetItemOfStock(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        [HttpPost]
+        [ActionName("Change")]
+        public ApiResult Change(ApiParam<HisSupplyOrderChangeSDO> param)
+        {
+            try
+            {
+                ApiResultObject<HisSupplyOrderConfirmResultSDO> result = new ApiResultObject<HisSupplyOrderConfirmResultSDO>(null);
+                if (param != null)
+                {
+                    HisSupplyOrderManager mng = new HisSupplyOrderManager(param.CommonParam);
+                    result = mng.Change(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        [HttpPost]
+        [ActionName("GetMailSender")]
+        public ApiResult GetMailSender(ApiParam<object> param)
+        {
+            try
+            {
+                ApiResultObject<HisSupplyOrderMailSenderSDO> result = new ApiResultObject<HisSupplyOrderMailSenderSDO>(null);
+                if (param != null)
+                {
+                    HisSupplyOrderManager mng = new HisSupplyOrderManager(param.CommonParam);
+                    result = mng.GetMailSender();
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        [HttpPost]
+        [ActionName("GetMailLog")]
+        public ApiResult GetMailLog(ApiParam<HisSupplyOrderMailLogFilter> param)
+        {
+            try
+            {
+                ApiResultObject<List<HIS_SUPPLY_ORDER_MAIL>> result = new ApiResultObject<List<HIS_SUPPLY_ORDER_MAIL>>(null);
+                if (param != null)
+                {
+                    HisSupplyOrderManager mng = new HisSupplyOrderManager(param.CommonParam);
+                    result = mng.GetMailLog(param.ApiData);
+                }
+                return new ApiResult(result, this.ActionContext);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                return null;
+            }
+        }
     }
 }
