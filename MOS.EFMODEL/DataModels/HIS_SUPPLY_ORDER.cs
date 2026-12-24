@@ -41,5 +41,6 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<long> LAST_MAIL_TIME { get; set; }
         public string LAST_MAIL_TO { get; set; }
         public string LAST_MAIL_ERROR { get; set; }
+        public Nullable<short> ORDER_VERSION { get; set; }
     }
 }

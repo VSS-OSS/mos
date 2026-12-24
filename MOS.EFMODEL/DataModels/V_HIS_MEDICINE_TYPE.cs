@@ -133,6 +133,7 @@ namespace MOS.EFMODEL.DataModels
         public string TRANSFER_MEDI_ORG_CODE { get; set; }
         public Nullable<short> IS_HOME_PRES_MEDICINE { get; set; }
         public string VEN_CODE { get; set; }
+        public Nullable<short> IS_NEW_ITEM { get; set; }
         public long SERVICE_UNIT_ID { get; set; }
         public long SERVICE_TYPE_ID { get; set; }
         public Nullable<long> HEIN_SERVICE_TYPE_ID { get; set; }

@@ -7103,6 +7103,17 @@ namespace MOS.LibraryEventLog {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Thay đổi đơn đặt hàng. Số đơn: {0}. Phiên bản: {1}. Mặt hàng (SL đặt): {2}
+        /// </summary>
+        internal static string HisSupplyOrder_ThayDoiDon
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_ThayDoiDon", resourceCulture);
+            }
+        }
+        
 
         /// <summary>
         ///   Looks up a localized string similar to Duyệt đủ điều kiện ra viện. %TREATMENT_CODE%..

@@ -33,5 +33,8 @@ namespace MOS.EFMODEL.DataModels
         public Nullable<decimal> IMP_PRICE { get; set; }
         public Nullable<decimal> IMP_VAT_RATIO { get; set; }
         public Nullable<decimal> REMAIN_AMOUNT_BEFORE { get; set; }
+        public Nullable<short> IS_URGENT { get; set; }
+        public Nullable<short> IS_BID { get; set; }
+        public string NOTE { get; set; }
     }
 }

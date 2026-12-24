@@ -16154,6 +16154,7 @@
           <Property Name="NO_EXP_MEST_TYPE_IDS" Type="varchar2" MaxLength="100" />
           <Property Name="TECHNICAL_SPEC" Type="varchar2" MaxLength="4000" />
           <Property Name="IS_REQUIRE_TIME_VALIDATE" Type="number" Precision="1" />
+          <Property Name="IS_NEW_ITEM" Type="number" Precision="2" />
           <Property Name="SERVICE_UNIT_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="SERVICE_TYPE_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="HEIN_SERVICE_TYPE_ID" Type="number" Precision="19" />
@@ -17812,6 +17813,7 @@
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="varchar2" MaxLength="10" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="number" Precision="2" />
           <Property Name="VEN_CODE" Type="varchar2" MaxLength="1" />
+          <Property Name="IS_NEW_ITEM" Type="number" Precision="2" />
           <Property Name="SERVICE_UNIT_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="SERVICE_TYPE_ID" Type="number" Nullable="false" Precision="19" />
           <Property Name="HEIN_SERVICE_TYPE_ID" Type="number" Precision="19" />
@@ -29130,6 +29132,7 @@
                   <Property Name="LAST_MAIL_TIME" Type="number" Precision="14" />
                   <Property Name="LAST_MAIL_TO" Type="varchar2" MaxLength="500" />
                   <Property Name="LAST_MAIL_ERROR" Type="varchar2" MaxLength="2000" />
+                  <Property Name="ORDER_VERSION" Type="number" Precision="5" />
                   <Property Name="MEDI_STOCK_CODE" Type="varchar2" Nullable="false" MaxLength="20" />
                   <Property Name="MEDI_STOCK_NAME" Type="varchar2" Nullable="false" MaxLength="100" />
                   <Property Name="SUPPLIER_CODE" Type="varchar2" Nullable="false" MaxLength="30" />
@@ -50491,6 +50494,7 @@
           <Property Name="NO_EXP_MEST_TYPE_IDS" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="TECHNICAL_SPEC" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
           <Property Name="IS_REQUIRE_TIME_VALIDATE" Type="Int16" />
+          <Property Name="IS_NEW_ITEM" Type="Int16" />
           <Property Name="SERVICE_UNIT_ID" Type="Int64" Nullable="false" />
           <Property Name="SERVICE_TYPE_ID" Type="Int64" Nullable="false" />
           <Property Name="HEIN_SERVICE_TYPE_ID" Type="Int64" />
@@ -52146,6 +52150,7 @@
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="String" MaxLength="10" Unicode="false" FixedLength="false" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="Int16" />
           <Property Name="VEN_CODE" Type="String" MaxLength="1" Unicode="false" FixedLength="false" />
+          <Property Name="IS_NEW_ITEM" Type="Int16" />
           <Property Name="SERVICE_UNIT_ID" Type="Int64" Nullable="false" />
           <Property Name="SERVICE_TYPE_ID" Type="Int64" Nullable="false" />
           <Property Name="HEIN_SERVICE_TYPE_ID" Type="Int64" />
@@ -63431,6 +63436,7 @@
                   <Property Name="LAST_MAIL_TIME" Type="Int64" />
                   <Property Name="LAST_MAIL_TO" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
                   <Property Name="LAST_MAIL_ERROR" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
+                  <Property Name="ORDER_VERSION" Type="Int16" />
                   <Property Name="MEDI_STOCK_CODE" Type="String" Nullable="false" MaxLength="20" Unicode="false" FixedLength="false" />
                   <Property Name="MEDI_STOCK_NAME" Type="String" Nullable="false" MaxLength="100" Unicode="false" FixedLength="false" />
                   <Property Name="SUPPLIER_CODE" Type="String" Nullable="false" MaxLength="30" Unicode="false" FixedLength="false" />
@@ -84320,6 +84326,7 @@
                 <ScalarProperty Name="NO_EXP_MEST_TYPE_IDS" ColumnName="NO_EXP_MEST_TYPE_IDS" />
                 <ScalarProperty Name="TECHNICAL_SPEC" ColumnName="TECHNICAL_SPEC" />
                 <ScalarProperty Name="IS_REQUIRE_TIME_VALIDATE" ColumnName="IS_REQUIRE_TIME_VALIDATE" />
+                <ScalarProperty Name="IS_NEW_ITEM" ColumnName="IS_NEW_ITEM" />
                 <ScalarProperty Name="SERVICE_UNIT_ID" ColumnName="SERVICE_UNIT_ID" />
                 <ScalarProperty Name="SERVICE_TYPE_ID" ColumnName="SERVICE_TYPE_ID" />
                 <ScalarProperty Name="HEIN_SERVICE_TYPE_ID" ColumnName="HEIN_SERVICE_TYPE_ID" />
@@ -86000,6 +86007,7 @@
                 <ScalarProperty Name="TRANSFER_MEDI_ORG_CODE" ColumnName="TRANSFER_MEDI_ORG_CODE" />
                 <ScalarProperty Name="IS_HOME_PRES_MEDICINE" ColumnName="IS_HOME_PRES_MEDICINE" />
                 <ScalarProperty Name="VEN_CODE" ColumnName="VEN_CODE" />
+                <ScalarProperty Name="IS_NEW_ITEM" ColumnName="IS_NEW_ITEM" />
                 <ScalarProperty Name="SERVICE_UNIT_ID" ColumnName="SERVICE_UNIT_ID" />
                 <ScalarProperty Name="SERVICE_TYPE_ID" ColumnName="SERVICE_TYPE_ID" />
                 <ScalarProperty Name="HEIN_SERVICE_TYPE_ID" ColumnName="HEIN_SERVICE_TYPE_ID" />
@@ -97281,6 +97289,7 @@
                 <ScalarProperty Name="LAST_MAIL_TIME" ColumnName="LAST_MAIL_TIME" />
                 <ScalarProperty Name="LAST_MAIL_TO" ColumnName="LAST_MAIL_TO" />
                 <ScalarProperty Name="LAST_MAIL_ERROR" ColumnName="LAST_MAIL_ERROR" />
+                <ScalarProperty Name="ORDER_VERSION" ColumnName="ORDER_VERSION" />
                 <ScalarProperty Name="MEDI_STOCK_CODE" ColumnName="MEDI_STOCK_CODE" />
                 <ScalarProperty Name="MEDI_STOCK_NAME" ColumnName="MEDI_STOCK_NAME" />
                 <ScalarProperty Name="SUPPLIER_CODE" ColumnName="SUPPLIER_CODE" />

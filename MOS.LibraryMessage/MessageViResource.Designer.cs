@@ -18679,6 +18679,171 @@ namespace MOS.LibraryMessage
                 return ResourceManager.GetString("HisSupplyOrder_GuiThuThatBai", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Từ ngày không được lớn hơn Đến ngày.
+        /// </summary>
+        internal static string HisSupplyOrder_TuNgayLonHonDenNgay
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_TuNgayLonHonDenNgay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Không cấp được mã đơn đặt hàng cho kho {0}. Vui lòng báo quản trị kiểm tra cấu hình tiền tố mã đơn.
+        /// </summary>
+        internal static string HisSupplyOrder_KhongCapDuocMaDon
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_KhongCapDuocMaDon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Đơn {0} đang được gửi mail, vui lòng thử lại sau.
+        /// </summary>
+        internal static string HisSupplyOrder_DonDangGuiMail
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_DonDangGuiMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Địa chỉ nhận trùng với hộp thư gửi, thư sẽ quay về chính bệnh viện. Vui lòng kiểm tra lại người nhận.
+        /// </summary>
+        internal static string HisSupplyOrder_NguoiNhanTrungHopThuGui
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_NguoiNhanTrungHopThuGui", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Địa chỉ người gửi không hợp lệ, chỉ được nhập một địa chỉ.
+        /// </summary>
+        internal static string HisSupplyOrder_HopThuGuiKhongHopLe
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_HopThuGuiKhongHopLe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Danh sách đồng gửi vượt quá {0} ký tự.
+        /// </summary>
+        internal static string HisSupplyOrder_DanhSachCcQuaDai
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_DanhSachCcQuaDai", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Địa chỉ người gửi vượt quá {0} ký tự.
+        /// </summary>
+        internal static string HisSupplyOrder_HopThuGuiQuaDai
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_HopThuGuiQuaDai", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tiêu đề thư vượt quá {0} ký tự.
+        /// </summary>
+        internal static string HisSupplyOrder_TieuDeThuQuaDai
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_TieuDeThuQuaDai", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Giá nhập, thuế hoặc hệ số quy đổi của {0} đã đổi so với lúc lưu đơn. Bấm Sửa lại đơn đặt hàng, Lưu rồi gửi lại.
+        /// </summary>
+        internal static string HisSupplyOrder_GiaThueHeSoDaDoi
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_GiaThueHeSoDaDoi", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Thư đơn {0} đã gửi tới {1} nhưng chưa ghi nhận được đặt hàng. Không gửi lại; tải lại danh sách, bấm Sửa lại đơn đặt hàng rồi bấm Xác nhận đặt.
+        /// </summary>
+        internal static string HisSupplyOrder_ThuDaGuiChuaGhiNhanDat
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_ThuDaGuiChuaGhiNhanDat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Thư đơn {0} đã gửi tới {1} nhưng chưa cập nhật được trạng thái thư. Không gửi lại.
+        /// </summary>
+        internal static string HisSupplyOrder_ThuDaGuiChuaCapNhatTrangThai
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_ThuDaGuiChuaCapNhatTrangThai", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Đơn {0} đã gửi thư cho nhà cung cấp nhưng chưa ghi nhận đặt hàng. Tải lại danh sách, bấm Sửa lại đơn đặt hàng rồi bấm Xác nhận đặt.
+        /// </summary>
+        internal static string HisSupplyOrder_DonDaGuiThuChuaGhiNhanDat
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_DonDaGuiThuChuaGhiNhanDat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Số lượng mới của {0} thấp hơn số đã về hoặc đã nhập theo phiếu nhập.
+        /// </summary>
+        internal static string HisSupplyOrder_SoLuongThapHonDaNhan
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_SoLuongThapHonDaNhan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Không được bỏ mặt hàng {0} vì đơn đã có phiếu nhập cho mặt hàng này.
+        /// </summary>
+        internal static string HisSupplyOrder_KhongDuocBoMatHangDaCoPhieuNhap
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_KhongDuocBoMatHangDaCoPhieuNhap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Không được đổi nhà cung cấp của đơn đã đặt.
+        /// </summary>
+        internal static string HisSupplyOrder_KhongDuocDoiNhaCungCap
+        {
+            get
+            {
+                return ResourceManager.GetString("HisSupplyOrder_KhongDuocDoiNhaCungCap", resourceCulture);
+            }
+        }
 
         /// <summary>
         ///   Looks up a localized string similar to Đơn đặt hàng không hợp lệ hoặc đã hủy.

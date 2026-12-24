@@ -2,12 +2,16 @@ using Inventec.Common.Logging;
 using Inventec.Core;
 using MOS.EFMODEL.DataModels;
 using MOS.MANAGER.Base;
+using MOS.MANAGER.Config;
 using MOS.MANAGER.HisAnticipate;
 using MOS.MANAGER.HisMaterialType;
 using MOS.MANAGER.HisMedicineType;
 using MOS.MANAGER.HisSupplyOrderDetail;
 using MOS.SDO;
+using MOS.UTILITY;
+using Oracle.ManagedDataAccess.Client;
 using System;
+using System.Data;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -31,6 +35,13 @@ namespace MOS.MANAGER.HisSupplyOrder
         internal const int MAX_BYTE__CANCEL_REASON = 1000;
         internal const int MAX_BYTE__MAIL_TO = 500;
         internal const int MAX_BYTE__MAIL_ERROR = 2000;
+        internal const int MAX_BYTE__MAIL_CC = 500;
+        internal const int MAX_BYTE__MAIL_FROM = 200;
+        internal const int MAX_BYTE__MAIL_SUBJECT = 1000;
+
+        //Do dai theo cot HIS_SUPPLY_ORDER_DETAIL.NOTE va HIS_SUPPLY_ORDER.DESCRIPTION
+        internal const int MAX_BYTE__NOTE = 1000;
+        internal const int MAX_BYTE__DESCRIPTION = 1000;
 
         internal const string SQL__RAISE_IF_NO_ROW_UPDATED = "IF SQL%ROWCOUNT = 0 THEN RAISE_APPLICATION_ERROR(-20001, 'HIS_SUPPLY_ORDER_DATA_CHANGED'); END IF";
 
@@ -219,6 +230,200 @@ namespace MOS.MANAGER.HisSupplyOrder
                 sorted[Key(b.IsMaterial, b.TypeId)] = b;
             }
             return sorted;
+        }
+
+
+        /// <summary>
+        /// Phut coi la "dang gui": qua moc nay thi lan gui truoc da dung giua chung, cho gui lai
+        /// </summary>
+        private const int SENDING_TIMEOUT_MINUTE = 10;
+
+        /// <summary>
+        /// Dieu kien SQL "don khong dang gui mail". Phai NVL vi don chua gui de trong 2 cot,
+        /// thieu thi dieu kien ra NULL, moi lan sua don nhap deu bao loi.
+        /// </summary>
+        internal static string SqlNotSending(Dictionary<string, object> ps)
+        {
+            //Khong tru thang 1000 tren so yyyyMMddHHmmss vi sai khi qua dau gio
+            long moc = long.Parse(DateTime.Now.AddMinutes(-SENDING_TIMEOUT_MINUTE).ToString("yyyyMMddHHmmss"));
+            return " AND NOT (NVL(MAIL_STT, 0) = " + MAIL_STT__DANG_GUI + " AND NVL(LAST_MAIL_TIME, 0) >= :" + SqlBind.AddP(ps, moc) + ")";
+        }
+
+        /// <summary>
+        /// Don dang co lan gui mail chua ket thuc (kiem tren du lieu vua doc, de bao loi ro thay vi ma loi chung)
+        /// </summary>
+        internal static bool IsSending(HIS_SUPPLY_ORDER order)
+        {
+            if (order == null || (order.MAIL_STT ?? 0) != MAIL_STT__DANG_GUI)
+            {
+                return false;
+            }
+            long moc = long.Parse(DateTime.Now.AddMinutes(-SENDING_TIMEOUT_MINUTE).ToString("yyyyMMddHHmmss"));
+            return (order.LAST_MAIL_TIME ?? 0) >= moc;
+        }
+
+        internal static bool CheckNotSending(CommonParam param, HIS_SUPPLY_ORDER order)
+        {
+            if (IsSending(order))
+            {
+                MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_DonDangGuiMail, order.SUPPLY_ORDER_CODE);
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Ghep cau chan "khong cap nhat duoc dong nao" vao cung mot chuoi voi cau UPDATE/DELETE.
+        /// SqlExecute chay moi phan tu cua sqls thanh mot lenh rieng, de rieng thi SQL%ROWCOUNT la NULL va khong bao gio bao loi.
+        /// </summary>
+        internal static string WithRaise(string sql)
+        {
+            return sql + "; " + SQL__RAISE_IF_NO_ROW_UPDATED;
+        }
+
+        internal static string GetMediStockCode(long mediStockId)
+        {
+            V_HIS_MEDI_STOCK stock = HisMediStockCFG.DATA != null ? HisMediStockCFG.DATA.FirstOrDefault(o => o.ID == mediStockId) : null;
+            return stock != null ? stock.MEDI_STOCK_CODE : null;
+        }
+
+        /// <summary>
+        /// Co dong; SL dat > 0; mat hang ton tai va dang hoat dong; moi mat hang chi 1 dong (1 NCC).
+        /// skipActiveTypeIds: mat hang da co san trong don thi khong kiem IS_ACTIVE nua (khoa mat hang giua chung van sua duoc don).
+        /// </summary>
+        internal static bool CheckLines(CommonParam param, List<HisSupplyOrderLineSDO> lines,
+            ref Dictionary<long, HIS_MEDICINE_TYPE> medicineTypes, ref Dictionary<long, HIS_MATERIAL_TYPE> materialTypes, List<string> skipActiveKeys = null)
+        {
+            if (lines == null || lines.Count == 0)
+            {
+                MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_ChuaCoMatHang);
+                return false;
+            }
+            if (lines.Exists(o => o == null))
+            {
+                BugUtil.SetBugCode(param, LibraryBug.Bug.Enum.DuLieuDauVaoKhongHopLe);
+                return false;
+            }
+            LoadTypes(lines.Where(o => !o.IsMaterial).Select(o => o.TypeId).ToList(),
+                lines.Where(o => o.IsMaterial).Select(o => o.TypeId).ToList(), ref medicineTypes, ref materialTypes);
+            foreach (HisSupplyOrderLineSDO line in lines)
+            {
+                string typeName = GetTypeName(line.IsMaterial, line.TypeId, medicineTypes, materialTypes);
+                bool exists;
+                bool active;
+                if (line.IsMaterial)
+                {
+                    HIS_MATERIAL_TYPE t = null;
+                    exists = materialTypes.TryGetValue(line.TypeId, out t);
+                    active = exists && t.IS_ACTIVE == Constant.IS_TRUE;
+                }
+                else
+                {
+                    HIS_MEDICINE_TYPE t = null;
+                    exists = medicineTypes.TryGetValue(line.TypeId, out t);
+                    active = exists && t.IS_ACTIVE == Constant.IS_TRUE;
+                }
+                bool skipActive = skipActiveKeys != null && skipActiveKeys.Contains(Key(line.IsMaterial, line.TypeId));
+                if (!exists || (!active && !skipActive))
+                {
+                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisAnticipateSupply_MatHangKhongHopLe, typeName);
+                    return false;
+                }
+                if (line.Amount <= 0m)
+                {
+                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_SoLuongDatPhaiLonHon0, typeName);
+                    return false;
+                }
+                if (HisAnticipateSupplyUtil.IsTooLong(line.Note, MAX_BYTE__NOTE))
+                {
+                    MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisAnticipateSupply_GhiChuQuaDai, typeName, MAX_BYTE__NOTE.ToString());
+                    return false;
+                }
+            }
+            HisSupplyOrderLineSDO dup = lines.GroupBy(o => Key(o.IsMaterial, o.TypeId)).Where(g => g.Count() > 1).Select(g => g.First()).FirstOrDefault();
+            if (dup != null)
+            {
+                MessageUtil.SetMessage(param, LibraryMessage.Message.Enum.HisSupplyOrder_MatHangChonNhieuNhaCungCap, GetTypeName(dup.IsMaterial, dup.TypeId, medicineTypes, materialTypes));
+                return false;
+            }
+            return true;
+        }
+
+        internal static string GetTypeName(bool isMaterial, long typeId, Dictionary<long, HIS_MEDICINE_TYPE> medicineTypes, Dictionary<long, HIS_MATERIAL_TYPE> materialTypes)
+        {
+            if (isMaterial)
+            {
+                HIS_MATERIAL_TYPE t = null;
+                return materialTypes != null && materialTypes.TryGetValue(typeId, out t) ? t.MATERIAL_TYPE_CODE + " - " + t.MATERIAL_TYPE_NAME : typeId.ToString();
+            }
+            HIS_MEDICINE_TYPE m = null;
+            return medicineTypes != null && medicineTypes.TryGetValue(typeId, out m) ? m.MEDICINE_TYPE_CODE + " - " + m.MEDICINE_TYPE_NAME : typeId.ToString();
+        }
+
+        /// <summary>
+        /// Cap ma don moi qua PKG_SUPPLY_ORDER_CODE.PRO_GET. Tra null neu loi (goi khong duoc, hoac thu tuc tra null).
+        /// </summary>
+        internal static string GetNextCode(string prefix, long time)
+        {
+            string result = null;
+            string storedSql = "PKG_SUPPLY_ORDER_CODE.PRO_GET";
+            try
+            {
+                //Tham so duoc gan theo vi tri, thu tu phai dung thu tu khai bao cua thu tuc
+                OracleParameter prefixPar = new OracleParameter("P_PREFIX", OracleDbType.Varchar2)
+                {
+                    Direction = ParameterDirection.Input,
+                    Value = prefix
+                };
+                OracleParameter timePar = new OracleParameter("P_TIME", OracleDbType.Int64)
+                {
+                    Direction = ParameterDirection.Input,
+                    Value = time
+                };
+                //Thieu do dai 50 thi loi ORA-06502
+                OracleParameter codePar = new OracleParameter("P_SUPPLY_ORDER_CODE", OracleDbType.Varchar2, 50)
+                {
+                    Direction = ParameterDirection.Output
+                };
+
+                object resultHolder = null;
+                if (DAOWorker.SqlDAO.ExecuteStored(CodeOutputHandler, ref resultHolder, storedSql, prefixPar, timePar, codePar))
+                {
+                    result = (string)resultHolder;
+                }
+                else
+                {
+                    LogSystem.Error("Goi " + storedSql + " that bai. Prefix: " + prefix + ", Time: " + time);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+                result = null;
+            }
+            return result;
+        }
+
+        private static void CodeOutputHandler(ref object resultHolder, params OracleParameter[] parameters)
+        {
+            try
+            {
+                //P_SUPPLY_ORDER_CODE la tham so cuoi cung
+                OracleParameter outputParam = parameters != null && parameters.Length > 0 ? parameters[parameters.Length - 1] : null;
+                if (outputParam != null && outputParam.Value != null && outputParam.Value != DBNull.Value)
+                {
+                    string raw = outputParam.Value.ToString();
+                    //Gia tri null cua Oracle doc ra chuoi "null"
+                    if (!String.IsNullOrWhiteSpace(raw) && !Constant.DB_NULL_STR.Equals(raw))
+                    {
+                        resultHolder = raw;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+            }
         }
 
         internal static void SetMessageWhenFail(CommonParam param, List<HIS_SUPPLY_ORDER> olds, string action)

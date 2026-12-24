@@ -555,6 +555,7 @@
           <EntitySet Name="HIS_SUPPLIER" EntityType="DataModels.Store.HIS_SUPPLIER" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_SUPPLY_ORDER" EntityType="DataModels.Store.HIS_SUPPLY_ORDER" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_SUPPLY_ORDER_DETAIL" EntityType="DataModels.Store.HIS_SUPPLY_ORDER_DETAIL" store:Type="Tables" Schema="HIS_RS" />
+          <EntitySet Name="HIS_SUPPLY_ORDER_MAIL" EntityType="DataModels.Store.HIS_SUPPLY_ORDER_MAIL" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_SUPPORT_REQUEST" EntityType="DataModels.Store.HIS_SUPPORT_REQUEST" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_SUPPORT_REQUEST_CMT" EntityType="DataModels.Store.HIS_SUPPORT_REQUEST_CMT" store:Type="Tables" Schema="HIS_RS" />
           <EntitySet Name="HIS_SUPPORT_REQUEST_FILE" EntityType="DataModels.Store.HIS_SUPPORT_REQUEST_FILE" store:Type="Tables" Schema="HIS_RS" />
@@ -13944,6 +13945,7 @@
           <Property Name="NO_EXP_MEST_TYPE_IDS" Type="varchar2" MaxLength="100" />
           <Property Name="TECHNICAL_SPEC" Type="varchar2" MaxLength="4000" />
           <Property Name="IS_REQUIRE_TIME_VALIDATE" Type="number" Precision="1" />
+          <Property Name="IS_NEW_ITEM" Type="number" Precision="2" />
         </EntityType>
                         <EntityType Name="HIS_MATERIAL_TYPE_MAP">
           <Key>
@@ -14880,6 +14882,7 @@
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="varchar2" MaxLength="10" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="number" Precision="2" />
           <Property Name="VEN_CODE" Type="varchar2" MaxLength="1" />
+          <Property Name="IS_NEW_ITEM" Type="number" Precision="2" />
         </EntityType>
                         <EntityType Name="HIS_MEDICINE_TYPE_ACIN">
           <Key>
@@ -20132,6 +20135,7 @@
                   <Property Name="LAST_MAIL_TIME" Type="number" Precision="14" />
                   <Property Name="LAST_MAIL_TO" Type="varchar2" MaxLength="500" />
                   <Property Name="LAST_MAIL_ERROR" Type="varchar2" MaxLength="2000" />
+                  <Property Name="ORDER_VERSION" Type="number" Precision="5" />
                 </EntityType>
                         <EntityType Name="HIS_SUPPLY_ORDER_DETAIL">
                   <Key>
@@ -20156,7 +20160,36 @@
                   <Property Name="IMP_PRICE" Type="number" Precision="19" Scale="4" />
                   <Property Name="IMP_VAT_RATIO" Type="number" Precision="19" Scale="4" />
                   <Property Name="REMAIN_AMOUNT_BEFORE" Type="number" Precision="23" Scale="6" />
+                  <Property Name="NOTE" Type="varchar2" MaxLength="1000" />
+                  <Property Name="IS_BID" Type="number" Precision="2" />
+                  <Property Name="IS_URGENT" Type="number" Precision="2" />
                 </EntityType>
+                        <EntityType Name="HIS_SUPPLY_ORDER_MAIL">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="number" Nullable="false" Precision="19" StoreGeneratedPattern="Identity" />
+          <Property Name="CREATE_TIME" Type="number" Precision="14" />
+          <Property Name="MODIFY_TIME" Type="number" Precision="14" />
+          <Property Name="CREATOR" Type="varchar2" MaxLength="50" />
+          <Property Name="MODIFIER" Type="varchar2" MaxLength="50" />
+          <Property Name="APP_CREATOR" Type="varchar2" MaxLength="50" />
+          <Property Name="APP_MODIFIER" Type="varchar2" MaxLength="50" />
+          <Property Name="IS_ACTIVE" Type="number" Precision="2" />
+          <Property Name="IS_DELETE" Type="number" Precision="2" />
+          <Property Name="GROUP_CODE" Type="varchar2" MaxLength="50" />
+          <Property Name="SUPPLY_ORDER_ID" Type="number" Nullable="false" Precision="19" />
+          <Property Name="ORDER_VERSION" Type="number" Precision="5" />
+          <Property Name="SEND_TIME" Type="number" Nullable="false" Precision="14" />
+          <Property Name="SEND_LOGINNAME" Type="varchar2" MaxLength="50" />
+          <Property Name="SEND_USERNAME" Type="varchar2" MaxLength="100" />
+          <Property Name="FROM_EMAIL" Type="varchar2" MaxLength="200" />
+          <Property Name="TO_EMAIL" Type="varchar2" MaxLength="500" />
+          <Property Name="CC_EMAIL" Type="varchar2" MaxLength="500" />
+          <Property Name="SUBJECT" Type="varchar2" MaxLength="1000" />
+          <Property Name="IS_SUCCESS" Type="number" Nullable="false" Precision="2" />
+          <Property Name="ERROR_CONTENT" Type="varchar2" MaxLength="2000" />
+        </EntityType>
                         <EntityType Name="HIS_SUPPORT_REQUEST">
           <Key>
             <PropertyRef Name="ID" />
@@ -36539,6 +36572,7 @@
           <EntitySet Name="HIS_SUPPLIER" EntityType="DataModels.HIS_SUPPLIER" />
           <EntitySet Name="HIS_SUPPLY_ORDER" EntityType="DataModels.HIS_SUPPLY_ORDER" />
           <EntitySet Name="HIS_SUPPLY_ORDER_DETAIL" EntityType="DataModels.HIS_SUPPLY_ORDER_DETAIL" />
+          <EntitySet Name="HIS_SUPPLY_ORDER_MAIL" EntityType="DataModels.HIS_SUPPLY_ORDER_MAIL" />
           <EntitySet Name="HIS_SUPPORT_REQUEST" EntityType="DataModels.HIS_SUPPORT_REQUEST" />
           <EntitySet Name="HIS_SUPPORT_REQUEST_CMT" EntityType="DataModels.HIS_SUPPORT_REQUEST_CMT" />
           <EntitySet Name="HIS_SUPPORT_REQUEST_FILE" EntityType="DataModels.HIS_SUPPORT_REQUEST_FILE" />
@@ -50846,6 +50880,7 @@
           <Property Name="NO_EXP_MEST_TYPE_IDS" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
           <Property Name="TECHNICAL_SPEC" Type="String" MaxLength="4000" Unicode="false" FixedLength="false" />
           <Property Name="IS_REQUIRE_TIME_VALIDATE" Type="Int16" />
+          <Property Name="IS_NEW_ITEM" Type="Int16" />
           <NavigationProperty Name="HIS_ANTICIPATE_MATY" Relationship="DataModels.HIS_ANTICIPATE_MATY_FK2" FromRole="HIS_MATERIAL_TYPE" ToRole="HIS_ANTICIPATE_MATY" />
           <NavigationProperty Name="HIS_BID_MATERIAL_TYPE" Relationship="DataModels.HIS_BID_MATERIAL_TYPE_FK2" FromRole="HIS_MATERIAL_TYPE" ToRole="HIS_BID_MATERIAL_TYPE" />
           <NavigationProperty Name="HIS_DEBT_GOODS" Relationship="DataModels.HIS_DEBT_GOODS_FK4" FromRole="HIS_MATERIAL_TYPE" ToRole="HIS_DEBT_GOODS" />
@@ -51955,6 +51990,7 @@
           <Property Name="TRANSFER_MEDI_ORG_CODE" Type="String" MaxLength="10" Unicode="false" FixedLength="false" />
           <Property Name="IS_HOME_PRES_MEDICINE" Type="Int16" />
           <Property Name="VEN_CODE" Type="String" MaxLength="1" Unicode="false" FixedLength="false" />
+          <Property Name="IS_NEW_ITEM" Type="Int16" />
           <NavigationProperty Name="HIS_ADR_MEDICINE_TYPE" Relationship="DataModels.HIS_ADR_MEDICINE_TYPE_FK1" FromRole="HIS_MEDICINE_TYPE" ToRole="HIS_ADR_MEDICINE_TYPE" />
           <NavigationProperty Name="HIS_ALLERGENIC" Relationship="DataModels.HIS_ALLERGENIC_FK2" FromRole="HIS_MEDICINE_TYPE" ToRole="HIS_ALLERGENIC" />
           <NavigationProperty Name="HIS_ANTICIPATE_METY" Relationship="DataModels.HIS_ANTICIPATE_METY_FK2" FromRole="HIS_MEDICINE_TYPE" ToRole="HIS_ANTICIPATE_METY" />
@@ -58061,6 +58097,7 @@
                   <Property Name="LAST_MAIL_TIME" Type="Int64" />
                   <Property Name="LAST_MAIL_TO" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
                   <Property Name="LAST_MAIL_ERROR" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
+                  <Property Name="ORDER_VERSION" Type="Int16" />
                 </EntityType>
                         <EntityType Name="HIS_SUPPLY_ORDER_DETAIL">
                   <Key>
@@ -58085,7 +58122,36 @@
                   <Property Name="IMP_PRICE" Type="Decimal" Precision="19" Scale="4" />
                   <Property Name="IMP_VAT_RATIO" Type="Decimal" Precision="19" Scale="4" />
                   <Property Name="REMAIN_AMOUNT_BEFORE" Type="Decimal" Precision="23" Scale="6" />
+                  <Property Name="NOTE" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
+                  <Property Name="IS_BID" Type="Int16" />
+                  <Property Name="IS_URGENT" Type="Int16" />
                 </EntityType>
+                        <EntityType Name="HIS_SUPPLY_ORDER_MAIL">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CREATE_TIME" Type="Int64" />
+          <Property Name="MODIFY_TIME" Type="Int64" />
+          <Property Name="CREATOR" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="MODIFIER" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="APP_CREATOR" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="APP_MODIFIER" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="IS_ACTIVE" Type="Int16" />
+          <Property Name="IS_DELETE" Type="Int16" />
+          <Property Name="GROUP_CODE" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="SUPPLY_ORDER_ID" Type="Int64" Nullable="false" />
+          <Property Name="ORDER_VERSION" Type="Int16" />
+          <Property Name="SEND_TIME" Type="Int64" Nullable="false" />
+          <Property Name="SEND_LOGINNAME" Type="String" MaxLength="50" Unicode="false" FixedLength="false" />
+          <Property Name="SEND_USERNAME" Type="String" MaxLength="100" Unicode="false" FixedLength="false" />
+          <Property Name="FROM_EMAIL" Type="String" MaxLength="200" Unicode="false" FixedLength="false" />
+          <Property Name="TO_EMAIL" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
+          <Property Name="CC_EMAIL" Type="String" MaxLength="500" Unicode="false" FixedLength="false" />
+          <Property Name="SUBJECT" Type="String" MaxLength="1000" Unicode="false" FixedLength="false" />
+          <Property Name="IS_SUCCESS" Type="Int16" Nullable="false" />
+          <Property Name="ERROR_CONTENT" Type="String" MaxLength="2000" Unicode="false" FixedLength="false" />
+        </EntityType>
                         <EntityType Name="HIS_SUPPORT_REQUEST">
           <Key>
             <PropertyRef Name="ID" />
@@ -83298,6 +83364,7 @@
                 <ScalarProperty Name="NO_EXP_MEST_TYPE_IDS" ColumnName="NO_EXP_MEST_TYPE_IDS" />
                 <ScalarProperty Name="TECHNICAL_SPEC" ColumnName="TECHNICAL_SPEC" />
                 <ScalarProperty Name="IS_REQUIRE_TIME_VALIDATE" ColumnName="IS_REQUIRE_TIME_VALIDATE" />
+                <ScalarProperty Name="IS_NEW_ITEM" ColumnName="IS_NEW_ITEM" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -84264,6 +84331,7 @@
                 <ScalarProperty Name="TRANSFER_MEDI_ORG_CODE" ColumnName="TRANSFER_MEDI_ORG_CODE" />
                 <ScalarProperty Name="IS_HOME_PRES_MEDICINE" ColumnName="IS_HOME_PRES_MEDICINE" />
                 <ScalarProperty Name="VEN_CODE" ColumnName="VEN_CODE" />
+                <ScalarProperty Name="IS_NEW_ITEM" ColumnName="IS_NEW_ITEM" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -89693,6 +89761,7 @@
                 <ScalarProperty Name="LAST_MAIL_TIME" ColumnName="LAST_MAIL_TIME" />
                 <ScalarProperty Name="LAST_MAIL_TO" ColumnName="LAST_MAIL_TO" />
                 <ScalarProperty Name="LAST_MAIL_ERROR" ColumnName="LAST_MAIL_ERROR" />
+                <ScalarProperty Name="ORDER_VERSION" ColumnName="ORDER_VERSION" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -89718,6 +89787,36 @@
                 <ScalarProperty Name="IMP_PRICE" ColumnName="IMP_PRICE" />
                 <ScalarProperty Name="IMP_VAT_RATIO" ColumnName="IMP_VAT_RATIO" />
                 <ScalarProperty Name="REMAIN_AMOUNT_BEFORE" ColumnName="REMAIN_AMOUNT_BEFORE" />
+                <ScalarProperty Name="NOTE" ColumnName="NOTE" />
+                <ScalarProperty Name="IS_BID" ColumnName="IS_BID" />
+                <ScalarProperty Name="IS_URGENT" ColumnName="IS_URGENT" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="HIS_SUPPLY_ORDER_MAIL">
+            <EntityTypeMapping TypeName="DataModels.HIS_SUPPLY_ORDER_MAIL">
+              <MappingFragment StoreEntitySet="HIS_SUPPLY_ORDER_MAIL">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="CREATE_TIME" ColumnName="CREATE_TIME" />
+                <ScalarProperty Name="MODIFY_TIME" ColumnName="MODIFY_TIME" />
+                <ScalarProperty Name="CREATOR" ColumnName="CREATOR" />
+                <ScalarProperty Name="MODIFIER" ColumnName="MODIFIER" />
+                <ScalarProperty Name="APP_CREATOR" ColumnName="APP_CREATOR" />
+                <ScalarProperty Name="APP_MODIFIER" ColumnName="APP_MODIFIER" />
+                <ScalarProperty Name="IS_ACTIVE" ColumnName="IS_ACTIVE" />
+                <ScalarProperty Name="IS_DELETE" ColumnName="IS_DELETE" />
+                <ScalarProperty Name="GROUP_CODE" ColumnName="GROUP_CODE" />
+                <ScalarProperty Name="SUPPLY_ORDER_ID" ColumnName="SUPPLY_ORDER_ID" />
+                <ScalarProperty Name="ORDER_VERSION" ColumnName="ORDER_VERSION" />
+                <ScalarProperty Name="SEND_TIME" ColumnName="SEND_TIME" />
+                <ScalarProperty Name="SEND_LOGINNAME" ColumnName="SEND_LOGINNAME" />
+                <ScalarProperty Name="SEND_USERNAME" ColumnName="SEND_USERNAME" />
+                <ScalarProperty Name="FROM_EMAIL" ColumnName="FROM_EMAIL" />
+                <ScalarProperty Name="TO_EMAIL" ColumnName="TO_EMAIL" />
+                <ScalarProperty Name="CC_EMAIL" ColumnName="CC_EMAIL" />
+                <ScalarProperty Name="SUBJECT" ColumnName="SUBJECT" />
+                <ScalarProperty Name="IS_SUCCESS" ColumnName="IS_SUCCESS" />
+                <ScalarProperty Name="ERROR_CONTENT" ColumnName="ERROR_CONTENT" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

@@ -5205,6 +5205,51 @@ Mã điều trị: {1}</value>
   <data name="HisSupplyOrder_GuiThuThatBai" xml:space="preserve">
     <value>Gửi email đơn {0} thất bại: {1}</value>
   </data>
+  <data name="HisSupplyOrder_TuNgayLonHonDenNgay" xml:space="preserve">
+    <value>Từ ngày không được lớn hơn Đến ngày.</value>
+  </data>
+  <data name="HisSupplyOrder_KhongCapDuocMaDon" xml:space="preserve">
+    <value>Không cấp được mã đơn đặt hàng cho kho {0}. Vui lòng báo quản trị kiểm tra cấu hình tiền tố mã đơn.</value>
+  </data>
+  <data name="HisSupplyOrder_DonDangGuiMail" xml:space="preserve">
+    <value>Đơn {0} đang được gửi mail, vui lòng thử lại sau.</value>
+  </data>
+  <data name="HisSupplyOrder_NguoiNhanTrungHopThuGui" xml:space="preserve">
+    <value>Địa chỉ nhận trùng với hộp thư gửi, thư sẽ quay về chính bệnh viện. Vui lòng kiểm tra lại người nhận.</value>
+  </data>
+  <data name="HisSupplyOrder_HopThuGuiKhongHopLe" xml:space="preserve">
+    <value>Địa chỉ người gửi không hợp lệ, chỉ được nhập một địa chỉ.</value>
+  </data>
+  <data name="HisSupplyOrder_DanhSachCcQuaDai" xml:space="preserve">
+    <value>Danh sách đồng gửi vượt quá {0} ký tự.</value>
+  </data>
+  <data name="HisSupplyOrder_HopThuGuiQuaDai" xml:space="preserve">
+    <value>Địa chỉ người gửi vượt quá {0} ký tự.</value>
+  </data>
+  <data name="HisSupplyOrder_TieuDeThuQuaDai" xml:space="preserve">
+    <value>Tiêu đề thư vượt quá {0} ký tự.</value>
+  </data>
+  <data name="HisSupplyOrder_GiaThueHeSoDaDoi" xml:space="preserve">
+    <value>Giá nhập, thuế hoặc hệ số quy đổi của {0} đã đổi so với lúc lưu đơn. Bấm Sửa lại đơn đặt hàng, Lưu rồi gửi lại.</value>
+  </data>
+  <data name="HisSupplyOrder_ThuDaGuiChuaGhiNhanDat" xml:space="preserve">
+    <value>Thư đơn {0} đã gửi tới {1} nhưng chưa ghi nhận được đặt hàng. Không gửi lại; tải lại danh sách, bấm Sửa lại đơn đặt hàng rồi bấm Xác nhận đặt.</value>
+  </data>
+  <data name="HisSupplyOrder_ThuDaGuiChuaCapNhatTrangThai" xml:space="preserve">
+    <value>Thư đơn {0} đã gửi tới {1} nhưng chưa cập nhật được trạng thái thư. Không gửi lại.</value>
+  </data>
+  <data name="HisSupplyOrder_DonDaGuiThuChuaGhiNhanDat" xml:space="preserve">
+    <value>Đơn {0} đã gửi thư cho nhà cung cấp nhưng chưa ghi nhận đặt hàng. Tải lại danh sách, bấm Sửa lại đơn đặt hàng rồi bấm Xác nhận đặt.</value>
+  </data>
+  <data name="HisSupplyOrder_SoLuongThapHonDaNhan" xml:space="preserve">
+    <value>Số lượng mới của {0} thấp hơn số đã về hoặc đã nhập theo phiếu nhập.</value>
+  </data>
+  <data name="HisSupplyOrder_KhongDuocBoMatHangDaCoPhieuNhap" xml:space="preserve">
+    <value>Không được bỏ mặt hàng {0} vì đơn đã có phiếu nhập cho mặt hàng này.</value>
+  </data>
+  <data name="HisSupplyOrder_KhongDuocDoiNhaCungCap" xml:space="preserve">
+    <value>Không được đổi nhà cung cấp của đơn đã đặt.</value>
+  </data>
   <data name="HisImpMest_DonDatHangKhongHopLeHoacDaHuy" xml:space="preserve">
     <value>Đơn đặt hàng không hợp lệ hoặc đã hủy.</value>
   </data>

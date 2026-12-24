@@ -90,6 +90,7 @@ namespace MOS.EFMODEL.DataModels
         public string NO_EXP_MEST_TYPE_IDS { get; set; }
         public string TECHNICAL_SPEC { get; set; }
         public Nullable<short> IS_REQUIRE_TIME_VALIDATE { get; set; }
+        public Nullable<short> IS_NEW_ITEM { get; set; }
         public long SERVICE_UNIT_ID { get; set; }
         public long SERVICE_TYPE_ID { get; set; }
         public Nullable<long> HEIN_SERVICE_TYPE_ID { get; set; }
